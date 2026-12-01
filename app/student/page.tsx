@@ -624,7 +624,7 @@ export default function StudentPortal() {
       3: { th: "วันพุธ", rumi: "Rabu", jawi: "رابو" },
       4: { th: "วันพฤหัสบดี", rumi: "Khamis", jawi: "خميس" },
       5: { th: "วันศุกร์", rumi: "Jumaat", jawi: "جمعة" },
-      6: { th: "วันเสาร์", rumi: "Sabtu", jawi: "سبتو" },
+      6: { th: "วันเสาร์", rumi: "Sabtu", jawi: "سبت" },
       0: { th: "วันอาทิตย์", rumi: "Ahad", jawi: "احد" },
     };
 

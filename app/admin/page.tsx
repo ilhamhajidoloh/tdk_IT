@@ -3051,7 +3051,7 @@ function AdminPortalContent() {
     const getLocalizedDay = (val: number) => {
       const th = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
       const rumi = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
-      const jawi = ["أحد", "إثنين", "ثلاث", "رابو", "خميس", "جمعة", "سبتو"];
+      const jawi = ["أحد", "إثنين", "ثلاث", "رابو", "خميس", "جمعة", "سبت"];
       if (exportLanguage === "ms-rumi") return rumi[val];
       if (exportLanguage === "ms-jawi") return jawi[val];
       return th[val];
@@ -3122,38 +3122,53 @@ function AdminPortalContent() {
       return (teacher ? colorMap.get(teacher.key)?.text : null) || "#374151";
     };
 
-    const thStyle = "padding:8px 12px;background:#0f172a;color:#f8fafc;font-size:14px;font-weight:700;text-align:center;";
-    const periodHeader = `<th style="${thStyle}text-align:left;min-width:80px;">${getLocalizedText("คาบ")}</th>`;
-    const dayHeaders = ACTIVE_DAYS.map(d => `<th style="${thStyle}min-width:110px;">${getLocalizedDay(d.value)}</th>`).join("");
+    const thStyle = "padding:8px 6px;background:#0f172a;color:#f8fafc;font-size:13px;font-weight:700;text-align:center;border:1px solid #334155;";
+    const dayColHeader = `<th style="${thStyle}text-align:${alignLeftOrRight};width:96px;">${getLocalizedText("วัน")} / ${getLocalizedText("คาบ")}</th>`;
+    const periodColHeaders = schedulePeriods.map(p => {
+      if (p.is_break) {
+        return `<th style="${thStyle}background:#334155;width:62px;font-size:12px;">
+          <div>${p.label || getLocalizedText("พัก")}</div>
+          <div style="font-size:10px;opacity:0.8;font-weight:400;margin-top:2px;">${p.start_time}–${p.end_time}</div>
+        </th>`;
+      }
+      return `<th style="${thStyle}">
+        ${p.label ? `<div style="font-size:10px;color:#fbbf24;font-weight:700;">${p.label}</div>` : ""}
+        <div>${getLocalizedText("คาบ")} ${p.period_no}</div>
+        <div style="font-size:11px;opacity:0.8;font-weight:400;margin-top:2px;">${p.start_time}–${p.end_time}</div>
+      </th>`;
+    }).join("");
+
+    const cellFontSize = ACTIVE_DAYS.length <= 3 ? "16px" : ACTIVE_DAYS.length <= 5 ? "14px" : "13px";
+    const subFontSize = ACTIVE_DAYS.length <= 3 ? "13px" : "11px";
+    const rowPadding = ACTIVE_DAYS.length <= 3 ? "16px 6px" : ACTIVE_DAYS.length <= 5 ? "10px 5px" : "7px 4px";
 
     const buildClassroomTable = (cid: string, cname: string) => {
-      const rows = schedulePeriods.map(p => {
-        const pCell = `<td style="padding:6px 10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:14px;font-weight:700;white-space:nowrap;vertical-align:middle;">
-          <div style="color:#374151;">${getLocalizedText("คาบ")} ${p.period_no}</div>
-          <div style="font-size:12px;color:#94a3b8;font-weight:400;">${p.start_time}–${p.end_time}</div>
-          ${p.label ? `<div style="font-size:12px;color:#d97706;">${p.label}</div>` : ""}
-        </td>`;
-        if (p.is_break) {
-          return `<tr>${pCell}<td colspan="${ACTIVE_DAYS.length}" style="padding:6px;text-align:center;background:#f1f5f9;border:1px solid #e2e8f0;color:#94a3b8;font-size:13px;font-weight:600;">${p.label || getLocalizedText("พักเบรก")}</td></tr>`;
-        }
-        const cells = ACTIVE_DAYS.map(d => {
+      const rows = ACTIVE_DAYS.map(d => {
+        const dayCell = `<td dir="auto" style="padding:${rowPadding};background:#f8fafc;border:1px solid #cbd5e1;font-size:15px;font-weight:800;color:#0f172a;white-space:nowrap;vertical-align:middle;text-align:${alignLeftOrRight};">${getLocalizedDay(d.value)}</td>`;
+        const cells = schedulePeriods.map(p => {
+          if (p.is_break) {
+            return `<td style="padding:6px 4px;text-align:center;background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;font-size:12px;font-weight:600;vertical-align:middle;">${p.label || getLocalizedText("พัก")}</td>`;
+          }
           const e = scheduleEntries.find(x => x.classroom_id === cid && Number(x.day_of_week) === d.value && x.period_id === p.id);
-          if (!e) return `<td style="border:1px solid #f1f5f9;min-width:110px;"></td>`;
+          if (!e) return `<td style="border:1px solid #e2e8f0;background:#fff;"></td>`;
           const tc = cellTextColor(e);
           const tDisplay = e.teacher_name || (e.teacher_names?.join(", ") || "");
           const subObj = subjectsList.find(s => s.id === e.subject_id || s.name === e.subject_name);
           const subDisplayName = getSubjectDisplayName(subObj || { name: e.subject_name }, exportLanguage);
-          return `<td style="padding:6px 8px;border:1px solid;${cellStyle(e)}text-align:center;vertical-align:middle;">
-            <div dir="auto" style="font-size:14px;font-weight:700;color:${tc};">${subDisplayName}</div>
-            ${tDisplay ? `<div dir="auto" style="font-size:12px;color:${tc};opacity:0.8;">${getLocalizedText("อ.")}${tDisplay}</div>` : ""}
+          return `<td style="padding:${rowPadding};border:1px solid;${cellStyle(e)}text-align:center;vertical-align:middle;">
+            <div dir="auto" style="font-size:${cellFontSize};font-weight:800;line-height:1.25;color:${tc};">${subDisplayName}</div>
+            ${tDisplay ? `<div dir="auto" style="font-size:${subFontSize};color:${tc};opacity:0.9;margin-top:3px;">${getLocalizedText("อ.")}${tDisplay}</div>` : ""}
           </td>`;
         }).join("");
-        return `<tr>${pCell}${cells}</tr>`;
+        return `<tr>${dayCell}${cells}</tr>`;
       }).join("");
-      return `<div style="margin-bottom:24px;">
-        <div dir="auto" style="padding:8px 14px;background:#0f172a;color:#f8fafc;font-size:16px;font-weight:800;border-radius:6px 6px 0 0;">${getLocalizedText("ห้อง")} ${cname}</div>
-        <table style="width:100%;border-collapse:collapse;font-family:inherit;">
-          <thead><tr>${periodHeader}${dayHeaders}</tr></thead>
+      return `<div class="schedule-sheet" style="margin-bottom:24px;">
+        <div dir="auto" style="padding:10px 16px;background:#0f172a;color:#f8fafc;font-size:20px;font-weight:800;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center;">
+          <span>${getLocalizedText("ห้อง")} ${cname}</span>
+          <span style="font-size:13px;font-weight:600;opacity:0.8;">${settingTitle}</span>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-family:inherit;table-layout:fixed;">
+          <thead><tr>${dayColHeader}${periodColHeaders}</tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>`;
@@ -3232,46 +3247,41 @@ function AdminPortalContent() {
       body = legend + dayTables;
     } else if (type === "classroom") {
       docTitle = `${getLocalizedText("ตารางเรียนรายชั้น")} · ${settingTitle}`;
-      body = sortedClassrooms.map((c, i) =>
-        i > 0
-          ? `<div style="page-break-before:always;">${buildClassroomTable(c.id, getClassroomDisplayName(c, exportLanguage))}</div>`
-          : buildClassroomTable(c.id, getClassroomDisplayName(c, exportLanguage))
+      body = sortedClassrooms.map((c) =>
+        buildClassroomTable(c.id, getClassroomDisplayName(c, exportLanguage))
       ).join("");
     } else {
       docTitle = `${getLocalizedText("ตารางสอนรายครู")} · ${settingTitle}`;
-      let first = true;
       body = users.filter((u: DBUser) => u.role === "teacher").map((teacher: DBUser) => {
         const te = scheduleEntries.filter(e =>
           e.teacher_id === teacher.id ||
           (!e.teacher_id && e.teacher_names?.includes(teacher.username))
         );
         if (te.length === 0) return "";
-        const rows = schedulePeriods.map(p => {
-          const pCell = `<td style="padding:6px 10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:14px;font-weight:700;white-space:nowrap;vertical-align:middle;">
-            <div style="color:#374151;">${getLocalizedText("คาบ")} ${p.period_no}</div>
-            <div style="font-size:12px;color:#94a3b8;font-weight:400;">${p.start_time}–${p.end_time}</div>
-          </td>`;
-          if (p.is_break) {
-            return `<tr>${pCell}<td colspan="${ACTIVE_DAYS.length}" style="padding:6px;text-align:center;background:#f1f5f9;border:1px solid #e2e8f0;color:#94a3b8;font-size:13px;font-weight:600;">${p.label || getLocalizedText("พักเบรก")}</td></tr>`;
-          }
-          const cells = ACTIVE_DAYS.map(d => {
+        const rows = ACTIVE_DAYS.map(d => {
+          const dayCell = `<td dir="auto" style="padding:${rowPadding};background:#f8fafc;border:1px solid #cbd5e1;font-size:15px;font-weight:800;color:#0f172a;white-space:nowrap;vertical-align:middle;text-align:${alignLeftOrRight};">${getLocalizedDay(d.value)}</td>`;
+          const cells = schedulePeriods.map(p => {
+            if (p.is_break) {
+              return `<td style="padding:6px 4px;text-align:center;background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;font-size:12px;font-weight:600;vertical-align:middle;">${p.label || getLocalizedText("พัก")}</td>`;
+            }
             const e = te.find(x => Number(x.day_of_week) === d.value && x.period_id === p.id);
-            if (!e) return `<td style="border:1px solid #f1f5f9;min-width:110px;"></td>`;
+            if (!e) return `<td style="border:1px solid #e2e8f0;background:#fff;"></td>`;
             const subObj = subjectsList.find(s => s.id === e.subject_id || s.name === e.subject_name);
             const subDisplayName = getSubjectDisplayName(subObj || { name: e.subject_name }, exportLanguage);
-            return `<td style="padding:6px 8px;border:1px solid #bfdbfe;background:#eff6ff;text-align:center;vertical-align:middle;">
-              <div dir="auto" style="font-size:14px;font-weight:700;color:#1e40af;">${subDisplayName}</div>
-              <div dir="auto" style="font-size:12px;color:#3b82f6;">${e.classroom_name}</div>
+            return `<td style="padding:${rowPadding};border:1px solid #93c5fd;background:#eff6ff;text-align:center;vertical-align:middle;">
+              <div dir="auto" style="font-size:${cellFontSize};font-weight:800;line-height:1.25;color:#1e3a8a;">${subDisplayName}</div>
+              <div dir="auto" style="font-size:${subFontSize};color:#2563eb;font-weight:600;margin-top:3px;">${e.classroom_name}</div>
             </td>`;
           }).join("");
-          return `<tr>${pCell}${cells}</tr>`;
+          return `<tr>${dayCell}${cells}</tr>`;
         }).join("");
-        const pb = !first ? "page-break-before:always;" : "";
-        first = false;
-        return `<div style="margin-bottom:24px;${pb}">
-          <div dir="auto" style="padding:8px 14px;background:#0f172a;color:#f8fafc;font-size:16px;font-weight:800;border-radius:6px 6px 0 0;">${getLocalizedText("ครู")} ${teacher.username}</div>
-          <table style="width:100%;border-collapse:collapse;font-family:inherit;">
-            <thead><tr>${periodHeader}${dayHeaders}</tr></thead>
+        return `<div class="schedule-sheet" style="margin-bottom:24px;">
+          <div dir="auto" style="padding:10px 16px;background:#0f172a;color:#f8fafc;font-size:20px;font-weight:800;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center;">
+            <span>${getLocalizedText("ครู")} ${teacher.username}</span>
+            <span style="font-size:13px;font-weight:600;opacity:0.8;">${settingTitle}</span>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-family:inherit;table-layout:fixed;">
+            <thead><tr>${dayColHeader}${periodColHeaders}</tr></thead>
             <tbody>${rows}</tbody>
           </table>
         </div>`;
@@ -3302,8 +3312,11 @@ function AdminPortalContent() {
   #schedule-content tr{break-inside:avoid;break-after:auto;}
   #poster-pages{display:none;}
   @media print{
-    @page{margin:5mm;size:A4 landscape;}
-    .print-btn,.font-controls{display:none;}
+    @page{margin:6mm;size:A4 landscape;}
+    body{padding:0 !important;margin:0 !important;}
+    .print-btn,.font-controls,.doc-header-screen{display:none !important;}
+    .schedule-sheet{margin-bottom:0 !important;width:100% !important;height:196mm !important;max-height:196mm !important;display:flex;flex-direction:column;justify-content:center;overflow:hidden;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always;}
+    .schedule-sheet:last-child{break-after:auto;page-break-after:auto;}
     body.poster-print > :not(#poster-pages){display:none !important;}
     body.poster-print #poster-pages{display:block;}
     .poster-page{width:1050px;height:700px;position:relative;overflow:hidden;break-after:page;page-break-after:always;}
@@ -3323,8 +3336,8 @@ function AdminPortalContent() {
   <span class="font-size-val" id="fontVal">100%</span>
 </div>
 <button class="print-btn" onclick="printSchedule()">🖨️ ${getLocalizedText("พิมพ์ / บันทึก PDF")}</button>
-<h1 dir="auto">${docTitle}</h1>
-<div class="meta" dir="auto">${getLocalizedText("ออกรายงาน ณ")} ${dateStr}</div>
+<h1 class="doc-header-screen" dir="auto">${docTitle}</h1>
+<div class="meta doc-header-screen" dir="auto">${getLocalizedText("ออกรายงาน ณ")} ${dateStr}</div>
 <div id="schedule-content">
 ${body}
 </div>
@@ -3333,7 +3346,6 @@ ${body}
 function applyFontSize(val) {
   var content = document.getElementById('schedule-content');
   content.style.zoom = val + '%';
-  content.style.width = '1050px';
   document.getElementById('fontVal').textContent = val + '%';
   document.getElementById('fontSlider').value = val;
 }
@@ -3344,6 +3356,10 @@ function changeFontSize(dir) {
 }
 function printSchedule() {
   var source = document.getElementById('schedule-content');
+  if (source && source.querySelector('.schedule-sheet')) {
+    window.print();
+    return;
+  }
   var pages = document.getElementById('poster-pages');
   var tileWidth = 1050;
   var tileHeight = 680;
