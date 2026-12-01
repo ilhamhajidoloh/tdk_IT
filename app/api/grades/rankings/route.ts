@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import { verifyUser } from "@/app/lib/verifyUser";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 
 export async function GET(req: NextRequest) {
   const user = await verifyUser(req);
@@ -12,7 +11,6 @@ export async function GET(req: NextRequest) {
 
   const mode = req.nextUrl.searchParams.get("mode") || "single";
   const includeActivityScores = req.nextUrl.searchParams.get("includeActivityScores") === "true";
-  await ensureStatusSchema();
 
   const settingRes = await pool.query(
     "SELECT academic_year, term, midterm_max_score, final_max_score, is_ranking_released FROM system_settings WHERE id = $1",
@@ -32,13 +30,13 @@ export async function GET(req: NextRequest) {
 
   if (mode === "combined") {
     const response = await handleCombined(settingId, academic_year, defaultMidMax, defaultFinMax, studentId, includeActivityScores);
-    response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+    response.headers.set("Cache-Control", "private, no-store");
     return response;
   }
 
   const termKey = `${settingTerm}/${academic_year}`;
   const response = await handleSingleTerm(settingId, termKey, defaultMidMax, defaultFinMax, studentId, includeActivityScores);
-  response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+  response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
 
