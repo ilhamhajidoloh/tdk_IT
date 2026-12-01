@@ -5073,7 +5073,7 @@ function changeFontSize(dir) {
             <!-- ===== PAGE 2 ===== -->
             <div class="po6-page po6-page-2 ${sIdx < targetStudents.length - 1 ? 'po6-student-break' : ''}">
               <div class="po6-section-title" style="margin-top:0;">${p6("activitySectionTitle")}</div>
-              <table class="po6-table" style="margin-bottom:16px;">
+              <table class="po6-table" style="margin-bottom:10px;">
                 <thead>
                   <tr>
                     <th style="text-align:${pageTextAlign};">${p6("activityHeader")}</th>
@@ -5087,7 +5087,7 @@ function changeFontSize(dir) {
               </table>
 
               <div class="po6-section-title">${p6("akhlaqSectionTitle")}</div>
-              <table class="po6-table" style="margin-bottom:16px;">
+              <table class="po6-table" style="margin-bottom:10px;">
                 <thead>
                   <tr>
                     <th style="text-align:${pageTextAlign};">${p6("akhlaqHeader")}</th>
@@ -5108,7 +5108,7 @@ function changeFontSize(dir) {
                 <div>..................................................................................................................................................................</div>
               </div>
 
-              <div style="display:flex;justify-content:center;margin-top:16px;">
+              <div style="display:flex;justify-content:center;margin-top:8px;">
                 <div class="po6-sig-box">
                   <div class="po6-sig-slot">${homeroomTeacherSigImg}</div>
                   <div class="po6-sig-line"></div>
@@ -5124,7 +5124,7 @@ function changeFontSize(dir) {
                 <div>${p6("criteria3")}</div>
               </div>
 
-              <div class="po6-signatures" style="margin-top:20px;">
+              <div class="po6-signatures" style="margin-top:10px;">
                 <div class="po6-sig-box">
                   <div class="po6-sig-slot">${academicHeadSigImg}</div>
                   <div class="po6-sig-line"></div>
@@ -5224,20 +5224,20 @@ function changeFontSize(dir) {
                 margin-top: 2px;
               }
               .po6-logo-box {
-                width: 70px;
-                height: 70px;
+                width: 56px;
+                height: 56px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
               }
               .po6-logo {
-                max-width: 65px;
-                max-height: 65px;
+                max-width: 52px;
+                max-height: 52px;
                 object-fit: contain;
               }
               .po6-student-info {
-                margin: 6px 0 10px;
-                font-size: 12.5px;
+                margin: 4px 0 8px;
+                font-size: 12px;
               }
               .po6-info-line {
                 display: flex;
@@ -5275,7 +5275,7 @@ function changeFontSize(dir) {
               }
               .po6-table th, .po6-table td {
                 border: 1px solid #000;
-                padding: 3.5px 4px;
+                padding: 2.5px 4px;
               }
               .po6-table th {
                 background: #f8fafc;
@@ -5292,24 +5292,24 @@ function changeFontSize(dir) {
                 text-align: center;
               }
               .po6-teacher-opinion {
-                margin-top: 18px;
-                font-size: 12.5px;
-                line-height: 2;
+                margin-top: 10px;
+                font-size: 12px;
+                line-height: 1.75;
                 text-align: ${pageTextAlign};
               }
               .po6-passing-criteria {
-                margin-top: 18px;
+                margin-top: 10px;
                 border: 1px solid #000;
                 border-radius: 4px;
-                padding: 8px 12px;
-                font-size: 11.5px;
-                line-height: 1.7;
+                padding: 6px 10px;
+                font-size: 11px;
+                line-height: 1.5;
                 text-align: ${pageTextAlign};
               }
               .po6-signatures {
                 display: flex;
                 justify-content: space-between;
-                margin-top: 24px;
+                margin-top: 10px;
                 padding: 0 40px;
               }
               .po6-sig-box {
@@ -5320,7 +5320,7 @@ function changeFontSize(dir) {
                 align-items: center;
               }
               .po6-sig-slot {
-                height: 38px;
+                height: 34px;
                 width: 100%;
                 display: flex;
                 align-items: flex-end;
@@ -5343,25 +5343,37 @@ function changeFontSize(dir) {
               @media print {
                 @page {
                   size: A4 portrait;
-                  margin: 8mm 10mm;
+                  margin: 0;
                 }
                 .toolbar { display: none !important; }
-                body { margin: 0 !important; background: #fff !important; }
+                body {
+                  margin: 0 !important;
+                  padding: 0 !important;
+                  background: #fff !important;
+                  -webkit-print-color-adjust: exact;
+                  print-color-adjust: exact;
+                }
                 .po6-page {
                   box-shadow: none !important;
-                  margin: 0 !important;
-                  padding: 8mm 10mm !important;
-                  min-height: 275mm;
-                  page-break-after: always;
-                  break-after: page;
+                  margin: 0 auto !important;
+                  padding: 8mm 12mm !important;
+                  width: 210mm !important;
+                  height: 296mm !important;
+                  max-height: 296mm !important;
+                  min-height: 0 !important;
+                  overflow: hidden !important;
+                  page-break-inside: avoid !important;
+                  break-inside: avoid !important;
+                  page-break-after: always !important;
+                  break-after: page !important;
                 }
                 .po6-page:last-child {
-                  page-break-after: auto;
-                  break-after: auto;
+                  page-break-after: auto !important;
+                  break-after: auto !important;
                 }
                 .po6-student-break {
-                  page-break-after: always;
-                  break-after: page;
+                  page-break-after: always !important;
+                  break-after: page !important;
                 }
               }
             </style>
