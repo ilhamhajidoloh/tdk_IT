@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import { verifyUser } from "@/app/lib/verifyUser";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 
 export async function GET(req: NextRequest) {
   const user = await verifyUser(req);
@@ -75,7 +74,6 @@ export async function GET(req: NextRequest) {
     // Legacy databases may lack sort_order. Only run the schema update when a
     // required column is actually missing, instead of on every cold request.
     if ((error as { code?: string }).code !== "42703") throw error;
-    await ensureStatusSchema();
     const result = await pool.query(queryText, [settingId, termKey]);
     return NextResponse.json(result.rows);
   }

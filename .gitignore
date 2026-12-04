@@ -47,8 +47,9 @@ push-env.ps1
 *.sql
 
 /migrations
-/scripts
+/scripts/*
 
 *.log
 
+!/scripts/migrate.mjs
 /performance

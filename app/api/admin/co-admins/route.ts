@@ -3,14 +3,12 @@ import pool from "@/app/lib/db";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 import { requireFullAdmin } from "@/app/lib/permissions/middleware";
 import { sanitizeAndValidatePermissions } from "@/app/lib/permissions/definitions";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 
 // GET /api/admin/co-admins - Fetch all co-admins and available teachers for appointment (Full Admin Only)
 export async function GET(req: NextRequest) {
   const permError = await requireFullAdmin(req);
   if (permError) return permError;
 
-  await ensureStatusSchema();
 
   const ctx = await getSchoolContext(req);
   if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -64,7 +62,6 @@ export async function POST(req: NextRequest) {
   const permError = await requireFullAdmin(req);
   if (permError) return permError;
 
-  await ensureStatusSchema();
 
   const ctx = await getSchoolContext(req);
   if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 import {
   deleteSignatureFromOracle,
@@ -20,7 +19,6 @@ function normalizePersonName(value: unknown) {
 
 export async function POST(req: NextRequest) {
   try {
-    await ensureStatusSchema();
     const context = await getSchoolContext(req);
     if (!context) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

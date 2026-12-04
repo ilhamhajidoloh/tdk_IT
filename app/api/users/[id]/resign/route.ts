@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import { requirePermission } from "@/app/lib/permissions/middleware";
 import { getSchoolContext } from "@/app/lib/schoolContext";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 
 const DEFAULT_SCHOOL_ID = "00000000-0000-0000-0000-000000000001";
 
@@ -31,7 +30,6 @@ export async function POST(
   const permError = await requirePermission(req, "users.edit");
   if (permError) return permError;
 
-  await ensureStatusSchema();
   const { id } = await params;
   const { resignation_reason, replacement_teacher_id } = await req.json();
   const schoolId = (await getSchoolContext(req))?.schoolId || DEFAULT_SCHOOL_ID;

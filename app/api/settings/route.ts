@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 import { requirePermission } from "@/app/lib/permissions/middleware";
 import { verifyUser } from "@/app/lib/verifyUser";
@@ -62,7 +61,6 @@ export async function PUT(req: NextRequest) {
   const permError = await requirePermission(req, "settings.edit");
   if (permError) return permError;
 
-  await ensureStatusSchema();
   const schoolContext = await getSchoolContext(req);
   const schoolId = schoolContext?.schoolId || "00000000-0000-0000-0000-000000000001";
   const {

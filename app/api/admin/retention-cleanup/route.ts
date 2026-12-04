@@ -1,14 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/app/lib/verifyAdmin";
 import pool from "@/app/lib/db";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 
 export async function POST(req: NextRequest) {
   if (!await verifyAdmin(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  await ensureStatusSchema();
 
   try {
     // 1. Get retention years setting

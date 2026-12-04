@@ -1,13 +1,30 @@
-import pool from "./db";
+import dotenv from "dotenv";
+import pg from "pg";
 
-let migrationDone = false;
-let migrationPromise: Promise<void> | null = null;
+dotenv.config({ path: ".env.local" });
+dotenv.config();
 
-export async function ensureStatusSchema() {
-  if (migrationDone) return;
-  if (!migrationPromise) {
-    migrationPromise = (async () => {
-      try {
+const { Pool } = pg;
+
+async function migrate() {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) {
+    console.warn("[migrate] DATABASE_URL is not set; skipping schema migration.");
+    return;
+  }
+
+  const isLocalDb =
+    connectionString.includes("localhost") ||
+    connectionString.includes("127.0.0.1");
+
+  const pool = new Pool({
+    connectionString,
+    ssl: isLocalDb ? false : { rejectUnauthorized: false },
+  });
+
+  try {
+    console.log("[migrate] Running schema migrations...");
+
     // system_settings columns
     await pool.query("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS academic_head VARCHAR");
     await pool.query("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS highest_grade_level VARCHAR");
@@ -17,7 +34,7 @@ export async function ensureStatusSchema() {
     await pool.query("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS grade_release_date VARCHAR DEFAULT NULL");
     // Ranking visibility is deliberately separate from grade publication.
     await pool.query("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS is_ranking_released BOOLEAN DEFAULT false");
-    // Attendance is recorded as yearly totals, not a daily log.  This value is
+    // Attendance is recorded as yearly totals, not a daily log. This value is
     // deliberately shared by every term in the same academic year.
     await pool.query("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS attendance_total_weeks INTEGER DEFAULT 0");
     await pool.query("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS academic_head_signature_key VARCHAR(255) DEFAULT NULL");
@@ -141,17 +158,17 @@ export async function ensureStatusSchema() {
       );
     `);
     await pool.query(`
-      CREATE INDEX IF NOT EXISTS idx_teacher_term_signatures_school_setting 
+      CREATE INDEX IF NOT EXISTS idx_teacher_term_signatures_school_setting
       ON teacher_term_signatures(school_id, setting_id);
     `);
 
-    migrationDone = true;
-      } catch (err) {
-        console.error("Error in ensureStatusSchema migration:", err);
-      } finally {
-        migrationPromise = null;
-      }
-    })();
+    console.log("[migrate] Schema migrations completed.");
+  } finally {
+    await pool.end();
   }
-  return migrationPromise;
 }
+
+migrate().catch((err) => {
+  console.error("[migrate] Schema migration failed:", err);
+  process.exit(1);
+});

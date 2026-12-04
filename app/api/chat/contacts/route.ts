@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyUser } from "@/app/lib/verifyUser";
 import pool from "@/app/lib/db";
 import { ensureChatTables } from "@/app/lib/chatDb";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 
 export async function GET(req: NextRequest) {
   const currentUser = await verifyUser(req);
@@ -11,7 +10,6 @@ export async function GET(req: NextRequest) {
   }
 
   await ensureChatTables();
-  await ensureStatusSchema();
 
   const { id, role } = currentUser;
 

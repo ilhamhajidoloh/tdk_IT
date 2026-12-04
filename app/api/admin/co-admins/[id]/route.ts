@@ -3,14 +3,12 @@ import pool from "@/app/lib/db";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 import { requireFullAdmin } from "@/app/lib/permissions/middleware";
 import { sanitizeAndValidatePermissions } from "@/app/lib/permissions/definitions";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 
 // PATCH /api/admin/co-admins/[id] - Update permissions for Co-admin (Full Admin Only)
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> | { id: string } }) {
   const permError = await requireFullAdmin(req);
   if (permError) return permError;
 
-  await ensureStatusSchema();
 
   const ctx = await getSchoolContext(req);
   if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -70,7 +68,6 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   const permError = await requireFullAdmin(req);
   if (permError) return permError;
 
-  await ensureStatusSchema();
 
   const ctx = await getSchoolContext(req);
   if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

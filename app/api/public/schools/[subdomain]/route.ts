@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 
 const PUBLIC_CACHE_HEADERS = { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900" };
 
@@ -54,7 +53,6 @@ export async function GET(
       result = await pool.query(query, queryParams);
     } catch (err) {
       if ((err as { code?: string })?.code !== "42703") throw err;
-      await ensureStatusSchema();
       result = await pool.query(query, queryParams);
     }
 

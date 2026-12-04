@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import pool from "@/app/lib/db";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 
 export async function GET() {
   try {
@@ -10,7 +9,6 @@ export async function GET() {
       result = await pool.query(sql);
     } catch (err) {
       if ((err as { code?: string })?.code !== "42703") throw err;
-      await ensureStatusSchema();
       result = await pool.query(sql);
     }
     return NextResponse.json(result.rows, {

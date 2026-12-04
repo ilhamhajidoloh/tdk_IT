@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import bcrypt from "bcrypt";
 import { requirePermission } from "@/app/lib/permissions/middleware";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 
 export async function PUT(
   req: NextRequest,
@@ -56,7 +55,6 @@ export async function PUT(
   // หากเป็นครูและปรับสถานะเป็น resigned (พ้นสภาพ)
   if (statusVal === 'resigned' && oldRole === 'teacher' && replacement_teacher_id) {
     await pool.query("UPDATE subjects SET teacher_id = $1 WHERE teacher_id = $2", [replacement_teacher_id, id]);
-    await ensureStatusSchema();
     // โอนห้องประจำชั้นให้ครูแทน เฉพาะเทอมที่ครูแทนยังไม่ได้ประจำชั้นห้องอื่น
     await pool.query(
       `INSERT INTO classroom_homeroom_teachers (classroom_id, teacher_id, setting_id)
@@ -214,7 +212,6 @@ export async function PATCH(
   const { id } = await params;
   const { color } = await req.json();
 
-  await ensureStatusSchema();
   const finalColor = typeof color === "string" && color.trim() ? color.trim() : null;
   const result = await pool.query(
     "UPDATE users SET color = $1 WHERE id = $2 RETURNING id, username, role, color",

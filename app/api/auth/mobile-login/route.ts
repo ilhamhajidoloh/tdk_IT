@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import { encode } from "next-auth/jwt";
 import pool from "@/app/lib/db";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 
 // Endpoint สำหรับแอปมือถือ (Flutter) โดยเฉพาะ: NextAuth ปกติใช้ httpOnly cookie
 // ซึ่งแอปเนทีฟรับ/ส่งไม่ได้ตามธรรมชาติ endpoint นี้ตรวจรหัสผ่านแบบเดียวกับ
@@ -53,7 +52,6 @@ export async function POST(req: NextRequest) {
   // ครูประจำชั้นผูกกับชั้นเรียนรายเทอม (classroom_homeroom_teachers) แอปมือถือยังอ่าน
   // homeroom_classroom_id จาก user จึงคำนวณจากเทอมปัจจุบันแทนค่าเดิมในตาราง users
   if (user.role === "teacher") {
-    await ensureStatusSchema();
     const homeroom = await pool.query(
       `SELECT cht.classroom_id AS id
          FROM classroom_homeroom_teachers cht

@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyUser } from "@/app/lib/verifyUser";
 import pool from "@/app/lib/db";
 import { getSchoolContext } from "@/app/lib/schoolContext";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 
 const DEFAULT_SCHOOL_ID = "00000000-0000-0000-0000-000000000001";
 
@@ -30,7 +29,6 @@ async function getTotalWeeks(schoolId: string, academicYear: string): Promise<nu
 export async function GET(req: NextRequest) {
   const user = await verifyUser(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  await ensureStatusSchema();
 
   const subjectId = req.nextUrl.searchParams.get("subjectId");
   const classroomId = req.nextUrl.searchParams.get("classroomId");
@@ -67,7 +65,6 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const user = await verifyUser(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  await ensureStatusSchema();
 
   const { subjectId, classroomId, academicYear, records } = await req.json();
   if (!subjectId || !classroomId || !academicYear || !Array.isArray(records)) {

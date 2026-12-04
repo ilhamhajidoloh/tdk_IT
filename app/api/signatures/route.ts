@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 import { uploadSignatureToOracle, deleteSignatureFromOracle, getOracleStorageConfig } from "@/app/lib/oracleStorage";
 import { processSignatureImage, ALLOWED_IMAGE_MIMES, isHeicFile } from "@/app/lib/imageProcessing";
@@ -9,7 +8,6 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB (รองรับรูปถ�
 
 export async function POST(req: NextRequest) {
   try {
-    await ensureStatusSchema();
     const context = await getSchoolContext(req);
     if (!context) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -168,7 +166,6 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    await ensureStatusSchema();
     const context = await getSchoolContext(req);
     if (!context) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

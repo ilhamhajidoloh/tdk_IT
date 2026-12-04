@@ -3,7 +3,6 @@ import pool from "@/app/lib/db";
 import bcrypt from "bcrypt";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 import { requirePermission } from "@/app/lib/permissions/middleware";
-import { ensureStatusSchema } from "@/app/lib/statusMigration";
 
 let subjectTeachersTableReady = false;
 
@@ -90,7 +89,6 @@ export async function GET(req: NextRequest) {
     // Old databases may still lack status columns. Migrate only when the query
     // actually needs them, so a new server instance does not run DDL on GET.
     if ((error as { code?: string }).code !== "42703") throw error;
-    await ensureStatusSchema();
     const result = await pool.query(queryText, params);
     return NextResponse.json(result.rows);
   }
