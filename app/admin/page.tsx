@@ -6338,8 +6338,21 @@ function changeFontSize(dir) {
             Swal.fire("ดำเนินการไม่สำเร็จ", error.error || "ไม่สามารถกำหนดครูประจำชั้นได้", "error");
             return;
           }
-          await loadClassrooms(selectedSettingId, token);
+          const data = await response.json();
+          const targetId = homeroomTeacherClassroom.id;
+          setClassrooms((prev) =>
+            prev.map((c) =>
+              c.id === targetId
+                ? {
+                    ...c,
+                    homeroom_teacher_ids: data.homeroom_teacher_ids ?? teacherIds,
+                    homeroom_teacher_names: data.homeroom_teacher_names ?? c.homeroom_teacher_names,
+                  }
+                : c
+            )
+          );
           setHomeroomTeacherClassroom(null);
+          void loadClassrooms(selectedSettingId, token);
           Swal.fire({ icon: "success", title: "บันทึกครูประจำชั้นแล้ว", confirmButtonColor: "#4f46e5" });
         }}
       />

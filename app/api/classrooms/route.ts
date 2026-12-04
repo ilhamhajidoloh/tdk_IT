@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
       `SELECT c.*, s.academic_year, s.term,
         COALESCE((SELECT array_agg(cht.teacher_id::text ORDER BY u.username) FROM classroom_homeroom_teachers cht JOIN users u ON u.id = cht.teacher_id WHERE cht.classroom_id = c.id), ARRAY[]::text[]) AS homeroom_teacher_ids,
         COALESCE((SELECT array_agg(u.username ORDER BY u.username) FROM classroom_homeroom_teachers cht JOIN users u ON u.id = cht.teacher_id WHERE cht.classroom_id = c.id), ARRAY[]::text[]) AS homeroom_teacher_names,
-        (SELECT COUNT(*) FROM classroom_students cs WHERE cs.classroom_id = c.id AND cs.setting_id = c.setting_id) AS student_count
+        (SELECT COUNT(*)::int FROM classroom_students cs WHERE cs.classroom_id = c.id AND cs.setting_id = c.setting_id) AS student_count
        FROM classrooms c
        LEFT JOIN system_settings s ON c.setting_id = s.id
        WHERE (c.school_id = $1 OR c.school_id IS NULL) AND c.setting_id = $2
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
   if (permError) return permError;
 
   const context = await getSchoolContext(req);
-  let schoolId = context?.schoolId || "00000000-0000-0000-0000-000000000001";
+  const schoolId = context?.schoolId || "00000000-0000-0000-0000-000000000001";
 
   const { name, name_thai, name_rumi, name_jawi, setting_id } = await req.json();
   if (!name?.trim() || !setting_id) {

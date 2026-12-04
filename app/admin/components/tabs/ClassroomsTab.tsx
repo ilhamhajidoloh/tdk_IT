@@ -135,7 +135,7 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
     let emptyCount = 0;
     let totalStudents = 0;
     for (const c of classrooms) {
-      const count = c.student_count ?? 0;
+      const count = Number(c.student_count) || 0;
       totalStudents += count;
       if (count > 0) activeCount++;
       else emptyCount++;
