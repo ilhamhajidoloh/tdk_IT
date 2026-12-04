@@ -9,10 +9,10 @@ interface CopyClassroomsModalProps {
   setCopySourceSettingId: (id: string | number | null) => void;
   copyTargetSettingId: string | number | null;
   setCopyTargetSettingId: (id: string | number | null) => void;
-  sourceClassrooms: { id: string; name: string }[];
-  copyClassroomsMap: Record<string, { selected: boolean; newName: string; moveStudents: boolean }>;
+  sourceClassrooms: { id: string; name: string; name_thai?: string | null; name_rumi?: string | null; name_jawi?: string | null }[];
+  copyClassroomsMap: Record<string, { selected: boolean; newName: string; nameThai: string; nameRumi: string; nameJawi: string; moveStudents: boolean }>;
   setCopyClassroomsMap: React.Dispatch<
-    React.SetStateAction<Record<string, { selected: boolean; newName: string; moveStudents: boolean }>>
+    React.SetStateAction<Record<string, { selected: boolean; newName: string; nameThai: string; nameRumi: string; nameJawi: string; moveStudents: boolean }>>
   >;
   onSave: () => void;
 }
@@ -155,8 +155,15 @@ export default function CopyClassroomsModal({
                               className="w-5 h-5 text-indigo-600 dark:text-indigo-400 rounded border-border focus:ring-indigo-500 cursor-pointer"
                             />
                           </td>
-                          <td className="px-4 py-3 font-bold text-foreground">{c.name}</td>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3 font-bold text-foreground">
+                            <div>{c.name}</div>
+                            {(c.name_thai || c.name_rumi || c.name_jawi) && (
+                              <div className="text-[11px] font-medium text-muted-foreground mt-0.5">
+                                {[c.name_thai, c.name_rumi, c.name_jawi].filter(Boolean).join(" · ")}
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 space-y-1.5">
                             <input
                               type="text"
                               value={m.newName}
@@ -167,8 +174,51 @@ export default function CopyClassroomsModal({
                                 }))
                               }
                               disabled={!m.selected}
+                              placeholder="ชื่อหลัก"
                               className="w-full px-3 py-2 rounded-lg border border-border disabled:bg-muted disabled:text-muted-foreground focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold text-foreground transition-all"
                             />
+                            <div className="grid grid-cols-3 gap-1.5">
+                              <input
+                                type="text"
+                                value={m.nameThai}
+                                onChange={(e) =>
+                                  setCopyClassroomsMap((prev) => ({
+                                    ...prev,
+                                    [c.id]: { ...prev[c.id], nameThai: e.target.value },
+                                  }))
+                                }
+                                disabled={!m.selected}
+                                placeholder="ชื่อไทย"
+                                className="w-full px-2 py-1 rounded-md border border-border disabled:bg-muted disabled:text-muted-foreground text-xs text-foreground outline-none focus:border-indigo-400"
+                              />
+                              <input
+                                type="text"
+                                value={m.nameRumi}
+                                onChange={(e) =>
+                                  setCopyClassroomsMap((prev) => ({
+                                    ...prev,
+                                    [c.id]: { ...prev[c.id], nameRumi: e.target.value },
+                                  }))
+                                }
+                                disabled={!m.selected}
+                                placeholder="Rumi"
+                                className="w-full px-2 py-1 rounded-md border border-border disabled:bg-muted disabled:text-muted-foreground text-xs text-foreground outline-none focus:border-indigo-400"
+                              />
+                              <input
+                                type="text"
+                                dir="rtl"
+                                value={m.nameJawi}
+                                onChange={(e) =>
+                                  setCopyClassroomsMap((prev) => ({
+                                    ...prev,
+                                    [c.id]: { ...prev[c.id], nameJawi: e.target.value },
+                                  }))
+                                }
+                                disabled={!m.selected}
+                                placeholder="Jawi"
+                                className="w-full px-2 py-1 rounded-md border border-border disabled:bg-muted disabled:text-muted-foreground text-xs text-foreground outline-none focus:border-indigo-400"
+                              />
+                            </div>
                           </td>
                           <td className="px-4 py-3 text-center">
                             <input
@@ -236,22 +286,66 @@ export default function CopyClassroomsModal({
                           ย้ายนักเรียนมาด้วย
                         </label>
                       </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-subtle-foreground mb-1">
-                          ชื่อชั้นเรียนใหม่
-                        </label>
-                        <input
-                          type="text"
-                          value={m.newName}
-                          onChange={(e) =>
-                            setCopyClassroomsMap((prev) => ({
-                              ...prev,
-                              [c.id]: { ...prev[c.id], newName: e.target.value },
-                            }))
-                          }
-                          disabled={!m.selected}
-                          className="w-full px-3 py-1.5 rounded-lg border border-border disabled:bg-muted disabled:text-muted-foreground focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 outline-none text-xs font-semibold text-foreground bg-card"
-                        />
+                      <div className="space-y-2">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-subtle-foreground mb-1">
+                            ชื่อชั้นเรียนใหม่
+                          </label>
+                          <input
+                            type="text"
+                            value={m.newName}
+                            onChange={(e) =>
+                              setCopyClassroomsMap((prev) => ({
+                                ...prev,
+                                [c.id]: { ...prev[c.id], newName: e.target.value },
+                              }))
+                            }
+                            disabled={!m.selected}
+                            className="w-full px-3 py-1.5 rounded-lg border border-border disabled:bg-muted disabled:text-muted-foreground focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 outline-none text-xs font-semibold text-foreground bg-card"
+                          />
+                        </div>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          <input
+                            type="text"
+                            value={m.nameThai}
+                            onChange={(e) =>
+                              setCopyClassroomsMap((prev) => ({
+                                ...prev,
+                                [c.id]: { ...prev[c.id], nameThai: e.target.value },
+                              }))
+                            }
+                            disabled={!m.selected}
+                            placeholder="ชื่อไทย"
+                            className="w-full px-2 py-1 rounded-md border border-border disabled:bg-muted disabled:text-muted-foreground text-xs text-foreground bg-card outline-none focus:border-indigo-400"
+                          />
+                          <input
+                            type="text"
+                            value={m.nameRumi}
+                            onChange={(e) =>
+                              setCopyClassroomsMap((prev) => ({
+                                ...prev,
+                                [c.id]: { ...prev[c.id], nameRumi: e.target.value },
+                              }))
+                            }
+                            disabled={!m.selected}
+                            placeholder="Rumi"
+                            className="w-full px-2 py-1 rounded-md border border-border disabled:bg-muted disabled:text-muted-foreground text-xs text-foreground bg-card outline-none focus:border-indigo-400"
+                          />
+                          <input
+                            type="text"
+                            dir="rtl"
+                            value={m.nameJawi}
+                            onChange={(e) =>
+                              setCopyClassroomsMap((prev) => ({
+                                ...prev,
+                                [c.id]: { ...prev[c.id], nameJawi: e.target.value },
+                              }))
+                            }
+                            disabled={!m.selected}
+                            placeholder="Jawi"
+                            className="w-full px-2 py-1 rounded-md border border-border disabled:bg-muted disabled:text-muted-foreground text-xs text-foreground bg-card outline-none focus:border-indigo-400"
+                          />
+                        </div>
                       </div>
                     </div>
                   );

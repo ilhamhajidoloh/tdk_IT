@@ -465,8 +465,8 @@ function AdminPortalContent() {
   const [isCopyModalOpen, setIsCopyModalOpen] = useState(false);
   const [copySourceSettingId, setCopySourceSettingId] = useState<string | number | null>(null);
   const [copyTargetSettingId, setCopyTargetSettingId] = useState<string | number | null>(null);
-  const [sourceClassrooms, setSourceClassrooms] = useState<{ id: string; name: string }[]>([]);
-  const [copyClassroomsMap, setCopyClassroomsMap] = useState<Record<string, { selected: boolean; newName: string; moveStudents: boolean }>>({});
+  const [sourceClassrooms, setSourceClassrooms] = useState<{ id: string; name: string; name_thai?: string | null; name_rumi?: string | null; name_jawi?: string | null }[]>([]);
+  const [copyClassroomsMap, setCopyClassroomsMap] = useState<Record<string, { selected: boolean; newName: string; nameThai: string; nameRumi: string; nameJawi: string; moveStudents: boolean }>>({});
 
   // Copy Subjects State
   const [isCopySubjectsModalOpen, setIsCopySubjectsModalOpen] = useState(false);
@@ -1732,9 +1732,16 @@ function AdminPortalContent() {
         .then(res => res.json())
         .then(data => {
           setSourceClassrooms(data);
-          const initialMap: Record<string, { selected: boolean; newName: string; moveStudents: boolean }> = {};
+          const initialMap: Record<string, { selected: boolean; newName: string; nameThai: string; nameRumi: string; nameJawi: string; moveStudents: boolean }> = {};
           data.forEach((c: any) => {
-            initialMap[c.id] = { selected: true, newName: c.name, moveStudents: true };
+            initialMap[c.id] = {
+              selected: true,
+              newName: c.name,
+              nameThai: c.name_thai || "",
+              nameRumi: c.name_rumi || "",
+              nameJawi: c.name_jawi || "",
+              moveStudents: true,
+            };
           });
           setCopyClassroomsMap(initialMap);
         })
@@ -1755,6 +1762,9 @@ function AdminPortalContent() {
       .map(c => ({
         old_classroom_id: c.id,
         new_name: copyClassroomsMap[c.id].newName,
+        name_thai: copyClassroomsMap[c.id].nameThai || null,
+        name_rumi: copyClassroomsMap[c.id].nameRumi || null,
+        name_jawi: copyClassroomsMap[c.id].nameJawi || null,
         move_students: copyClassroomsMap[c.id].moveStudents
       }));
 
