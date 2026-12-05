@@ -438,6 +438,8 @@ function AdminPortalContent() {
 
   // Yearly Average State
   const [yearlyAvgData, setYearlyAvgData] = useState<RankingRow[]>([]);
+  const [yearlyAvgSubjects, setYearlyAvgSubjects] = useState<DBSubject[]>([]);
+  const [yearlyAvgGrades, setYearlyAvgGrades] = useState<DBGrade[]>([]);
   const [yearlyAvgSettingId, setYearlyAvgSettingId] = useState<number | null>(null);
   const [yearlyAvgLoading, setYearlyAvgLoading] = useState(false);
   const [yearlyAvgAvailable, setYearlyAvgAvailable] = useState(false);
@@ -1179,12 +1181,29 @@ function AdminPortalContent() {
       setYearlyAvgAvailable(available);
       setYearlyAvgReason(checkData.reason || "");
       if (available) {
-        const res = await fetch(`/api/grades/rankings?settingId=${settingId}&mode=combined`, {
+        const res = await fetch(`/api/grades/rankings?settingId=${settingId}&mode=combined&includeDetails=1`, {
           headers: { Authorization: `Bearer ${authToken}` },
         });
-        setYearlyAvgData(res.ok ? await res.json() : []);
+        if (res.ok) {
+          const payload = await res.json();
+          if (Array.isArray(payload)) {
+            setYearlyAvgData(payload);
+            setYearlyAvgSubjects([]);
+            setYearlyAvgGrades([]);
+          } else {
+            setYearlyAvgData(Array.isArray(payload?.rankings) ? payload.rankings : []);
+            setYearlyAvgSubjects(Array.isArray(payload?.subjects) ? payload.subjects : []);
+            setYearlyAvgGrades(Array.isArray(payload?.grades) ? payload.grades : []);
+          }
+        } else {
+          setYearlyAvgData([]);
+          setYearlyAvgSubjects([]);
+          setYearlyAvgGrades([]);
+        }
       } else {
         setYearlyAvgData([]);
+        setYearlyAvgSubjects([]);
+        setYearlyAvgGrades([]);
       }
     } finally {
       setYearlyAvgLoading(false);
@@ -6145,6 +6164,8 @@ function changeFontSize(dir) {
                 yearlyAvgAvailable={yearlyAvgAvailable}
                 yearlyAvgReason={yearlyAvgReason}
                 yearlyAvgData={yearlyAvgData}
+                yearlyAvgSubjects={yearlyAvgSubjects}
+                yearlyAvgGrades={yearlyAvgGrades}
                 yearlyAvgClassroomFilter={yearlyAvgClassroomFilter}
                 setYearlyAvgClassroomFilter={setYearlyAvgClassroomFilter}
                 token={token}

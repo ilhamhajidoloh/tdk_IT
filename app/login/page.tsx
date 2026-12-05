@@ -350,35 +350,20 @@ function LoginContent() {
   }, [router]);
 
   // Social Login Triggers
-  const handleGoogleLogin = () => {
+  const triggerSocialLogin = (provider: "google" | "line" | "facebook") => {
     const school =
       new URLSearchParams(window.location.search).get("school") ||
       localStorage.getItem("selectedSchool") ||
       "main";
-    signIn("google", {
-      callbackUrl: `/login?google=1&school=${encodeURIComponent(school)}`,
+    document.cookie = `oauth_school=${encodeURIComponent(school)}; path=/; max-age=600; SameSite=Lax`;
+    signIn(provider, {
+      callbackUrl: `/login?${provider}=1&school=${encodeURIComponent(school)}`,
     });
   };
 
-  const handleLineLogin = () => {
-    const school =
-      new URLSearchParams(window.location.search).get("school") ||
-      localStorage.getItem("selectedSchool") ||
-      "main";
-    signIn("line", {
-      callbackUrl: `/login?line=1&school=${encodeURIComponent(school)}`,
-    });
-  };
-
-  const handleFacebookLogin = () => {
-    const school =
-      new URLSearchParams(window.location.search).get("school") ||
-      localStorage.getItem("selectedSchool") ||
-      "main";
-    signIn("facebook", {
-      callbackUrl: `/login?facebook=1&school=${encodeURIComponent(school)}`,
-    });
-  };
+  const handleGoogleLogin = () => triggerSocialLogin("google");
+  const handleLineLogin = () => triggerSocialLogin("line");
+  const handleFacebookLogin = () => triggerSocialLogin("facebook");
 
   // Student list load on classroom change
   useEffect(() => {

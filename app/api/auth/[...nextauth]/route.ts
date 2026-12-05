@@ -5,7 +5,40 @@ import LineProvider from "next-auth/providers/line";
 import FacebookProvider from "next-auth/providers/facebook";
 import bcrypt from "bcrypt";
 import { createHmac } from "crypto";
+import { cookies } from "next/headers";
 import pool from "@/app/lib/db";
+
+async function getOAuthSchoolParam(): Promise<string | null> {
+  try {
+    const cookieStore = await cookies();
+    const explicit = cookieStore.get("oauth_school")?.value?.trim();
+    if (explicit) return decodeURIComponent(explicit);
+
+    const callbackUrl =
+      cookieStore.get("__Secure-next-auth.callback-url")?.value ||
+      cookieStore.get("next-auth.callback-url")?.value;
+    if (callbackUrl) {
+      const parsed = new URL(callbackUrl, "http://localhost");
+      const school = parsed.searchParams.get("school")?.trim();
+      if (school) return school;
+    }
+  } catch {
+    // Ignore outside request scope
+  }
+  return null;
+}
+
+async function resolveActiveSchoolId(schoolParam: string | null): Promise<string | null> {
+  if (!schoolParam) return null;
+  const res = await pool.query(
+    `SELECT id FROM public.schools
+     WHERE is_active = true
+       AND (LOWER(subdomain) = LOWER($1) OR id::text = $1)
+     LIMIT 1`,
+    [schoolParam]
+  );
+  return res.rows[0]?.id ?? null;
+}
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -102,25 +135,54 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async signIn({ account, profile }) {
       if (account?.provider === "google" || account?.provider === "line" || account?.provider === "facebook") {
+        const schoolParam = await getOAuthSchoolParam();
+        const schoolQuery = schoolParam ? `school=${encodeURIComponent(schoolParam)}&` : "";
+
         if (!profile?.email) {
-          return `/login?error=${encodeURIComponent("บัญชีนี้ไม่มีอีเมล กรุณาผูกอีเมลกับบัญชีก่อน แล้วลองใหม่อีกครั้ง")}`;
+          return `/login?${schoolQuery}error=${encodeURIComponent("บัญชีนี้ไม่มีอีเมล กรุณาผูกอีเมลกับบัญชีก่อน แล้วลองใหม่อีกครั้ง")}`;
         }
         const email = profile.email.toLowerCase().trim();
-        const result = await pool.query("SELECT id FROM users WHERE LOWER(email) = LOWER($1)", [email]);
+        const result = await pool.query(
+          "SELECT id, role, school_id, COALESCE(status, 'active') AS status FROM users WHERE LOWER(email) = LOWER($1)",
+          [email]
+        );
         if (result.rows.length === 0) {
           const secret = process.env.NEXTAUTH_SECRET || "fallback-secret";
           const data = `${email}:${account.provider}`;
           const signature = createHmac("sha256", secret).update(data).digest("hex");
-          return `/login?linkEmail=${encodeURIComponent(email)}&provider=${account.provider}&sig=${signature}`;
+          return `/login?${schoolQuery}linkEmail=${encodeURIComponent(email)}&provider=${account.provider}&sig=${signature}`;
+        }
+
+        const targetSchoolId = await resolveActiveSchoolId(schoolParam);
+        const matchingUser = result.rows.find(
+          (u) => u.role === "super_admin" || (targetSchoolId && u.school_id === targetSchoolId)
+        );
+
+        if (!matchingUser) {
+          if (schoolParam && !targetSchoolId) {
+            return `/login?error=${encodeURIComponent("ไม่พบข้อมูลโรงเรียนที่เลือก")}`;
+          }
+          return `/login?${schoolQuery}error=${encodeURIComponent("อีเมลนี้ผูกกับบัญชีของโรงเรียนอื่น ไม่สามารถเข้าสู่ระบบในโรงเรียนนี้ได้")}`;
+        }
+
+        if (matchingUser.role === "teacher" && matchingUser.status === "resigned") {
+          return `/login?${schoolQuery}error=${encodeURIComponent("บัญชีครูนี้พ้นสภาพการทำงานแล้ว ไม่สามารถเข้าสู่ระบบได้")}`;
         }
       }
       return true;
     },
     async jwt({ token, user, account, trigger }) {
       if (account?.provider === "google" || account?.provider === "line" || account?.provider === "facebook") {
+        const schoolParam = await getOAuthSchoolParam();
+        const targetSchoolId = await resolveActiveSchoolId(schoolParam);
         const result = await pool.query(
-          "SELECT id, username, role, school_id, student_id, homeroom_classroom_id, subjects, email, is_clerical, is_co_admin, admin_permissions FROM users WHERE LOWER(email) = LOWER($1)",
-          [token.email]
+          `SELECT id, username, role, school_id, student_id, homeroom_classroom_id, subjects, email, is_clerical, is_co_admin, admin_permissions
+           FROM users
+           WHERE LOWER(email) = LOWER($1)
+             AND (role = 'super_admin' OR ($2::uuid IS NOT NULL AND school_id = $2::uuid))
+           ORDER BY CASE WHEN role = 'super_admin' THEN 0 ELSE 1 END
+           LIMIT 1`,
+          [token.email, targetSchoolId]
         );
         if (result.rows[0]) {
           const u = result.rows[0];

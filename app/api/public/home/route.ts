@@ -50,7 +50,7 @@ interface CookDisplayEntry {
 // not randomly hit either a warm cache or a full multi-query database round trip.
 const RESPONSE_TTL_MS = 60_000;
 const responseCache = new Map<string, { at: number; body: string }>();
-const inflight = new Map<string, Promise<string>>();
+const inflight = new Map<string, Promise<{ status: number; body: string }>>();
 const CACHE_HEADERS = { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" };
 
 export async function GET(req: NextRequest) {
@@ -69,14 +69,19 @@ export async function GET(req: NextRequest) {
           responseCache.set(key, { at: Date.now(), body });
           if (responseCache.size > 200) responseCache.delete(responseCache.keys().next().value as string);
         }
-        return body;
+        return { status: res.status, body };
       })
       .finally(() => inflight.delete(key));
     inflight.set(key, pending);
   }
   try {
-    const body = await pending;
-    return new NextResponse(body, { headers: { ...CACHE_HEADERS, "Content-Type": "application/json" } });
+    const { status, body } = await pending;
+    return new NextResponse(body, {
+      status,
+      headers: status >= 200 && status < 300
+        ? { ...CACHE_HEADERS, "Content-Type": "application/json" }
+        : { "Content-Type": "application/json" },
+    });
   } catch (error) {
     // Serve slightly stale data rather than a slow failure.
     if (hit) return new NextResponse(hit.body, { headers: { "Content-Type": "application/json" } });
@@ -95,7 +100,10 @@ async function computeHome(req: NextRequest): Promise<NextResponse> {
     "SELECT id FROM public.schools WHERE LOWER(subdomain) = LOWER($1) AND is_active = true",
     [schoolSubdomain]
   );
-  const schoolId = schoolRes.rows[0]?.id || "00000000-0000-0000-0000-000000000001";
+  if (schoolRes.rows.length === 0) {
+    return NextResponse.json({ error: "School not found" }, { status: 404 });
+  }
+  const schoolId = schoolRes.rows[0].id;
 
   // The landing page opens on the news tab. Do not calculate the full duty
   // rotation (groups, members and future dates) until a visitor explicitly
@@ -402,19 +410,21 @@ async function computeHome(req: NextRequest): Promise<NextResponse> {
   // Holiday cards intentionally have no group details, while buildCookSchedule
   // continues to determine the correct group for the remaining open days.
   const cookForecast: CookDisplayEntry[] = [];
-  let forecastDate = addDays(weekEnd, 1);
-  while (cookForecast.length < COOK_FORECAST_DAYS) {
-    const dayOfWeek = new Date(`${forecastDate}T00:00:00Z`).getUTCDay();
-    if (scheduleDays.includes(dayOfWeek)) {
-      const isHoliday = cookHolidayDates.includes(forecastDate);
-      const entry = cookEntries.find((candidate) => candidate.date === forecastDate);
-      if (isHoliday) {
-        cookForecast.push({ date: forecastDate, id: "", name: "", members: [] });
-      } else if (entry) {
-        cookForecast.push(serializeCookEntry(entry));
+  if (cookGroups.length > 0 && scheduleDays.length > 0) {
+    let forecastDate = addDays(weekEnd, 1);
+    for (let i = 0; i < 90 && cookForecast.length < COOK_FORECAST_DAYS; i++) {
+      const dayOfWeek = new Date(`${forecastDate}T00:00:00Z`).getUTCDay();
+      if (scheduleDays.includes(dayOfWeek)) {
+        const isHoliday = cookHolidayDates.includes(forecastDate);
+        const entry = cookEntries.find((candidate) => candidate.date === forecastDate);
+        if (isHoliday) {
+          cookForecast.push({ date: forecastDate, id: "", name: "", members: [] });
+        } else if (entry) {
+          cookForecast.push(serializeCookEntry(entry));
+        }
       }
+      forecastDate = addDays(forecastDate, 1);
     }
-    forecastDate = addDays(forecastDate, 1);
   }
 
   return NextResponse.json({

@@ -11,6 +11,7 @@ export async function GET(req: NextRequest) {
 
   const mode = req.nextUrl.searchParams.get("mode") || "single";
   const includeActivityScores = req.nextUrl.searchParams.get("includeActivityScores") === "true";
+  const includeDetails = req.nextUrl.searchParams.get("includeDetails") === "1";
 
   const settingRes = await pool.query(
     "SELECT academic_year, term, midterm_max_score, final_max_score, is_ranking_released FROM system_settings WHERE id = $1",
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
   }
 
   if (mode === "combined") {
-    const response = await handleCombined(settingId, academic_year, defaultMidMax, defaultFinMax, studentId, includeActivityScores);
+    const response = await handleCombined(settingId, academic_year, defaultMidMax, defaultFinMax, studentId, includeActivityScores, includeDetails);
     response.headers.set("Cache-Control", "private, no-store");
     return response;
   }
@@ -93,7 +94,7 @@ async function handleSingleTerm(settingId: string, termKey: string, defaultMidMa
   return NextResponse.json(studentId ? result.filter((row: any) => row.student_id === studentId) : result);
 }
 
-async function handleCombined(settingId: string, academicYear: string, defaultMidMax: number, defaultFinMax: number, studentId: string | null, includeActivityScores: boolean) {
+async function handleCombined(settingId: string, academicYear: string, defaultMidMax: number, defaultFinMax: number, studentId: string | null, includeActivityScores: boolean, includeDetails: boolean = false) {
   const bothSettingsRes = await pool.query(
     `SELECT id, term, midterm_max_score, final_max_score FROM system_settings WHERE academic_year = $1 ORDER BY term`,
     [academicYear]
@@ -109,6 +110,7 @@ async function handleCombined(settingId: string, academicYear: string, defaultMi
   const [allSubjectsRes, enrollmentsRes] = await Promise.all([
     pool.query(
       `SELECT s.id, s.name, s.subject_type, s.midterm_max_score, s.final_max_score, s.credit_hours, s.setting_id, s.sort_order,
+              COALESCE(array_agg(sc.classroom_id) FILTER (WHERE sc.classroom_id IS NOT NULL), '{}') AS classroom_ids,
               COALESCE(array_agg(sc.classroom_id) FILTER (WHERE sc.classroom_id IS NOT NULL AND NOT COALESCE(sc.score_enabled, TRUE)), '{}') AS score_disabled_classroom_ids
        FROM subjects s
        LEFT JOIN subject_classrooms sc ON sc.subject_id = s.id
@@ -144,7 +146,7 @@ async function handleCombined(settingId: string, academicYear: string, defaultMi
 
   const studentIds = students.map((s: any) => s.student_id);
   if (studentIds.length === 0) {
-    return NextResponse.json([]);
+    return NextResponse.json(includeDetails ? { rankings: [], subjects: [], grades: [] } : []);
   }
 
   const gradesRes = await pool.query(
@@ -199,10 +201,12 @@ async function handleCombined(settingId: string, academicYear: string, defaultMi
     const subjectsForName = allSubjectsRes.rows.filter((s: any) => s.name?.trim().toLowerCase() === key);
     const totalMidMax = subjectsForName.reduce((sum: number, s: any) => sum + (Number(s.midterm_max_score) || Number(defaultMidMax) || 50), 0);
     const totalFinMax = subjectsForName.reduce((sum: number, s: any) => sum + (Number(s.final_max_score) || Number(defaultFinMax) || 50), 0);
+    const classroomIds = Array.from(new Set(subjectsForName.flatMap((s: any) => Array.isArray(s.classroom_ids) ? s.classroom_ids : [])));
     combinedSubjectMap.set(key, {
       ...sub,
       midterm_max_score: totalMidMax,
       final_max_score: totalFinMax,
+      classroom_ids: classroomIds,
     });
   });
 
@@ -211,7 +215,77 @@ async function handleCombined(settingId: string, academicYear: string, defaultMi
 
   const studentScores = calcStudentScores(students, gradeMap, combinedSubjectMap, combinedDefaultMidMax, combinedDefaultFinMax, includeActivityScores);
   const result = assignRanks(studentScores);
-  return NextResponse.json(studentId ? result.filter((row: any) => row.student_id === studentId) : result);
+  const filteredResult = studentId ? result.filter((row: any) => row.student_id === studentId) : result;
+
+  if (!includeDetails) {
+    return NextResponse.json(filteredResult);
+  }
+
+  let subjectsList = Array.from(combinedSubjectMap.values())
+    .sort((a: any, b: any) => (a.sort_order ?? 999) - (b.sort_order ?? 999) || String(a.name).localeCompare(String(b.name), "th"))
+    .map((s: any) => ({
+      id: s.id,
+      name: s.name,
+      name_rumi: null as string | null,
+      name_jawi: null as string | null,
+      subject_type: s.subject_type,
+      midterm_max_score: s.midterm_max_score,
+      final_max_score: s.final_max_score,
+      sort_order: s.sort_order,
+      classroom_ids: s.classroom_ids || [],
+    }));
+
+  if (subjectsList.length > 0) {
+    try {
+      const subNames = subjectsList.map((s) => s.name);
+      const subKeys = subjectsList.map((s) => `subj_${s.id}`);
+      const transRes = await pool.query(
+        `SELECT key, thai, malay_rumi, malay_jawi
+         FROM translations
+         WHERE key = ANY($1)
+            OR key = ANY($2)
+            OR LOWER(thai) = ANY($3)
+            OR LOWER(malay_rumi) = ANY($3)
+            OR LOWER(malay_jawi) = ANY($3)`,
+        [subNames, subKeys, subNames.map((n) => String(n).trim().toLowerCase())]
+      );
+      subjectsList = subjectsList.map((s) => {
+        const lowerName = String(s.name).trim().toLowerCase();
+        const match = transRes.rows.find(
+          (t: any) =>
+            t.key === s.name ||
+            t.key === `subj_${s.id}` ||
+            t.thai?.trim().toLowerCase() === lowerName ||
+            t.malay_rumi?.trim().toLowerCase() === lowerName ||
+            t.malay_jawi?.trim().toLowerCase() === lowerName
+        );
+        return match
+          ? { ...s, name_rumi: match.malay_rumi || null, name_jawi: match.malay_jawi || null }
+          : s;
+      });
+    } catch {
+      // translations table may not exist on older schemas
+    }
+  }
+
+  const gradesList: { student_id: string; subject: string; midterm_score: number | null; final_score: number | null }[] = [];
+  gradeMap.forEach((arr, sId) => {
+    if (studentId && sId !== studentId) return;
+    for (const item of arr) {
+      gradesList.push({
+        student_id: sId,
+        subject: item.subject,
+        midterm_score: item.midterm_score,
+        final_score: item.final_score,
+      });
+    }
+  });
+
+  return NextResponse.json({
+    rankings: filteredResult,
+    subjects: subjectsList,
+    grades: gradesList,
+  });
 }
 
 function calcStudentScores(

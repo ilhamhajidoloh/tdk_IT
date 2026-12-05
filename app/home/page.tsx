@@ -485,24 +485,47 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
     const cached = readCache<SchoolInfo>(cacheKey);
     if (cached) {
       setSchoolInfo(cached);
+      setSchoolReady(true);
       localStorage.setItem("selectedSchool", cached.subdomain);
       updateSchoolDocumentMeta(cached);
     } else {
       setSchoolInfo(null);
+      setSchoolReady(false);
     }
-    setSchoolReady(true);
-    fetch(`/api/public/schools/${schoolParam}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((school) => {
-        if (cancelled || changingSchool.current || !school) return;
+    fetch(`/api/public/schools/${encodeURIComponent(schoolParam)}`)
+      .then(async (r) => {
+        if (r.status === 404) return { notFound: true as const, school: null };
+        if (!r.ok) return { notFound: false as const, school: null };
+        const school = await r.json();
+        return { notFound: !school, school };
+      })
+      .then(({ notFound, school }) => {
+        if (cancelled || changingSchool.current) return;
+        if (notFound) {
+          changingSchool.current = true;
+          localStorage.removeItem("selectedSchool");
+          try {
+            sessionStorage.removeItem(cacheKey);
+            sessionStorage.removeItem(`home-data:${schoolParam}:${activeTab}`);
+          } catch {}
+          router.replace("/");
+          return;
+        }
+        if (!school) return;
         setSchoolInfo(school);
+        setSchoolReady(true);
         writeCache(cacheKey, school);
         localStorage.setItem("selectedSchool", school.subdomain);
         updateSchoolDocumentMeta(school);
       })
-      .catch((err) => console.error("Error fetching school information:", err));
+      .catch((err) => {
+        console.error("Error fetching school information:", err);
+        if (!cancelled && !cached) {
+          router.replace("/");
+        }
+      });
     return () => { cancelled = true; };
-  }, [schoolParam]);
+  }, [schoolParam, router]);
 
   useEffect(() => {
     if (activeTab === "info") { setLoading(false); return; }
@@ -516,17 +539,32 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
       setData(null);
       setLoading(true);
     }
-    fetch(`/api/public/home?school=${schoolParam}&tab=${activeTab}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((homeData) => {
-        if (cancelled || !homeData) return;
+    fetch(`/api/public/home?school=${encodeURIComponent(schoolParam)}&tab=${activeTab}`)
+      .then(async (r) => {
+        if (r.status === 404) return { notFound: true as const, homeData: null };
+        if (!r.ok) return { notFound: false as const, homeData: null };
+        return { notFound: false as const, homeData: await r.json() };
+      })
+      .then(({ notFound, homeData }) => {
+        if (cancelled || changingSchool.current) return;
+        if (notFound) {
+          changingSchool.current = true;
+          localStorage.removeItem("selectedSchool");
+          try {
+            sessionStorage.removeItem(`school-info:${schoolParam}`);
+            sessionStorage.removeItem(cacheKey);
+          } catch {}
+          router.replace("/");
+          return;
+        }
+        if (!homeData) return;
         setData(homeData);
         writeCache(cacheKey, homeData);
       })
       .catch((err) => console.error("Error fetching school home data:", err))
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [activeTab, schoolParam]);
+  }, [activeTab, schoolParam, router]);
 
   const changeSchool = () => {
     changingSchool.current = true;
@@ -556,6 +594,17 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
 
   const newsCount = data?.news?.filter((item) => !item.target_audience || item.target_audience === "all").length || 0;
   const holidaysCount = data?.holidays?.length || 0;
+
+  if (!schoolReady || !schoolInfo) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#f8fafc] dark:bg-slate-950 gap-4">
+        <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-400/20 dark:text-indigo-400 flex items-center justify-center animate-spin">
+          <RefreshCw className="w-6 h-6" />
+        </div>
+        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">กำลังตรวจสอบข้อมูลโรงเรียน...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 selection:bg-indigo-600 selection:text-white dark:bg-slate-950 dark:text-slate-100 flex flex-col font-sans">
