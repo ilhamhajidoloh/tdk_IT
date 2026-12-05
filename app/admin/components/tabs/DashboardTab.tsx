@@ -76,25 +76,40 @@ export default function DashboardTab({
     [navItems]
   );
 
-  const { studentUserCount, teacherCount, adminCount, activeStudentCount, avgPerClass } =
-    useMemo(() => {
-      const studentUsers = users.filter((u) => u.role === "student").length;
-      const teachers = users.filter((u) => u.role === "teacher").length;
-      const admins = users.filter((u) => u.role === "admin").length;
-      const activeStudents = students.filter(
-        (s) => !s.status || s.status === "active"
-      ).length;
-      const avg =
-        classrooms.length > 0 ? Math.round(activeStudents / classrooms.length) : 0;
+  const {
+    studentUserCount,
+    teacherCount,
+    adminCount,
+    activeStudentCount,
+    maleCount,
+    femaleCount,
+    unspecifiedGenderCount,
+    avgPerClass,
+  } = useMemo(() => {
+    const studentUsers = users.filter((u) => u.role === "student").length;
+    const teachers = users.filter((u) => u.role === "teacher").length;
+    const admins = users.filter((u) => u.role === "admin").length;
+    const activeStudentsList = students.filter(
+      (s) => !s.status || s.status === "active"
+    );
+    const activeStudents = activeStudentsList.length;
+    const male = activeStudentsList.filter((s) => s.gender === "male").length;
+    const female = activeStudentsList.filter((s) => s.gender === "female").length;
+    const unspecified = activeStudents - male - female;
+    const avg =
+      classrooms.length > 0 ? Math.round(activeStudents / classrooms.length) : 0;
 
-      return {
-        studentUserCount: studentUsers,
-        teacherCount: teachers,
-        adminCount: admins,
-        activeStudentCount: activeStudents,
-        avgPerClass: avg,
-      };
-    }, [users, students, classrooms]);
+    return {
+      studentUserCount: studentUsers,
+      teacherCount: teachers,
+      adminCount: admins,
+      activeStudentCount: activeStudents,
+      maleCount: male,
+      femaleCount: female,
+      unspecifiedGenderCount: unspecified,
+      avgPerClass: avg,
+    };
+  }, [users, students, classrooms]);
 
   const allShortcuts = useMemo(
     () => navItems.filter((item) => item.key !== "dashboard"),
@@ -125,6 +140,7 @@ export default function DashboardTab({
     value: number;
     unit: string;
     detail: string;
+    extra?: React.ReactNode;
     targetTab: Tab;
     icon: React.ComponentType<{ className?: string }>;
     iconBg: string;
@@ -134,6 +150,21 @@ export default function DashboardTab({
       value: activeStudentCount,
       unit: "คน",
       detail: `ทะเบียนทั้งหมด ${students.length} คน`,
+      extra: (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold mt-1 tabular-nums">
+          <span className="text-sky-600 dark:text-sky-400">
+            ชาย {maleCount.toLocaleString()}
+          </span>
+          <span className="text-pink-600 dark:text-pink-400">
+            หญิง {femaleCount.toLocaleString()}
+          </span>
+          {unspecifiedGenderCount > 0 && (
+            <span className="text-subtle-foreground">
+              ไม่ระบุ {unspecifiedGenderCount.toLocaleString()}
+            </span>
+          )}
+        </div>
+      ),
       targetTab: "students",
       icon: GraduationCap,
       iconBg:
@@ -271,6 +302,7 @@ export default function DashboardTab({
               <div className="text-[11px] text-subtle-foreground mt-0.5 truncate">
                 {card.detail}
               </div>
+              {card.extra}
             </button>
           );
         })}
