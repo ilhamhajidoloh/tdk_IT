@@ -48,6 +48,11 @@ interface AnalyticsData {
   kpi: {
     school_avg_percentage: number;
     total_students: number;
+    gender_summary?: {
+      male: number;
+      female: number;
+      unspecified: number;
+    };
     total_classrooms: number;
     total_subjects: number;
     top_classroom: {
@@ -81,6 +86,9 @@ interface AnalyticsData {
     classroom_name_rumi?: string | null;
     classroom_name_jawi?: string | null;
     student_count: number;
+    male_count?: number;
+    female_count?: number;
+    unspecified_gender_count?: number;
     overall_avg_percentage: number;
     gpa_avg: number;
     subjects: Array<{
@@ -508,6 +516,21 @@ export default function AnalyticsDashboardTab({
                       {data.kpi.total_students} คน · {data.kpi.total_classrooms} ห้อง
                     </span>
                   </div>
+                  {data.kpi.gender_summary && (
+                    <div className="text-[11px] font-semibold mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
+                      <span className="text-sky-600 dark:text-sky-400">
+                        ชาย {data.kpi.gender_summary.male}
+                      </span>
+                      <span className="text-pink-600 dark:text-pink-400">
+                        หญิง {data.kpi.gender_summary.female}
+                      </span>
+                      {data.kpi.gender_summary.unspecified > 0 && (
+                        <span className="text-muted-foreground">
+                          ไม่ระบุ {data.kpi.gender_summary.unspecified}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <button
@@ -1037,7 +1060,14 @@ export default function AnalyticsDashboardTab({
                               {getClassroomName(cls)}
                             </td>
                             <td className="py-3 px-4 text-center text-muted-foreground tabular-nums">
-                              {cls.student_count} คน
+                              <div>{cls.student_count} คน</div>
+                              {(cls.male_count !== undefined || cls.female_count !== undefined) && (
+                                <div className="text-[11px] mt-0.5">
+                                  <span className="text-sky-600 dark:text-sky-400">ช {cls.male_count ?? 0}</span>
+                                  {" · "}
+                                  <span className="text-pink-600 dark:text-pink-400">ญ {cls.female_count ?? 0}</span>
+                                </div>
+                              )}
                             </td>
                             <td className="py-3 px-4 text-right font-bold text-foreground tabular-nums">
                               {cls.overall_avg_percentage}%

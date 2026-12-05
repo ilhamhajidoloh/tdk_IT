@@ -2509,6 +2509,14 @@ function AdminPortalContent() {
             <input id="swal-student-name" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" placeholder="เช่น นายสมศักดิ์ รักดี">
           </div>
           <div>
+            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">เพศ</label>
+            <select id="swal-student-gender" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground shadow-sm">
+              <option value="">-- ไม่ระบุ --</option>
+              <option value="male">ชาย</option>
+              <option value="female">หญิง</option>
+            </select>
+          </div>
+          <div>
             <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชั้นเรียน <span class="text-red-500 dark:text-red-400">*</span></label>
             <select id="swal-student-classroom" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground shadow-sm">
               ${classroomOptions}
@@ -2530,6 +2538,7 @@ function AdminPortalContent() {
       preConfirm: () => {
         const studentId = (document.getElementById("swal-student-id") as HTMLInputElement).value;
         const name = (document.getElementById("swal-student-name") as HTMLInputElement).value;
+        const gender = (document.getElementById("swal-student-gender") as HTMLSelectElement).value;
         const classroomId = (document.getElementById("swal-student-classroom") as HTMLSelectElement).value;
 
         if (!name) {
@@ -2537,7 +2546,7 @@ function AdminPortalContent() {
           return null;
         }
 
-        return { studentId, name, classroomId: classroomId || null };
+        return { studentId, name, gender: gender || null, classroomId: classroomId || null };
       }
     });
 
@@ -2545,7 +2554,7 @@ function AdminPortalContent() {
       const res = await fetch("/api/students", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ student_id: formValues.studentId.trim(), name: formValues.name.trim(), classroom_id: formValues.classroomId, setting_id: selectedSettingId }),
+        body: JSON.stringify({ student_id: formValues.studentId.trim(), name: formValues.name.trim(), gender: formValues.gender, classroom_id: formValues.classroomId, setting_id: selectedSettingId }),
       });
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
@@ -2652,6 +2661,14 @@ function AdminPortalContent() {
             <input id="swal-student-name" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground shadow-sm" value="${student.name || ''}">
           </div>
           <div>
+            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">เพศ</label>
+            <select id="swal-student-gender" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground shadow-sm">
+              <option value="" ${!student.gender ? 'selected' : ''}>-- ไม่ระบุ --</option>
+              <option value="male" ${student.gender === 'male' ? 'selected' : ''}>ชาย</option>
+              <option value="female" ${student.gender === 'female' ? 'selected' : ''}>หญิง</option>
+            </select>
+          </div>
+          <div>
             <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชั้นเรียน</label>
             <select id="swal-student-classroom" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground shadow-sm">
               ${classroomOptions}
@@ -2679,6 +2696,7 @@ function AdminPortalContent() {
       preConfirm: () => {
         const studentId = (document.getElementById("swal-student-id") as HTMLInputElement).value;
         const name = (document.getElementById("swal-student-name") as HTMLInputElement).value;
+        const gender = (document.getElementById("swal-student-gender") as HTMLSelectElement).value;
         const classroomId = (document.getElementById("swal-student-classroom") as HTMLSelectElement).value;
         const status = (document.getElementById("swal-student-status") as HTMLSelectElement).value;
 
@@ -2692,7 +2710,7 @@ function AdminPortalContent() {
           return null;
         }
 
-        return { studentId: studentId.trim(), name: name.trim(), classroomId: classroomId || null, status };
+        return { studentId: studentId.trim(), name: name.trim(), gender: gender || null, classroomId: classroomId || null, status };
       }
     });
 
@@ -2703,6 +2721,7 @@ function AdminPortalContent() {
         body: JSON.stringify({
           student_id: formValues.studentId,
           name: formValues.name,
+          gender: formValues.gender,
           classroom_id: formValues.classroomId,
           setting_id: selectedSettingId,
           status: formValues.status,
@@ -3450,6 +3469,9 @@ window.addEventListener('afterprint', function () {
         "เลขที่": { th: "เลขที่", rumi: "No.", jawi: "نو." },
         "รหัสนักเรียน": { th: "รหัสนักเรียน", rumi: "ID Pelajar", jawi: "آیدي ڤلاجر" },
         "ชื่อ-สกุล": { th: "ชื่อ-สกุล", rumi: "Nama Lengkap", jawi: "نام لڠکاڤ" },
+        "เพศ": { th: "เพศ", rumi: "Jantina", jawi: "جنتينا" },
+        "ชาย": { th: "ชาย", rumi: "Lelaki", jawi: "للاکي" },
+        "หญิง": { th: "หญิง", rumi: "Perempuan", jawi: "ڤرمڤوان" },
         "ทั้งหมด": { th: "ทั้งหมด", rumi: "Jumlah", jawi: "جمله" },
         "คน": { th: "คน", rumi: "orang", jawi: "اورڠ" },
         "ยังไม่ระบุชั้นเรียน": { th: "ยังไม่ระบุชั้นเรียน", rumi: "Belum Ditentukan", jawi: "بيلوم ديتنتوكن" },
@@ -3505,6 +3527,7 @@ window.addEventListener('afterprint', function () {
             <td style="${tdStyle}">${(s.student_number || i + 1)}</td>
             <td style="${tdStyle}">${s.student_id}</td>
             <td style="${tdLabelStyle}">${s.name}</td>
+            <td style="${tdStyle}">${s.gender === "male" ? getLocalizedText("ชาย") : s.gender === "female" ? getLocalizedText("หญิง") : "-"}</td>
           </tr>
         `).join("");
 
@@ -3517,6 +3540,7 @@ window.addEventListener('afterprint', function () {
               <th style="${thStyle}min-width:60px;">${getLocalizedText("เลขที่")}</th>
               <th style="${thStyle}min-width:100px;">${getLocalizedText("รหัสนักเรียน")}</th>
               <th style="${thStyle}">${getLocalizedText("ชื่อ-สกุล")}</th>
+              <th style="${thStyle}min-width:75px;">${getLocalizedText("เพศ")}</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -3611,11 +3635,12 @@ function changeFontSize(dir) {
           "เลขที่": s.student_number || i + 1,
           "รหัสนักเรียน": s.student_id,
           "ชื่อ-สกุล": s.name,
+          "เพศ": s.gender === "male" ? "ชาย" : s.gender === "female" ? "หญิง" : "-",
           "ชั้นเรียน": classroomName,
         }));
 
       const ws = XLSX.utils.json_to_sheet(rows);
-      ws["!cols"] = [{ wch: 8 }, { wch: 16 }, { wch: 32 }, { wch: 16 }];
+      ws["!cols"] = [{ wch: 8 }, { wch: 16 }, { wch: 32 }, { wch: 10 }, { wch: 16 }];
 
       const baseSheetName = classroomName.replace(/[\\/*?:[\]]/g, "").slice(0, 31) || "ชั้นเรียน";
       let uniqueName = baseSheetName;

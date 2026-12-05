@@ -162,6 +162,9 @@ async function migrate() {
       ON teacher_term_signatures(school_id, setting_id);
     `);
 
+    // Add gender column to students
+    await pool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS gender VARCHAR(20) DEFAULT NULL;");
+
     console.log("[migrate] Schema migrations completed.");
   } finally {
     await pool.end();

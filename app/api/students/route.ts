@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
     const classParamIdx = params.length + 1;
     params.push(classroomId);
     result = await pool.query(
-      `SELECT s.id, s.name, s.student_id, COALESCE(s.status, 'active') AS status, s.graduation_year, s.status_updated_at, s.status_note, s.enrollment_date, s.graduation_date, cs.classroom_id, cs.student_number
+      `SELECT s.id, s.name, s.student_id, s.gender, COALESCE(s.status, 'active') AS status, s.graduation_year, s.status_updated_at, s.status_note, s.enrollment_date, s.graduation_date, cs.classroom_id, cs.student_number
        FROM students s
        JOIN classroom_students cs ON cs.student_id = s.id
        WHERE (s.school_id = $1 OR s.school_id IS NULL) AND cs.classroom_id = $${classParamIdx} ${statusClause}
@@ -83,7 +83,7 @@ export async function GET(req: NextRequest) {
     params.push(targetSettingId || null);
 
     result = await pool.query(
-      `SELECT s.id, s.name, s.student_id, COALESCE(s.status, 'active') AS status, s.graduation_year, s.status_updated_at, s.status_note, s.enrollment_date, s.graduation_date, cs.classroom_id, cs.student_number
+      `SELECT s.id, s.name, s.student_id, s.gender, COALESCE(s.status, 'active') AS status, s.graduation_year, s.status_updated_at, s.status_note, s.enrollment_date, s.graduation_date, cs.classroom_id, cs.student_number
        FROM students s
        LEFT JOIN classroom_students cs ON cs.student_id = s.id
          AND cs.setting_id = $${settingParamIdx}::bigint
@@ -103,13 +103,14 @@ export async function POST(req: NextRequest) {
   let schoolId = context?.schoolId;
   if (!schoolId) schoolId = "00000000-0000-0000-0000-000000000001";
 
-  const { name, student_id, classroom_id, setting_id } = await req.json();
+  const { name, student_id, gender, classroom_id, setting_id } = await req.json();
 
   if (!name?.trim() || !student_id?.trim()) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
   }
 
   const studentIdVal = student_id?.trim() || null;
+  const genderVal = gender === "male" || gender === "female" ? gender : null;
 
   if (studentIdVal) {
     const checkExists = await pool.query(
@@ -125,8 +126,8 @@ export async function POST(req: NextRequest) {
   try {
     await client.query("BEGIN");
     const studentRes = await client.query(
-      "INSERT INTO students (name, student_id, school_id) VALUES ($1, $2, $3) RETURNING id, name, student_id",
-      [name.trim(), studentIdVal, schoolId]
+      "INSERT INTO students (name, student_id, school_id, gender) VALUES ($1, $2, $3, $4) RETURNING id, name, student_id, gender",
+      [name.trim(), studentIdVal, schoolId, genderVal]
     );
     const newStudent = studentRes.rows[0];
 

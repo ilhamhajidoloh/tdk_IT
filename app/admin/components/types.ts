@@ -23,6 +23,7 @@ export interface DBStudent {
   id: string;
   name: string;
   student_id: string;
+  gender?: "male" | "female" | null;
   classroom_id: string | null;
   student_number?: number | null;
   status?: "active" | "graduated" | "resigned" | "expired";

@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   const schoolId = schoolResult.rows[0]?.id || "00000000-0000-0000-0000-000000000001";
 
   const result = await pool.query(
-    `SELECT st.id, st.name, st.student_id, cs.student_number
+    `SELECT st.id, st.name, st.student_id, st.gender, cs.student_number
      FROM classroom_students cs
      JOIN students st ON st.id = cs.student_id
      WHERE cs.classroom_id = $1 AND (cs.school_id = $2 OR cs.school_id IS NULL)

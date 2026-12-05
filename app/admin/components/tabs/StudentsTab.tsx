@@ -55,6 +55,24 @@ const EXPORT_LANG_OPTIONS: { value: "th" | "ms-rumi" | "ms-jawi"; label: string 
   { value: "ms-jawi", label: "Jawi" },
 ];
 
+function GenderBadge({ gender }: { gender?: "male" | "female" | null }) {
+  if (gender === "male") {
+    return (
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/25">
+        ชาย
+      </span>
+    );
+  }
+  if (gender === "female") {
+    return (
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pink-50 dark:bg-pink-500/15 text-pink-700 dark:text-pink-300 border border-pink-200/70 dark:border-pink-500/25">
+        หญิง
+      </span>
+    );
+  }
+  return <span className="text-xs text-subtle-foreground">-</span>;
+}
+
 function StatusBadge({ student }: { student: DBStudent }) {
   const st = student.status || "active";
   if (st === "graduated") {
@@ -110,6 +128,7 @@ export default function StudentsTab({
   handleEditStudent,
 }: StudentsTabProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [genderFilter, setGenderFilter] = useState<"all" | "male" | "female" | "unspecified">("all");
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const exportMenuRef = useRef<HTMLDivElement>(null);
 
@@ -130,14 +149,18 @@ export default function StudentsTab({
 
   const displayedStudents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return filteredStudents;
-    return filteredStudents.filter(
-      (s) =>
+    return filteredStudents.filter((s) => {
+      if (genderFilter === "male" && s.gender !== "male") return false;
+      if (genderFilter === "female" && s.gender !== "female") return false;
+      if (genderFilter === "unspecified" && (s.gender === "male" || s.gender === "female")) return false;
+      if (!q) return true;
+      return (
         s.name.toLowerCase().includes(q) ||
         s.student_id.toLowerCase().includes(q) ||
         (s.student_number != null && String(s.student_number).includes(q))
-    );
-  }, [filteredStudents, searchQuery]);
+      );
+    });
+  }, [filteredStudents, searchQuery, genderFilter]);
 
   const {
     paginatedItems: paginatedStudents,
@@ -373,6 +396,22 @@ export default function StudentsTab({
             <ChevronDown className="w-4 h-4 text-muted-foreground absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
+          {/* Gender Filter */}
+          <div className="relative w-full sm:w-40">
+            <select
+              aria-label="กรองตามเพศ"
+              className="w-full px-3 pr-8 py-2 bg-card border border-border rounded-xl text-sm font-semibold text-foreground hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all cursor-pointer appearance-none"
+              value={genderFilter}
+              onChange={(e) => setGenderFilter(e.target.value as "all" | "male" | "female" | "unspecified")}
+            >
+              <option value="all">เพศ: ทั้งหมด</option>
+              <option value="male">ชาย</option>
+              <option value="female">หญิง</option>
+              <option value="unspecified">ยังไม่ระบุเพศ</option>
+            </select>
+            <ChevronDown className="w-4 h-4 text-muted-foreground absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+
           {/* Search Input */}
           <div className="relative w-full sm:w-64">
             <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -446,6 +485,7 @@ export default function StudentsTab({
                   <th className="py-3 px-4 w-24 text-center">เลขที่</th>
                   <th className="py-3 px-4 w-36">รหัสนักเรียน</th>
                   <th className="py-3 px-4">ชื่อ-สกุล</th>
+                  <th className="py-3 px-4 w-24 text-center">เพศ</th>
                   <th className="py-3 px-4 w-36">ห้องเรียน</th>
                   <th className="py-3 px-4 w-44 text-center">สถานะ</th>
                   <th className="py-3 px-4 w-28 text-right">จัดการ</th>
@@ -472,6 +512,9 @@ export default function StudentsTab({
                       </td>
                       <td className="py-3 px-4 text-sm font-semibold text-foreground">
                         {s.name}
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        <GenderBadge gender={s.gender} />
                       </td>
                       <td className="py-3 px-4">
                         {roomName ? (
@@ -528,8 +571,9 @@ export default function StudentsTab({
                         <div className="font-bold text-sm text-foreground truncate">
                           {s.name}
                         </div>
-                        <div className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums mt-0.5">
-                          {s.student_id}
+                        <div className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums mt-0.5 flex items-center gap-2">
+                          <span>{s.student_id}</span>
+                          <GenderBadge gender={s.gender} />
                         </div>
                       </div>
                     </div>

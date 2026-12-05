@@ -15,7 +15,7 @@ export async function PUT(
   const { id } = await params;
   const schoolContext = await getSchoolContext(req);
   const schoolId = schoolContext?.schoolId || DEFAULT_SCHOOL_ID;
-  const { name, student_id, classroom_id, setting_id, status, graduation_year, status_note, enrollment_date, graduation_date } = await req.json();
+  const { name, student_id, gender, classroom_id, setting_id, status, graduation_year, status_note, enrollment_date, graduation_date } = await req.json();
 
   if (!name?.trim() || !student_id?.trim() || (classroom_id === undefined && !status) || (!setting_id && !status)) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -35,15 +35,18 @@ export async function PUT(
   const noteVal = status_note || null;
   const enrollDateVal = enrollment_date || null;
   const gradDateVal = graduation_date || null;
+  const hasGender = gender !== undefined;
+  const genderVal = gender === "male" || gender === "female" ? gender : null;
 
   const oldStudent = await pool.query("SELECT student_id, name FROM students WHERE id = $1", [id]);
   const oldStudentCode = oldStudent.rows[0]?.student_id;
 
   const result = await pool.query(
     `UPDATE students
-     SET name = $1, student_id = $2, status = $4, graduation_year = $5, status_updated_at = NOW(), status_note = $6, enrollment_date = $7, graduation_date = $8
+     SET name = $1, student_id = $2, status = $4, graduation_year = $5, status_updated_at = NOW(), status_note = $6, enrollment_date = $7, graduation_date = $8,
+         gender = CASE WHEN $9::boolean THEN $10 ELSE gender END
      WHERE id = $3 RETURNING *`,
-    [name.trim(), studentIdVal, id, statusVal, gradYearVal, noteVal, enrollDateVal, gradDateVal]
+    [name.trim(), studentIdVal, id, statusVal, gradYearVal, noteVal, enrollDateVal, gradDateVal, hasGender, genderVal]
   );
   if (result.rows.length === 0) {
     return NextResponse.json({ error: "Student not found" }, { status: 404 });

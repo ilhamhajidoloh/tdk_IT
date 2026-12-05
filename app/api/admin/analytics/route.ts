@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
         [settingId]
       ),
       pool.query(
-        `SELECT st.id, st.name, st.student_id, cs.classroom_id, c.name AS classroom_name,
+        `SELECT st.id, st.name, st.student_id, st.gender, cs.classroom_id, c.name AS classroom_name,
                 c.name_thai AS classroom_name_thai, c.name_rumi AS classroom_name_rumi, c.name_jawi AS classroom_name_jawi
          FROM students st
          JOIN classroom_students cs ON cs.student_id = st.id
@@ -307,6 +307,9 @@ export async function GET(req: NextRequest) {
 
       const overallAvgPercentage = clsMaxPossible > 0 ? (clsTotalScore * 100) / clsMaxPossible : 0;
       const gpaAvg = studentWithGpaCount > 0 ? totalGpaPoints / studentWithGpaCount : 0;
+      const maleCount = clsStudents.filter((std: any) => std.gender === "male").length;
+      const femaleCount = clsStudents.filter((std: any) => std.gender === "female").length;
+      const unspecifiedGenderCount = studentCount - maleCount - femaleCount;
 
       return {
         classroom_id: cls.id,
@@ -315,6 +318,9 @@ export async function GET(req: NextRequest) {
         classroom_name_rumi: cls.name_rumi,
         classroom_name_jawi: cls.name_jawi,
         student_count: studentCount,
+        male_count: maleCount,
+        female_count: femaleCount,
+        unspecified_gender_count: unspecifiedGenderCount,
         overall_avg_percentage: parseFloat(overallAvgPercentage.toFixed(2)),
         gpa_avg: parseFloat(gpaAvg.toFixed(2)),
         subjects: subjectBreakdown,
@@ -492,9 +498,18 @@ export async function GET(req: NextRequest) {
     const sortedClassrooms = [...classroomStats].sort((a, b) => b.overall_avg_percentage - a.overall_avg_percentage);
     const sortedSubjects = [...subjectStats].filter((s) => s.graded_students > 0).sort((a, b) => b.avg_percentage - a.avg_percentage);
 
+    const totalMale = students.filter((s: any) => s.gender === "male").length;
+    const totalFemale = students.filter((s: any) => s.gender === "female").length;
+    const totalUnspecifiedGender = students.length - totalMale - totalFemale;
+
     const kpiSummary = {
       school_avg_percentage: schoolAvgPercentage,
       total_students: students.length,
+      gender_summary: {
+        male: totalMale,
+        female: totalFemale,
+        unspecified: totalUnspecifiedGender,
+      },
       total_classrooms: classroomStats.length,
       total_subjects: gradedScoreSubjects.length,
       top_classroom: sortedClassrooms[0] || null,
