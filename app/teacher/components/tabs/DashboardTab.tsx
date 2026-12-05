@@ -116,9 +116,21 @@ export default function DashboardTab({
     mySubjects.some((s) => s.classroom_ids?.includes(c.id))
   );
 
-  const taughtStudentCount = students.filter((st) =>
+  const taughtStudents = students.filter((st) =>
     mySubjects.some((s) => s.classroom_ids?.includes(st.classroom_id ?? ""))
-  ).length;
+  );
+  const taughtStudentCount = taughtStudents.length;
+  const taughtMaleCount = taughtStudents.filter((st) => st.gender === "male").length;
+  const taughtFemaleCount = taughtStudents.filter((st) => st.gender === "female").length;
+  const taughtUnspecifiedCount = taughtStudentCount - taughtMaleCount - taughtFemaleCount;
+
+  const totalMaleCount = students.filter((st) => st.gender === "male").length;
+  const totalFemaleCount = students.filter((st) => st.gender === "female").length;
+  const totalUnspecifiedCount = students.length - totalMaleCount - totalFemaleCount;
+
+  const homeroomMaleCount = homeroomStudents.filter((st) => st.gender === "male").length;
+  const homeroomFemaleCount = homeroomStudents.filter((st) => st.gender === "female").length;
+  const homeroomUnspecifiedCount = homeroomStudents.length - homeroomMaleCount - homeroomFemaleCount;
 
   let totalExpectedGrades = 0;
   let enteredGradesCount = 0;
@@ -309,12 +321,22 @@ export default function DashboardTab({
         </div>
 
         <div className="ui-card-interactive p-5 flex items-center justify-between gap-3">
-          <div className="space-y-1">
+          <div className="space-y-1 min-w-0">
             <span className="text-xs font-semibold text-muted-foreground">จำนวนนักเรียนที่สอน</span>
             <div className="text-2xl sm:text-3xl font-extrabold text-foreground">
               {taughtStudentCount} คน
             </div>
-            <p className="text-xs text-muted-foreground">จากห้องเรียนที่ได้รับมอบหมาย</p>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold tabular-nums">
+              <span className="text-sky-600 dark:text-sky-400">ชาย {taughtMaleCount}</span>
+              <span className="text-pink-600 dark:text-pink-400">หญิง {taughtFemaleCount}</span>
+              {taughtUnspecifiedCount > 0 && (
+                <span className="text-muted-foreground">ไม่ระบุ {taughtUnspecifiedCount}</span>
+              )}
+            </div>
+            <p className="text-[11px] text-muted-foreground truncate">
+              ทั้งโรงเรียน {students.length} คน (ช {totalMaleCount} · ญ {totalFemaleCount}
+              {totalUnspecifiedCount > 0 ? ` · ไม่ระบุ ${totalUnspecifiedCount}` : ""})
+            </p>
           </div>
           <div className="w-11 h-11 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
             <Users className="w-5 h-5" />
@@ -334,9 +356,22 @@ export default function DashboardTab({
             <div className="text-xl sm:text-2xl font-extrabold text-foreground truncate">
               {homeroomClass ? homeroomClass.name : "ไม่มี"}
             </div>
-            <p className="text-xs text-muted-foreground truncate">
-              {homeroomClass ? `${homeroomStudents.length} นักเรียนในชั้น` : "ไม่ได้เป็นครูประจำชั้น"}
-            </p>
+            {homeroomClass ? (
+              <div className="space-y-0.5">
+                <p className="text-xs text-muted-foreground truncate">
+                  {homeroomStudents.length} นักเรียนในชั้น
+                </p>
+                <div className="flex flex-wrap items-center gap-x-2 text-[11px] font-semibold tabular-nums">
+                  <span className="text-sky-600 dark:text-sky-400">ชาย {homeroomMaleCount}</span>
+                  <span className="text-pink-600 dark:text-pink-400">หญิง {homeroomFemaleCount}</span>
+                  {homeroomUnspecifiedCount > 0 && (
+                    <span className="text-muted-foreground">ไม่ระบุ {homeroomUnspecifiedCount}</span>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground truncate">ไม่ได้เป็นครูประจำชั้น</p>
+            )}
           </div>
           <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
             <Home className="w-5 h-5" />

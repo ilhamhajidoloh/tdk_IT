@@ -91,7 +91,14 @@ export default function HomeroomTab({
       {/* Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 stagger-children">
         {[
-          { label: "นักเรียนทั้งหมด", value: homeroomStudents.length, gradient: "from-indigo-500 to-violet-600", shadowColor: "shadow-indigo-200/40", icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" },
+          {
+            label: "นักเรียนทั้งหมด",
+            value: homeroomStudents.length,
+            sub: `ชาย ${homeroomStudents.filter(s => s.gender === "male").length} · หญิง ${homeroomStudents.filter(s => s.gender === "female").length}`,
+            gradient: "from-indigo-500 to-violet-600",
+            shadowColor: "shadow-indigo-200/40",
+            icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z",
+          },
           { label: "GPA >= 3.0", value: homeroomStudents.filter(s => parseFloat(calculateGPAForStudent(s.student_id, selectedTermSettingId ?? undefined)) >= 3.0).length, gradient: "from-emerald-500 to-teal-600", shadowColor: "shadow-emerald-200/40", icon: "M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" },
           { label: "GPA < 2.0", value: homeroomStudents.filter(s => parseFloat(calculateGPAForStudent(s.student_id, selectedTermSettingId ?? undefined)) < 2.0 && parseFloat(calculateGPAForStudent(s.student_id, selectedTermSettingId ?? undefined)) > 0).length, gradient: "from-amber-500 to-orange-600", shadowColor: "shadow-amber-200/40", icon: "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" },
           { label: "GPA < 1.0", value: homeroomStudents.filter(s => {
@@ -108,6 +115,9 @@ export default function HomeroomTab({
             </div>
             <div className="text-2xl font-extrabold text-foreground">{card.value}</div>
             <div className="text-xs text-muted-foreground font-medium mt-0.5">{card.label}</div>
+            {"sub" in card && card.sub && (
+              <div className="text-[11px] text-muted-foreground font-semibold mt-1">{card.sub}</div>
+            )}
           </div>
         ))}
       </div>
