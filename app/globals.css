@@ -572,6 +572,7 @@ div:where(.swal2-container) select:where(.swal2-select):focus {
    ========================================================================= */
 :root {
   --role-admin: #3b82f6;      /* Blue - Authority */
+  --role-super-admin: #0f766e; /* Deep Teal - Control Plane */
   --role-teacher: #6366f1;    /* Indigo - Professional */
   --role-student: #10b981;    /* Emerald - Growth */
   --role-cook: #f59e0b;       /* Amber - Warmth */
@@ -590,6 +591,20 @@ div:where(.swal2-container) select:where(.swal2-select):focus {
   --color-primary-hover: #2563eb;
   --color-primary-soft: rgba(59, 130, 246, 0.10);
   --color-ring: rgba(59, 130, 246, 0.45);
+}
+
+[data-role="super_admin"] {
+  --color-primary: var(--role-super-admin);
+  --color-primary-hover: #115e59;
+  --color-primary-soft: rgba(15, 118, 110, 0.10);
+  --color-ring: rgba(15, 118, 110, 0.35);
+}
+
+[data-theme="dark"][data-role="super_admin"] {
+  --color-primary: #2dd4bf;
+  --color-primary-hover: #5eead4;
+  --color-primary-soft: rgba(45, 212, 191, 0.14);
+  --color-ring: rgba(45, 212, 191, 0.40);
 }
 
 [data-role="teacher"] {

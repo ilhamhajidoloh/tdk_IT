@@ -22,6 +22,10 @@ export default function AdminProfilePage() {
       router.push("/login");
       return;
     }
+    if (user.role === "super_admin") {
+      router.replace("/super-admin/profile");
+      return;
+    }
     loadProfile();
   }, [user, loading, router, token]);
 

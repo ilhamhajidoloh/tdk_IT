@@ -24,6 +24,9 @@ import {
   Key,
   Mail,
   Palette,
+  Building2,
+  UserCheck,
+  User,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../lib/useAuth";
@@ -68,14 +71,24 @@ export function CommandPalette() {
         label: "เปลี่ยนรหัสผ่าน",
         description: "อัปเดตรหัสผ่านของคุณ",
         icon: <Key className="w-4 h-4" />,
-        action: () => {},
+        action: () => {
+          if (user?.role === "super_admin") router.push("/super-admin/profile");
+          else if (user?.role === "admin") router.push("/admin/profile");
+          else if (user?.role === "teacher") router.push("/teacher/profile");
+          else if (user?.role === "student") router.push("/student/profile");
+        },
         section: "settings",
       },
       {
-        label: "เชื่อมต่อ Google",
-        description: "ผูกบัญชี Google เพื่อล็อกอินง่ายขึ้น",
+        label: "เชื่อมต่อบัญชีโซเชียล",
+        description: "ผูกบัญชี Google / LINE / Facebook",
         icon: <Mail className="w-4 h-4" />,
-        action: () => {},
+        action: () => {
+          if (user?.role === "super_admin") router.push("/super-admin/profile");
+          else if (user?.role === "admin") router.push("/admin/profile");
+          else if (user?.role === "teacher") router.push("/teacher/profile");
+          else if (user?.role === "student") router.push("/student/profile");
+        },
         section: "settings",
       },
       {
@@ -91,6 +104,50 @@ export function CommandPalette() {
     if (!user) return baseCommands;
 
     switch (user.role) {
+      case "super_admin":
+        return [
+          {
+            label: "ภาพรวมเครือข่าย (Control Plane)",
+            description: "สรุปสถานะโรงเรียนและงานที่รอพิจารณา",
+            shortcut: "O",
+            icon: <LayoutDashboard className="w-4 h-4" />,
+            action: () => router.push("/super-admin?tab=overview"),
+            section: "super_admin",
+          },
+          {
+            label: "จัดการโรงเรียนทั้งหมด",
+            description: "เพิ่ม/แก้ไข/เปิด-ปิดโมดูลโรงเรียน",
+            shortcut: "S",
+            icon: <Building2 className="w-4 h-4" />,
+            action: () => router.push("/super-admin?tab=schools"),
+            section: "super_admin",
+          },
+          {
+            label: "คำขอสร้างโรงเรียน",
+            description: "ตรวจสอบและอนุมัติคำขอใหม่",
+            shortcut: "R",
+            icon: <ClipboardList className="w-4 h-4" />,
+            action: () => router.push("/super-admin?tab=requests"),
+            section: "super_admin",
+          },
+          {
+            label: "จัดการแอดมินประจำโรงเรียน",
+            description: "สร้าง/รีเซ็ตรหัสผ่านบัญชีแอดมิน",
+            shortcut: "A",
+            icon: <UserCheck className="w-4 h-4" />,
+            action: () => router.push("/super-admin?tab=admins"),
+            section: "super_admin",
+          },
+          {
+            label: "โปรไฟล์และความปลอดภัย",
+            description: "จัดการอีเมล โซเชียล และรหัสผ่าน",
+            icon: <User className="w-4 h-4" />,
+            action: () => router.push("/super-admin/profile"),
+            section: "super_admin",
+          },
+          ...baseCommands,
+        ];
+
       case "admin":
         return [
           ...baseCommands,
@@ -269,16 +326,19 @@ export function CommandPalette() {
     >
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
       <Command
-        className="relative z-10 w-full max-w-lg overflow-hidden rounded-xl border border-border bg-popover shadow-2xl"
+        className="relative z-10 w-full max-w-lg overflow-hidden rounded-xl border border-border bg-card shadow-2xl"
         onKeyDown={(e: React.KeyboardEvent) => {
           if (e.key === "Escape") {
             setOpen(false);
           }
         }}
       >
-        <CommandInput placeholder="ค้นหาคำสั่ง... (⌘K)" />
-        <CommandList>
-          <CommandEmpty>ไม่พบคำสั่ง</CommandEmpty>
+        <CommandInput
+          placeholder="ค้นหาคำสั่ง... (⌘K)"
+          className="w-full border-b border-border bg-transparent px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+        />
+        <CommandList className="max-h-80 overflow-y-auto p-2">
+          <CommandEmpty className="py-8 text-center text-sm text-muted-foreground">ไม่พบคำสั่ง</CommandEmpty>
           <CommandGroup>
             {commands.map((cmd, idx) => (
               <CommandItem

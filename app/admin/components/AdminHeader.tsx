@@ -81,7 +81,7 @@ export default function AdminHeader({
           <ThemeToggle className="!h-9 !w-9" />
 
           <button
-            onClick={() => router.push("/admin/profile")}
+            onClick={() => router.push(isSuperAdmin ? "/super-admin/profile" : "/admin/profile")}
             title="โปรไฟล์"
             className="flex items-center justify-center w-9 h-9 rounded-xl text-muted-foreground hover:text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 hover:border-indigo-200 dark:border-indigo-500/30 transition-all shrink-0 border border-border"
           >
