@@ -74,16 +74,26 @@ export async function PUT(
   }
 
   try {
-    // Atomic single-statement replace (no extra BEGIN/COMMIT round-trips needed)
     if (teacherIds.length > 0) {
-      await pool.query(
-        `WITH deleted AS (
-           DELETE FROM classroom_homeroom_teachers WHERE classroom_id = $1
-         )
-         INSERT INTO classroom_homeroom_teachers (classroom_id, teacher_id, setting_id)
-         SELECT $1, t, $2 FROM unnest($3::uuid[]) AS t`,
-        [id, settingId, teacherIds]
-      );
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query(
+          "DELETE FROM classroom_homeroom_teachers WHERE classroom_id = $1",
+          [id]
+        );
+        await client.query(
+          `INSERT INTO classroom_homeroom_teachers (classroom_id, teacher_id, setting_id)
+           SELECT $1, t, $2 FROM unnest($3::uuid[]) AS t`,
+          [id, settingId, teacherIds]
+        );
+        await client.query("COMMIT");
+      } catch (txErr) {
+        await client.query("ROLLBACK").catch(() => {});
+        throw txErr;
+      } finally {
+        client.release();
+      }
     } else {
       await pool.query("DELETE FROM classroom_homeroom_teachers WHERE classroom_id = $1", [id]);
     }
