@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Inter, Sarabun, Noto_Naskh_Arabic, Noto_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Sarabun, Noto_Naskh_Arabic, Noto_Sans_Arabic, Noto_Serif_Thai, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import InstallPrompt from "./components/InstallPrompt";
@@ -31,6 +31,13 @@ const arabic = Noto_Naskh_Arabic({
 const arabicSans = Noto_Sans_Arabic({
   variable: "--font-arabic-sans",
   subsets: ["arabic"],
+  display: "swap",
+});
+
+const serifThai = Noto_Serif_Thai({
+  variable: "--font-noto-serif-thai",
+  subsets: ["thai", "latin"],
+  weight: ["600", "700", "800"],
   display: "swap",
 });
 
@@ -71,7 +78,7 @@ export default function RootLayout({
       lang="th"
       data-theme="light"
       data-role="teacher"
-      className={`${inter.variable} ${sarabun.variable} ${arabic.variable} ${arabicSans.variable} ${plusJakarta.variable} h-full antialiased`}
+      className={`${inter.variable} ${sarabun.variable} ${arabic.variable} ${arabicSans.variable} ${serifThai.variable} ${plusJakarta.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
