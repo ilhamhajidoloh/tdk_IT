@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Swal from "sweetalert2";
 import {
   BookMarked,
@@ -23,6 +23,7 @@ import {
   Calendar,
 } from "lucide-react";
 import ModalPortal from "./ModalPortal";
+import PaginationBar, { usePagination } from "../admin/components/PaginationBar";
 
 interface Attachment {
   id: string;
@@ -329,6 +330,21 @@ export default function CorrespondenceTab() {
   const [sortColumn, setSortColumn] = useState<keyof Book | "date_registered">("date_registered");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
 
+  const sortedBooks = useMemo(() => {
+    return [...books].sort((a, b) => {
+      const aRaw = a[sortColumn];
+      const bRaw = b[sortColumn];
+      const aVal = typeof aRaw === "string" ? aRaw : "";
+      const bVal = typeof bRaw === "string" ? bRaw : "";
+
+      return sortDirection === "asc"
+        ? aVal.localeCompare(bVal, "th", { numeric: true, sensitivity: "base" })
+        : bVal.localeCompare(aVal, "th", { numeric: true, sensitivity: "base" });
+    });
+  }, [books, sortColumn, sortDirection]);
+
+  const booksPagination = usePagination(sortedBooks, 5);
+
   const handleSort = (column: keyof Book | "date_registered") => {
     if (sortColumn === column) {
       setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
@@ -336,6 +352,7 @@ export default function CorrespondenceTab() {
       setSortColumn(column);
       setSortDirection("desc");
     }
+    booksPagination.resetPage();
   };
 
   const renderSortIcon = (column: keyof Book | "date_registered") => {
@@ -347,17 +364,6 @@ export default function CorrespondenceTab() {
     }
     return <ArrowDown className="w-3 h-3 text-indigo-600 dark:text-indigo-400 ml-1 inline-block" />;
   };
-
-  const sortedBooks = [...books].sort((a, b) => {
-    const aRaw = a[sortColumn];
-    const bRaw = b[sortColumn];
-    const aVal = typeof aRaw === "string" ? aRaw : "";
-    const bVal = typeof bRaw === "string" ? bRaw : "";
-
-    return sortDirection === "asc"
-      ? aVal.localeCompare(bVal, "th", { numeric: true, sensitivity: "base" })
-      : bVal.localeCompare(aVal, "th", { numeric: true, sensitivity: "base" });
-  });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -698,6 +704,7 @@ export default function CorrespondenceTab() {
                   if (tab.key !== activeSubTab) {
                     setLoading(true);
                     setActiveSubTab(tab.key);
+                    booksPagination.resetPage();
                   }
                 }}
                 className={`flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all border cursor-pointer whitespace-nowrap ${
@@ -724,13 +731,19 @@ export default function CorrespondenceTab() {
             type="text"
             placeholder="ค้นหาเลขที่, ผู้ส่ง, เรื่อง..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              booksPagination.resetPage();
+            }}
             className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-border bg-card text-foreground placeholder:text-subtle-foreground text-xs sm:text-sm font-medium transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none"
           />
           {searchTerm && (
             <button
               type="button"
-              onClick={() => setSearchTerm("")}
+              onClick={() => {
+                setSearchTerm("");
+                booksPagination.resetPage();
+              }}
               aria-label="ล้างคำค้นหา"
               className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted border-0 bg-transparent cursor-pointer"
             >
@@ -748,52 +761,52 @@ export default function CorrespondenceTab() {
         </div>
       ) : (
         <>
-          {/* Desktop Table View (>= md) — Compact, zero horizontal clutter */}
-          <div className="hidden md:block overflow-x-auto rounded-2xl border border-border bg-card">
+          {/* Desktop Table View (>= lg) — Fits cleanly without horizontal overflow */}
+          <div className="hidden lg:block overflow-x-auto rounded-2xl border border-border bg-card">
             <table className="w-full text-left border-collapse">
               <thead className="bg-surface-2 text-muted-foreground border-b border-border text-xs">
                 <tr>
                   {!isArchiveTab && (
                     <th
                       onClick={() => handleSort("register_number")}
-                      className="px-4 py-3.5 font-bold cursor-pointer hover:text-foreground select-none whitespace-nowrap"
+                      className="px-3 py-3 font-bold cursor-pointer hover:text-foreground select-none whitespace-nowrap"
                     >
                       ทะเบียน / เลขที่ {renderSortIcon("register_number")}
                     </th>
                   )}
                   <th
                     onClick={() => handleSort("date_issued")}
-                    className="px-4 py-3.5 font-bold cursor-pointer hover:text-foreground select-none whitespace-nowrap"
+                    className="px-3 py-3 font-bold cursor-pointer hover:text-foreground select-none whitespace-nowrap"
                   >
                     ลงวันที่ {renderSortIcon("date_issued")}
                   </th>
                   <th
                     onClick={() => handleSort("title")}
-                    className="px-4 py-3.5 font-bold cursor-pointer hover:text-foreground select-none"
+                    className="px-3 py-3 font-bold cursor-pointer hover:text-foreground select-none"
                   >
                     เรื่อง {renderSortIcon("title")}
                   </th>
                   {!isArchiveTab && (
-                    <th className="px-4 py-3.5 font-bold select-none whitespace-nowrap">
+                    <th className="px-3 py-3 font-bold select-none whitespace-nowrap">
                       จาก → ถึง
                     </th>
                   )}
-                  <th className="px-4 py-3.5 font-bold select-none whitespace-nowrap">
+                  <th className="px-3 py-3 font-bold select-none whitespace-nowrap">
                     ไฟล์แนบ
                   </th>
-                  <th className="px-4 py-3.5 font-bold text-right select-none whitespace-nowrap">
+                  <th className="px-3 py-3 font-bold text-right select-none whitespace-nowrap">
                     จัดการ
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-sm">
-                {sortedBooks.map((book) => (
+                {booksPagination.paginatedItems.map((book) => (
                   <tr
                     key={book.id}
                     className="hover:bg-surface-2/60 transition-colors align-top"
                   >
                     {!isArchiveTab && (
-                      <td className="px-4 py-3.5 whitespace-nowrap">
+                      <td className="px-3 py-3 whitespace-nowrap">
                         <div className="font-extrabold text-foreground text-xs">
                           {book.register_number || "-"}
                         </div>
@@ -802,11 +815,11 @@ export default function CorrespondenceTab() {
                         </div>
                       </td>
                     )}
-                    <td className="px-4 py-3.5 text-xs font-semibold text-muted-foreground whitespace-nowrap">
+                    <td className="px-3 py-3 text-xs font-semibold text-muted-foreground whitespace-nowrap">
                       {formatThaiDateString(book.date_issued)}
                     </td>
-                    <td className="px-4 py-3.5 min-w-[200px]">
-                      <div className="font-bold text-foreground text-sm leading-snug">
+                    <td className="px-3 py-3 min-w-[140px]">
+                      <div className="font-bold text-foreground text-sm leading-snug break-words">
                         {book.title}
                       </div>
                       {book.description && (
@@ -816,16 +829,16 @@ export default function CorrespondenceTab() {
                       )}
                     </td>
                     {!isArchiveTab && (
-                      <td className="px-4 py-3.5 text-xs min-w-[150px]">
-                        <div className="font-semibold text-foreground truncate max-w-[180px]" title={book.sender || ""}>
+                      <td className="px-3 py-3 text-xs">
+                        <div className="font-semibold text-foreground truncate max-w-[130px] xl:max-w-[175px]" title={book.sender || ""}>
                           {book.sender || "-"}
                         </div>
-                        <div className="text-[11px] text-muted-foreground truncate max-w-[180px] mt-0.5" title={book.receiver || ""}>
+                        <div className="text-[11px] text-muted-foreground truncate max-w-[130px] xl:max-w-[175px] mt-0.5" title={book.receiver || ""}>
                           ถึง: {book.receiver || "-"}
                         </div>
                       </td>
                     )}
-                    <td className="px-4 py-3.5">
+                    <td className="px-3 py-3">
                       {book.attachments.length === 0 ? (
                         <span className="text-xs text-subtle-foreground">-</span>
                       ) : (
@@ -839,7 +852,7 @@ export default function CorrespondenceTab() {
                               className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline w-fit"
                             >
                               <Paperclip className="w-3 h-3 shrink-0" />
-                              <span className="max-w-[135px] truncate" title={file.file_name}>
+                              <span className="max-w-[115px] xl:max-w-[150px] truncate" title={file.file_name}>
                                 {file.file_name}
                               </span>
                             </a>
@@ -847,8 +860,8 @@ export default function CorrespondenceTab() {
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1">
+                    <td className="px-2.5 py-3 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-0.5">
                         <button
                           type="button"
                           onClick={() => handleOpenEditModal(book)}
@@ -883,8 +896,8 @@ export default function CorrespondenceTab() {
             </table>
           </div>
 
-          {/* Mobile Cards View (< md) */}
-          <div className="md:hidden space-y-3">
+          {/* Mobile & Tablet Cards View (< lg) */}
+          <div className="lg:hidden space-y-3">
             {sortedBooks.length > 0 && (
               <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-surface-2 border border-border text-xs">
                 <span className="font-bold text-muted-foreground shrink-0">เรียงตาม:</span>
@@ -922,7 +935,7 @@ export default function CorrespondenceTab() {
               </div>
             )}
 
-            {sortedBooks.map((book) => (
+            {booksPagination.paginatedItems.map((book) => (
               <article
                 key={book.id}
                 className="p-4 rounded-2xl border border-border bg-card space-y-3"
@@ -1025,6 +1038,16 @@ export default function CorrespondenceTab() {
               </div>
             )}
           </div>
+
+          <PaginationBar
+            totalItems={booksPagination.totalItems}
+            currentPage={booksPagination.currentPage}
+            totalPages={booksPagination.totalPages}
+            perPage={booksPagination.perPage}
+            onPageChange={booksPagination.setCurrentPage}
+            onPerPageChange={booksPagination.setPerPage}
+            unitLabel="รายการ"
+          />
         </>
       )}
 
