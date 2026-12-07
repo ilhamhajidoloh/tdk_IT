@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { RefreshCw, X } from "lucide-react";
+import { ChevronRight, RefreshCw, X } from "lucide-react";
 import GuestChatWidget from "../components/GuestChatWidget";
 import ThemeToggle from "../components/ThemeToggle";
 import SchoolMonthCalendar from "../components/SchoolMonthCalendar";
@@ -255,6 +255,88 @@ function NewsDetailModal({ item, onClose }: { item: NewsItem | null; onClose: ()
 }
 
 // ==========================================
+// NEXT-WEEK DUTY MODAL (names are shown only on request)
+// ==========================================
+
+type ForecastModalState =
+  | { type: "teacher"; entry: TeacherDutyGroup }
+  | { type: "cook"; entry: CookDayEntry }
+  | null;
+
+function ForecastDetailModal({ state, onClose }: { state: ForecastModalState; onClose: () => void }) {
+  useEffect(() => {
+    if (!state) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [state, onClose]);
+
+  if (!state) return null;
+
+  const isTeacher = state.type === "teacher";
+  const names = isTeacher
+    ? state.entry.members.map((m) => m.username)
+    : state.entry.members.map((m) => m.name);
+  const kicker = isTeacher ? "เวรครูสัปดาห์ถัดไป" : "เวรแม่ครัวสัปดาห์ถัดไป";
+  const title = isTeacher
+    ? state.entry.name
+    : `${THAI_WEEKDAYS[dayIndex(state.entry.date)]}ที่ ${formatShortDate(state.entry.date)}`;
+  const subtitle = isTeacher
+    ? formatShortRange(state.entry.weekStart, state.entry.weekEnd)
+    : state.entry.name;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${kicker}: ${title}`}
+    >
+      <div
+        className="bg-white dark:bg-slate-900 text-[#14201B] dark:text-slate-100 rounded-t-2xl sm:rounded-[10px] shadow-2xl border border-[#DCE3DF] dark:border-slate-800 w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col animate-in slide-in-from-bottom-6 sm:slide-in-from-bottom-2 duration-200"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className={`relative border-b ${RULE} p-5 sm:p-6`}>
+          <button
+            type="button"
+            onClick={onClose}
+            className="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-lg text-[#4A5751] hover:bg-[#F3F5F4] dark:text-slate-400 dark:hover:bg-slate-800"
+            aria-label="ปิดหน้าต่าง"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <p className={`text-sm font-medium ${MUTED}`}>{kicker}</p>
+          <h3 className="mt-1 pr-10 font-serif-thai text-xl font-bold leading-snug">{title}</h3>
+          <p className={`mt-0.5 text-[15px] ${MUTED}`}>{subtitle}</p>
+        </div>
+
+        <div className="overflow-y-auto p-5 sm:p-6">
+          <p className={`mb-1.5 text-sm font-semibold ${MUTED}`}>รายชื่อผู้ปฏิบัติหน้าที่ ({names.length} ท่าน)</p>
+          {names.length > 0 ? (
+            <ul className={`border-b ${RULE}`}>
+              {names.map((n, i) => (
+                <li key={`${n}-${i}`} className={`border-t ${RULE} py-2.5`}>{n}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className={`border-y ${RULE} py-3 ${MUTED}`}>ยังไม่ได้ระบุรายชื่อ</p>
+          )}
+        </div>
+
+        <div className={`flex justify-end border-t ${RULE} p-4`}>
+          <button type="button" onClick={onClose} className={`w-full sm:w-auto ${OUTLINE_BTN}`}>
+            ปิด
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ==========================================
 // MAIN COMPONENT
 // ==========================================
 
@@ -286,6 +368,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
   const [schoolReady, setSchoolReady] = useState(false);
   const [activeTab, setActiveTab] = useState<HomeSubTab>("news");
   const [newsDetailModal, setNewsDetailModal] = useState<NewsItem | null>(null);
+  const [forecastModal, setForecastModal] = useState<ForecastModalState>(null);
   const [newsSearch, setNewsSearch] = useState("");
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -708,12 +791,19 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                         <h3 className="mt-6 text-base font-bold">สัปดาห์ถัดไป</h3>
                         <div className={`mt-1.5 border-b ${RULE}`}>
                           {teacherNextWeeks.map((f) => (
-                            <div key={f.id + f.weekStart} className={`flex justify-between gap-4 border-t ${RULE} py-2.5`}>
-                              <span>{f.name}</span>
+                            <button
+                              key={f.id + f.weekStart}
+                              type="button"
+                              onClick={() => setForecastModal({ type: "teacher", entry: f })}
+                              className={`group flex w-full items-center gap-4 border-t ${RULE} py-2.5 text-left hover:bg-[#F3F5F4] dark:hover:bg-slate-900`}
+                            >
+                              <span className="flex-1 group-hover:underline underline-offset-4">{f.name}</span>
                               <span className={MUTED}>{formatShortRange(f.weekStart, f.weekEnd)}</span>
-                            </div>
+                              <ChevronRight className={`h-4 w-4 shrink-0 ${MUTED}`} aria-hidden="true" />
+                            </button>
                           ))}
                         </div>
+                        <p className={`mt-2.5 text-sm ${MUTED}`}>กดที่สัปดาห์เพื่อดูรายชื่อครู</p>
                       </>
                     )}
                   </>
@@ -787,8 +877,8 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                         <div className={`mt-1.5 border-b ${RULE}`}>
                           {cookNextEntries.map((entry) => {
                             const idx = dayIndex(entry.date);
-                            return (
-                              <p key={entry.date} className={`flex items-center gap-3 border-t ${RULE} py-2.5`}>
+                            const rowInner = (
+                              <>
                                 <span
                                   className="h-[11px] w-[11px] shrink-0 rounded-full ring-1 ring-black/20"
                                   style={{ backgroundColor: THAI_DAY_DOTS[idx] }}
@@ -798,11 +888,28 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                                   {THAI_WEEKDAY_ABBR[idx]} {getDayNumber(entry.date)}
                                 </span>
                                 <span>{entry.name || "หยุด"}</span>
+                              </>
+                            );
+                            // Holidays have no group, so there is nothing to open.
+                            return entry.name ? (
+                              <button
+                                key={entry.date}
+                                type="button"
+                                onClick={() => setForecastModal({ type: "cook", entry })}
+                                className={`group flex w-full items-center gap-3 border-t ${RULE} py-2.5 text-left hover:bg-[#F3F5F4] dark:hover:bg-slate-900`}
+                              >
+                                {rowInner}
+                                <ChevronRight className={`h-4 w-4 shrink-0 ${MUTED}`} aria-hidden="true" />
+                              </button>
+                            ) : (
+                              <p key={entry.date} className={`flex items-center gap-3 border-t ${RULE} py-2.5`}>
+                                {rowInner}
+                                <span className="h-4 w-4 shrink-0" aria-hidden="true" />
                               </p>
                             );
                           })}
                         </div>
-                        <p className={`mt-2.5 text-sm ${MUTED}`}>ชื่อแม่ครัวจะแสดงเมื่อถึงสัปดาห์นั้น</p>
+                        <p className={`mt-2.5 text-sm ${MUTED}`}>กดที่วันเพื่อดูรายชื่อแม่ครัว</p>
                       </>
                     )}
                   </>
@@ -903,6 +1010,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
       {/* Persistent Widgets & Dialogs */}
       <GuestChatWidget />
       <NewsDetailModal item={newsDetailModal} onClose={() => setNewsDetailModal(null)} />
+      <ForecastDetailModal state={forecastModal} onClose={() => setForecastModal(null)} />
     </div>
   );
 }
