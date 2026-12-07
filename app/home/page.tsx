@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { ChevronRight, RefreshCw, X } from "lucide-react";
+import { ArrowLeftRight, Check, ChevronRight, Link2, Menu, RefreshCw, X } from "lucide-react";
 import GuestChatWidget from "../components/GuestChatWidget";
 import ThemeToggle from "../components/ThemeToggle";
 import SchoolMonthCalendar from "../components/SchoolMonthCalendar";
@@ -371,6 +371,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
   const [forecastModal, setForecastModal] = useState<ForecastModalState>(null);
   const [newsSearch, setNewsSearch] = useState("");
   const [copiedLink, setCopiedLink] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const leaveUnknownSchool = (cacheKeys: string[]) => {
     changingSchool.current = true;
@@ -560,57 +561,102 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
     </div>
   );
 
-  const statCell = "flex flex-col-reverse px-5 py-3.5 min-w-[5.5rem]";
+  const statCell = "flex flex-col-reverse px-3 sm:px-5 py-2.5 sm:py-3.5 min-w-0 sm:min-w-[5.5rem]";
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#14201B] dark:bg-slate-950 dark:text-slate-100 transition-colors">
       {/* Header */}
-      <header className={`border-b ${RULE}`}>
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-2.5 px-4 sm:px-8 py-3">
-          <div className="flex min-w-0 items-center gap-3">
+      <header className={`sticky top-0 z-30 border-b ${RULE} bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm`}>
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-8 py-2.5 sm:py-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
             <SchoolLogo
               school={schoolInfo}
               schoolKey={schoolParam}
               alt=""
-              className="h-9 w-9 shrink-0 rounded-lg border border-[#DCE3DF] dark:border-slate-700 bg-white"
+              className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-lg border border-[#DCE3DF] dark:border-slate-700 bg-white"
             />
-            <span className="truncate text-[17px] font-semibold">{schoolInfo.name}</span>
+            <span className="truncate text-[15px] sm:text-[17px] font-semibold">{schoolInfo.name}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[15px]">
-            <button type="button" onClick={copySchoolUrl} className={LINK_BTN}>
+
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3 md:gap-5 text-sm sm:text-[15px]">
+            <button type="button" onClick={copySchoolUrl} className={`hidden md:inline-flex items-center whitespace-nowrap ${LINK_BTN}`}>
               {copiedLink ? "คัดลอกแล้ว" : "คัดลอกลิงก์"}
             </button>
-            <button type="button" onClick={changeSchool} className={LINK_BTN}>
+            <button type="button" onClick={changeSchool} className={`hidden md:inline-flex items-center whitespace-nowrap ${LINK_BTN}`}>
               เปลี่ยนโรงเรียน
             </button>
-            <ThemeToggle />
+            <ThemeToggle className="h-9 w-9 sm:h-10 sm:w-10" />
             <Link
               href={loginHref}
-              className="rounded-lg bg-[#14201B] dark:bg-slate-100 px-5 py-2 font-semibold text-white dark:text-slate-950"
+              className="whitespace-nowrap rounded-lg bg-[#14201B] dark:bg-slate-100 px-3.5 py-1.5 sm:px-5 sm:py-2 font-semibold text-white dark:text-slate-950 hover:opacity-90 transition-opacity"
             >
               เข้าสู่ระบบ
             </Link>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="school-home-mobile-menu"
+              aria-label={mobileMenuOpen ? "ปิดเมนู" : "เปิดเมนูเพิ่มเติม"}
+              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#DCE3DF] dark:border-slate-700 text-[#4A5751] dark:text-slate-300 hover:bg-[#F3F5F4] dark:hover:bg-slate-800 transition-colors"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile menu dropdown */}
+        {mobileMenuOpen && (
+          <div
+            id="school-home-mobile-menu"
+            className={`md:hidden border-t ${RULE} bg-white dark:bg-slate-950 px-4 py-2.5`}
+          >
+            <div className="mx-auto flex max-w-6xl flex-col gap-1">
+              <button
+                type="button"
+                onClick={copySchoolUrl}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px] font-medium text-[#14201B] dark:text-slate-100 hover:bg-[#F3F5F4] dark:hover:bg-slate-900 transition-colors"
+              >
+                {copiedLink ? (
+                  <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                ) : (
+                  <Link2 className="h-4 w-4 shrink-0 text-[#4A5751] dark:text-slate-400" />
+                )}
+                <span>{copiedLink ? "คัดลอกลิงก์แล้ว" : "คัดลอกลิงก์หน้าโรงเรียน"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  changeSchool();
+                }}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px] font-medium text-[#14201B] dark:text-slate-100 hover:bg-[#F3F5F4] dark:hover:bg-slate-900 transition-colors"
+              >
+                <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#4A5751] dark:text-slate-400" />
+                <span>เปลี่ยนโรงเรียน</span>
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* School profile + stats */}
       <section className={`border-b ${RULE} bg-[#F3F5F4] dark:bg-slate-900/50`}>
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-10 gap-y-7 px-4 sm:px-8 py-7 sm:py-8">
-          <div className="flex min-w-0 flex-[1_1_28rem] items-center gap-5 sm:gap-6">
-            <span className="grid h-20 w-20 sm:h-24 sm:w-24 shrink-0 place-items-center rounded-[14px] border border-[#C9D2CE] dark:border-slate-700 bg-white dark:bg-slate-800">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-10 gap-y-5 sm:gap-y-7 px-4 sm:px-8 py-5 sm:py-8">
+          <div className="flex min-w-0 w-full lg:w-auto lg:flex-[1_1_28rem] items-center gap-4 sm:gap-6">
+            <span className="grid h-16 w-16 sm:h-24 sm:w-24 shrink-0 place-items-center rounded-[14px] border border-[#C9D2CE] dark:border-slate-700 bg-white dark:bg-slate-800">
               <SchoolLogo
                 school={schoolInfo}
                 schoolKey={schoolParam}
                 alt={schoolInfo.name}
-                className="h-16 w-16 sm:h-[4.5rem] sm:w-[4.5rem] rounded-full"
+                className="h-12 w-12 sm:h-[4.5rem] sm:w-[4.5rem] rounded-full"
               />
             </span>
             <div className="min-w-0">
-              <h1 className="font-serif-thai text-[28px] sm:text-4xl font-bold leading-snug">{schoolInfo.name}</h1>
-              {schoolInfo.name_en && <p className={MUTED}>{schoolInfo.name_en}</p>}
+              <h1 className="font-serif-thai text-2xl sm:text-4xl font-bold leading-snug break-words">{schoolInfo.name}</h1>
+              {schoolInfo.name_en && <p className={`text-sm sm:text-base ${MUTED}`}>{schoolInfo.name_en}</p>}
               {(schoolInfo.address || schoolInfo.phone) && (
-                <p className={`mt-2 text-[15px] ${MUTED}`}>
+                <p className={`mt-1.5 sm:mt-2 text-sm sm:text-[15px] ${MUTED}`}>
                   {schoolInfo.address}
                   {schoolInfo.address && schoolInfo.phone ? " · " : ""}
                   {schoolInfo.phone && `โทร ${schoolInfo.phone}`}
@@ -619,22 +665,22 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
             </div>
           </div>
 
-          <dl className="flex flex-wrap overflow-hidden rounded-[10px] border border-[#C9D2CE] dark:border-slate-700 bg-white dark:bg-slate-900">
+          <dl className={`grid w-full sm:w-auto ${newsEnabled ? "grid-cols-3" : "grid-cols-1"} overflow-hidden rounded-[10px] border border-[#C9D2CE] dark:border-slate-700 bg-white dark:bg-slate-900`}>
             {newsEnabled && (
               <div className={statCell}>
-                <dd className="font-serif-thai text-[28px] font-bold leading-tight">{summary ? summary.news : "—"}</dd>
-                <dt className={`text-sm ${MUTED}`}>ข่าวล่าสุด</dt>
+                <dd className="font-serif-thai text-xl sm:text-[28px] font-bold leading-tight">{summary ? summary.news : "—"}</dd>
+                <dt className={`text-xs sm:text-sm ${MUTED}`}>ข่าวล่าสุด</dt>
               </div>
             )}
             {newsEnabled && (
               <div className={`${statCell} border-l ${RULE}`}>
-                <dd className="font-serif-thai text-[28px] font-bold leading-tight">{summary ? summary.holidays : "—"}</dd>
-                <dt className={`text-sm ${MUTED}`}>วันหยุดข้างหน้า</dt>
+                <dd className="font-serif-thai text-xl sm:text-[28px] font-bold leading-tight">{summary ? summary.holidays : "—"}</dd>
+                <dt className={`text-xs sm:text-sm ${MUTED}`}>วันหยุดข้างหน้า</dt>
               </div>
             )}
             <div className={`${statCell} ${newsEnabled ? `border-l ${RULE}` : ""}`}>
-              <dd className="font-serif-thai text-[28px] font-bold leading-tight">{formatShortDate(today)}</dd>
-              <dt className={`text-sm ${MUTED}`}>{THAI_WEEKDAYS[todayIdx]}</dt>
+              <dd className="font-serif-thai text-xl sm:text-[28px] font-bold leading-tight whitespace-nowrap">{formatShortDate(today)}</dd>
+              <dt className={`text-xs sm:text-sm ${MUTED} truncate`}>{THAI_WEEKDAYS[todayIdx]}</dt>
             </div>
           </dl>
         </div>
