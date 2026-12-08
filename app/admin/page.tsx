@@ -1419,6 +1419,13 @@ function AdminPortalContent() {
             <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">เทอม <span class="text-red-500 dark:text-red-400">*</span></label>
             <input id="swal-term" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" placeholder="เช่น 1 หรือ 2">
           </div>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-border bg-muted/40 cursor-pointer">
+            <input id="swal-is-final-term" type="checkbox" class="w-4 h-4 mt-0.5 text-emerald-600 rounded border-border cursor-pointer">
+            <div>
+              <div class="text-xs font-bold text-foreground">เป็นเทอมสุดท้ายของปีการศึกษา</div>
+              <div class="text-[11px] text-muted-foreground mt-0.5">ใช้เปิดใช้งานการอนุมัติจบการศึกษา (เช่น เทอม 2 หรือ เทอม 3 สำหรับ รร. ที่มี 3 เทอม)</div>
+            </div>
+          </label>
           <div>
             <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันเริ่มต้นภาคเรียน <span class="text-red-500 dark:text-red-400">*</span></label>
             <input id="swal-start-date" type="date" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm">
@@ -1466,9 +1473,24 @@ function AdminPortalContent() {
         confirmButton: "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md text-sm cursor-pointer mr-3",
         cancelButton: "bg-muted hover:bg-muted text-muted-foreground font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer"
       },
+      didOpen: () => {
+        const termInput = document.getElementById("swal-term") as HTMLInputElement | null;
+        const finalCheckbox = document.getElementById("swal-is-final-term") as HTMLInputElement | null;
+        if (!termInput || !finalCheckbox) return;
+        let userToggled = false;
+        finalCheckbox.addEventListener("change", () => {
+          userToggled = true;
+        });
+        termInput.addEventListener("input", () => {
+          if (!userToggled) {
+            finalCheckbox.checked = termInput.value.trim() === "2";
+          }
+        });
+      },
       preConfirm: () => {
         const year = (document.getElementById("swal-year") as HTMLInputElement).value;
         const term = (document.getElementById("swal-term") as HTMLInputElement).value;
+        const isFinalTerm = (document.getElementById("swal-is-final-term") as HTMLInputElement).checked;
         const startDate = (document.getElementById("swal-start-date") as HTMLInputElement).value;
         const endDate = (document.getElementById("swal-end-date") as HTMLInputElement).value;
         const academicHead = (document.getElementById("swal-academic-head") as HTMLInputElement).value;
@@ -1491,7 +1513,7 @@ function AdminPortalContent() {
           return null;
         }
 
-        return { year, term, startDate, endDate, academicHead, midtermMax, finalMax, scheduleDays };
+        return { year, term, isFinalTerm, startDate, endDate, academicHead, midtermMax, finalMax, scheduleDays };
       }
     });
 
@@ -1505,6 +1527,7 @@ function AdminPortalContent() {
         body: JSON.stringify({
           academic_year: formValues.year.trim(),
           term: formValues.term.trim(),
+          is_final_term: formValues.isFinalTerm,
           start_date: formValues.startDate,
           end_date: formValues.endDate,
           academic_head: formValues.academicHead.trim() || null,
@@ -1545,6 +1568,13 @@ function AdminPortalContent() {
             <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">เทอม <span class="text-red-500 dark:text-red-400">*</span></label>
             <input id="swal-term" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" value="${setting.term}">
           </div>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-border bg-muted/40 cursor-pointer">
+            <input id="swal-is-final-term" type="checkbox" class="w-4 h-4 mt-0.5 text-emerald-600 rounded border-border cursor-pointer" ${setting.is_final_term ? "checked" : ""}>
+            <div>
+              <div class="text-xs font-bold text-foreground">เป็นเทอมสุดท้ายของปีการศึกษา</div>
+              <div class="text-[11px] text-muted-foreground mt-0.5">ใช้เปิดใช้งานการอนุมัติจบการศึกษา (เช่น เทอม 2 หรือ เทอม 3 สำหรับ รร. ที่มี 3 เทอม)</div>
+            </div>
+          </label>
           <div>
             <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันเริ่มต้นภาคเรียน <span class="text-red-500 dark:text-red-400">*</span></label>
             <input id="swal-start-date" type="date" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" value="${setting.start_date || ''}">
@@ -1595,6 +1625,7 @@ function AdminPortalContent() {
       preConfirm: () => {
         const year = (document.getElementById("swal-year") as HTMLInputElement).value;
         const term = (document.getElementById("swal-term") as HTMLInputElement).value;
+        const isFinalTerm = (document.getElementById("swal-is-final-term") as HTMLInputElement).checked;
         const startDate = (document.getElementById("swal-start-date") as HTMLInputElement).value;
         const endDate = (document.getElementById("swal-end-date") as HTMLInputElement).value;
         const academicHead = (document.getElementById("swal-academic-head") as HTMLInputElement).value;
@@ -1617,7 +1648,7 @@ function AdminPortalContent() {
           return null;
         }
 
-        return { year, term, startDate, endDate, academicHead, midtermMax, finalMax, scheduleDays };
+        return { year, term, isFinalTerm, startDate, endDate, academicHead, midtermMax, finalMax, scheduleDays };
       }
     });
 
@@ -1632,6 +1663,7 @@ function AdminPortalContent() {
           id: setting.id,
           academic_year: formValues.year.trim(),
           term: formValues.term.trim(),
+          is_final_term: formValues.isFinalTerm,
           start_date: formValues.startDate,
           end_date: formValues.endDate,
           academic_head: formValues.academicHead.trim() || null,
@@ -1751,6 +1783,8 @@ function AdminPortalContent() {
         .then(res => res.json())
         .then(data => {
           setSourceClassrooms(data);
+          const sourceSetting = settingsList.find(s => String(s.id) === String(copySourceSettingId));
+          const isSourceFinalTerm = sourceSetting?.is_final_term === true;
           const initialMap: Record<string, { selected: boolean; newName: string; nameThai: string; nameRumi: string; nameJawi: string; moveStudents: boolean }> = {};
           data.forEach((c: any) => {
             initialMap[c.id] = {
@@ -1759,7 +1793,7 @@ function AdminPortalContent() {
               nameThai: c.name_thai || "",
               nameRumi: c.name_rumi || "",
               nameJawi: c.name_jawi || "",
-              moveStudents: true,
+              moveStudents: !(isSourceFinalTerm && c.is_graduating),
             };
           });
           setCopyClassroomsMap(initialMap);
@@ -1784,7 +1818,8 @@ function AdminPortalContent() {
         name_thai: copyClassroomsMap[c.id].nameThai || null,
         name_rumi: copyClassroomsMap[c.id].nameRumi || null,
         name_jawi: copyClassroomsMap[c.id].nameJawi || null,
-        move_students: copyClassroomsMap[c.id].moveStudents
+        move_students: copyClassroomsMap[c.id].moveStudents,
+        is_graduating: Boolean((c as any).is_graduating),
       }));
 
     if (payloadClassrooms.length === 0) {
@@ -2320,6 +2355,13 @@ function AdminPortalContent() {
             <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">Nama Melayu (جاوي/Jawi)</label>
             <input id="swal-classroom-name-jawi" dir="rtl" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" placeholder="تيڠكتن ١ كلس ٣">
           </div>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-border bg-muted/40 cursor-pointer">
+            <input id="swal-classroom-is-graduating" type="checkbox" class="w-4 h-4 mt-0.5 text-emerald-600 rounded border-border cursor-pointer">
+            <div>
+              <div class="text-xs font-bold text-foreground">🎓 เป็นชั้นสุดท้าย (ชั้นจบการศึกษา)</div>
+              <div class="text-[11px] text-muted-foreground mt-0.5">กำหนดได้เพียง 1 ชั้นเรียนต่อเทอม (หากเลือกห้องนี้ ระบบจะยกเลิกชั้นจบเดิมให้อัตโนมัติ)</div>
+            </div>
+          </label>
         </div>
       `,
       focusConfirm: false,
@@ -2338,13 +2380,14 @@ function AdminPortalContent() {
         const nameThai = (document.getElementById("swal-classroom-name-thai") as HTMLInputElement).value;
         const nameRumi = (document.getElementById("swal-classroom-name-rumi") as HTMLInputElement).value;
         const nameJawi = (document.getElementById("swal-classroom-name-jawi") as HTMLInputElement).value;
+        const isGraduating = (document.getElementById("swal-classroom-is-graduating") as HTMLInputElement).checked;
 
         if (!name) {
           Swal.showValidationMessage("กรุณากรอกชื่อชั้นเรียน!");
           return null;
         }
 
-        return { name, nameThai, nameRumi, nameJawi };
+        return { name, nameThai, nameRumi, nameJawi, isGraduating };
       }
     });
 
@@ -2357,6 +2400,7 @@ function AdminPortalContent() {
           name_thai: formValues.nameThai.trim() || null,
           name_rumi: formValues.nameRumi.trim() || null,
           name_jawi: formValues.nameJawi.trim() || null,
+          is_graduating: formValues.isGraduating,
           setting_id: selectedSettingId
         }),
       });
@@ -2395,6 +2439,13 @@ function AdminPortalContent() {
             <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">Nama Melayu (جاوي/Jawi)</label>
             <input id="swal-classroom-name-jawi" dir="rtl" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" value="${classroom.name_jawi || ''}" placeholder="تيڠكتن ١ كلس ٣">
           </div>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-border bg-muted/40 cursor-pointer">
+            <input id="swal-classroom-is-graduating" type="checkbox" class="w-4 h-4 mt-0.5 text-emerald-600 rounded border-border cursor-pointer" ${classroom.is_graduating ? "checked" : ""}>
+            <div>
+              <div class="text-xs font-bold text-foreground">🎓 เป็นชั้นสุดท้าย (ชั้นจบการศึกษา)</div>
+              <div class="text-[11px] text-muted-foreground mt-0.5">กำหนดได้เพียง 1 ชั้นเรียนต่อเทอม (หากเลือกห้องนี้ ระบบจะยกเลิกชั้นจบเดิมให้อัตโนมัติ)</div>
+            </div>
+          </label>
         </div>
       `,
       focusConfirm: false,
@@ -2413,13 +2464,14 @@ function AdminPortalContent() {
         const nameThai = (document.getElementById("swal-classroom-name-thai") as HTMLInputElement).value;
         const nameRumi = (document.getElementById("swal-classroom-name-rumi") as HTMLInputElement).value;
         const nameJawi = (document.getElementById("swal-classroom-name-jawi") as HTMLInputElement).value;
+        const isGraduating = (document.getElementById("swal-classroom-is-graduating") as HTMLInputElement).checked;
 
         if (!name) {
           Swal.showValidationMessage("กรุณากรอกชื่อชั้นเรียน!");
           return null;
         }
 
-        return { name, nameThai, nameRumi, nameJawi };
+        return { name, nameThai, nameRumi, nameJawi, isGraduating };
       }
     });
 
@@ -2432,6 +2484,7 @@ function AdminPortalContent() {
           name_thai: formValues.nameThai.trim() || null,
           name_rumi: formValues.nameRumi.trim() || null,
           name_jawi: formValues.nameJawi.trim() || null,
+          is_graduating: formValues.isGraduating,
         }),
       });
       if (res.ok) {
@@ -5859,7 +5912,7 @@ function changeFontSize(dir) {
     const result = await Swal.fire<{ reason: string; replacementId: string }>({
       title: `ให้ ${teacher.username} ลาออก?`,
       html: `
-        <p style="margin:0 0 12px;color:#475569;font-size:14px;text-align:left">บัญชีจะเข้าใช้งานต่อไม่ได้ คุณสามารถโอนวิชาและตารางสอนให้ครูคนอื่นได้ทันที</p>
+        <p style="margin:0 0 12px;color:var(--muted-foreground);font-size:14px;text-align:left">บัญชีจะเข้าใช้งานต่อไม่ได้ คุณสามารถโอนวิชาและตารางสอนให้ครูคนอื่นได้ทันที</p>
         <label style="display:block;text-align:left;font-weight:600;font-size:13px;margin-bottom:6px">เหตุผล (ไม่บังคับ)</label>
         <textarea id="resignation-reason" class="swal2-textarea" placeholder="เช่น ย้ายงาน / เกษียณ" style="margin:0;width:100%;box-sizing:border-box"></textarea>
         <label style="display:block;text-align:left;font-weight:600;font-size:13px;margin:14px 0 6px">โอนงานให้ครู</label>

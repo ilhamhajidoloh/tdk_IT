@@ -26,6 +26,7 @@ function formatRow(row: Record<string, unknown>) {
     is_ranking_released: row.is_ranking_released === true,
     academic_head_signature_key: row.academic_head_signature_key ? String(row.academic_head_signature_key) : null,
     attendance_total_weeks: Number(row.attendance_total_weeks ?? 0),
+    is_final_term: row.is_final_term === true,
   };
 }
 
@@ -51,7 +52,7 @@ export async function GET(req: NextRequest) {
   }
 
   const result = await pool.query(
-    "SELECT id, academic_year, term, start_date, end_date, academic_head, academic_head_signature_key, midterm_max_score, final_max_score, schedule_days, highest_grade_level, data_retention_years, auto_cleanup_enabled, is_grade_released, grade_release_date, is_ranking_released, attendance_total_weeks, (CURRENT_DATE >= start_date AND CURRENT_DATE <= end_date) AS is_active FROM system_settings WHERE school_id = $1 OR school_id IS NULL ORDER BY academic_year DESC, term DESC",
+    "SELECT id, academic_year, term, start_date, end_date, academic_head, academic_head_signature_key, midterm_max_score, final_max_score, schedule_days, highest_grade_level, data_retention_years, auto_cleanup_enabled, is_grade_released, grade_release_date, is_ranking_released, attendance_total_weeks, is_final_term, (CURRENT_DATE >= start_date AND CURRENT_DATE <= end_date) AS is_active FROM system_settings WHERE school_id = $1 OR school_id IS NULL ORDER BY academic_year DESC, term DESC",
     [schoolId]
   );
   return NextResponse.json(result.rows.map(formatRow));
@@ -80,6 +81,7 @@ export async function PUT(req: NextRequest) {
     grade_release_date,
     is_ranking_released,
     attendance_total_weeks,
+    is_final_term,
   } = await req.json();
 
   if (!academic_year || !term || !start_date || !end_date) {
@@ -99,15 +101,21 @@ export async function PUT(req: NextRequest) {
   const isReleased = is_grade_released !== false;
   const releaseDate = grade_release_date ? String(grade_release_date) : null;
   const isRankingReleased = is_ranking_released === true;
-  // Older clients do not yet send this field when editing another setting.
-  // Preserve their previously configured yearly value instead of resetting it.
+  // Older clients do not yet send these fields when editing another setting.
+  // Preserve their previously configured values instead of resetting them.
   let attendanceWeeks = Number(attendance_total_weeks ?? 0);
-  if (id && attendance_total_weeks === undefined) {
+  let isFinalTerm = is_final_term === true;
+  if (id && (attendance_total_weeks === undefined || is_final_term === undefined)) {
     const existing = await pool.query(
-      "SELECT attendance_total_weeks FROM system_settings WHERE id = $1 AND (school_id = $2 OR school_id IS NULL)",
+      "SELECT attendance_total_weeks, is_final_term FROM system_settings WHERE id = $1 AND (school_id = $2 OR school_id IS NULL)",
       [id, schoolId]
     );
-    attendanceWeeks = Number(existing.rows[0]?.attendance_total_weeks ?? 0);
+    if (attendance_total_weeks === undefined) {
+      attendanceWeeks = Number(existing.rows[0]?.attendance_total_weeks ?? 0);
+    }
+    if (is_final_term === undefined) {
+      isFinalTerm = existing.rows[0]?.is_final_term === true;
+    }
   }
   if (!Number.isInteger(attendanceWeeks) || attendanceWeeks < 0) {
     return NextResponse.json({ error: "attendance_total_weeks must be a non-negative integer" }, { status: 400 });
@@ -115,13 +123,20 @@ export async function PUT(req: NextRequest) {
   const academicHeadValue = academic_head || null;
 
   if (id) {
+    // Only one term per academic year per school can be marked as the final term.
+    if (isFinalTerm) {
+      await pool.query(
+        "UPDATE system_settings SET is_final_term = false WHERE academic_year = $1 AND id <> $2 AND (school_id = $3 OR school_id IS NULL)",
+        [academic_year, id, schoolId]
+      );
+    }
     // Update
     const result = await pool.query(
       `UPDATE system_settings
-       SET academic_year = $1, term = $2, start_date = $3, end_date = $4, academic_head = $5, midterm_max_score = $6, final_max_score = $7, schedule_days = $9, highest_grade_level = $10, data_retention_years = $11, auto_cleanup_enabled = $12, is_grade_released = $13, grade_release_date = $14, is_ranking_released = $15, attendance_total_weeks = $16
+       SET academic_year = $1, term = $2, start_date = $3, end_date = $4, academic_head = $5, midterm_max_score = $6, final_max_score = $7, schedule_days = $9, highest_grade_level = $10, data_retention_years = $11, auto_cleanup_enabled = $12, is_grade_released = $13, grade_release_date = $14, is_ranking_released = $15, attendance_total_weeks = $16, is_final_term = $18
        WHERE id = $8 AND (school_id = $17 OR school_id IS NULL)
        RETURNING *`,
-      [academic_year, term, start_date, end_date, academicHeadValue, midtermMax, finalMax, id, JSON.stringify(days), highestLevel, retentionYears, autoCleanup, isReleased, releaseDate, isRankingReleased, attendanceWeeks, schoolId]
+      [academic_year, term, start_date, end_date, academicHeadValue, midtermMax, finalMax, id, JSON.stringify(days), highestLevel, retentionYears, autoCleanup, isReleased, releaseDate, isRankingReleased, attendanceWeeks, schoolId, isFinalTerm]
     );
     if (result.rows.length === 0) {
       return NextResponse.json({ error: "Setting not found" }, { status: 444 });
@@ -133,12 +148,18 @@ export async function PUT(req: NextRequest) {
     );
     return NextResponse.json(formatRow({ ...result.rows[0], attendance_total_weeks: attendanceWeeks }));
   } else {
+    if (isFinalTerm) {
+      await pool.query(
+        "UPDATE system_settings SET is_final_term = false WHERE academic_year = $1 AND (school_id = $2 OR school_id IS NULL)",
+        [academic_year, schoolId]
+      );
+    }
     // Create
     const result = await pool.query(
-      `INSERT INTO system_settings (academic_year, term, start_date, end_date, academic_head, midterm_max_score, final_max_score, is_active, schedule_days, highest_grade_level, data_retention_years, auto_cleanup_enabled, is_grade_released, grade_release_date, is_ranking_released, attendance_total_weeks, school_id)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, false, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+      `INSERT INTO system_settings (academic_year, term, start_date, end_date, academic_head, midterm_max_score, final_max_score, is_active, schedule_days, highest_grade_level, data_retention_years, auto_cleanup_enabled, is_grade_released, grade_release_date, is_ranking_released, attendance_total_weeks, school_id, is_final_term)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, false, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
        RETURNING *`,
-      [academic_year, term, start_date, end_date, academicHeadValue, midtermMax, finalMax, JSON.stringify(days), highestLevel, retentionYears, autoCleanup, isReleased, releaseDate, isRankingReleased, attendanceWeeks, schoolId]
+      [academic_year, term, start_date, end_date, academicHeadValue, midtermMax, finalMax, JSON.stringify(days), highestLevel, retentionYears, autoCleanup, isReleased, releaseDate, isRankingReleased, attendanceWeeks, schoolId, isFinalTerm]
     );
     return NextResponse.json(formatRow(result.rows[0]));
   }

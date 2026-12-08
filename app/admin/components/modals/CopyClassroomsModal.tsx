@@ -9,7 +9,7 @@ interface CopyClassroomsModalProps {
   setCopySourceSettingId: (id: string | number | null) => void;
   copyTargetSettingId: string | number | null;
   setCopyTargetSettingId: (id: string | number | null) => void;
-  sourceClassrooms: { id: string; name: string; name_thai?: string | null; name_rumi?: string | null; name_jawi?: string | null }[];
+  sourceClassrooms: { id: string; name: string; name_thai?: string | null; name_rumi?: string | null; name_jawi?: string | null; is_graduating?: boolean }[];
   copyClassroomsMap: Record<string, { selected: boolean; newName: string; nameThai: string; nameRumi: string; nameJawi: string; moveStudents: boolean }>;
   setCopyClassroomsMap: React.Dispatch<
     React.SetStateAction<Record<string, { selected: boolean; newName: string; nameThai: string; nameRumi: string; nameJawi: string; moveStudents: boolean }>>
@@ -46,7 +46,7 @@ export default function CopyClassroomsModal({
       >
         <div className="shrink-0 flex items-center justify-between px-5 sm:px-6 py-4 border-b border-border bg-card">
           <div>
-            <h3 className="text-xl font-extrabold text-foreground">คัดลอกชั้นเรียนและเลื่อนชั้น</h3>
+            <h3 className="text-xl font-extrabold text-foreground">คัดลอกชั้นเรียน</h3>
             <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
               ดึงข้อมูลชั้นเรียนและนักเรียนจากเทอมอื่นมายังเทอมเป้าหมาย
             </p>
@@ -156,7 +156,14 @@ export default function CopyClassroomsModal({
                             />
                           </td>
                           <td className="px-4 py-3 font-bold text-foreground">
-                            <div>{c.name}</div>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span>{c.name}</span>
+                              {c.is_graduating && (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
+                                  🎓 ชั้นจบ
+                                </span>
+                              )}
+                            </div>
                             {(c.name_thai || c.name_rumi || c.name_jawi) && (
                               <div className="text-[11px] font-medium text-muted-foreground mt-0.5">
                                 {[c.name_thai, c.name_rumi, c.name_jawi].filter(Boolean).join(" · ")}
@@ -269,6 +276,11 @@ export default function CopyClassroomsModal({
                             className="w-5 h-5 text-indigo-600 dark:text-indigo-400 rounded border-border focus:ring-indigo-500"
                           />
                           <span className="font-bold text-foreground text-sm">{c.name}</span>
+                          {c.is_graduating && (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
+                              🎓 ชั้นจบ
+                            </span>
+                          )}
                         </label>
                         <label className="flex items-center gap-1.5 text-xs text-muted-foreground font-semibold cursor-pointer">
                           <input

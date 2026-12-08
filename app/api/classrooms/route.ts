@@ -57,14 +57,23 @@ export async function POST(req: NextRequest) {
   const context = await getSchoolContext(req);
   const schoolId = context?.schoolId || "00000000-0000-0000-0000-000000000001";
 
-  const { name, name_thai, name_rumi, name_jawi, setting_id } = await req.json();
+  const { name, name_thai, name_rumi, name_jawi, setting_id, is_graduating } = await req.json();
   if (!name?.trim() || !setting_id) {
     return NextResponse.json({ error: "Missing required fields: name, setting_id" }, { status: 400 });
   }
 
+  const isGraduating = Boolean(is_graduating);
+  if (isGraduating) {
+    // Only one classroom per term per school can be the graduating classroom.
+    await pool.query(
+      "UPDATE classrooms SET is_graduating = false WHERE setting_id = $1 AND (school_id = $2 OR school_id IS NULL)",
+      [setting_id, schoolId]
+    );
+  }
+
   const result = await pool.query(
-    "INSERT INTO classrooms (name, name_thai, name_rumi, name_jawi, setting_id, school_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *",
-    [name.trim(), name_thai || null, name_rumi || null, name_jawi || null, setting_id, schoolId]
+    "INSERT INTO classrooms (name, name_thai, name_rumi, name_jawi, setting_id, school_id, is_graduating) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *",
+    [name.trim(), name_thai || null, name_rumi || null, name_jawi || null, setting_id, schoolId, isGraduating]
   );
   return NextResponse.json(result.rows[0], { status: 201 });
 }

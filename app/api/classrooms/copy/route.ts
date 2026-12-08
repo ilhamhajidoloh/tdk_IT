@@ -23,20 +23,29 @@ export async function POST(req: NextRequest) {
     for (const c of classrooms) {
       if (!c.new_name?.trim() || !c.old_classroom_id) continue;
 
-      // Look up source classroom's multilingual names as fallback
+      // Look up source classroom's multilingual names and graduating flag as fallback
       const srcRes = await client.query(
-        "SELECT name_thai, name_rumi, name_jawi FROM classrooms WHERE id = $1",
+        "SELECT name_thai, name_rumi, name_jawi, is_graduating FROM classrooms WHERE id = $1",
         [c.old_classroom_id]
       );
       const src = srcRes.rows[0];
       const nameThai = c.name_thai !== undefined ? (c.name_thai?.trim() || null) : (src?.name_thai ?? null);
       const nameRumi = c.name_rumi !== undefined ? (c.name_rumi?.trim() || null) : (src?.name_rumi ?? null);
       const nameJawi = c.name_jawi !== undefined ? (c.name_jawi?.trim() || null) : (src?.name_jawi ?? null);
+      const isGraduating = c.is_graduating !== undefined ? Boolean(c.is_graduating) : Boolean(src?.is_graduating);
 
-      // Create new classroom with copied multilingual names
+      if (isGraduating) {
+        // Only one classroom per term per school can be the graduating classroom.
+        await client.query(
+          "UPDATE classrooms SET is_graduating = false WHERE setting_id = $1 AND (school_id = $2 OR school_id IS NULL)",
+          [target_setting_id, schoolId]
+        );
+      }
+
+      // Create new classroom with copied multilingual names and graduating flag
       const insertResult = await client.query(
-        "INSERT INTO classrooms (name, name_thai, name_rumi, name_jawi, setting_id, school_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
-        [c.new_name.trim(), nameThai, nameRumi, nameJawi, target_setting_id, schoolId]
+        "INSERT INTO classrooms (name, name_thai, name_rumi, name_jawi, setting_id, school_id, is_graduating) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id",
+        [c.new_name.trim(), nameThai, nameRumi, nameJawi, target_setting_id, schoolId, isGraduating]
       );
       const newClassroomId = insertResult.rows[0].id;
 
@@ -47,7 +56,8 @@ export async function POST(req: NextRequest) {
           `SELECT DISTINCT s.id as student_id, COALESCE(cs.student_number, s.student_number) as student_number
            FROM students s
            LEFT JOIN classroom_students cs ON cs.student_id = s.id AND cs.classroom_id = $1
-           WHERE cs.classroom_id = $1 OR s.classroom_id = $1`,
+           WHERE (cs.classroom_id = $1 OR s.classroom_id = $1)
+             AND COALESCE(s.status, 'active') = 'active'`,
           [c.old_classroom_id]
         );
         for (const r of roster.rows) {

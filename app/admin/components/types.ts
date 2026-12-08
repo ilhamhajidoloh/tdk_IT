@@ -43,6 +43,7 @@ export interface DBClassroom {
   setting_id?: number | null;
   homeroom_teacher_ids?: string[];
   homeroom_teacher_names?: string[];
+  is_graduating?: boolean;
   created_at?: string;
 }
 
@@ -205,6 +206,7 @@ export interface SystemSetting {
   attendance_total_weeks?: number;
   midterm_max_score?: number | null;
   final_max_score?: number | null;
+  is_final_term?: boolean;
 }
 
 export const ALL_DAYS = [

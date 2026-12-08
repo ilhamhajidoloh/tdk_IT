@@ -10,14 +10,31 @@ export async function PUT(
   if (permError) return permError;
 
   const { id } = await params;
-  const { name, name_thai, name_rumi, name_jawi } = await req.json();
+  const { name, name_thai, name_rumi, name_jawi, is_graduating } = await req.json();
   if (!name?.trim()) {
     return NextResponse.json({ error: "Missing name" }, { status: 400 });
   }
 
+  const isGraduatingParam = is_graduating !== undefined ? Boolean(is_graduating) : null;
+
+  if (isGraduatingParam === true) {
+    // Only one classroom per term per school can be the graduating classroom.
+    const currentRes = await pool.query(
+      "SELECT setting_id, school_id FROM classrooms WHERE id = $1",
+      [id]
+    );
+    const current = currentRes.rows[0];
+    if (current?.setting_id) {
+      await pool.query(
+        "UPDATE classrooms SET is_graduating = false WHERE setting_id = $1 AND id <> $2 AND ($3::uuid IS NULL OR school_id = $3 OR school_id IS NULL)",
+        [current.setting_id, id, current.school_id || null]
+      );
+    }
+  }
+
   const result = await pool.query(
-    "UPDATE classrooms SET name = $1, name_thai = $2, name_rumi = $3, name_jawi = $4 WHERE id = $5 RETURNING *",
-    [name.trim(), name_thai || null, name_rumi || null, name_jawi || null, id]
+    "UPDATE classrooms SET name = $1, name_thai = $2, name_rumi = $3, name_jawi = $4, is_graduating = COALESCE($5, is_graduating) WHERE id = $6 RETURNING *",
+    [name.trim(), name_thai || null, name_rumi || null, name_jawi || null, isGraduatingParam, id]
   );
   if (result.rows.length === 0) {
     return NextResponse.json({ error: "Classroom not found" }, { status: 404 });

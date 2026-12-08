@@ -123,6 +123,7 @@ export default function SettingsTab({
         grade_release_date: setting.grade_release_date,
         is_ranking_released: setting.is_ranking_released,
         attendance_total_weeks: value.weeks,
+        is_final_term: setting.is_final_term,
       }),
     });
     if (!response.ok) {
@@ -232,6 +233,7 @@ export default function SettingsTab({
             grade_release_date: formValues.grade_release_date,
             is_ranking_released: formValues.is_ranking_released,
             attendance_total_weeks: setting.attendance_total_weeks,
+            is_final_term: setting.is_final_term,
           }),
         });
 
@@ -477,6 +479,11 @@ export default function SettingsTab({
                                 ปี {s.academic_year} · เทอม {s.term}
                               </span>
                               {renderTermStatusBadge(s, isWaiting)}
+                              {s.is_final_term && (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
+                                  เทอมสุดท้ายของปี
+                                </span>
+                              )}
                             </div>
                           </td>
                           <td className="py-3.5 px-4">
@@ -551,8 +558,15 @@ export default function SettingsTab({
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="font-bold text-sm text-foreground">
-                            ปีการศึกษา {s.academic_year} · เทอม {s.term}
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-bold text-sm text-foreground">
+                              ปีการศึกษา {s.academic_year} · เทอม {s.term}
+                            </span>
+                            {s.is_final_term && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
+                                เทอมสุดท้ายของปี
+                              </span>
+                            )}
                           </div>
                           <div className="text-xs text-muted-foreground mt-0.5">
                             {formatThaiDateRange(s.start_date, s.end_date)}

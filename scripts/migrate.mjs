@@ -154,6 +154,13 @@ const MIGRATIONS = [
       await pool.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS gender VARCHAR(20) DEFAULT NULL;");
     },
   },
+  {
+    id: "003_graduation_flags",
+    run: async (pool) => {
+      await pool.query("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS is_final_term BOOLEAN NOT NULL DEFAULT false;");
+      await pool.query("ALTER TABLE classrooms ADD COLUMN IF NOT EXISTS is_graduating BOOLEAN NOT NULL DEFAULT false;");
+    },
+  },
 ];
 
 async function migrate() {

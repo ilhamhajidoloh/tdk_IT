@@ -37,6 +37,7 @@ interface ClassroomItem {
   student_count?: number | null;
   homeroom_teacher_ids?: string[];
   homeroom_teacher_names?: string[];
+  is_graduating?: boolean;
 }
 
 interface ClassroomsTabProps<T extends ClassroomItem = ClassroomItem> {
@@ -595,8 +596,15 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
                             </td>
 
                             <td className="py-3.5 px-4">
-                              <div className="font-bold text-sm text-foreground">
-                                {c.name}
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-bold text-sm text-foreground">
+                                  {c.name}
+                                </span>
+                                {c.is_graduating && (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
+                                    🎓 ชั้นจบ
+                                  </span>
+                                )}
                               </div>
                               {altNames.length > 0 && (
                                 <div
@@ -702,8 +710,15 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
                               className="w-4 h-4 mt-1 rounded border-border text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0"
                             />
                             <div className="min-w-0">
-                              <div className="font-bold text-base text-foreground truncate">
-                                {c.name}
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-bold text-base text-foreground truncate">
+                                  {c.name}
+                                </span>
+                                {c.is_graduating && (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25 shrink-0">
+                                    🎓 ชั้นจบ
+                                  </span>
+                                )}
                               </div>
                               {altNames.length > 0 && (
                                 <div

@@ -38,6 +38,7 @@ interface StudentsTabProps {
     name_rumi?: string | null;
     name_jawi?: string | null;
     student_count?: number | null;
+    is_graduating?: boolean;
   }[];
   exportLanguage: "th" | "ms-rumi" | "ms-jawi";
   setExportLanguage: (lang: "th" | "ms-rumi" | "ms-jawi") => void;
@@ -189,34 +190,105 @@ export default function StudentsTab({
     };
   }, []);
 
-  const handleBatchPromote = async () => {
+  const escapeHtml = (value: string) =>
+    value
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const isFinalTerm = activeStudentSetting?.is_final_term === true;
+
+  const handleBatchGraduate = async () => {
+    if (!selectedSettingId || !token) return;
+
+    if (!isFinalTerm) {
+      await Swal.fire({
+        icon: "info",
+        title: "ทำรายการได้เฉพาะเทอมสุดท้ายของปีการศึกษา",
+        html: `
+          <div style="text-align:left; font-size: 13px; line-height: 1.7;">
+            <p>ภาคเรียนที่เลือกอยู่ในขณะนี้ (<b>ปีการศึกษา ${escapeHtml(String(activeStudentSetting?.academic_year || "-"))} เทอม ${escapeHtml(String(activeStudentSetting?.term || "-"))}</b>) ยังไม่ได้ถูกกำหนดให้เป็น <b>"เทอมสุดท้ายของปีการศึกษา"</b></p>
+            <p style="margin-top:8px; color:var(--muted-foreground);">กรุณาไปที่เมนู <b>ตั้งค่าปีการศึกษา</b> แล้วติ๊กเลือก <b>"เป็นเทอมสุดท้ายของปีการศึกษา"</b> สำหรับเทอมจบปี (เช่น เทอม 2 หรือ เทอม 3) ก่อนดำเนินการ</p>
+          </div>
+        `,
+        confirmButtonText: "เข้าใจแล้ว",
+        confirmButtonColor: "#4f46e5",
+      });
+      return;
+    }
+
+    const graduatingClassrooms = classrooms.filter((c) => c.is_graduating === true);
+    if (graduatingClassrooms.length === 0) {
+      await Swal.fire({
+        icon: "warning",
+        title: "ยังไม่ได้กำหนดชั้นสุดท้าย",
+        html: `<div style="text-align:left; font-size:13px; line-height:1.7;">ไม่พบชั้นเรียนที่ติ๊กเป็น <b>"ชั้นสุดท้าย"</b> ในภาคเรียนนี้<br/><span style="color:var(--muted-foreground);">กรุณาไปที่เมนู <b>จัดการชั้นเรียน</b> แล้วติ๊กชั้นเรียนที่เป็นชั้นสุดท้ายก่อนดำเนินการ</span></div>`,
+        confirmButtonText: "เข้าใจแล้ว",
+        confirmButtonColor: "#4f46e5",
+      });
+      return;
+    }
+
+    const defaultGraduatingId = graduatingClassrooms[0].id;
+    const classroomListHtml = graduatingClassrooms
+      .map((c) => {
+        const checked = c.id === defaultGraduatingId ? "checked" : "";
+        const count = c.student_count ?? 0;
+        return `
+          <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; cursor:pointer; background:var(--card);">
+            <span style="display:flex; align-items:center; gap:8px; min-width:0;">
+              <input type="radio" name="swal-grad-classroom" class="swal-grad-classroom" value="${escapeHtml(c.id)}" ${checked} style="width:16px; height:16px; accent-color:#10b981; cursor:pointer;" />
+              <span style="font-weight:700; color:var(--foreground); font-size:13px;">${escapeHtml(c.name)}</span>
+            </span>
+            <span style="font-size:12px; color:var(--muted-foreground); font-weight:600; white-space:nowrap;">${count} คน</span>
+          </label>
+        `;
+      })
+      .join("");
+
     const { value: formValues } = await Swal.fire({
-      title: "🎓 อนุมัติจบการศึกษาและเลื่อนชั้นปี",
+      title: "🎓 อนุมัติจบการศึกษา",
       html: `
         <div style="text-align:left; font-size: 13px; line-height: 1.6;">
-          <p style="margin-bottom:8px; color:#555;">
-            ระบบจะตรวจจับนักเรียนชั้นจบการศึกษา (เช่น ม.6/ป.6) แล้วปรับสถานะเป็น <b>"จบการศึกษา"</b> อัตโนมัติ<br/>
-            ส่วนนักเรียนชั้นอื่นๆ จะถูกเตรียมเลื่อนชั้นปีไปยังระดับถัดไป (เช่น ม.1 -> ม.2)
+          <div style="padding:8px 12px; border-radius:10px; background:var(--success-soft); border:1px solid var(--success); color:var(--success); font-size:12px; font-weight:600; margin-bottom:12px;">
+            ปีการศึกษา ${escapeHtml(String(activeStudentSetting?.academic_year || "-"))} · เทอม ${escapeHtml(String(activeStudentSetting?.term || "-"))} (เทอมสุดท้ายของปี)
+          </div>
+          <p style="margin-bottom:10px; color:var(--muted-foreground);">
+            ระบบจะปรับสถานะนักเรียนที่กำลังศึกษาอยู่ในชั้นเรียนที่เลือกเป็น <b>"จบการศึกษา"</b> โดยอัตโนมัติ (เลือกได้ 1 ชั้นเรียน)
           </p>
-          <label style="font-weight:bold; display:block; margin-top:12px; color:#333;">📅 เลือกวันที่อนุมัติจบการศึกษา:</label>
-          <input id="swal-grad-date" type="date" class="swal2-input" value="${new Date().toISOString().split("T")[0]}" style="margin-top:4px; width:85%; font-size:14px;" />
+          <label style="font-weight:700; display:block; margin-bottom:6px; color:var(--foreground);">🏫 เลือกชั้นสุดท้ายที่จะอนุมัติจบการศึกษา:</label>
+          <div style="max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:2px; margin-bottom:12px;">
+            ${classroomListHtml}
+          </div>
+          <label style="font-weight:700; display:block; margin-top:8px; margin-bottom:4px; color:var(--foreground);">📅 วันที่อนุมัติจบการศึกษา:</label>
+          <input id="swal-grad-date" type="date" class="swal2-input" value="${new Date().toISOString().split("T")[0]}" style="margin:0; width:100%; font-size:14px; box-sizing:border-box;" />
         </div>
       `,
       showCancelButton: true,
-      confirmButtonText: "อนุมัติจบการศึกษา & เลื่อนชั้น",
+      confirmButtonText: "ยืนยันอนุมัติจบการศึกษา",
       cancelButtonText: "ยกเลิก",
       confirmButtonColor: "#10b981",
       preConfirm: () => {
         const gradDate = (document.getElementById("swal-grad-date") as HTMLInputElement).value;
+        const selectedRadio = document.querySelector(
+          'input[name="swal-grad-classroom"]:checked'
+        ) as HTMLInputElement | null;
+        const classroomId = selectedRadio?.value || "";
+
+        if (!classroomId) {
+          Swal.showValidationMessage("กรุณาเลือกชั้นเรียนที่จะอนุมัติจบการศึกษา");
+          return false;
+        }
         if (!gradDate) {
           Swal.showValidationMessage("กรุณาระบุวันที่จบการศึกษา");
           return false;
         }
-        return { gradDate };
+        return { gradDate, classroomId };
       },
     });
 
-    if (formValues && selectedSettingId && token) {
+    if (formValues) {
       Swal.showLoading();
       try {
         const res = await fetch("/api/admin/batch-promote", {
@@ -225,6 +297,8 @@ export default function StudentsTab({
           body: JSON.stringify({
             current_setting_id: selectedSettingId,
             graduation_date: formValues.gradDate,
+            graduation_year: activeStudentSetting?.academic_year,
+            graduating_classroom_id: formValues.classroomId,
           }),
         });
         const data = await res.json();
@@ -234,14 +308,14 @@ export default function StudentsTab({
             title: "อนุมัติจบการศึกษาสำเร็จ!",
             html: `
               <div style="text-align:left; font-size:13px; line-height:1.8;">
-                <p>🎓 นักเรียนที่จบการศึกษา: <b style="color:#10b981;">${data.graduatedCount} คน</b></p>
-                <p>⬆️ นักเรียนที่เลื่อนชั้นปี: <b style="color:#6366f1;">${data.promotedCount} คน</b></p>
+                <p>🎓 นักเรียนที่อนุมัติจบการศึกษา: <b style="color:#10b981;">${data.graduatedCount} คน</b></p>
+                <p style="font-size:12px; color:var(--muted-foreground);">ปีการศึกษาที่จบ: ${escapeHtml(String(data.academicYear || activeStudentSetting?.academic_year || "-"))}</p>
               </div>
             `,
           });
           loadStudents(selectedSettingId, token);
         } else {
-          Swal.fire("เกิดข้อผิดพลาด", data.error || "ไม่สามารถเลื่อนชั้นปีได้", "error");
+          Swal.fire("เกิดข้อผิดพลาด", data.error || "ไม่สามารถอนุมัติจบการศึกษาได้", "error");
         }
       } catch {
         Swal.fire("เกิดข้อผิดพลาด", "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้", "error");
@@ -344,16 +418,25 @@ export default function StudentsTab({
           </div>
         </PermissionGate>
 
-        {/* Batch Promote CTA */}
+        {/* Graduation CTA (enabled only in final term of academic year) */}
         <PermissionGate permission="students.promote">
           <button
             type="button"
-            onClick={handleBatchPromote}
+            onClick={handleBatchGraduate}
             disabled={!selectedSettingId}
-            className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-4 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition-all flex items-center gap-2 border-0 cursor-pointer"
+            title={
+              isFinalTerm
+                ? "อนุมัติจบการศึกษาสำหรับนักเรียนชั้นสุดท้าย"
+                : "ทำรายการได้เฉพาะเทอมสุดท้ายของปีการศึกษา"
+            }
+            className={`px-4 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+              isFinalTerm
+                ? "bg-emerald-600 hover:bg-emerald-700 text-white border-0"
+                : "bg-muted hover:bg-muted/80 text-muted-foreground border border-border"
+            }`}
           >
             <GraduationCap className="w-4 h-4" />
-            <span>จบการศึกษา / เลื่อนชั้น</span>
+            <span>อนุมัติจบการศึกษา</span>
           </button>
         </PermissionGate>
       </SectionHeader>
