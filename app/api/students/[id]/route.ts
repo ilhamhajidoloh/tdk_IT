@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import { requirePermission } from "@/app/lib/permissions/middleware";
 import { getSchoolContext } from "@/app/lib/schoolContext";
+import { cascadeStudentIdReferences } from "@/app/lib/cascadeStudentId";
 
 const DEFAULT_SCHOOL_ID = "00000000-0000-0000-0000-000000000001";
 
@@ -38,45 +39,70 @@ export async function PUT(
   const hasGender = gender !== undefined;
   const genderVal = gender === "male" || gender === "female" ? gender : null;
 
-  const oldStudent = await pool.query("SELECT student_id, name FROM students WHERE id = $1", [id]);
-  const oldStudentCode = oldStudent.rows[0]?.student_id;
-
-  const result = await pool.query(
-    `UPDATE students
-     SET name = $1, student_id = $2, status = $4, graduation_year = $5, status_updated_at = NOW(), status_note = $6, enrollment_date = $7, graduation_date = $8,
-         gender = CASE WHEN $9::boolean THEN $10 ELSE gender END
-     WHERE id = $3 RETURNING *`,
-    [name.trim(), studentIdVal, id, statusVal, gradYearVal, noteVal, enrollDateVal, gradDateVal, hasGender, genderVal]
-  );
-  if (result.rows.length === 0) {
+  const oldStudent = await pool.query("SELECT student_id, name, school_id FROM students WHERE id = $1", [id]);
+  if (oldStudent.rows.length === 0) {
     return NextResponse.json({ error: "Student not found" }, { status: 404 });
   }
+  const oldStudentCode = oldStudent.rows[0].student_id;
+  const targetSchoolId = oldStudent.rows[0].school_id || schoolId;
 
-  if (oldStudentCode) {
-    await pool.query(
-      `UPDATE users
-       SET student_id = $1, status = $2, username = CASE WHEN username = $3 THEN $1 ELSE username END
-       WHERE student_id = $3`,
-      [studentIdVal, statusVal, oldStudentCode]
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    const result = await client.query(
+      `UPDATE students
+       SET name = $1, student_id = $2, status = $4, graduation_year = $5, status_updated_at = NOW(), status_note = $6, enrollment_date = $7, graduation_date = $8,
+           gender = CASE WHEN $9::boolean THEN $10 ELSE gender END
+       WHERE id = $3 RETURNING *`,
+      [name.trim(), studentIdVal, id, statusVal, gradYearVal, noteVal, enrollDateVal, gradDateVal, hasGender, genderVal]
     );
-  }
-
-  // classroom_id is scoped to this specific term (setting_id) only
-  if (setting_id) {
-    if (classroom_id && statusVal === 'active') {
-      await pool.query(
-        `INSERT INTO classroom_students (student_id, classroom_id, setting_id, school_id)
-         VALUES ($1, $2, $3, $4)
-         ON CONFLICT (student_id, setting_id)
-         DO UPDATE SET classroom_id = excluded.classroom_id, school_id = excluded.school_id`,
-        [id, classroom_id, setting_id, schoolId]
-      );
-    } else {
-      await pool.query("DELETE FROM classroom_students WHERE student_id = $1 AND setting_id = $2", [id, setting_id]);
+    if (result.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return NextResponse.json({ error: "Student not found" }, { status: 404 });
     }
-  }
 
-  return NextResponse.json({ ...result.rows[0], classroom_id: classroom_id || null });
+    if (oldStudentCode) {
+      await client.query(
+        `UPDATE users
+         SET student_id = $1, status = $2, username = CASE WHEN username = $3 THEN $1 ELSE username END
+         WHERE student_id = $3 AND (school_id = $4 OR school_id IS NULL)`,
+        [studentIdVal, statusVal, oldStudentCode, targetSchoolId]
+      );
+
+      if (studentIdVal && oldStudentCode !== studentIdVal) {
+        await cascadeStudentIdReferences(client, oldStudentCode, studentIdVal, targetSchoolId);
+      }
+    }
+
+    // classroom_id is scoped to this specific term (setting_id) only
+    if (setting_id) {
+      if (classroom_id && statusVal === 'active') {
+        await client.query(
+          `INSERT INTO classroom_students (student_id, classroom_id, setting_id, school_id)
+           VALUES ($1, $2, $3, $4)
+           ON CONFLICT (student_id, setting_id)
+           DO UPDATE SET classroom_id = excluded.classroom_id, school_id = excluded.school_id`,
+          [id, classroom_id, setting_id, targetSchoolId]
+        );
+      } else {
+        await client.query("DELETE FROM classroom_students WHERE student_id = $1 AND setting_id = $2", [id, setting_id]);
+      }
+    }
+
+    await client.query("COMMIT");
+    return NextResponse.json({ ...result.rows[0], classroom_id: classroom_id || null });
+  } catch (error: unknown) {
+    await client.query("ROLLBACK");
+    const pgError = error as { code?: string; message?: string };
+    if (pgError?.code === "23505") {
+      return NextResponse.json({ error: "รหัสนักเรียนนี้มีอยู่ในระบบแล้ว" }, { status: 400 });
+    }
+    console.error("Error updating student:", error);
+    return NextResponse.json({ error: pgError?.message || "Failed to update student" }, { status: 500 });
+  } finally {
+    client.release();
+  }
 }
 
 export async function DELETE(
