@@ -78,6 +78,7 @@ export default function RootLayout({
       lang="th"
       data-theme="light"
       data-role="teacher"
+      data-scroll-behavior="smooth"
       className={`${inter.variable} ${sarabun.variable} ${arabic.variable} ${arabicSans.variable} ${serifThai.variable} ${plusJakarta.variable} h-full antialiased`}
       suppressHydrationWarning
     >
