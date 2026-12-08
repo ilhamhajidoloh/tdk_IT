@@ -58,7 +58,7 @@ export default function SuperAdminProfilePage() {
   useEffect(() => {
     if (loading) return;
     if (!user || user.role !== "super_admin") {
-      router.push("/login");
+      router.push("/?superAdminLogin=1");
       return;
     }
     if (!token) return;

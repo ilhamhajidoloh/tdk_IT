@@ -40,7 +40,8 @@ export function useAuth() {
   }, [session]);
 
   const logout = async () => {
-    await signOut({ redirect: true, callbackUrl: "/login" });
+    const callbackUrl = user?.role === "super_admin" ? "/?superAdminLogin=1" : "/login";
+    await signOut({ redirect: true, callbackUrl });
   };
 
   return { user, token: "next-auth-cookie", loading, logout, update };

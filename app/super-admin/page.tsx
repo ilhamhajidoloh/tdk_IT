@@ -97,7 +97,7 @@ function SuperAdminConsoleContent() {
   useEffect(() => {
     if (loading) return;
     if (!user || user.role !== "super_admin") {
-      router.push("/login");
+      router.push("/?superAdminLogin=1");
     }
   }, [user, loading, router]);
 

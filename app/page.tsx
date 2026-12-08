@@ -3,9 +3,11 @@
 import { Suspense, useEffect, useState, useMemo, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Plus, X } from "lucide-react";
+import { Plus, ShieldCheck, X } from "lucide-react";
 import ThemeToggle from "./components/ThemeToggle";
 import { SchoolLogo } from "./components/SchoolBrand";
+import SuperAdminLoginModal, { type SuperAdminLinkState } from "./components/SuperAdminLoginModal";
+import { useAuth } from "./lib/useAuth";
 
 // ==========================================
 // TYPE DEFINITION (Preserved from API)
@@ -61,7 +63,69 @@ function LandingPageContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { user } = useAuth();
   const directSchoolParam = searchParams.get("school");
+  const isSuperAdminFlow =
+    searchParams.get("superAdminLogin") === "1" ||
+    Boolean(searchParams.get("linkEmail")) ||
+    Boolean(searchParams.get("error")) ||
+    searchParams.get("google") === "1" ||
+    searchParams.get("line") === "1" ||
+    searchParams.get("facebook") === "1";
+
+  const [superAdminModalOpen, setSuperAdminModalOpen] = useState(
+    () =>
+      searchParams.get("superAdminLogin") === "1" ||
+      Boolean(searchParams.get("linkEmail")) ||
+      Boolean(searchParams.get("error"))
+  );
+  const [superAdminError, setSuperAdminError] = useState(
+    () => searchParams.get("error") || ""
+  );
+  const [superAdminLinkState, setSuperAdminLinkState] = useState<SuperAdminLinkState | null>(() => {
+    const email = searchParams.get("linkEmail");
+    const provider = searchParams.get("provider");
+    const sig = searchParams.get("sig");
+    return email && provider && sig ? { email, provider, sig } : null;
+  });
+
+  // Handle Super Admin OAuth callback & clean URL parameters
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const hasOAuthSuccess =
+      params.get("google") === "1" ||
+      params.get("line") === "1" ||
+      params.get("facebook") === "1";
+    const hasSuperAdminParams =
+      params.get("superAdminLogin") === "1" ||
+      Boolean(params.get("error")) ||
+      Boolean(params.get("linkEmail")) ||
+      hasOAuthSuccess;
+
+    if (!hasSuperAdminParams) return;
+
+    window.history.replaceState({}, "", "/");
+
+    if (hasOAuthSuccess) {
+      fetch("/api/me")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((me) => {
+          if (me?.role === "super_admin") {
+            router.push("/super-admin");
+          }
+        })
+        .catch(() => {});
+    }
+  }, [router]);
+
+  const handleOpenSuperAdmin = () => {
+    if (user?.role === "super_admin") {
+      router.push("/super-admin");
+      return;
+    }
+    setSuperAdminError("");
+    setSuperAdminModalOpen(true);
+  };
 
   // ==========================================
   // EXACT API LOGIC & ROUTING PRESERVED
@@ -71,10 +135,12 @@ function LandingPageContent() {
       router.replace(`/home?school=${encodeURIComponent(directSchoolParam)}`);
       return;
     }
-    const savedSchool = localStorage.getItem("selectedSchool")?.trim();
-    if (savedSchool) {
-      router.replace(`/home?school=${encodeURIComponent(savedSchool)}`);
-      return;
+    if (!isSuperAdminFlow) {
+      const savedSchool = localStorage.getItem("selectedSchool")?.trim();
+      if (savedSchool) {
+        router.replace(`/home?school=${encodeURIComponent(savedSchool)}`);
+        return;
+      }
     }
     let cancelled = false;
     fetch("/api/public/schools")
@@ -91,7 +157,7 @@ function LandingPageContent() {
     return () => {
       cancelled = true;
     };
-  }, [directSchoolParam, router]);
+  }, [directSchoolParam, isSuperAdminFlow, router]);
 
   const selectSchool = (subdomain: string) => {
     localStorage.setItem("selectedSchool", subdomain);
@@ -124,6 +190,14 @@ function LandingPageContent() {
           TDK IT
         </Link>
         <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={handleOpenSuperAdmin}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE3DF] dark:border-slate-700 px-3.5 py-2 text-sm font-semibold text-[#4A5751] dark:text-slate-300 hover:border-[#14201B] hover:text-[#14201B] dark:hover:border-slate-300 dark:hover:text-white transition-colors"
+          >
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            <span>{user?.role === "super_admin" ? "Control Plane" : "ผู้ดูแลระบบ"}</span>
+          </button>
           <Link
             href="/school-request"
             className="inline-flex items-center rounded-full border-[1.5px] border-[#14201B] dark:border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-[#14201B] hover:text-white dark:hover:bg-slate-100 dark:hover:text-slate-950 transition-colors"
@@ -200,12 +274,22 @@ function LandingPageContent() {
             <p className="mt-2 text-[#4A5751] dark:text-slate-400">
               ส่งคำขอเพื่อเพิ่มโรงเรียนของคุณเป็นโรงเรียนแรกในเครือข่าย
             </p>
-            <Link
-              href="/school-request"
-              className="mt-6 inline-flex items-center rounded-full bg-[#14201B] dark:bg-slate-100 px-6 py-3 text-sm font-bold text-white dark:text-slate-950"
-            >
-              ส่งคำขอเพิ่มโรงเรียน
-            </Link>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/school-request"
+                className="inline-flex items-center rounded-full bg-[#14201B] dark:bg-slate-100 px-6 py-3 text-sm font-bold text-white dark:text-slate-950 hover:opacity-90 transition-opacity"
+              >
+                ส่งคำขอเพิ่มโรงเรียน
+              </Link>
+              <button
+                type="button"
+                onClick={handleOpenSuperAdmin}
+                className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#14201B] dark:border-slate-300 px-6 py-3 text-sm font-bold text-[#14201B] dark:text-slate-100 hover:bg-[#14201B] hover:text-white dark:hover:bg-slate-100 dark:hover:text-slate-950 transition-colors"
+              >
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                <span>{user?.role === "super_admin" ? "ไปที่ Control Plane" : "เข้าสู่ระบบ Super Admin"}</span>
+              </button>
+            </div>
           </div>
         ) : filteredSchools.length === 0 ? (
           <div className="rounded-2xl border border-[#DCE3DF] dark:border-slate-800 p-8 sm:p-10">
@@ -297,6 +381,18 @@ function LandingPageContent() {
         </section>
 
       </main>
+
+      <SuperAdminLoginModal
+        open={superAdminModalOpen}
+        onClose={() => {
+          setSuperAdminModalOpen(false);
+          setSuperAdminError("");
+        }}
+        initialError={superAdminError}
+        onClearError={() => setSuperAdminError("")}
+        initialLinkState={superAdminLinkState}
+        onClearLinkState={() => setSuperAdminLinkState(null)}
+      />
     </div>
   );
 }
