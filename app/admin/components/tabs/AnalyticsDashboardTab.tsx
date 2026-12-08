@@ -40,6 +40,7 @@ import TermSelector from "../TermSelector";
 import PaginationBar, { usePagination } from "../PaginationBar";
 import { getClassroomName } from "@/app/lib/classroom";
 import ModalPortal from "@/app/components/ModalPortal";
+import StudentProgressSection from "./StudentProgressSection";
 
 interface AnalyticsData {
   academic_year: string;
@@ -176,7 +177,7 @@ interface AnalyticsDashboardTabProps {
   token: string | null;
 }
 
-type ActiveView = "all" | "classrooms" | "subjects" | "histogram" | "evaluation";
+type ActiveView = "all" | "classrooms" | "subjects" | "histogram" | "evaluation" | "student_progress";
 
 const GRADE_COLORS: Record<string, string> = {
   "4.0": "#10b981",
@@ -416,6 +417,9 @@ export default function AnalyticsDashboardTab({
     if (isAnnualEvaluationTerm) {
       items.push({ key: "evaluation", label: "คุณลักษณะ & RWT", icon: Award });
     }
+    if (data?.kpi.total_students) {
+      items.push({ key: "student_progress", label: "พัฒนาการรายบุคคล", icon: TrendingUp });
+    }
     return items;
   }, [data, hasHistogram, isAnnualEvaluationTerm]);
 
@@ -444,7 +448,10 @@ export default function AnalyticsDashboardTab({
         settingsList={settingsList}
         selectedId={selectedSettingId}
         onSelect={(id) => {
-          if (String(settingsList.find((setting) => setting.id === id)?.term) !== "2") {
+          if (
+            activeView === "evaluation" &&
+            String(settingsList.find((setting) => setting.id === id)?.term) !== "2"
+          ) {
             setActiveView("all");
           }
           setSelectedClassroomId("all");
@@ -1682,6 +1689,16 @@ export default function AnalyticsDashboardTab({
                 </div>
               </div>
             </div>
+          )}
+
+          {/* ===== VIEW 6: INDIVIDUAL STUDENT PROGRESS ===== */}
+          {activeView === "student_progress" && (
+            <StudentProgressSection
+              selectedSettingId={selectedSettingId}
+              currentAcademicYear={String(selectedSetting?.academic_year ?? data.academic_year ?? "")}
+              classrooms={data.classrooms}
+              token={token}
+            />
           )}
 
           {/* ===== MODAL 1: Subject Detail ===== */}
