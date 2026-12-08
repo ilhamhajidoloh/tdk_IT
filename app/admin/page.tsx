@@ -2185,6 +2185,10 @@ function AdminPortalContent() {
 
         for (let i = 0; i < validRows.length; i++) {
           const row = validRows[i];
+          const rawPassword =
+            row.password !== undefined && row.password !== null
+              ? String(row.password).trim()
+              : "";
           const body: any = {
             name: row.name ? String(row.name).trim() : undefined,
             username: row.username ? String(row.username).trim() : undefined,
