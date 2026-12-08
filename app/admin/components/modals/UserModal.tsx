@@ -1,5 +1,5 @@
 import { type DBUser, type DBStudent } from "../types";
-import ModalPortal from "@/app/components/ModalPortal";
+import { Drawer, Button } from "../ui";
 import { useState } from "react";
 import { TEACHER_PRESET_COLORS, resolveTeacherColor } from "@/app/lib/teacherColor";
 
@@ -59,64 +59,28 @@ export default function UserModal({
   if (!isOpen) return null;
 
   return (
-    <ModalPortal>
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-md transition-opacity duration-300 animate-fade-in-up overflow-y-auto"
-      onClick={onClose}
+    <Drawer
+      open={isOpen}
+      onClose={onClose}
+      title={modalMode === "add" ? "เพิ่มผู้ใช้งานใหม่" : "แก้ไขข้อมูลผู้ใช้งาน"}
+      subtitle={
+        modalMode === "add"
+          ? "กรอกรายละเอียดเพื่อสร้างผู้ใช้ใหม่"
+          : `กำลังแก้ไขผู้ใช้: ${editingUser?.username}`
+      }
+      widthClassName="max-w-md"
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            ยกเลิก
+          </Button>
+          <Button variant="primary" onClick={onSave}>
+            {modalMode === "add" ? "สร้างผู้ใช้" : "บันทึกการแก้ไข"}
+          </Button>
+        </>
+      }
     >
-      <div
-        className="bg-card rounded-3xl border border-border shadow-2xl glass-strong w-full max-w-md max-h-[85vh] sm:max-h-[90vh] my-auto overflow-hidden transform transition-all duration-300 scale-100 flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Modal Header */}
-        <div className="shrink-0 relative px-5 sm:px-6 py-4 flex items-center gap-4 border-b border-border bg-card">
-          <div
-            className={`w-11 h-11 rounded-xl flex items-center justify-center shadow-md text-white bg-gradient-to-br ${
-              modalMode === "add" ? "from-indigo-500 to-violet-600" : "from-amber-500 to-orange-600"
-            }`}
-          >
-            {modalMode === "add" ? (
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2.2}
-                  d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
-                />
-              </svg>
-            ) : (
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2.2}
-                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                />
-              </svg>
-            )}
-          </div>
-          <div>
-            <h3 className="text-lg font-bold text-foreground leading-tight">
-              {modalMode === "add" ? "เพิ่มผู้ใช้งานใหม่" : "แก้ไขข้อมูลผู้ใช้งาน"}
-            </h3>
-            <p className="text-xs text-muted-foreground font-semibold mt-0.5">
-              {modalMode === "add"
-                ? "กรอกรายละเอียดเพื่อสร้างผู้ใช้ใหม่"
-                : `กำลังแก้ไขผู้ใช้: ${editingUser?.username}`}
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="absolute top-5 right-5 text-muted-foreground hover:text-foreground p-1.5 hover:bg-muted rounded-full transition-all duration-200 cursor-pointer border-0 bg-transparent"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Modal Body */}
-        <div className="px-5 sm:px-6 py-5 space-y-4 overflow-y-auto flex-1">
+      <div className="space-y-4">
           {validationError && (
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2">
               <svg
@@ -545,27 +509,7 @@ export default function UserModal({
               </div>
             </div>
           )}
-        </div>
-
-        {/* Modal Footer */}
-        <div className="shrink-0 px-5 sm:px-6 py-3.5 bg-card border-t border-border flex items-center justify-end gap-2.5 rounded-b-3xl">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-5 py-2.5 rounded-xl font-bold text-sm text-foreground hover:text-foreground bg-muted hover:bg-border transition-all cursor-pointer border-0"
-          >
-            ยกเลิก
-          </button>
-          <button
-            type="button"
-            onClick={onSave}
-            className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-5 py-2.5 rounded-xl transition-all shadow-md shadow-indigo-100 hover:shadow-indigo-200 text-sm cursor-pointer border-0"
-          >
-            {modalMode === "add" ? "สร้างผู้ใช้" : "บันทึกการแก้ไข"}
-          </button>
-        </div>
       </div>
-    </div>
-    </ModalPortal>
+    </Drawer>
   );
 }

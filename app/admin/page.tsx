@@ -1470,7 +1470,7 @@ function AdminPortalContent() {
       customClass: {
         popup: "rounded-3xl border border-border/50 p-4 sm:p-6 md:p-8 shadow-xl bg-card max-w-md w-[92vw] sm:w-full",
         title: "text-2xl font-extrabold text-foreground mb-4",
-        confirmButton: "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md text-sm cursor-pointer mr-3",
+        confirmButton: "bg-[var(--accent)] hover:opacity-90 text-[var(--accent-foreground)] font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer mr-3",
         cancelButton: "bg-muted hover:bg-muted text-muted-foreground font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer"
       },
       didOpen: () => {
@@ -1620,7 +1620,7 @@ function AdminPortalContent() {
       customClass: {
         popup: "rounded-3xl border border-border/50 p-4 sm:p-6 md:p-8 shadow-xl bg-card max-w-md w-[92vw] sm:w-full",
         title: "text-2xl font-extrabold text-foreground mb-4",
-        confirmButton: "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md text-sm cursor-pointer mr-3",
+        confirmButton: "bg-[var(--accent)] hover:opacity-90 text-[var(--accent-foreground)] font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer mr-3",
         cancelButton: "bg-muted hover:bg-muted text-muted-foreground font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer"
       },
       preConfirm: () => {
@@ -2382,7 +2382,7 @@ function AdminPortalContent() {
       customClass: {
         popup: "rounded-3xl border border-border/50 p-4 sm:p-6 md:p-8 shadow-xl bg-card max-w-md w-[92vw] sm:w-full",
         title: "text-2xl font-extrabold text-foreground mb-4",
-        confirmButton: "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md text-sm cursor-pointer mr-3",
+        confirmButton: "bg-[var(--accent)] hover:opacity-90 text-[var(--accent-foreground)] font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer mr-3",
         cancelButton: "bg-muted hover:bg-muted text-muted-foreground font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer"
       },
       preConfirm: () => {
@@ -2466,7 +2466,7 @@ function AdminPortalContent() {
       customClass: {
         popup: "rounded-3xl border border-border/50 p-4 sm:p-6 md:p-8 shadow-xl bg-card max-w-md w-[92vw] sm:w-full",
         title: "text-2xl font-extrabold text-foreground mb-4",
-        confirmButton: "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md text-sm cursor-pointer mr-3",
+        confirmButton: "bg-[var(--accent)] hover:opacity-90 text-[var(--accent-foreground)] font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer mr-3",
         cancelButton: "bg-muted hover:bg-muted text-muted-foreground font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer"
       },
       preConfirm: () => {
@@ -2614,7 +2614,7 @@ function AdminPortalContent() {
       customClass: {
         popup: "rounded-3xl border border-border/50 p-4 sm:p-6 md:p-8 shadow-xl bg-card max-w-md w-[92vw] sm:w-full",
         title: "text-2xl font-extrabold text-foreground mb-4",
-        confirmButton: "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md text-sm cursor-pointer mr-3",
+        confirmButton: "bg-[var(--accent)] hover:opacity-90 text-[var(--accent-foreground)] font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer mr-3",
         cancelButton: "bg-muted hover:bg-muted text-muted-foreground font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer"
       },
       preConfirm: () => {
@@ -2759,7 +2759,7 @@ function AdminPortalContent() {
       customClass: {
         popup: "rounded-3xl border border-border/50 p-4 sm:p-6 md:p-8 shadow-xl bg-card max-w-md w-[92vw] sm:w-full",
         title: "text-2xl font-extrabold text-foreground mb-4",
-        confirmButton: "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md text-sm cursor-pointer mr-3",
+        confirmButton: "bg-[var(--accent)] hover:opacity-90 text-[var(--accent-foreground)] font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer mr-3",
         cancelButton: "bg-muted hover:bg-muted text-muted-foreground font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer"
       },
       preConfirm: () => {
@@ -6025,10 +6025,7 @@ function changeFontSize(dir) {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col relative">
-      {/* Background */}
-      <div className="pointer-events-none fixed inset-0 grid-backdrop opacity-50 -z-10" />
-
+    <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink)] flex flex-col relative">
       {/* Header */}
       <AdminHeader
         adminUser={adminUser}
@@ -6039,11 +6036,11 @@ function changeFontSize(dir) {
         handleLogout={handleLogout}
       />
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 py-4 sm:py-8">
+      <main className="flex-1 max-w-[1440px] mx-auto w-full px-3 sm:px-6 py-4 sm:py-6">
         <PermissionBanner />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
-          {/* Sidebar Tabs */}
-          <div className="lg:col-span-3">
+        <div className="flex flex-wrap items-start gap-5">
+          {/* Sidebar Rail */}
+          <div className="w-full flex-[1_1_240px] lg:max-w-[268px] lg:border-r lg:border-[var(--border-hairline)] lg:pr-4">
             <AdminSidebar
               navItems={filteredNavItems}
               activeTab={activeTab}
@@ -6055,7 +6052,7 @@ function changeFontSize(dir) {
           </div>
 
           {/* Main Content Area */}
-          <div className="lg:col-span-9 glass-strong rounded-3xl overflow-hidden min-h-[500px]">
+          <div className="flex-[999_1_560px] min-w-0 surface-card overflow-hidden min-h-[500px]">
             {activeTabLoading ? <TabLoadingState /> : <>
             {activeTab === "dashboard" && (
               <DashboardTab
@@ -6072,6 +6069,9 @@ function changeFontSize(dir) {
                 isGradingActive={isGradingActive}
                 navItems={filteredNavItems}
                 setActiveTab={setActiveTab}
+                token={token}
+                selectedSettingId={selectedSettingId}
+                selectedSchoolId={selectedSchoolId}
               />
             )}
 
@@ -6149,6 +6149,11 @@ function changeFontSize(dir) {
                 setStudents={setStudents}
                 handleUpdateStudentNumber={handleUpdateStudentNumber}
                 handleEditStudent={handleEditStudent}
+                onViewStudentScores={(student) => {
+                  setScoresViewMode("individual");
+                  setScoresSelectedStudentId(student.student_id);
+                  setActiveTab("student-scores");
+                }}
               />
             )}
 
@@ -6204,6 +6209,7 @@ function changeFontSize(dir) {
                 setRankingsIncludeActivityScores={setRankingsIncludeActivityScores}
                 token={token}
                 loadRankings={loadRankings}
+                onNavigateTab={setActiveTab}
               />
             )}
 
@@ -6223,6 +6229,7 @@ function changeFontSize(dir) {
                 token={token}
                 loadYearlyAverage={loadYearlyAverage}
                 handleOpenExportScoreModal={handleOpenExportScoreModal}
+                onNavigateTab={setActiveTab}
               />
             )}
 
@@ -6304,6 +6311,7 @@ function changeFontSize(dir) {
                     loadStudentScores(scoresSettingId, token);
                   }
                 }}
+                onNavigateTab={setActiveTab}
               />
             )}
 

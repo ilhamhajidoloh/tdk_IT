@@ -1,4 +1,4 @@
-import ModalPortal from "@/app/components/ModalPortal";
+import { Drawer, Button } from "../ui";
 
 interface StudentGradeDetail {
   id: string;
@@ -27,47 +27,19 @@ export default function StudentDetailModal({ modalState, onClose }: StudentDetai
   if (!modalState.open) return null;
 
   return (
-    <ModalPortal>
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-md animate-fade-in-up overflow-y-auto"
-      onClick={onClose}
+    <Drawer
+      open={modalState.open}
+      onClose={onClose}
+      title={modalState.subjectName}
+      subtitle={`${modalState.classroomName} — ครูผู้สอน: ${modalState.teacherName}`}
+      widthClassName="max-w-2xl"
+      footer={
+        <Button variant="secondary" onClick={onClose}>
+          ปิด
+        </Button>
+      }
     >
-      <div
-        className="bg-card rounded-3xl border border-border shadow-2xl glass-strong w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[90vh] my-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="shrink-0 relative px-5 sm:px-6 py-4 flex items-center gap-4 border-b border-border bg-card">
-          <div className="w-11 h-11 rounded-xl flex items-center justify-center shadow-md text-white bg-gradient-to-br from-amber-500 to-orange-600">
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2.2}
-                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-              />
-            </svg>
-          </div>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-lg font-bold text-foreground leading-tight truncate">
-              {modalState.subjectName}
-            </h3>
-            <p className="text-xs text-muted-foreground font-semibold mt-0.5">
-              {modalState.classroomName} — ครูผู้สอน: {modalState.teacherName}
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="absolute top-5 right-5 text-muted-foreground hover:text-foreground p-1.5 hover:bg-muted rounded-full transition-all cursor-pointer border-0 bg-transparent"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Body */}
-        <div className="px-6 py-4 overflow-y-auto flex-1">
+      <div>
           {modalState.loading ? (
             <div className="text-center py-12">
               <div className="inline-block w-8 h-8 border-4 border-indigo-200 dark:border-indigo-500/30 border-t-indigo-600 rounded-full animate-spin mb-3" />
@@ -306,19 +278,7 @@ export default function StudentDetailModal({ modalState, onClose }: StudentDetai
               );
             })()
           )}
-        </div>
-
-        {/* Footer */}
-        <div className="shrink-0 px-5 sm:px-6 py-3.5 bg-card border-t border-border flex justify-end rounded-b-3xl">
-          <button
-            onClick={onClose}
-            className="px-5 py-2.5 rounded-xl font-bold text-sm text-foreground hover:text-foreground bg-muted hover:bg-border transition-all cursor-pointer border-0"
-          >
-            ปิด
-          </button>
-        </div>
       </div>
-    </div>
-    </ModalPortal>
+    </Drawer>
   );
 }

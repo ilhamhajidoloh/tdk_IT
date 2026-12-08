@@ -351,31 +351,31 @@ export default function UsersTab({
       )}
 
       {/* Desktop Table (>= md) */}
-      <div className="hidden md:block overflow-x-auto rounded-2xl border border-border bg-card">
+      <div className="hidden md:block overflow-x-auto max-h-[65vh] rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)]">
         <table className="w-full text-left border-collapse">
-          <thead className="bg-surface-2 text-muted-foreground border-b border-border text-xs">
+          <thead className="sticky top-0 z-10 bg-[var(--surface-canvas)] text-[var(--ink-muted)] border-b border-[var(--border-hairline)] lbl">
             <tr>
-              <th className="px-4 py-3.5 font-bold w-11 text-center">
+              <th className="px-4 py-3 font-semibold w-11 text-center">
                 <input
                   type="checkbox"
-                  className="w-4 h-4 rounded border-border accent-indigo-600 cursor-pointer"
+                  className="w-4 h-4 rounded border-[var(--border-hairline)] accent-[var(--accent)] cursor-pointer"
                   checked={allOnPageSelected}
                   onChange={(e) => toggleSelectAllPage(e.target.checked)}
                 />
               </th>
-              <th className="px-4 py-3.5 font-bold">ผู้ใช้งาน / ชื่อ-สกุล</th>
-              <th className="px-4 py-3.5 font-bold whitespace-nowrap">บทบาท</th>
-              <th className="px-4 py-3.5 font-bold">รหัส / ข้อมูลเพิ่มเติม</th>
-              <th className="px-4 py-3.5 font-bold text-right whitespace-nowrap">จัดการ</th>
+              <th className="px-4 py-3 font-semibold">ผู้ใช้งาน / ชื่อ-สกุล</th>
+              <th className="px-4 py-3 font-semibold whitespace-nowrap">บทบาท</th>
+              <th className="px-4 py-3 font-semibold">รหัส / ข้อมูลเพิ่มเติม</th>
+              <th className="px-4 py-3 font-semibold text-right whitespace-nowrap">จัดการ</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border text-sm">
+          <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
             {displayUsers.map((u) => {
               const studentInfo = getStudentInfo(u);
               const isStudent = u.role === "student";
 
               return (
-                <tr key={u.id} className="hover:bg-surface-2/60 transition-colors align-middle">
+                <tr key={u.id} className="h-12 hover:bg-[var(--surface-2)] transition-colors align-middle">
                   <td className="px-4 py-3.5 text-center">
                     <input
                       type="checkbox"

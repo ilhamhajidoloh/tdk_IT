@@ -20,7 +20,10 @@ import {
   List,
   ChevronDown,
   Building2,
+  GraduationCap,
 } from "lucide-react";
+import Swal from "sweetalert2";
+import { Drawer, Button } from "../ui";
 import { type SystemSetting } from "../types";
 import SectionHeader from "../SectionHeader";
 import TermSelector from "../TermSelector";
@@ -57,7 +60,7 @@ interface ClassroomsTabProps<T extends ClassroomItem = ClassroomItem> {
   handleBulkDeleteClassrooms: () => void;
   handleAddClassroom: () => void;
   handleOpenAssignModal: (classroom: T) => void;
-  handleEditClassroom: (classroom: T) => void;
+  handleEditClassroom?: (classroom: T) => void;
   handleDeleteClassroom: (id: string, name: string) => void;
   handleOpenHomeroomTeacherModal: (classroom: T) => void;
 }
@@ -95,7 +98,6 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
   handleBulkDeleteClassrooms,
   handleAddClassroom,
   handleOpenAssignModal,
-  handleEditClassroom,
   handleDeleteClassroom,
   handleOpenHomeroomTeacherModal,
 }: ClassroomsTabProps<T>) {
@@ -104,6 +106,66 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
   const [viewMode, setViewMode] = useState<ViewMode>("table");
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [editingClassroom, setEditingClassroom] = useState<T | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editNameThai, setEditNameThai] = useState("");
+  const [editNameRumi, setEditNameRumi] = useState("");
+  const [editNameJawi, setEditNameJawi] = useState("");
+  const [editIsGraduating, setEditIsGraduating] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [savingClassroom, setSavingClassroom] = useState(false);
+
+  const openEditDrawer = (c: T) => {
+    setEditingClassroom(c);
+    setEditName(c.name || "");
+    setEditNameThai(c.name_thai || "");
+    setEditNameRumi(c.name_rumi || "");
+    setEditNameJawi(c.name_jawi || "");
+    setEditIsGraduating(Boolean(c.is_graduating));
+    setEditError(null);
+  };
+
+  const handleSaveClassroomDrawer = async () => {
+    if (!editingClassroom || !selectedSettingId || !token) return;
+    if (!editName.trim()) {
+      setEditError("กรุณากรอกชื่อชั้นเรียน");
+      return;
+    }
+    setEditError(null);
+    setSavingClassroom(true);
+    try {
+      const res = await fetch(`/api/classrooms/${editingClassroom.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: editName.trim(),
+          name_thai: editNameThai.trim() || null,
+          name_rumi: editNameRumi.trim() || null,
+          name_jawi: editNameJawi.trim() || null,
+          is_graduating: editIsGraduating,
+        }),
+      });
+      if (res.ok) {
+        setEditingClassroom(null);
+        await loadClassrooms(selectedSettingId, token);
+        Swal.fire({
+          icon: "success",
+          title: "สำเร็จ",
+          text: "แก้ไขชื่อชั้นเรียนเรียบร้อยแล้ว",
+          confirmButtonColor: "#4f46e5",
+        });
+      } else {
+        setEditError("แก้ไขไม่สำเร็จ กรุณาลองใหม่");
+      }
+    } catch {
+      setEditError("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+    } finally {
+      setSavingClassroom(false);
+    }
+  };
 
   const toolsMenuRef = useRef<HTMLDivElement>(null);
 
@@ -238,7 +300,7 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
                   type="button"
                   onClick={() => {
                     setOpenMenuId(null);
-                    handleEditClassroom(c);
+                    openEditDrawer(c);
                   }}
                   className="w-full px-3 py-2 text-left text-xs font-semibold text-foreground hover:bg-muted flex items-center gap-2.5 transition-colors cursor-pointer border-0 bg-transparent"
                 >
@@ -807,6 +869,116 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
           )}
         </div>
       )}
+
+      {/* Classroom Edit Drawer */}
+      <Drawer
+        open={Boolean(editingClassroom)}
+        onClose={() => setEditingClassroom(null)}
+        title="แก้ไขข้อมูลชั้นเรียน"
+        subtitle={editingClassroom?.name}
+        widthClassName="max-w-md"
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => setEditingClassroom(null)}
+              disabled={savingClassroom}
+            >
+              ยกเลิก
+            </Button>
+            <Button
+              variant="primary"
+              loading={savingClassroom}
+              onClick={handleSaveClassroomDrawer}
+            >
+              บันทึก
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          {editError && (
+            <div className="p-3 rounded-lg bg-[var(--status-danger-soft)] text-[var(--status-danger)] text-xs font-semibold">
+              {editError}
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="drawer-classroom-name" className="lbl block mb-1.5">
+              ชื่อชั้นเรียน (หลัก) <span className="text-[var(--status-danger)]">*</span>
+            </label>
+            <input
+              id="drawer-classroom-name"
+              type="text"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              placeholder="เช่น M.1/3, ม.4/2"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ring)]"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="drawer-classroom-thai" className="lbl block mb-1.5">
+              ชื่อภาษาไทย (Thai Name)
+            </label>
+            <input
+              id="drawer-classroom-thai"
+              type="text"
+              value={editNameThai}
+              onChange={(e) => setEditNameThai(e.target.value)}
+              placeholder="เช่น มัธยมศึกษาปีที่ 1 ห้อง 3"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ring)]"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="drawer-classroom-rumi" className="lbl block mb-1.5">
+              Nama Melayu (Rumi)
+            </label>
+            <input
+              id="drawer-classroom-rumi"
+              type="text"
+              value={editNameRumi}
+              onChange={(e) => setEditNameRumi(e.target.value)}
+              placeholder="Contoh: Tingkatan 1 Kelas 3"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ring)]"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="drawer-classroom-jawi" className="lbl block mb-1.5">
+              Nama Melayu (جاوي/Jawi)
+            </label>
+            <input
+              id="drawer-classroom-jawi"
+              type="text"
+              dir="rtl"
+              value={editNameJawi}
+              onChange={(e) => setEditNameJawi(e.target.value)}
+              placeholder="تيڠكتن ١ كلس ٣"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ring)]"
+            />
+          </div>
+
+          <label className="flex items-start gap-2.5 p-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-canvas)] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={editIsGraduating}
+              onChange={(e) => setEditIsGraduating(e.target.checked)}
+              className="w-4 h-4 mt-0.5 rounded border-[var(--border-hairline)] cursor-pointer"
+            />
+            <div>
+              <div className="text-xs font-semibold text-[var(--ink)] flex items-center gap-1.5">
+                <GraduationCap className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
+                <span>เป็นชั้นสุดท้าย (ชั้นจบการศึกษา)</span>
+              </div>
+              <div className="text-[11px] text-[var(--ink-muted)] mt-0.5">
+                กำหนดได้เพียง 1 ชั้นเรียนต่อเทอม (หากเลือกห้องนี้ ระบบจะยกเลิกชั้นจบเดิมให้อัตโนมัติ)
+              </div>
+            </div>
+          </label>
+        </div>
+      </Drawer>
     </div>
   );
 }

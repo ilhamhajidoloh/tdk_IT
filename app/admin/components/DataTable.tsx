@@ -12,7 +12,8 @@ import {
   type ColumnFiltersState,
 } from "@tanstack/react-table";
 import { useState } from "react";
-import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { Toolbar } from "./ui";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -58,35 +59,33 @@ export default function DataTable<TData, TValue>({
   return (
     <div className="w-full">
       {showSearch && (
-        <div className="mb-4">
-          <div className="relative max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input
-              type="text"
-              value={searchKey ? (table.getColumn(searchKey)?.getFilterValue() as string) ?? "" : globalFilter}
-              onChange={(e) => {
-                if (searchKey) {
-                  table.getColumn(searchKey)?.setFilterValue(e.target.value);
-                } else {
-                  setGlobalFilter(e.target.value);
-                }
-              }}
-              placeholder={searchPlaceholder}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-card text-sm font-medium text-foreground placeholder-muted-foreground focus:ring-2 focus:ring-indigo-400 outline-none transition-all"
-            />
-          </div>
-        </div>
+        <Toolbar
+          className="mb-3"
+          searchPlaceholder={searchPlaceholder}
+          searchValue={
+            searchKey
+              ? ((table.getColumn(searchKey)?.getFilterValue() as string) ?? "")
+              : globalFilter
+          }
+          onSearchChange={(val) => {
+            if (searchKey) {
+              table.getColumn(searchKey)?.setFilterValue(val);
+            } else {
+              setGlobalFilter(val);
+            }
+          }}
+        />
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full text-sm">
-          <thead>
+      <div className="overflow-x-auto max-h-[65vh] rounded-xl border border-[var(--border-hairline)]">
+        <table className="w-full text-sm border-collapse">
+          <thead className="sticky top-0 z-10 bg-[var(--surface-canvas)]">
             {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id} className="border-b border-border bg-muted/50">
+              <tr key={headerGroup.id} className="border-b border-[var(--border-hairline)]">
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className="px-4 py-3 text-left font-bold text-muted-foreground uppercase tracking-wider text-xs cursor-pointer select-none hover:text-foreground transition-colors"
+                    className="px-4 py-3 text-left lbl uppercase cursor-pointer select-none hover:text-[var(--ink)] transition-colors whitespace-nowrap"
                     onClick={header.column.getToggleSortingHandler()}
                   >
                     <div className="flex items-center gap-1.5">
@@ -96,15 +95,15 @@ export default function DataTable<TData, TValue>({
                           <ChevronUp
                             className={`w-3 h-3 ${
                               header.column.getIsSorted() === "asc"
-                                ? "text-indigo-600"
-                                : "text-muted-foreground/40"
+                                ? "text-[var(--accent)]"
+                                : "text-[var(--ink-muted)]/40"
                             }`}
                           />
                           <ChevronDown
                             className={`w-3 h-3 -mt-1 ${
                               header.column.getIsSorted() === "desc"
-                                ? "text-indigo-600"
-                                : "text-muted-foreground/40"
+                                ? "text-[var(--accent)]"
+                                : "text-[var(--ink-muted)]/40"
                             }`}
                           />
                         </span>
@@ -120,7 +119,7 @@ export default function DataTable<TData, TValue>({
               <tr>
                 <td
                   colSpan={columns.length}
-                  className="px-4 py-12 text-center text-muted-foreground font-medium"
+                  className="px-4 py-12 text-center text-[var(--ink-muted)] font-medium"
                 >
                   ไม่พบข้อมูล
                 </td>
@@ -129,10 +128,10 @@ export default function DataTable<TData, TValue>({
               table.getRowModel().rows.map((row) => (
                 <tr
                   key={row.id}
-                  className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors"
+                  className="h-12 border-b border-[var(--border-hairline)] last:border-0 hover:bg-[var(--surface-2)] transition-colors"
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-4 py-3 font-medium text-foreground">
+                    <td key={cell.id} className="px-4 py-2 font-medium text-[var(--ink)]">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}

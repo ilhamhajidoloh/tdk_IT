@@ -14,7 +14,9 @@ import {
   ChevronDown,
   Users,
   Building2,
+  BarChart3,
 } from "lucide-react";
+import { Drawer, Button } from "../ui";
 import { type DBStudent, type SystemSetting } from "../types";
 import SectionHeader from "../SectionHeader";
 import TermSelector from "../TermSelector";
@@ -48,7 +50,8 @@ interface StudentsTabProps {
   handleRandomStudentNumbers: () => void;
   setStudents: React.Dispatch<React.SetStateAction<DBStudent[]>>;
   handleUpdateStudentNumber: (studentDbId: string, rawValue: string) => void;
-  handleEditStudent: (student: DBStudent) => void;
+  handleEditStudent?: (student: DBStudent) => void;
+  onViewStudentScores?: (student: DBStudent) => void;
 }
 
 const EXPORT_LANG_OPTIONS: { value: "th" | "ms-rumi" | "ms-jawi"; label: string }[] = [
@@ -127,8 +130,79 @@ export default function StudentsTab({
   handleRandomStudentNumbers,
   setStudents,
   handleUpdateStudentNumber,
-  handleEditStudent,
+  onViewStudentScores,
 }: StudentsTabProps) {
+  const [selectedStudent, setSelectedStudent] = useState<DBStudent | null>(null);
+  const [drawerMode, setDrawerMode] = useState<"view" | "edit">("view");
+  const [editStudentId, setEditStudentId] = useState("");
+  const [editName, setEditName] = useState("");
+  const [editGender, setEditGender] = useState<"" | "male" | "female">("");
+  const [editClassroomId, setEditClassroomId] = useState("");
+  const [editError, setEditError] = useState<string | null>(null);
+  const [savingStudent, setSavingStudent] = useState(false);
+
+  const openStudentDrawer = (student: DBStudent, mode: "view" | "edit") => {
+    setSelectedStudent(student);
+    setDrawerMode(mode);
+    setEditStudentId(student.student_id || "");
+    setEditName(student.name || "");
+    setEditGender((student.gender as "" | "male" | "female") || "");
+    setEditClassroomId(student.classroom_id || "");
+    setEditError(null);
+  };
+
+  const handleSaveStudentDrawer = async () => {
+    if (!selectedStudent || !token) return;
+    if (!editStudentId.trim()) {
+      setEditError("กรุณากรอกรหัสนักเรียน");
+      return;
+    }
+    if (!editName.trim()) {
+      setEditError("กรุณากรอกชื่อ-นามสกุล");
+      return;
+    }
+    setEditError(null);
+    setSavingStudent(true);
+    try {
+      const res = await fetch(`/api/students/${selectedStudent.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          student_id: editStudentId.trim(),
+          name: editName.trim(),
+          gender: editGender || null,
+          classroom_id: editClassroomId || null,
+          setting_id: selectedSettingId,
+          status: selectedStudent.status || "active",
+          graduation_year: selectedStudent.graduation_year ?? null,
+          graduation_date: selectedStudent.graduation_date ?? null,
+          status_note: selectedStudent.status_note ?? null,
+        }),
+      });
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        setEditError(errorData.error || "แก้ไขนักเรียนไม่สำเร็จ");
+        return;
+      }
+      setSelectedStudent(null);
+      if (selectedSettingId) {
+        loadStudents(selectedSettingId, token);
+      }
+      Swal.fire({
+        icon: "success",
+        title: "สำเร็จ",
+        text: "แก้ไขข้อมูลนักเรียนเรียบร้อยแล้ว",
+        confirmButtonColor: "#4f46e5",
+      });
+    } catch {
+      setEditError("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+    } finally {
+      setSavingStudent(false);
+    }
+  };
   const [searchQuery, setSearchQuery] = useState("");
   const [genderFilter, setGenderFilter] = useState<"all" | "male" | "female" | "unspecified">("all");
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
@@ -839,10 +913,10 @@ export default function StudentsTab({
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block bg-card rounded-2xl border border-border shadow-sm overflow-x-auto animate-fade-in-up">
+          <div className="hidden md:block bg-[var(--surface-card)] rounded-xl border border-[var(--border-hairline)] overflow-x-auto max-h-[65vh]">
             <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-border bg-muted/60 text-xs font-bold text-muted-foreground">
+              <thead className="sticky top-0 z-10 bg-[var(--surface-canvas)]">
+                <tr className="border-b border-[var(--border-hairline)] lbl">
                   <th className="py-3 px-4 w-24 text-center">เลขที่</th>
                   <th className="py-3 px-4 w-36">รหัสนักเรียน</th>
                   <th className="py-3 px-4">ชื่อ-สกุล</th>
@@ -852,27 +926,39 @@ export default function StudentsTab({
                   <th className="py-3 px-4 w-28 text-right">จัดการ</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-[var(--border-hairline)]">
                 {paginatedStudents.map((s) => {
                   const roomName = s.classroom_id ? classroomMap.get(s.classroom_id) : undefined;
+                  const isSelected = selectedStudent?.id === s.id;
                   return (
-                    <tr key={s.id} className="hover:bg-muted/40 transition-colors">
-                      <td className="py-3 px-4 text-center">
+                    <tr
+                      key={s.id}
+                      className={`h-12 transition-colors ${
+                        isSelected ? "bg-[var(--accent-soft)]" : "hover:bg-[var(--surface-2)]"
+                      }`}
+                    >
+                      <td className="py-2 px-4 text-center">
                         <input
                           type="number"
                           aria-label={`เลขที่ของ ${s.name}`}
-                          className="w-14 px-2 py-1 border border-border rounded-lg text-center text-sm font-semibold text-foreground focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all bg-card hover:bg-muted tabular-nums"
+                          className="w-14 px-2 py-1 border border-[var(--border-hairline)] rounded-lg text-center text-sm font-semibold text-[var(--ink)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ring)] transition-colors bg-[var(--surface-card)] hover:bg-[var(--surface-2)] tabular-nums"
                           value={s.student_number ?? ""}
                           placeholder="-"
                           onChange={(e) => handleNumberChange(s.id, e.target.value)}
                           onBlur={(e) => handleUpdateStudentNumber(s.id, e.target.value)}
                         />
                       </td>
-                      <td className="py-3 px-4 font-bold text-sm text-indigo-600 dark:text-indigo-400 tabular-nums">
+                      <td className="py-2 px-4 font-semibold text-sm text-[var(--accent)] tabular-nums">
                         {s.student_id}
                       </td>
                       <td className="py-3 px-4 text-sm font-semibold text-foreground">
-                        {s.name}
+                        <button
+                          type="button"
+                          onClick={() => openStudentDrawer(s, "view")}
+                          className="text-left font-semibold text-[var(--ink)] hover:text-[var(--accent)] hover:underline cursor-pointer border-0 bg-transparent p-0"
+                        >
+                          {s.name}
+                        </button>
                       </td>
                       <td className="py-3 px-4 text-center">
                         <GenderBadge gender={s.gender} />
@@ -893,7 +979,7 @@ export default function StudentsTab({
                         <PermissionGate permission="students.edit">
                           <button
                             type="button"
-                            onClick={() => handleEditStudent(s)}
+                            onClick={() => openStudentDrawer(s, "edit")}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-foreground bg-muted/80 hover:bg-muted border border-border/60 transition-colors cursor-pointer"
                           >
                             <Pencil className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -955,7 +1041,7 @@ export default function StudentsTab({
                     <PermissionGate permission="students.edit">
                       <button
                         type="button"
-                        onClick={() => handleEditStudent(s)}
+                        onClick={() => openStudentDrawer(s, "edit")}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-foreground bg-muted/80 hover:bg-muted border border-border/60 transition-colors cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -981,6 +1067,178 @@ export default function StudentsTab({
           </div>
         </>
       )}
+
+      {/* Student Detail / Edit Drawer */}
+      <Drawer
+        open={Boolean(selectedStudent)}
+        onClose={() => !savingStudent && setSelectedStudent(null)}
+        title={
+          drawerMode === "edit"
+            ? "แก้ไขข้อมูลนักเรียน"
+            : selectedStudent?.name || ""
+        }
+        subtitle={
+          selectedStudent
+            ? `รหัส ${selectedStudent.student_id}${selectedStudent.student_number ? ` · เลขที่ ${selectedStudent.student_number}` : ""}`
+            : undefined
+        }
+        footer={
+          selectedStudent &&
+          (drawerMode === "edit" ? (
+            <div className="flex items-center justify-end gap-2 w-full">
+              <Button
+                variant="secondary"
+                onClick={() => setDrawerMode("view")}
+                disabled={savingStudent}
+              >
+                ย้อนกลับ
+              </Button>
+              <Button
+                variant="primary"
+                loading={savingStudent}
+                onClick={handleSaveStudentDrawer}
+              >
+                บันทึก
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-end gap-2 w-full">
+              {onViewStudentScores && (
+                <Button
+                  variant="secondary"
+                  icon={<BarChart3 className="w-4 h-4" />}
+                  onClick={() => {
+                    const target = selectedStudent;
+                    setSelectedStudent(null);
+                    onViewStudentScores(target);
+                  }}
+                >
+                  ดูผลการเรียน
+                </Button>
+              )}
+              <PermissionGate permission="students.edit">
+                <Button
+                  variant="primary"
+                  icon={<Pencil className="w-4 h-4" />}
+                  onClick={() => openStudentDrawer(selectedStudent, "edit")}
+                >
+                  แก้ไข / ย้ายห้อง
+                </Button>
+              </PermissionGate>
+            </div>
+          ))
+        }
+      >
+        {selectedStudent &&
+          (drawerMode === "edit" ? (
+            <div className="space-y-4">
+              {editError && (
+                <div className="p-3 rounded-lg bg-[var(--status-danger-soft)] text-[var(--status-danger)] text-xs font-semibold">
+                  {editError}
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="drawer-student-id" className="lbl block mb-1.5">
+                  รหัสนักเรียน (Student ID) <span className="text-[var(--status-danger)]">*</span>
+                </label>
+                <input
+                  id="drawer-student-id"
+                  type="text"
+                  value={editStudentId}
+                  onChange={(e) => setEditStudentId(e.target.value)}
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ring)]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="drawer-student-name" className="lbl block mb-1.5">
+                  ชื่อ-นามสกุล <span className="text-[var(--status-danger)]">*</span>
+                </label>
+                <input
+                  id="drawer-student-name"
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ring)]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="drawer-student-gender" className="lbl block mb-1.5">
+                  เพศ
+                </label>
+                <select
+                  id="drawer-student-gender"
+                  value={editGender}
+                  onChange={(e) =>
+                    setEditGender(e.target.value as "" | "male" | "female")
+                  }
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ring)]"
+                >
+                  <option value="">-- ไม่ระบุ --</option>
+                  <option value="male">ชาย</option>
+                  <option value="female">หญิง</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="drawer-student-classroom" className="lbl block mb-1.5">
+                  ชั้นเรียน
+                </label>
+                <select
+                  id="drawer-student-classroom"
+                  value={editClassroomId}
+                  onChange={(e) => setEditClassroomId(e.target.value)}
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ring)]"
+                >
+                  <option value="">-- ไม่มีชั้นเรียน --</option>
+                  {classrooms.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)]">
+                  <div className="lbl mb-1">รหัสนักเรียน</div>
+                  <div className="text-sm font-mono font-semibold text-[var(--ink)]">
+                    {selectedStudent.student_id}
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)]">
+                  <div className="lbl mb-1">เลขที่</div>
+                  <div className="text-sm font-semibold text-[var(--ink)] tabular-nums">
+                    {selectedStudent.student_number ?? "-"}
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)]">
+                  <div className="lbl mb-1">เพศ</div>
+                  <div className="mt-0.5">
+                    <GenderBadge gender={selectedStudent.gender} />
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)]">
+                  <div className="lbl mb-1">ห้องเรียน</div>
+                  <div className="text-sm font-semibold text-[var(--ink)]">
+                    {(selectedStudent.classroom_id &&
+                      classroomMap.get(selectedStudent.classroom_id)) ||
+                      "ยังไม่ระบุ"}
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)] flex items-center justify-between">
+                <span className="lbl">สถานะปัจจุบัน</span>
+                <StatusBadge student={selectedStudent} />
+              </div>
+            </div>
+          ))}
+      </Drawer>
     </div>
   );
 }
