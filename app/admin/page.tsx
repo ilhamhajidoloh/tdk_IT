@@ -2192,7 +2192,7 @@ function AdminPortalContent() {
           const body: any = {
             name: row.name ? String(row.name).trim() : undefined,
             username: row.username ? String(row.username).trim() : undefined,
-            password: row.password ? String(row.password).trim() : undefined,
+            password: rawPassword || "1234567",
             role: String(row.role).trim().toLowerCase(),
           };
 
