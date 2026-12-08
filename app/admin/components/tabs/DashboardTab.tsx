@@ -1,21 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  GraduationCap,
-  Users,
-  Building2,
-  BookOpen,
+  ArrowRight,
   CalendarDays,
   ClipboardCheck,
   Settings,
-  ArrowUpRight,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  Layers,
-  Shield,
-  Sparkles,
 } from "lucide-react";
 import {
   type DBUser,
@@ -27,7 +17,29 @@ import {
   type Tab,
 } from "../types";
 import { formatThaiDateRange } from "../../../lib/format";
-import { resolveIcon } from "../iconMap";
+import { getClassroomName } from "@/app/lib/classroom";
+
+interface GradeStatusRow {
+  subject_id: string | number;
+  subject_name: string;
+  teacher_id?: string | null;
+  teacher_name?: string | null;
+  classroom_id?: string | number | null;
+  classroom_name?: string | null;
+  classroom_name_thai?: string | null;
+  classroom_name_rumi?: string | null;
+  classroom_name_jawi?: string | null;
+  total_students: number | string;
+  graded_students: number | string;
+}
+
+interface CalendarEventItem {
+  id: string | number;
+  title: string;
+  description?: string | null;
+  event_date: string;
+  event_type?: string | null;
+}
 
 interface DashboardTabProps {
   adminYear: string | number;
@@ -43,16 +55,17 @@ interface DashboardTabProps {
   isGradingActive: boolean;
   navItems: { key: Tab; label: string; sub: string; icon: string }[];
   setActiveTab: (tab: Tab) => void;
+  token?: string | null;
+  selectedSettingId?: number | string | null;
+  selectedSchoolId?: string | null;
 }
 
-const PRIORITY_SHORTCUT_KEYS: Tab[] = [
-  "students",
-  "classrooms",
-  "subjects",
-  "grade-status",
-  "schedule",
-  "users",
-];
+const EVENT_TYPE_LABELS: Record<string, string> = {
+  holiday: "วันหยุด",
+  exam: "สอบ",
+  activity: "กิจกรรม",
+  academic: "วิชาการ",
+};
 
 export default function DashboardTab({
   adminYear,
@@ -68,446 +81,539 @@ export default function DashboardTab({
   isGradingActive,
   navItems,
   setActiveTab,
+  token,
+  selectedSettingId,
+  selectedSchoolId,
 }: DashboardTabProps) {
-  const [showAllShortcuts, setShowAllShortcuts] = useState(false);
+  const [gradeState, setGradeState] = useState<{
+    key: string | null;
+    rows: GradeStatusRow[];
+  }>({ key: null, rows: [] });
+  const [eventsState, setEventsState] = useState<{
+    key: string | null;
+    items: CalendarEventItem[];
+  }>({ key: null, items: [] });
 
   const allowedTabKeys = useMemo(
     () => new Set(navItems.map((item) => item.key)),
     [navItems]
   );
 
-  const {
-    studentUserCount,
-    teacherCount,
-    adminCount,
-    activeStudentCount,
-    maleCount,
-    femaleCount,
-    unspecifiedGenderCount,
-    avgPerClass,
-  } = useMemo(() => {
-    const studentUsers = users.filter((u) => u.role === "student").length;
+  // Resolve active settingId (either passed in or matched by adminYear + adminTerm)
+  const effectiveSettingId = useMemo(() => {
+    if (selectedSettingId) return selectedSettingId;
+    const matched = settingsList.find(
+      (s) =>
+        String(s.academic_year) === String(adminYear) &&
+        String(s.term) === String(adminTerm)
+    );
+    return matched?.id ?? settingsList[0]?.id ?? null;
+  }, [selectedSettingId, settingsList, adminYear, adminTerm]);
+
+  const gradeRequestKey =
+    token && effectiveSettingId ? String(effectiveSettingId) : null;
+  const gradeLoading = Boolean(
+    gradeRequestKey && gradeState.key !== gradeRequestKey
+  );
+  const gradeRows = useMemo(
+    () =>
+      gradeRequestKey && gradeState.key === gradeRequestKey
+        ? gradeState.rows
+        : [],
+    [gradeRequestKey, gradeState]
+  );
+
+  // Fetch grade-status summary from existing /api/grades/status endpoint
+  useEffect(() => {
+    if (!token || !gradeRequestKey) return;
+    let cancelled = false;
+    fetch(`/api/grades/status?settingId=${encodeURIComponent(gradeRequestKey)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (!cancelled) {
+          setGradeState({
+            key: gradeRequestKey,
+            rows: Array.isArray(data) ? data : [],
+          });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setGradeState({ key: gradeRequestKey, rows: [] });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, gradeRequestKey]);
+
+  const eventsRequestKey = `${selectedSchoolId ?? ""}|${adminYear}`;
+  const eventsLoading = eventsState.key !== eventsRequestKey;
+  const upcomingEvents =
+    eventsState.key === eventsRequestKey ? eventsState.items : [];
+
+  // Fetch upcoming calendar events from existing /api/calendar-events endpoint
+  useEffect(() => {
+    let cancelled = false;
+    const params = new URLSearchParams();
+    if (selectedSchoolId) params.set("schoolId", selectedSchoolId);
+    if (adminYear) params.set("academicYear", String(adminYear));
+
+    fetch(`/api/calendar-events?${params.toString()}`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (cancelled) return;
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const upcoming = Array.isArray(data)
+          ? data
+              .filter(
+                (ev: CalendarEventItem) =>
+                  (ev.event_date || "").slice(0, 10) >= todayStr
+              )
+              .slice(0, 5)
+          : [];
+        setEventsState({ key: eventsRequestKey, items: upcoming });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setEventsState({ key: eventsRequestKey, items: [] });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedSchoolId, adminYear, eventsRequestKey]);
+
+  // Deduplicate subject+classroom pairs (multiple teachers can share a subject)
+  const gradeSummary = useMemo(() => {
+    const pairMap = new Map<
+      string,
+      {
+        key: string;
+        subjectName: string;
+        classroomLabel: string;
+        teachers: string[];
+        total: number;
+        graded: number;
+      }
+    >();
+
+    for (const row of gradeRows) {
+      const total = Number(row.total_students) || 0;
+      const graded = Number(row.graded_students) || 0;
+      const key = `${row.subject_id}-${row.classroom_id ?? "none"}`;
+      const existing = pairMap.get(key);
+      if (existing) {
+        if (row.teacher_name && !existing.teachers.includes(row.teacher_name)) {
+          existing.teachers.push(row.teacher_name);
+        }
+        continue;
+      }
+      const classroomLabel = row.classroom_name
+        ? getClassroomName({
+            name: row.classroom_name,
+            name_thai: row.classroom_name_thai,
+            name_rumi: row.classroom_name_rumi,
+            name_jawi: row.classroom_name_jawi,
+          })
+        : "ไม่ระบุห้อง";
+      pairMap.set(key, {
+        key,
+        subjectName: row.subject_name,
+        classroomLabel,
+        teachers: row.teacher_name ? [row.teacher_name] : [],
+        total,
+        graded,
+      });
+    }
+
+    const pairs = Array.from(pairMap.values()).filter((p) => p.total > 0);
+    let completed = 0;
+    let inProgress = 0;
+    let notStarted = 0;
+    let totalSlots = 0;
+    let gradedSlots = 0;
+
+    const missingList: {
+      key: string;
+      subjectName: string;
+      classroomLabel: string;
+      teacherLabel: string;
+      graded: number;
+      total: number;
+      pct: number;
+    }[] = [];
+
+    for (const p of pairs) {
+      totalSlots += p.total;
+      gradedSlots += Math.min(p.graded, p.total);
+      if (p.graded >= p.total) {
+        completed += 1;
+      } else {
+        if (p.graded > 0) inProgress += 1;
+        else notStarted += 1;
+        missingList.push({
+          key: p.key,
+          subjectName: p.subjectName,
+          classroomLabel: p.classroomLabel,
+          teacherLabel: p.teachers.length > 0 ? p.teachers.join(", ") : "ยังไม่ระบุครู",
+          graded: p.graded,
+          total: p.total,
+          pct: Math.round((p.graded / p.total) * 100),
+        });
+      }
+    }
+
+    missingList.sort((a, b) => a.pct - b.pct);
+    const overallPct =
+      totalSlots > 0 ? Math.round((gradedSlots / totalSlots) * 100) : 0;
+
+    return {
+      overallPct,
+      completed,
+      inProgress,
+      notStarted,
+      totalPairs: pairs.length,
+      missingList: missingList.slice(0, 8),
+      totalMissing: missingList.length,
+    };
+  }, [gradeRows]);
+
+  const { activeStudentCount, teacherCount, adminCount, avgPerClass } = useMemo(() => {
     const teachers = users.filter((u) => u.role === "teacher").length;
     const admins = users.filter((u) => u.role === "admin").length;
-    const activeStudentsList = students.filter(
+    const activeStudents = students.filter(
       (s) => !s.status || s.status === "active"
-    );
-    const activeStudents = activeStudentsList.length;
-    const male = activeStudentsList.filter((s) => s.gender === "male").length;
-    const female = activeStudentsList.filter((s) => s.gender === "female").length;
-    const unspecified = activeStudents - male - female;
+    ).length;
     const avg =
       classrooms.length > 0 ? Math.round(activeStudents / classrooms.length) : 0;
 
     return {
-      studentUserCount: studentUsers,
+      activeStudentCount: activeStudents,
       teacherCount: teachers,
       adminCount: admins,
-      activeStudentCount: activeStudents,
-      maleCount: male,
-      femaleCount: female,
-      unspecifiedGenderCount: unspecified,
       avgPerClass: avg,
     };
   }, [users, students, classrooms]);
 
-  const allShortcuts = useMemo(
-    () => navItems.filter((item) => item.key !== "dashboard"),
-    [navItems]
-  );
-
-  const featuredShortcuts = useMemo(() => {
-    const prioritized = PRIORITY_SHORTCUT_KEYS.map((key) =>
-      allShortcuts.find((item) => item.key === key)
-    ).filter((item): item is NonNullable<typeof item> => Boolean(item));
-
-    if (prioritized.length >= 6) return prioritized.slice(0, 6);
-
-    const pickedKeys = new Set(prioritized.map((item) => item.key));
-    const extras = allShortcuts.filter((item) => !pickedKeys.has(item.key));
-    return [...prioritized, ...extras].slice(0, 6);
-  }, [allShortcuts]);
-
-  const visibleShortcuts = showAllShortcuts ? allShortcuts : featuredShortcuts;
-
-  const totalUsers = users.length;
-  const studentPct = totalUsers > 0 ? Math.round((studentUserCount / totalUsers) * 100) : 0;
-  const teacherPct = totalUsers > 0 ? Math.round((teacherCount / totalUsers) * 100) : 0;
-  const adminPct = Math.max(0, 100 - studentPct - teacherPct);
-
-  const kpiCards: {
+  const kpiItems: {
     label: string;
     value: number;
     unit: string;
-    detail: string;
-    extra?: React.ReactNode;
+    sub: string;
     targetTab: Tab;
-    icon: React.ComponentType<{ className?: string }>;
-    iconBg: string;
   }[] = [
     {
       label: "นักเรียน",
       value: activeStudentCount,
       unit: "คน",
-      detail: `ทะเบียนทั้งหมด ${students.length} คน`,
-      extra: (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold mt-1 tabular-nums">
-          <span className="text-sky-600 dark:text-sky-400">
-            ชาย {maleCount.toLocaleString()}
-          </span>
-          <span className="text-pink-600 dark:text-pink-400">
-            หญิง {femaleCount.toLocaleString()}
-          </span>
-          {unspecifiedGenderCount > 0 && (
-            <span className="text-subtle-foreground">
-              ไม่ระบุ {unspecifiedGenderCount.toLocaleString()}
-            </span>
-          )}
-        </div>
-      ),
+      sub: `ทะเบียนทั้งหมด ${students.length.toLocaleString()}`,
       targetTab: "students",
-      icon: GraduationCap,
-      iconBg:
-        "bg-teal-500/12 text-teal-700 dark:text-teal-300 border-teal-500/20",
     },
     {
       label: "ครูผู้สอน",
       value: teacherCount,
       unit: "คน",
-      detail: `ผู้ดูแลระบบ ${adminCount} บัญชี`,
+      sub: `ผู้ดูแลระบบ ${adminCount}`,
       targetTab: "users",
-      icon: Users,
-      iconBg:
-        "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border-indigo-500/20",
     },
     {
-      label: "ชั้นเรียนเทอมนี้",
+      label: "ห้องเรียน",
       value: classrooms.length,
       unit: "ห้อง",
-      detail: avgPerClass > 0 ? `เฉลี่ย ~${avgPerClass} คน/ห้อง` : "ห้องเรียนปัจจุบัน",
+      sub: avgPerClass > 0 ? `เฉลี่ย ~${avgPerClass} คน/ห้อง` : "ภาคเรียนปัจจุบัน",
       targetTab: "classrooms",
-      icon: Building2,
-      iconBg:
-        "bg-violet-500/12 text-violet-700 dark:text-violet-300 border-violet-500/20",
     },
     {
-      label: "วิชาเรียนเทอมนี้",
+      label: "วิชาเรียน",
       value: subjectsList.length,
       unit: "วิชา",
-      detail: `ตารางเรียน ${schedulePeriods.length} คาบ/วัน`,
+      sub: `${schedulePeriods.length} คาบ/วัน`,
       targetTab: "subjects",
-      icon: BookOpen,
-      iconBg:
-        "bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/20",
     },
   ];
 
+  const formatShortDate = (dateStr: string) => {
+    if (!dateStr) return "-";
+    const d = new Date(`${dateStr.slice(0, 10)}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString("th-TH", {
+      day: "numeric",
+      month: "short",
+    });
+  };
+
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in-up">
-      {/* 1. Compact Header + Active Term Banner */}
-      <div className="rounded-2xl border border-border bg-gradient-to-br from-indigo-50/70 via-card to-teal-50/40 dark:from-indigo-950/30 dark:via-card dark:to-teal-950/20 p-5 sm:p-6">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="space-y-1.5 min-w-0">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
-              <Sparkles className="w-3 h-3" />
-              <span>แดชบอร์ดภาพรวม</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight">
-              ปีการศึกษา {adminYear} • ภาคเรียนที่ {adminTerm}
-            </h2>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarDays className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                {formatThaiDateRange(startDate, endDate)}
-              </span>
-              <span className="hidden sm:inline text-border-strong">•</span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                บันทึกแล้ว {settingsList.length} ภาคเรียน
-              </span>
-            </div>
-          </div>
+    <div className="p-4 sm:p-6 space-y-5">
+      {/* Header strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-hairline)]">
+        <div>
+          <div className="lbl uppercase">ศูนย์สั่งการประจำเทอม</div>
+          <h2 className="text-xl font-bold text-[var(--ink)] tracking-tight mt-0.5">
+            ปีการศึกษา {adminYear} / ภาคเรียนที่ {adminTerm}
+          </h2>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
+              isGradingActive
+                ? "bg-[var(--status-ok-soft)] text-[var(--status-ok)]"
+                : "bg-[var(--status-danger-soft)] text-[var(--status-danger)]"
+            }`}
+          >
             <span
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border ${
-                isGradingActive
-                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
-                  : "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25"
+              className={`w-1.5 h-1.5 rounded-full ${
+                isGradingActive ? "bg-[var(--status-ok)]" : "bg-[var(--status-danger)]"
               }`}
-            >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  isGradingActive ? "bg-emerald-500 animate-pulse" : "bg-rose-500"
-                }`}
-              />
-              {isGradingActive ? "เปิดกรอกคะแนน" : "ปิดกรอกคะแนน"}
-            </span>
+            />
+            {isGradingActive ? "เปิดกรอกคะแนน" : "ปิดกรอกคะแนน"}
+          </span>
 
-            {allowedTabKeys.has("settings") && (
-              <button
-                type="button"
-                onClick={() => setActiveTab("settings")}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-card hover:bg-muted text-foreground border border-border transition-colors cursor-pointer"
-              >
-                <Settings className="w-3.5 h-3.5 text-muted-foreground" />
-                <span>ตั้งค่าเทอม</span>
-              </button>
-            )}
-          </div>
+          {allowedTabKeys.has("settings") && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("settings")}
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--surface-canvas)] hover:bg-[var(--surface-2)] text-[var(--ink)] border border-[var(--border-hairline)] cursor-pointer"
+            >
+              <Settings className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
+              <span>ตั้งค่าเทอม</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* 2. Essential 4 KPI Cards (Clean, Scannable, Clickable) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {kpiCards.map((card) => {
-          const Icon = card.icon;
-          const canNavigate = allowedTabKeys.has(card.targetTab);
-
-          return (
-            <button
-              key={card.label}
-              type="button"
-              disabled={!canNavigate}
-              onClick={() => canNavigate && setActiveTab(card.targetTab)}
-              className={`text-left rounded-2xl p-4 sm:p-5 bg-card border border-border transition-all group ${
-                canNavigate
-                  ? "hover:border-indigo-300 dark:hover:border-indigo-500/40 hover:shadow-md cursor-pointer"
-                  : "cursor-default"
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2 mb-3">
-                <div
-                  className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${card.iconBg}`}
-                >
-                  <Icon className="w-5 h-5" />
-                </div>
-                {canNavigate && (
-                  <ArrowUpRight className="w-4 h-4 text-subtle-foreground opacity-0 group-hover:opacity-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-all" />
-                )}
-              </div>
-
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-                  {card.value.toLocaleString()}
+      {/* Bento Top: Hero (2 cols) + 4 Secondary KPIs */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* 1. Hero: Grade Submission Progress (2/3 width on lg -> 8 cols, or 6 cols) */}
+        <section className="lg:col-span-6 p-5 rounded-xl bg-[var(--surface-canvas)] border border-[var(--border-hairline)] flex flex-col justify-between gap-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="lbl uppercase">ความคืบหน้าการส่งเกรด</div>
+              <div className="flex items-baseline gap-2 mt-1.5">
+                <span className="text-4xl font-bold tracking-tight text-[var(--ink)] tabular-nums">
+                  {gradeLoading ? "—" : `${gradeSummary.overallPct}%`}
                 </span>
-                <span className="text-xs font-semibold text-muted-foreground">
-                  {card.unit}
-                </span>
-              </div>
-
-              <div className="text-xs sm:text-sm font-bold text-foreground/90 mt-1">
-                {card.label}
-              </div>
-              <div className="text-[11px] text-subtle-foreground mt-0.5 truncate">
-                {card.detail}
-              </div>
-              {card.extra}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* 3. Balanced 2-Column Overview: Account Breakdown + Essential Quick Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Compact System & Account Summary (5 cols) */}
-        <section className="lg:col-span-5 rounded-2xl border border-border bg-card p-5 flex flex-col justify-between space-y-5">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-extrabold text-foreground">
-                  สัดส่วนบัญชีผู้ใช้งาน
-                </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  รวมทั้งหมด {totalUsers.toLocaleString()} บัญชีในระบบ
-                </p>
-              </div>
-              {allowedTabKeys.has("users") && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("users")}
-                  className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline border-0 bg-transparent cursor-pointer shrink-0"
-                >
-                  จัดการผู้ใช้
-                </button>
-              )}
-            </div>
-
-            {/* Proportional Bar */}
-            <div className="h-2.5 w-full rounded-full bg-muted overflow-hidden flex">
-              {studentPct > 0 && (
-                <div
-                  className="h-full bg-teal-500 transition-all"
-                  style={{ width: `${studentPct}%` }}
-                  title={`นักเรียน ${studentUserCount} บัญชี`}
-                />
-              )}
-              {teacherPct > 0 && (
-                <div
-                  className="h-full bg-indigo-500 transition-all"
-                  style={{ width: `${teacherPct}%` }}
-                  title={`ครูผู้สอน ${teacherCount} บัญชี`}
-                />
-              )}
-              {adminPct > 0 && (
-                <div
-                  className="h-full bg-amber-500 transition-all"
-                  style={{ width: `${adminPct}%` }}
-                  title={`ผู้ดูแลระบบ ${adminCount} บัญชี`}
-                />
-              )}
-            </div>
-
-            {/* Breakdown List */}
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between text-xs py-1.5 border-b border-border/60">
-                <span className="flex items-center gap-2 font-semibold text-foreground">
-                  <span className="w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0" />
-                  บัญชีนักเรียน
-                </span>
-                <span className="font-bold text-foreground">
-                  {studentUserCount.toLocaleString()}{" "}
-                  <span className="text-subtle-foreground font-medium">({studentPct}%)</span>
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between text-xs py-1.5 border-b border-border/60">
-                <span className="flex items-center gap-2 font-semibold text-foreground">
-                  <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0" />
-                  บัญชีครูผู้สอน
-                </span>
-                <span className="font-bold text-foreground">
-                  {teacherCount.toLocaleString()}{" "}
-                  <span className="text-subtle-foreground font-medium">({teacherPct}%)</span>
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between text-xs py-1.5">
-                <span className="flex items-center gap-2 font-semibold text-foreground">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
-                  ผู้ดูแลระบบ
-                </span>
-                <span className="font-bold text-foreground">
-                  {adminCount.toLocaleString()}{" "}
-                  <span className="text-subtle-foreground font-medium">({adminPct}%)</span>
+                <span className="text-xs text-[var(--ink-muted)]">
+                  ของรายการคะแนนทั้งหมด ({gradeSummary.totalPairs} รายวิชา·ห้อง)
                 </span>
               </div>
             </div>
+
+            {allowedTabKeys.has("grade-status") && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("grade-status")}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline border-0 bg-transparent cursor-pointer shrink-0"
+              >
+                <span>รายละเอียด</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
-          {/* Academic Structure Mini Row */}
-          <div className="pt-3 border-t border-border/70 grid grid-cols-2 gap-2.5">
-            <div className="rounded-xl bg-surface-2 px-3 py-2.5 border border-border/60">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
-                <Layers className="w-3.5 h-3.5 text-indigo-500" />
-                คาบเรียนต่อวัน
-              </div>
-              <div className="text-sm font-extrabold text-foreground mt-0.5">
-                {schedulePeriods.length} คาบ
-              </div>
+          {/* Progress Bar */}
+          <div className="space-y-2">
+            <div className="h-2 w-full rounded-full bg-[var(--border-hairline)] overflow-hidden">
+              <div
+                className="h-full bg-[var(--accent)] transition-all duration-300"
+                style={{ width: `${gradeSummary.overallPct}%` }}
+              />
             </div>
 
-            <div className="rounded-xl bg-surface-2 px-3 py-2.5 border border-border/60">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
-                <Shield className="w-3.5 h-3.5 text-teal-500" />
-                สถานะคะแนน
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-3 tabular-nums">
+                <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-[var(--status-ok)]" />
+                  ส่งแล้ว {gradeSummary.completed}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-[var(--status-warn)]" />
+                  กำลังกรอก {gradeSummary.inProgress}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[var(--ink-muted)] font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-[var(--status-danger)]" />
+                  ยังไม่เริ่ม {gradeSummary.notStarted}
+                </span>
               </div>
-              <div className="text-sm font-extrabold text-foreground mt-0.5">
-                {isGradingActive ? "เปิดใช้งาน" : "ปิดชั่วคราว"}
-              </div>
+
+              <span className="inline-flex items-center gap-1 text-[var(--ink-muted)]">
+                <CalendarDays className="w-3.5 h-3.5" />
+                {formatThaiDateRange(startDate, endDate)}
+              </span>
             </div>
           </div>
         </section>
 
-        {/* Right: Curated Essential Shortcuts (7 cols) */}
-        <section className="lg:col-span-7 rounded-2xl border border-border bg-card p-5 flex flex-col justify-between space-y-4">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-extrabold text-foreground">
-                  ทางลัดงานหลัก
-                </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  เข้าถึงเมนูที่ใช้งานบ่อยได้อย่างรวดเร็ว
-                </p>
-              </div>
-              {allowedTabKeys.has("grade-status") && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("grade-status")}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline border-0 bg-transparent cursor-pointer shrink-0"
-                >
-                  <ClipboardCheck className="w-3.5 h-3.5" />
-                  <span>เช็กสถานะคะแนน</span>
-                </button>
-              )}
+        {/* 2. Secondary KPIs: Single-row big numbers, no pastel icon boxes */}
+        <div className="lg:col-span-6 grid grid-cols-2 gap-3">
+          {kpiItems.map((item) => {
+            const canNav = allowedTabKeys.has(item.targetTab);
+            return (
+              <button
+                key={item.label}
+                type="button"
+                disabled={!canNav}
+                onClick={() => canNav && setActiveTab(item.targetTab)}
+                className={`p-4 rounded-xl bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-left flex flex-col justify-between transition-colors ${
+                  canNav
+                    ? "hover:bg-[var(--surface-2)] hover:border-[var(--border-strong)] cursor-pointer"
+                    : "cursor-default"
+                }`}
+              >
+                <div className="lbl uppercase">{item.label}</div>
+                <div className="flex items-baseline gap-1.5 mt-2">
+                  <span className="text-2xl sm:text-3xl font-bold text-[var(--ink)] tabular-nums">
+                    {item.value.toLocaleString()}
+                  </span>
+                  <span className="text-xs text-[var(--ink-muted)]">{item.unit}</span>
+                </div>
+                <div className="text-[11px] text-[var(--ink-muted)] mt-1 truncate">
+                  {item.sub}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Bento Bottom: Missing Grades + Upcoming Calendar */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* 3. Pending / Missing Grades */}
+        <section className="lg:col-span-7 p-5 rounded-xl bg-[var(--surface-canvas)] border border-[var(--border-hairline)] flex flex-col">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
+            <div>
+              <h3 className="text-sm font-bold text-[var(--ink)]">
+                ค้างส่งคะแนน
+                {gradeSummary.totalMissing > 0 && (
+                  <span className="ml-2 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--status-warn-soft)] text-[var(--status-warn)] tabular-nums">
+                    {gradeSummary.totalMissing}
+                  </span>
+                )}
+              </h3>
+              <p className="text-xs text-[var(--ink-muted)] mt-0.5">
+                รายวิชาที่ยังกรอกคะแนนไม่ครบตามจำนวนนักเรียน
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {visibleShortcuts.map((item) => {
-                const Icon = resolveIcon(item.icon);
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => setActiveTab(item.key)}
-                    className="flex items-center gap-3 p-3 rounded-xl bg-surface-2/70 hover:bg-indigo-50/70 dark:hover:bg-indigo-500/12 border border-border/70 hover:border-indigo-300 dark:hover:border-indigo-500/35 text-left transition-all cursor-pointer group"
-                  >
-                    <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-card border border-border/80 text-indigo-600 dark:text-indigo-400 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 transition-colors shrink-0">
-                      {Icon ? (
-                        <Icon className="w-4 h-4" />
-                      ) : (
-                        <svg
-                          className="w-4 h-4"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d={item.icon}
-                          />
-                        </svg>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs sm:text-[13px] font-bold text-foreground truncate">
-                        {item.label}
-                      </div>
-                      <div className="text-[11px] text-subtle-foreground truncate">
-                        {item.sub}
-                      </div>
-                    </div>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-subtle-foreground group-hover:text-indigo-600 dark:group-hover:text-indigo-400 shrink-0 transition-colors" />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {allShortcuts.length > featuredShortcuts.length && (
-            <div className="pt-2 border-t border-border/60 flex justify-center">
+            {allowedTabKeys.has("grade-status") && (
               <button
                 type="button"
-                onClick={() => setShowAllShortcuts((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors border-0 bg-transparent cursor-pointer"
+                onClick={() => setActiveTab("grade-status")}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline border-0 bg-transparent cursor-pointer shrink-0"
               >
-                {showAllShortcuts ? (
-                  <>
-                    <ChevronUp className="w-3.5 h-3.5" />
-                    <span>แสดงเฉพาะเมนูหลัก</span>
-                  </>
-                ) : (
-                  <>
-                    <ChevronDown className="w-3.5 h-3.5" />
-                    <span>ดูทางลัดทั้งหมด ({allShortcuts.length} เมนู)</span>
-                  </>
-                )}
+                <ClipboardCheck className="w-3.5 h-3.5" />
+                <span>ดูทั้งหมด</span>
               </button>
+            )}
+          </div>
+
+          <div className="mt-2 divide-y divide-[var(--border-hairline)]">
+            {gradeLoading ? (
+              <div className="py-8 text-center text-xs text-[var(--ink-muted)]">
+                กำลังโหลดสถานะการส่งคะแนน...
+              </div>
+            ) : gradeSummary.missingList.length === 0 ? (
+              <div className="py-8 text-center text-xs text-[var(--ink-muted)]">
+                ไม่มีรายวิชาค้างส่งคะแนนในภาคเรียนนี้
+              </div>
+            ) : (
+              gradeSummary.missingList.map((row) => (
+                <div
+                  key={row.key}
+                  className="py-2.5 flex items-center justify-between gap-3 text-xs"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-[var(--ink)] truncate">
+                      {row.subjectName}
+                      <span className="text-[var(--ink-muted)] font-normal">
+                        {" "}· {row.classroomLabel}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[var(--ink-muted)] truncate">
+                      {row.teacherLabel}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <div className="w-20 h-1.5 rounded-full bg-[var(--border-hairline)] overflow-hidden hidden sm:block">
+                      <div
+                        className={`h-full ${
+                          row.pct === 0
+                            ? "bg-[var(--status-danger)]"
+                            : "bg-[var(--status-warn)]"
+                        }`}
+                        style={{ width: `${row.pct}%` }}
+                      />
+                    </div>
+                    <span className="num text-xs font-semibold text-[var(--ink)] w-14">
+                      {row.graded}/{row.total}
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+
+        {/* 5. Upcoming Calendar Events */}
+        <section className="lg:col-span-5 p-5 rounded-xl bg-[var(--surface-canvas)] border border-[var(--border-hairline)] flex flex-col">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
+            <div>
+              <h3 className="text-sm font-bold text-[var(--ink)]">
+                ปฏิทินใกล้ถึง
+              </h3>
+              <p className="text-xs text-[var(--ink-muted)] mt-0.5">
+                กำหนดการที่กำลังจะมาถึงในปีการศึกษา {adminYear}
+              </p>
             </div>
-          )}
+
+            {allowedTabKeys.has("calendar") && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("calendar")}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline border-0 bg-transparent cursor-pointer shrink-0"
+              >
+                <span>ปฏิทิน</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="mt-2 divide-y divide-[var(--border-hairline)]">
+            {eventsLoading ? (
+              <div className="py-8 text-center text-xs text-[var(--ink-muted)]">
+                กำลังโหลดปฏิทิน...
+              </div>
+            ) : upcomingEvents.length === 0 ? (
+              <div className="py-8 text-center text-xs text-[var(--ink-muted)]">
+                ไม่มีกำหนดการที่กำลังจะมาถึง
+              </div>
+            ) : (
+              upcomingEvents.map((ev) => (
+                <div
+                  key={ev.id}
+                  className="py-2.5 flex items-start justify-between gap-3 text-xs"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-[var(--ink)] truncate">
+                      {ev.title}
+                    </div>
+                    {ev.event_type && (
+                      <div className="text-[11px] text-[var(--ink-muted)] mt-0.5">
+                        {EVENT_TYPE_LABELS[ev.event_type] || ev.event_type}
+                      </div>
+                    )}
+                  </div>
+                  <span className="num shrink-0 px-2 py-0.5 rounded-md bg-[var(--surface-card)] border border-[var(--border-hairline)] text-[11px] font-semibold text-[var(--ink-muted)]">
+                    {formatShortDate(ev.event_date)}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
         </section>
       </div>
     </div>

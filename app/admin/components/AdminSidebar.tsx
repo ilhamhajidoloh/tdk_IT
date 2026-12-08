@@ -263,11 +263,11 @@ export default function AdminSidebar({
   return (
     <div className="w-full">
       {/* =====================================================================
-          📱 MOBILE LAYOUT (< md: < 768px)
+          MOBILE LAYOUT (< md: < 768px)
           Compact active bar + 1-tap sibling pills + Full-height Bottom Sheet
           ===================================================================== */}
       <div className="md:hidden space-y-2.5">
-        <div className="glass-strong rounded-2xl p-3 border border-border shadow-sm space-y-2.5">
+        <div className="surface-card p-3 space-y-2.5">
           {/* Active tab summary + Menu trigger */}
           <div className="flex items-center justify-between gap-2.5">
             <button
@@ -276,24 +276,24 @@ export default function AdminSidebar({
               className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer border-0 bg-transparent p-0"
               aria-label="เปิดเมนูเลือกหน้า"
             >
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-                <ActiveIcon className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)] flex items-center justify-center shrink-0">
+                <ActiveIcon className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground">
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[var(--ink-muted)]">
                   <span className="truncate">{activeCategory?.shortTitle || activeItem.sub}</span>
                   <span>•</span>
-                  <span className="shrink-0 text-indigo-600 dark:text-indigo-400">
+                  <span className="shrink-0 text-[var(--accent)]">
                     {adminYear}/{adminTerm}
                   </span>
                   <span
                     className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                      isGradingActive ? "bg-emerald-500" : "bg-rose-500"
+                      isGradingActive ? "bg-[var(--status-ok)]" : "bg-[var(--status-danger)]"
                     }`}
                     title={isGradingActive ? "เปิดกรอกคะแนน" : "ปิดกรอกคะแนน"}
                   />
                 </div>
-                <div className="text-sm font-extrabold text-foreground truncate">
+                <div className="text-sm font-bold text-[var(--ink)] truncate">
                   {activeItem.label}
                 </div>
               </div>
@@ -302,7 +302,7 @@ export default function AdminSidebar({
             <button
               type="button"
               onClick={openDrawer}
-              className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm shrink-0 cursor-pointer border-0"
+              className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)] text-xs font-semibold shrink-0 cursor-pointer border-0"
             >
               <LayoutGrid className="w-4 h-4" />
               <span>เมนู</span>
@@ -312,7 +312,7 @@ export default function AdminSidebar({
 
           {/* 1-tap quick switch for sibling tabs in the current category */}
           {activeCategory && activeCategory.items.length > 1 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-1 border-t border-border/50 scrollbar-none">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-1 border-t border-[var(--border-hairline)] scrollbar-none">
               {activeCategory.items.map((item) => {
                 const Icon = ICON_MAP[item.key] || Home;
                 const isActive = item.key === activeTab;
@@ -321,15 +321,15 @@ export default function AdminSidebar({
                     key={item.key}
                     type="button"
                     onClick={() => handleSelectTab(item.key)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-bold whitespace-nowrap transition-all border shrink-0 cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-semibold whitespace-nowrap transition-colors border shrink-0 cursor-pointer ${
                       isActive
-                        ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
-                        : "bg-card/80 text-muted-foreground border-border hover:bg-muted hover:text-foreground"
+                        ? "bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]"
+                        : "bg-[var(--surface-canvas)] text-[var(--ink-muted)] border-[var(--border-hairline)] hover:text-[var(--ink)]"
                     }`}
                   >
                     <Icon
                       className={`w-3.5 h-3.5 shrink-0 ${
-                        isActive ? "text-white" : "text-indigo-500 dark:text-indigo-400"
+                        isActive ? "text-[var(--accent-foreground)]" : "text-[var(--ink-muted)]"
                       }`}
                     />
                     <span>{item.label}</span>
@@ -342,42 +342,42 @@ export default function AdminSidebar({
       </div>
 
       {/* =====================================================================
-          📟 TABLET LAYOUT (md to < lg: 768px - 1023px)
+          TABLET LAYOUT (md to < lg: 768px - 1023px)
           Category tabs + 3-column wrapped sub-menu grid (zero awkward scrolling)
           ===================================================================== */}
       <div className="hidden md:block lg:hidden">
-        <div className="glass-strong rounded-2xl border border-border shadow-sm overflow-hidden">
+        <div className="surface-card overflow-hidden">
           {/* Top Bar: Active tab + System info + All Menus search button */}
-          <div className="px-4 py-3 flex items-center justify-between gap-3 border-b border-border/60">
+          <div className="px-4 py-3 flex items-center justify-between gap-3 border-b border-[var(--border-hairline)]">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-                <ActiveIcon className="w-4.5 h-4.5 text-white" />
+              <div className="w-9 h-9 rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)] flex items-center justify-center shrink-0">
+                <ActiveIcon className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-extrabold text-foreground truncate leading-tight">
+                <div className="text-sm font-bold text-[var(--ink)] truncate leading-tight">
                   {activeItem.label}
                 </div>
-                <div className="text-[11px] text-muted-foreground font-medium truncate">
+                <div className="text-[11px] text-[var(--ink-muted)] font-medium truncate">
                   {activeCategory?.title}
                 </div>
               </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-2 border border-border text-xs font-bold">
-                <span className="text-foreground">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-xs font-semibold">
+                <span className="text-[var(--ink)]">
                   ปี {adminYear} / เทอม {adminTerm}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                     isGradingActive
-                      ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                      : "bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                      ? "bg-[var(--status-ok-soft)] text-[var(--status-ok)]"
+                      : "bg-[var(--status-danger-soft)] text-[var(--status-danger)]"
                   }`}
                 >
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
-                      isGradingActive ? "bg-emerald-500 animate-pulse" : "bg-rose-500"
+                      isGradingActive ? "bg-[var(--status-ok)]" : "bg-[var(--status-danger)]"
                     }`}
                   />
                   {isGradingActive ? "เปิดกรอกคะแนน" : "ปิดกรอกคะแนน"}
@@ -387,17 +387,17 @@ export default function AdminSidebar({
               <button
                 type="button"
                 onClick={openDrawer}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card hover:bg-muted text-foreground text-xs font-bold border border-border cursor-pointer transition-colors"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[var(--surface-card)] hover:bg-[var(--surface-2)] text-[var(--ink)] text-xs font-semibold border border-[var(--border-hairline)] cursor-pointer transition-colors"
                 title="ค้นหาและดูเมนูทั้งหมด"
               >
-                <Search className="w-3.5 h-3.5 text-indigo-500" />
+                <Search className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                 <span>เมนูทั้งหมด</span>
               </button>
             </div>
           </div>
 
           {/* Category Selector Tabs */}
-          <div className="px-3 pt-2.5 pb-2 flex items-center gap-1.5 overflow-x-auto scrollbar-none border-b border-border/50 bg-card/40">
+          <div className="px-3 pt-2.5 pb-2 flex items-center gap-1.5 overflow-x-auto scrollbar-none border-b border-[var(--border-hairline)] bg-[var(--surface-canvas)]">
             {categoriesWithItems.map((cat) => {
               const CatIcon = cat.icon;
               const isSelectedCat = selectedTabletCategory?.id === cat.id;
@@ -410,10 +410,10 @@ export default function AdminSidebar({
                   onClick={() =>
                     setManualTabletCategory({ forTab: activeTab, categoryId: cat.id })
                   }
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border cursor-pointer shrink-0 ${
+                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors border cursor-pointer shrink-0 ${
                     isSelectedCat
-                      ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-xs"
-                      : "bg-card text-muted-foreground border-border hover:bg-muted hover:text-foreground"
+                      ? "bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]"
+                      : "bg-[var(--surface-card)] text-[var(--ink-muted)] border-[var(--border-hairline)] hover:text-[var(--ink)]"
                   }`}
                 >
                   <CatIcon className="w-3.5 h-3.5 shrink-0" />
@@ -421,14 +421,14 @@ export default function AdminSidebar({
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                       isSelectedCat
-                        ? "bg-white/20 text-white"
-                        : "bg-muted text-muted-foreground"
+                        ? "bg-white/20 text-[var(--accent-foreground)]"
+                        : "bg-[var(--status-warn-soft)] text-[var(--status-warn)]"
                     }`}
                   >
                     {cat.items.length}
                   </span>
                   {hasActiveTab && !isSelectedCat && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
                   )}
                 </button>
               );
@@ -437,7 +437,7 @@ export default function AdminSidebar({
 
           {/* Sub-items Grid for Selected Category */}
           {selectedTabletCategory && (
-            <div className="p-3 grid grid-cols-3 gap-2 bg-surface-2/40">
+            <div className="p-3 grid grid-cols-3 gap-2 bg-[var(--surface-canvas)]">
               {selectedTabletCategory.items.map((item) => {
                 const Icon = ICON_MAP[item.key] || Home;
                 const isActive = item.key === activeTab;
@@ -447,19 +447,19 @@ export default function AdminSidebar({
                     key={item.key}
                     type="button"
                     onClick={() => handleSelectTab(item.key)}
-                    className={`flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] rounded-xl text-left text-xs font-bold transition-all border cursor-pointer ${
+                    className={`flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] rounded-lg text-left text-xs font-semibold transition-colors border cursor-pointer ${
                       isActive
-                        ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-sm"
-                        : "bg-card text-foreground border-border/80 hover:border-indigo-300 dark:hover:border-indigo-500/40 hover:bg-indigo-50/50 dark:hover:bg-indigo-500/10"
+                        ? "bg-[var(--surface-card)] text-[var(--ink)] border-[var(--border-hairline)] border-l-[3px] border-l-[var(--accent)]"
+                        : "bg-[var(--surface-card)] text-[var(--ink-muted)] border-[var(--border-hairline)] hover:text-[var(--ink)] hover:bg-[var(--surface-2)]"
                     }`}
                   >
                     <Icon
-                      className={`w-4 h-4 shrink-0 ${
-                        isActive ? "text-white" : "text-indigo-500 dark:text-indigo-400"
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        isActive ? "text-[var(--ink)]" : "text-[var(--ink-muted)]"
                       }`}
                     />
                     <span className="truncate flex-1">{item.label}</span>
-                    {isActive && <Check className="w-3.5 h-3.5 shrink-0 text-white" />}
+                    {isActive && <Check className="w-3.5 h-3.5 shrink-0 text-[var(--accent)]" />}
                   </button>
                 );
               })}
@@ -469,38 +469,38 @@ export default function AdminSidebar({
       </div>
 
       {/* =====================================================================
-          💻 DESKTOP LAYOUT (>= lg: >= 1024px)
-          Sticky sidebar with top status badge, quick search & collapsible groups
+          DESKTOP LAYOUT (>= lg: >= 1024px)
+          Flat rail on canvas with hairline dividers (no glass cards)
           ===================================================================== */}
       <aside className="hidden lg:flex lg:flex-col lg:sticky lg:top-[5.25rem] lg:max-h-[calc(100vh-6.25rem)] space-y-3">
         {/* Top Compact System Status + Quick Search */}
-        <div className="glass-strong rounded-2xl p-3 border border-border shadow-sm space-y-2.5 shrink-0">
+        <div className="pb-3 border-b border-[var(--border-hairline)] space-y-2.5 shrink-0">
           {/* Compact Academic Year / Term & Grading Status */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-[var(--surface-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] flex items-center justify-center shrink-0">
                 <Sparkles className="w-3.5 h-3.5" />
               </div>
               <div className="min-w-0 leading-tight">
-                <div className="text-xs font-extrabold text-foreground truncate">
+                <div className="text-xs font-bold text-[var(--ink)] truncate">
                   ปีการศึกษา {adminYear}
                 </div>
-                <div className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                <div className="text-[11px] font-semibold text-[var(--ink-muted)]">
                   ภาคเรียนที่ {adminTerm}
                 </div>
               </div>
             </div>
 
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
+              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
                 isGradingActive
-                  ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30"
-                  : "bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30"
+                  ? "bg-[var(--status-ok-soft)] text-[var(--status-ok)]"
+                  : "bg-[var(--status-danger-soft)] text-[var(--status-danger)]"
               }`}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  isGradingActive ? "bg-emerald-500 animate-pulse" : "bg-rose-500"
+                  isGradingActive ? "bg-[var(--status-ok)]" : "bg-[var(--status-danger)]"
                 }`}
               />
               {isGradingActive ? "เปิดคะแนน" : "ปิดคะแนน"}
@@ -509,21 +509,21 @@ export default function AdminSidebar({
 
           {/* Search Input */}
           <div className="relative">
-            <Search className="pointer-events-none w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="pointer-events-none w-3.5 h-3.5 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={desktopSearch}
               onChange={(e) => setDesktopSearch(e.target.value)}
               placeholder="ค้นหาเมนู..."
               aria-label="ค้นหาเมนูแอดมิน"
-              className="w-full bg-background/80 text-foreground placeholder:text-subtle-foreground text-xs font-medium pl-8 pr-8 py-2 rounded-xl border border-border focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+              className="w-full bg-[var(--surface-card)] text-[var(--ink)] placeholder:text-[var(--ink-muted)] text-xs font-medium pl-8 pr-8 py-2 rounded-lg border border-[var(--border-hairline)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ring)] transition-colors"
             />
             {desktopSearch && (
               <button
                 type="button"
                 onClick={() => setDesktopSearch("")}
                 aria-label="ล้างคำค้นหา"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted border-0 bg-transparent cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink)] border-0 bg-transparent cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -532,65 +532,48 @@ export default function AdminSidebar({
         </div>
 
         {/* Scrollable Categorized Menu List */}
-        <div className="flex-1 min-h-0 overflow-y-auto pr-0.5 space-y-2.5 pb-2">
+        <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide space-y-3 pb-2">
           {desktopFilteredCategories.length === 0 ? (
-            <div className="glass-strong rounded-2xl p-6 text-center border border-border space-y-2">
-              <div className="text-xs font-bold text-muted-foreground">
+            <div className="p-5 text-center border border-[var(--border-hairline)] rounded-lg space-y-2">
+              <div className="text-xs font-semibold text-[var(--ink-muted)]">
                 ไม่พบเมนูที่ตรงกับ &ldquo;{desktopSearch}&rdquo;
               </div>
               <button
                 type="button"
                 onClick={() => setDesktopSearch("")}
-                className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline border-0 bg-transparent cursor-pointer"
+                className="text-xs font-semibold text-[var(--accent)] hover:underline border-0 bg-transparent cursor-pointer"
               >
                 ล้างคำค้นหา
               </button>
             </div>
           ) : (
             desktopFilteredCategories.map((cat) => {
-              const CatIcon = cat.icon;
               const hasActiveInCat = cat.items.some((it) => it.key === activeTab);
               const isCollapsed =
                 !normalizedDesktopSearch && Boolean(collapsedCategories[cat.id]);
 
               return (
-                <div
-                  key={cat.id}
-                  className={`glass-strong rounded-2xl p-2 border transition-all ${
-                    hasActiveInCat
-                      ? "border-indigo-200/90 dark:border-indigo-500/35 shadow-sm"
-                      : "border-border/70"
-                  }`}
-                >
-                  {/* Collapsible Category Header */}
+                <div key={cat.id} className="space-y-1">
+                  {/* Collapsible Category Header (.lbl plain text) */}
                   <button
                     type="button"
                     onClick={() => toggleDesktopCategory(cat.id)}
                     aria-expanded={!isCollapsed}
-                    className="w-full px-2 py-1.5 flex items-center justify-between gap-2 rounded-xl hover:bg-muted/60 transition-colors border-0 bg-transparent cursor-pointer text-left"
+                    className="w-full px-2 py-1 flex items-center justify-between gap-2 rounded-md hover:bg-[var(--surface-2)] transition-colors border-0 bg-transparent cursor-pointer text-left"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div
-                        className={`w-6 h-6 rounded-lg flex items-center justify-center bg-gradient-to-br ${cat.color} text-white shadow-2xs shrink-0`}
-                      >
-                        <CatIcon className="w-3.5 h-3.5" />
-                      </div>
-                      <span className="text-xs font-extrabold text-foreground tracking-tight truncate">
-                        {cat.title}
-                      </span>
-                    </div>
+                    <span className="lbl uppercase truncate">
+                      {cat.title}
+                    </span>
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       {hasActiveInCat && isCollapsed && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
                       )}
-                      <span
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${cat.badgeBg}`}
-                      >
+                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--status-warn-soft)] text-[var(--status-warn)]">
                         {cat.items.length}
                       </span>
                       <ChevronDown
-                        className={`w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 ${
+                        className={`w-3.5 h-3.5 text-[var(--ink-muted)] transition-transform duration-200 ${
                           isCollapsed ? "-rotate-90" : "rotate-0"
                         }`}
                       />
@@ -599,7 +582,7 @@ export default function AdminSidebar({
 
                   {/* Category Items */}
                   {!isCollapsed && (
-                    <div className="mt-1 pt-1 border-t border-border/40 space-y-0.5">
+                    <div className="space-y-0.5">
                       {cat.items.map((item) => {
                         const Icon = ICON_MAP[item.key] || Home;
                         const isActive = activeTab === item.key;
@@ -610,25 +593,22 @@ export default function AdminSidebar({
                             type="button"
                             title={`${item.label} (${item.sub})`}
                             onClick={() => handleSelectTab(item.key)}
-                            className={`w-full flex items-center gap-2.5 text-left rounded-xl font-bold text-[13px] px-3 py-2 transition-all cursor-pointer border-0 ${
+                            className={`w-full flex items-center gap-2.5 text-left rounded-r-lg text-[13px] px-2.5 py-2 transition-colors cursor-pointer border-0 border-l-[3px] ${
                               isActive
-                                ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-500/20"
-                                : "text-muted-foreground hover:bg-indigo-50/70 dark:hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300"
+                                ? "border-l-[var(--accent)] bg-[var(--surface-card)] text-[var(--ink)] font-semibold"
+                                : "border-l-transparent text-[var(--ink-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)] font-medium"
                             }`}
                           >
                             <Icon
-                              className={`w-4 h-4 shrink-0 ${
+                              className={`w-3.5 h-3.5 shrink-0 ${
                                 isActive
-                                  ? "text-white"
-                                  : "text-indigo-500 dark:text-indigo-400"
+                                  ? "text-[var(--ink)]"
+                                  : "text-[var(--ink-muted)]"
                               }`}
                             />
                             <span className="flex-1 truncate leading-snug">
                               {item.label}
                             </span>
-                            {isActive && (
-                              <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
-                            )}
                           </button>
                         );
                       })}
@@ -776,22 +756,13 @@ export default function AdminSidebar({
                     </button>
                   </div>
                 ) : (
-                  drawerFilteredCategories.map((cat) => {
-                    const CatIcon = cat.icon;
-                    return (
+                  drawerFilteredCategories.map((cat) => (
                       <div key={cat.id} className="space-y-2.5">
                         <div className="flex items-center gap-2">
-                          <div
-                            className={`w-6 h-6 rounded-lg flex items-center justify-center bg-gradient-to-br ${cat.color} text-white shrink-0`}
-                          >
-                            <CatIcon className="w-3.5 h-3.5" />
-                          </div>
-                          <h3 className="text-xs font-extrabold text-foreground">
+                          <h3 className="lbl uppercase">
                             {cat.title}
                           </h3>
-                          <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${cat.badgeBg}`}
-                          >
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--status-warn-soft)] text-[var(--status-warn)]">
                             {cat.items.length}
                           </span>
                         </div>
@@ -806,36 +777,35 @@ export default function AdminSidebar({
                                 key={item.key}
                                 type="button"
                                 onClick={() => handleSelectTab(item.key)}
-                                className={`flex items-center gap-2.5 p-3 min-h-[52px] rounded-2xl text-left transition-all border cursor-pointer ${
+                                className={`flex items-center gap-2.5 p-3 min-h-[52px] rounded-xl text-left transition-colors border cursor-pointer ${
                                   isActive
-                                    ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-md"
-                                    : "bg-surface-2/70 hover:bg-indigo-50/70 dark:hover:bg-indigo-500/15 text-foreground border-border/80 hover:border-indigo-300 dark:hover:border-indigo-500/40"
+                                    ? "bg-[var(--surface-card)] text-[var(--ink)] border-[var(--border-hairline)] border-l-[3px] border-l-[var(--accent)]"
+                                    : "bg-[var(--surface-canvas)] hover:bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)] border-[var(--border-hairline)]"
                                 }`}
                               >
                                 <div
-                                  className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-[var(--border-hairline)] bg-[var(--surface-card)] ${
                                     isActive
-                                      ? "bg-white/20 text-white"
-                                      : "bg-card text-indigo-600 dark:text-indigo-400 border border-border/60"
+                                      ? "text-[var(--ink)]"
+                                      : "text-[var(--ink-muted)]"
                                   }`}
                                 >
                                   <Icon className="w-4 h-4" />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                  <div className="text-xs font-bold leading-snug line-clamp-2">
+                                  <div className="text-xs font-semibold leading-snug line-clamp-2">
                                     {item.label}
                                   </div>
                                 </div>
                                 {isActive && (
-                                  <Check className="w-4 h-4 shrink-0 text-white" />
+                                  <Check className="w-4 h-4 shrink-0 text-[var(--accent)]" />
                                 )}
                               </button>
                             );
                           })}
                         </div>
                       </div>
-                    );
-                  })
+                  ))
                 )}
               </div>
             </div>
