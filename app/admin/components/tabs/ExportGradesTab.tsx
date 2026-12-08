@@ -1,5 +1,17 @@
-﻿import { type SystemSetting, type DBStudent, type DBSubject } from "../types";
+import {
+  FileText,
+  CalendarDays,
+  Languages,
+  BookOpen,
+  Download,
+  Building2,
+  User,
+  ArrowUp,
+  ArrowDown,
+} from "lucide-react";
+import { type SystemSetting, type DBStudent, type DBSubject } from "../types";
 import SectionHeader from "../SectionHeader";
+import { Button, SegmentedControl } from "../ui";
 import { getClassroomName } from "@/app/lib/classroom";
 
 interface ExportGradesTabProps {
@@ -66,34 +78,23 @@ export default function ExportGradesTab({
   setExportType,
   exportDataLoading,
 }: ExportGradesTabProps) {
+  const selectedSetting = settingsList.find((s) => String(s.id) === String(exportSettingId));
+  const selectedClassroom = classrooms.find((c) => c.id === exportClassroomId);
+  const selectedStudent = students.find((s) => s.student_id === exportStudentId);
+  const isExportDisabled =
+    exportDataLoading || !exportClassroomId || exportSelectedSubjectIds.length === 0;
+
   return (
-    <div className="p-8 animate-fade-in-up">
+    <div className="p-4 sm:p-6 space-y-5">
       <SectionHeader
         icon="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
         color="indigo"
         title="ส่งออกไฟล์เกรด"
         subtitle="เลือกรูปแบบรายงาน ปีการศึกษา ชั้นเรียน และวิชาที่ต้องการส่งออก"
-      >
-        <button
-          type="button"
-          onClick={onExport}
-          disabled={exportDataLoading || !exportClassroomId || exportSelectedSubjectIds.length === 0}
-          className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-5 py-2.5 rounded-xl transition-all shadow-md text-sm cursor-pointer border-0 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
-            />
-          </svg>
-          ส่งออกคะแนน / พิมพ์รายงาน
-        </button>
-      </SectionHeader>
+      />
 
       {exportDataLoading && (
-        <div className="mb-5 flex items-center gap-2.5 px-4 py-3 rounded-2xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50/60 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-sm font-semibold animate-fade-in">
+        <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--accent-soft)] text-[var(--accent)] text-sm font-semibold">
           <svg className="w-4 h-4 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -102,121 +103,56 @@ export default function ExportGradesTab({
         </div>
       )}
 
-      <div className={`bg-card rounded-3xl border border-border p-5 sm:p-6 space-y-5 shadow-sm transition-opacity ${exportDataLoading ? "opacity-50 pointer-events-none" : ""}`}>
-        {/* Export Type Switcher */}
-        <div>
-          <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
-            ประเภทการส่งออก (Export Type)
-          </label>
-          <div className="grid grid-cols-2 gap-2 p-1 bg-muted/60 rounded-2xl border border-border/80">
-            <button
-              type="button"
-              onClick={() => setExportType("term")}
-              className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all border-0 cursor-pointer flex items-center justify-center gap-1.5 ${
-                exportType === "term"
-                  ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              📝 รายเทอม (แยกเทอม)
-            </button>
-            <button
-              type="button"
-              onClick={() => setExportType("yearly")}
-              className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all border-0 cursor-pointer flex items-center justify-center gap-1.5 ${
-                exportType === "yearly"
-                  ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              📅 เฉลี่ยรวมทั้งปีการศึกษา
-            </button>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className={`lg:col-span-7 surface-card p-5 space-y-5 transition-opacity ${exportDataLoading ? "opacity-50 pointer-events-none" : ""}`}>
+          {/* Export Type Switcher */}
+          <div>
+            <label className="lbl block mb-1.5">
+              ประเภทการส่งออก (Export Type)
+            </label>
+            <SegmentedControl
+              ariaLabel="ประเภทการส่งออก"
+              value={exportType}
+              onChange={setExportType}
+              options={[
+                { value: "term", label: "รายเทอม (แยกเทอม)", icon: <FileText className="w-4 h-4" /> },
+                { value: "yearly", label: "เฉลี่ยรวมทั้งปีการศึกษา", icon: <CalendarDays className="w-4 h-4" /> },
+              ]}
+            />
           </div>
-        </div>
 
-        {/* Export Mode Switcher */}
-        <div className="grid grid-cols-2 gap-2 p-1 bg-muted/60 rounded-2xl border border-border/80">
-          <button
-            type="button"
-            onClick={() => setExportMode("classroom")}
-            className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all border-0 cursor-pointer flex items-center justify-center gap-1.5 ${
-              exportMode === "classroom"
-                ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16M4 21h16M9 7h1m4 0h1m-6 4h1m4 0h1m-5 9v-4a1 1 0 011-1h1a1 1 0 011 1v4"
-              />
-            </svg>
-            สรุปคะแนนชั้นเรียน
-          </button>
-          <button
-            type="button"
-            onClick={() => setExportMode("individual")}
-            className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all border-0 cursor-pointer flex items-center justify-center gap-1.5 ${
-              exportMode === "individual"
-                ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-              />
-            </svg>
-            รายงานผลการเรียนรายบุคคล
-          </button>
-        </div>
-
-        {/* Language Selector */}
-        <div>
-          <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
-            ภาษาของรายงาน (Report Language)
-          </label>
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => setExportLanguage("th")}
-              className={`py-2 px-3 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                exportLanguage === "th"
-                  ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                  : "bg-card text-muted-foreground border-border hover:border-indigo-300"
-              }`}
-            >
-              🇹🇭 ภาษาไทย
-            </button>
-            <button
-              type="button"
-              onClick={() => setExportLanguage("ms-rumi")}
-              className={`py-2 px-3 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                exportLanguage === "ms-rumi"
-                  ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                  : "bg-card text-muted-foreground border-border hover:border-indigo-300"
-              }`}
-            >
-              🇲🇾 Melayu (Rumi)
-            </button>
-            <button
-              type="button"
-              onClick={() => setExportLanguage("ms-jawi")}
-              className={`py-2 px-3 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                exportLanguage === "ms-jawi"
-                  ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                  : "bg-card text-muted-foreground border-border hover:border-indigo-300"
-              }`}
-            >
-              🕌 Melayu (جاوي/Jawi)
-            </button>
+          {/* Export Mode Switcher */}
+          <div>
+            <label className="lbl block mb-1.5">
+              รูปแบบรายงาน (Report Mode)
+            </label>
+            <SegmentedControl
+              ariaLabel="รูปแบบรายงาน"
+              value={exportMode}
+              onChange={setExportMode}
+              options={[
+                { value: "classroom", label: "สรุปคะแนนชั้นเรียน", icon: <Building2 className="w-4 h-4" /> },
+                { value: "individual", label: "รายงานผลการเรียนรายบุคคล", icon: <User className="w-4 h-4" /> },
+              ]}
+            />
           </div>
-        </div>
+
+          {/* Language Selector */}
+          <div>
+            <label className="lbl block mb-1.5">
+              ภาษาของรายงาน (Report Language)
+            </label>
+            <SegmentedControl
+              ariaLabel="ภาษาของรายงาน"
+              value={exportLanguage}
+              onChange={setExportLanguage}
+              options={[
+                { value: "th", label: "ภาษาไทย", icon: <Languages className="w-3.5 h-3.5" /> },
+                { value: "ms-rumi", label: "Melayu (Rumi)", icon: <Languages className="w-3.5 h-3.5" /> },
+                { value: "ms-jawi", label: "Melayu (جاوي/Jawi)", icon: <BookOpen className="w-3.5 h-3.5" /> },
+              ]}
+            />
+          </div>
 
         {/* Select Setting & Classroom */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -410,11 +346,11 @@ export default function ExportGradesTab({
                       />
                       <span className="font-bold text-foreground text-xs truncate">{subj.name}</span>
                       {subj.subject_type === "activity" ? (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300 font-bold shrink-0">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-muted)] font-semibold shrink-0">
                           กิจกรรม
                         </span>
                       ) : (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold shrink-0">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-muted)] font-semibold shrink-0">
                           วิชาหลัก ({subj.credit_hours} นก.)
                         </span>
                       )}
@@ -425,19 +361,21 @@ export default function ExportGradesTab({
                         type="button"
                         disabled={index === 0}
                         onClick={() => moveExportSubjectUp(index)}
-                        className="px-2 py-1 text-xs font-bold rounded-lg bg-card border border-border hover:bg-muted disabled:opacity-30 cursor-pointer transition-colors"
+                        aria-label={`ย้าย ${subj.name} ขึ้น`}
+                        className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg bg-[var(--surface-card)] border border-[var(--border-hairline)] text-[var(--ink)] hover:bg-[var(--surface-2)] disabled:opacity-30 cursor-pointer transition-colors"
                         title="ย้ายขึ้น (ให้อยู่หน้า)"
                       >
-                        ⬆️ ขึ้น
+                        <ArrowUp className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
                         disabled={index === exportSubjectList.length - 1}
                         onClick={() => moveExportSubjectDown(index)}
-                        className="px-2 py-1 text-xs font-bold rounded-lg bg-card border border-border hover:bg-muted disabled:opacity-30 cursor-pointer transition-colors"
+                        aria-label={`ย้าย ${subj.name} ลง`}
+                        className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg bg-[var(--surface-card)] border border-[var(--border-hairline)] text-[var(--ink)] hover:bg-[var(--surface-2)] disabled:opacity-30 cursor-pointer transition-colors"
                         title="ย้ายลง (ให้อยู่หลัง)"
                       >
-                        ⬇️ ลง
+                        <ArrowDown className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -446,6 +384,96 @@ export default function ExportGradesTab({
             </div>
           )}
         </div>
+        </div>
+
+        {/* Right: Summary Box */}
+        <aside className="lg:col-span-5 surface-card p-5 space-y-4 lg:sticky lg:top-[5.25rem]">
+          <div className="pb-3 border-b border-[var(--border-hairline)]">
+            <div className="lbl uppercase">ตรวจสอบข้อมูล</div>
+            <h3 className="text-base font-bold text-[var(--ink)] mt-0.5">
+              สรุปก่อนส่งออก
+            </h3>
+          </div>
+
+          <dl className="space-y-3 text-xs">
+            <div className="flex items-center justify-between gap-3 py-1.5 border-b border-[var(--border-hairline)]">
+              <dt className="text-[var(--ink-muted)]">ประเภท</dt>
+              <dd className="font-semibold text-[var(--ink)]">
+                {exportType === "yearly" ? "เฉลี่ยรวมทั้งปีการศึกษา" : "รายเทอม (แยกเทอม)"}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-1.5 border-b border-[var(--border-hairline)]">
+              <dt className="text-[var(--ink-muted)]">รูปแบบรายงาน</dt>
+              <dd className="font-semibold text-[var(--ink)]">
+                {exportMode === "classroom" ? "สรุปคะแนนชั้นเรียน" : "รายงานผลการเรียนรายบุคคล"}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-1.5 border-b border-[var(--border-hairline)]">
+              <dt className="text-[var(--ink-muted)]">ภาษา</dt>
+              <dd className="font-semibold text-[var(--ink)]">
+                {exportLanguage === "th"
+                  ? "ภาษาไทย"
+                  : exportLanguage === "ms-rumi"
+                  ? "Melayu (Rumi)"
+                  : "Melayu (جاوي/Jawi)"}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-1.5 border-b border-[var(--border-hairline)]">
+              <dt className="text-[var(--ink-muted)]">ปีการศึกษา / เทอม</dt>
+              <dd className="font-semibold text-[var(--ink)] tabular-nums">
+                {selectedSetting
+                  ? exportType === "yearly"
+                    ? `ปีการศึกษา ${selectedSetting.academic_year}`
+                    : `ปี ${selectedSetting.academic_year} เทอม ${selectedSetting.term}`
+                  : "—"}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-1.5 border-b border-[var(--border-hairline)]">
+              <dt className="text-[var(--ink-muted)]">ชั้นเรียน</dt>
+              <dd className="font-semibold text-[var(--ink)]">
+                {selectedClassroom
+                  ? getClassroomName(selectedClassroom, exportLanguage)
+                  : "ยังไม่เลือก"}
+              </dd>
+            </div>
+            {exportMode === "individual" && (
+              <div className="flex items-center justify-between gap-3 py-1.5 border-b border-[var(--border-hairline)]">
+                <dt className="text-[var(--ink-muted)]">นักเรียน</dt>
+                <dd className="font-semibold text-[var(--ink)] truncate max-w-[200px]">
+                  {exportStudentId === "all"
+                    ? "ทุกคนในชั้น (แยกใบ)"
+                    : selectedStudent?.name || exportStudentId}
+                </dd>
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-3 py-1.5 border-b border-[var(--border-hairline)]">
+              <dt className="text-[var(--ink-muted)]">จำนวนวิชาที่เลือก</dt>
+              <dd className="font-semibold text-[var(--ink)] tabular-nums">
+                {exportSelectedSubjectIds.length} / {exportSubjectList.length} วิชา
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-1.5">
+              <dt className="text-[var(--ink-muted)]">วิชากิจกรรม / อันดับ</dt>
+              <dd className="font-semibold text-[var(--ink)]">
+                {includeActivitySubjects
+                  ? exportSumActivityScores
+                    ? "แสดง + รวมในอันดับ"
+                    : "แสดง (ไม่รวมในอันดับ)"
+                  : "ไม่แสดง"}
+              </dd>
+            </div>
+          </dl>
+
+          <Button
+            variant="primary"
+            fullWidth
+            icon={<Download className="w-4 h-4" />}
+            onClick={onExport}
+            disabled={isExportDisabled}
+          >
+            {exportDataLoading ? "กำลังเตรียมข้อมูล..." : "ส่งออกคะแนน / พิมพ์รายงาน"}
+          </Button>
+        </aside>
       </div>
     </div>
   );

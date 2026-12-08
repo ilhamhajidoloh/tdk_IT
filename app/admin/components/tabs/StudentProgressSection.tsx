@@ -3,7 +3,8 @@
 import { useState, useEffect, useMemo } from "react";
 import {
   ResponsiveContainer,
-  LineChart,
+  ComposedChart,
+  Area,
   Line,
   XAxis,
   YAxis,
@@ -139,26 +140,26 @@ interface PeriodPoint {
 }
 
 const SUBJECT_LINE_COLORS = [
-  "#6366f1",
-  "#10b981",
-  "#f59e0b",
-  "#ec4899",
-  "#06b6d4",
-  "#8b5cf6",
-  "#ef4444",
-  "#14b8a6",
-  "#f97316",
-  "#3b82f6",
-  "#84cc16",
-  "#d946ef",
+  "#2563eb",
+  "#0284c7",
+  "#4f46e5",
+  "#d97706",
+  "#7c3aed",
+  "#0891b2",
+  "#ea580c",
+  "#db2777",
+  "#0369a1",
+  "#4338ca",
+  "#b45309",
+  "#6d28d9",
 ];
 
 const TOOLTIP_STYLE = {
-  backgroundColor: "rgba(255, 255, 255, 0.96)",
+  backgroundColor: "var(--surface-card)",
   borderRadius: "0.75rem",
-  border: "1px solid #e2e8f0",
-  boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.08)",
-  color: "#111827",
+  border: "1px solid var(--border-hairline)",
+  boxShadow: "var(--shadow-sm)",
+  color: "var(--ink)",
   fontSize: "12px",
 };
 
@@ -1013,19 +1014,19 @@ export default function StudentProgressSection({
 
             <div className="w-full h-[360px]">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart
+                <ComposedChart
                   data={chartData}
                   margin={{ top: 10, right: 24, left: 0, bottom: 10 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.6} />
+                  <CartesianGrid vertical={false} stroke="var(--border-hairline)" />
                   <XAxis
                     dataKey="period"
-                    tick={{ fontSize: 12, fill: "#64748b" }}
+                    tick={{ fontSize: 12, fill: "var(--ink-muted)" }}
                     tickMargin={8}
                   />
                   <YAxis
                     domain={metricUnit === "pct" ? [0, 100] : ["auto", "auto"]}
-                    tick={{ fontSize: 12, fill: "#64748b" }}
+                    tick={{ fontSize: 12, fill: "var(--ink-muted)" }}
                     tickFormatter={(v) => `${v}${unitSuffix}`}
                   />
                   <Tooltip
@@ -1044,14 +1045,16 @@ export default function StudentProgressSection({
                   {selectedSubjectKey !== "all" ? (
                     scoreMode === "total" ? (
                       <>
-                        <Line
+                        <Area
                           type="monotone"
                           dataKey="student_total"
                           name={`คะแนนรวม (${progress.student.name})`}
-                          stroke="#6366f1"
-                          strokeWidth={3}
-                          dot={{ r: 5, fill: "#6366f1" }}
-                          activeDot={{ r: 7 }}
+                          stroke="var(--accent)"
+                          fill="var(--accent)"
+                          fillOpacity={0.12}
+                          strokeWidth={2.5}
+                          dot={{ r: 4.5, fill: "var(--accent)" }}
+                          activeDot={{ r: 6.5 }}
                           connectNulls
                         />
                         {showClassAvg && (
@@ -1059,10 +1062,10 @@ export default function StudentProgressSection({
                             type="monotone"
                             dataKey="class_total"
                             name="ค่าเฉลี่ยห้องเรียน"
-                            stroke="#10b981"
+                            stroke="#0284c7"
                             strokeWidth={2}
                             strokeDasharray="6 4"
-                            dot={{ r: 4, fill: "#10b981" }}
+                            dot={{ r: 4, fill: "#0284c7" }}
                             activeDot={{ r: 6 }}
                             connectNulls
                           />
@@ -1136,7 +1139,7 @@ export default function StudentProgressSection({
                         );
                       })
                   )}
-                </LineChart>
+                </ComposedChart>
               </ResponsiveContainer>
             </div>
           </div>

@@ -180,22 +180,22 @@ interface AnalyticsDashboardTabProps {
 type ActiveView = "all" | "classrooms" | "subjects" | "histogram" | "evaluation" | "student_progress";
 
 const GRADE_COLORS: Record<string, string> = {
-  "4.0": "#10b981",
-  "3.5": "#06b6d4",
-  "3.0": "#3b82f6",
-  "2.5": "#6366f1",
-  "2.0": "#f59e0b",
-  "1.5": "#f97316",
+  "4.0": "#1d4ed8",
+  "3.5": "#0284c7",
+  "3.0": "#0891b2",
+  "2.5": "#4f46e5",
+  "2.0": "#7c3aed",
+  "1.5": "#d97706",
   "1.0": "#ea580c",
-  "0.0": "#ef4444",
+  "0.0": "#64748b",
 };
 
 const TOOLTIP_STYLE = {
-  backgroundColor: "rgba(255, 255, 255, 0.96)",
+  backgroundColor: "var(--surface-card)",
   borderRadius: "0.75rem",
-  border: "1px solid #e2e8f0",
-  boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.08)",
-  color: "#111827",
+  border: "1px solid var(--border-hairline)",
+  boxShadow: "var(--shadow-sm)",
+  color: "var(--ink)",
   fontSize: "12px",
 };
 
@@ -654,7 +654,7 @@ export default function AnalyticsDashboardTab({
                           }))}
                           margin={{ top: 14, right: 12, left: -16, bottom: 28 }}
                         >
-                          <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.25} />
+                          <CartesianGrid vertical={false} stroke="var(--border-hairline)" />
                           <XAxis
                             dataKey="name"
                             tick={{ fill: "currentColor", fontSize: 11 }}
@@ -719,7 +719,7 @@ export default function AnalyticsDashboardTab({
                           data={data.grade_distribution}
                           margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
                         >
-                          <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.25} />
+                          <CartesianGrid vertical={false} stroke="var(--border-hairline)" />
                           <XAxis dataKey="grade" tick={{ fill: "currentColor", fontSize: 11 }} />
                           <YAxis tick={{ fill: "currentColor", fontSize: 11 }} />
                           <Tooltip
@@ -896,7 +896,7 @@ export default function AnalyticsDashboardTab({
                         }))}
                         margin={{ top: 14, right: 12, left: -16, bottom: 28 }}
                       >
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.25} />
+                        <CartesianGrid vertical={false} stroke="var(--border-hairline)" />
                         <XAxis
                           dataKey="name"
                           tick={{ fill: "currentColor", fontSize: 11 }}
@@ -1274,7 +1274,7 @@ export default function AnalyticsDashboardTab({
                         }))}
                         margin={{ top: 14, right: 12, left: -16, bottom: 36 }}
                       >
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.25} />
+                        <CartesianGrid vertical={false} stroke="var(--border-hairline)" />
                         <XAxis
                           dataKey="name"
                           tick={{ fill: "currentColor", fontSize: 11 }}
@@ -1574,7 +1574,7 @@ export default function AnalyticsDashboardTab({
                       }
                       margin={{ top: 12, right: 12, left: -18, bottom: 40 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.25} />
+                      <CartesianGrid vertical={false} stroke="var(--border-hairline)" />
                       <XAxis
                         dataKey="range"
                         angle={-35}
@@ -1624,7 +1624,7 @@ export default function AnalyticsDashboardTab({
                         data={characterChartData}
                         margin={{ top: 10, right: 10, left: -16, bottom: 30 }}
                       >
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.25} />
+                        <CartesianGrid vertical={false} stroke="var(--border-hairline)" />
                         <XAxis
                           dataKey="name"
                           tick={{ fill: "currentColor", fontSize: 11 }}
@@ -1668,7 +1668,7 @@ export default function AnalyticsDashboardTab({
                         data={rwtChartData}
                         margin={{ top: 10, right: 10, left: -16, bottom: 30 }}
                       >
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.25} />
+                        <CartesianGrid vertical={false} stroke="var(--border-hairline)" />
                         <XAxis
                           dataKey="name"
                           tick={{ fill: "currentColor", fontSize: 11 }}

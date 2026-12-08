@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Printer, FileText } from "lucide-react";
 import SectionHeader from "../SectionHeader";
+import { Button, SegmentedControl } from "../ui";
 import { getClassroomName } from "@/app/lib/classroom";
 import type { DBClassroom, DBStudent, DBSubject, SystemSetting } from "../types";
 
@@ -36,6 +38,10 @@ const COPY = {
 
 function escapeHtml(value: string | number | null | undefined) {
   return String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char] || char);
+}
+
+function buildDocumentCss(language: Language) {
+  return `:root{--font-scale:1}*{box-sizing:border-box}body{font-family:${language === "ms-jawi" ? "Amiri" : "Sarabun"},sans-serif;color:#111827;margin:0;background:#f1f5f9}.toolbar{position:fixed;top:16px;right:16px;z-index:2;display:flex;gap:8px;align-items:center}.font-controls{display:flex;align-items:center;gap:7px;background:#fff;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;font-weight:700}.font-controls button{padding:3px 8px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}.font-controls input{width:90px;accent-color:#4f46e5}button{background:#4f46e5;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}.page{width:210mm;min-height:297mm;margin:12px auto;background:#fff;padding:18mm 15mm;page-break-after:always}h1{text-align:center;font-size:calc(18px * var(--font-scale));margin:0 0 4px;min-height:24px}h2{text-align:center;font-size:calc(22px * var(--font-scale));margin:0 0 12px}.details{display:flex;flex-wrap:wrap;gap:8px 24px;border-top:1px solid #94a3b8;border-bottom:1px solid #94a3b8;padding:9px 0;margin-bottom:14px;font-size:calc(14px * var(--font-scale))}.details span{min-width:30%}table{border-collapse:collapse;width:100%;font-size:calc(12px * var(--font-scale))}th,td{border:1px solid #475569;padding:calc(7px * var(--font-scale)) calc(5px * var(--font-scale));vertical-align:middle}th{background:#e2e8f0;text-align:center;font-weight:700}td:first-child{width:6%;text-align:center}td:nth-child(2){width:13%;text-align:center}.name{width:29%}.score{width:9%;height:calc(38px * var(--font-scale));text-align:center}.signature{height:calc(38px * var(--font-scale));width:25%}.empty{text-align:center;color:#64748b;padding:20px}.total{text-align:${language === "ms-jawi" ? "left" : "right"};font-weight:700;margin-top:10px;font-size:calc(14px * var(--font-scale))}.signatures{display:flex;justify-content:space-between;gap:32px;margin-top:42px;font-size:calc(14px * var(--font-scale))}.signatures div{flex:1;white-space:nowrap}@media print{body{background:#fff}.toolbar{display:none}.page{margin:0;box-shadow:none;page-break-after:always}@page{size:A4 portrait;margin:0}}`;
 }
 
 export default function ExamSignaturesTab({ settingsList, token, schoolId }: {
@@ -148,67 +154,251 @@ export default function ExamSignaturesTab({ settingsList, token, schoolId }: {
     setSelectedSubjectIds([]);
   };
 
-  const printDocument = () => {
-    if (!selectedClassrooms.length || !selectedSubjects.length) return;
-    const pages = selectedSubjects.flatMap((subject) => {
+  const pagePairs = useMemo(() => {
+    return selectedSubjects.flatMap((subject) => {
       const assignedClassroomIds = subject.classroom_ids || [];
       const disabledClassroomIds = subject.score_disabled_classroom_ids || [];
-
       return selectedClassrooms
-        .filter((classroom) =>
-          assignedClassroomIds.includes(classroom.id) &&
-          !disabledClassroomIds.includes(classroom.id)
+        .filter(
+          (classroom) =>
+            assignedClassroomIds.includes(classroom.id) &&
+            !disabledClassroomIds.includes(classroom.id)
         )
-        .map((classroom) => {
-          const roomStudents = students
-            .filter((student) => student.classroom_id === classroom.id && student.status !== "graduated" && student.status !== "resigned")
-            .sort((a, b) => (a.student_number ?? Number.MAX_SAFE_INTEGER) - (b.student_number ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name, "th"));
-          const rows = roomStudents.map((student, index) => `<tr>
+        .map((classroom) => ({ subject, classroom }));
+    });
+  }, [selectedSubjects, selectedClassrooms]);
+
+  const renderPage = (subject: DBSubject, classroom: DBClassroom) => {
+    const roomStudents = students
+      .filter(
+        (student) =>
+          student.classroom_id === classroom.id &&
+          student.status !== "graduated" &&
+          student.status !== "resigned"
+      )
+      .sort(
+        (a, b) =>
+          (a.student_number ?? Number.MAX_SAFE_INTEGER) -
+            (b.student_number ?? Number.MAX_SAFE_INTEGER) ||
+          a.name.localeCompare(b.name, "th")
+      );
+    const rows =
+      roomStudents
+        .map(
+          (student, index) => `<tr>
             <td>${escapeHtml(student.student_number ?? index + 1)}</td><td>${escapeHtml(student.student_id)}</td>
-            <td class="name">${escapeHtml(student.name)}</td><td class="score"></td><td class="score"></td><td class="score"></td><td class="signature"></td></tr>`).join("") || `<tr><td colspan="7" class="empty">${text.noStudents}</td></tr>`;
-          return `<section class="page" dir="${direction}">
-            <h1>${escapeHtml(schoolName || " ")}</h1><h2>${text.examSheet}</h2>
-            <div class="details"><span><b>${text.class}:</b> ${escapeHtml(getClassroomName(classroom, language))}</span>
-              <span><b>${text.examName}:</b> ${escapeHtml(getSubjectName(subject))}</span><span><b>${text.examDate}:</b> ${escapeHtml(examDate || "-")}</span></div>
-            <table><thead><tr><th>${text.no}</th><th>${text.id}</th><th>${text.name}</th><th>${text.coursework}</th><th>${text.examScore}</th><th>${text.scoreTotal}</th><th>${text.signature}</th></tr></thead>
-            <tbody>${rows}</tbody></table><p class="total">${text.total}: ${roomStudents.length} ${text.students}</p>
-            <div class="signatures"><div>${text.invigilator} ................................................</div><div>${text.teacher} ................................................</div></div></section>`;
-        });
-    }).join("");
+            <td class="name">${escapeHtml(student.name)}</td><td class="score"></td><td class="score"></td><td class="score"></td><td class="signature"></td></tr>`
+        )
+        .join("") ||
+      `<tr><td colspan="7" class="empty">${text.noStudents}</td></tr>`;
+
+    return `<section class="page" dir="${direction}">
+      <h1>${escapeHtml(schoolName || " ")}</h1><h2>${text.examSheet}</h2>
+      <div class="details"><span><b>${text.class}:</b> ${escapeHtml(getClassroomName(classroom, language))}</span>
+        <span><b>${text.examName}:</b> ${escapeHtml(getSubjectName(subject))}</span><span><b>${text.examDate}:</b> ${escapeHtml(examDate || "-")}</span></div>
+      <table><thead><tr><th>${text.no}</th><th>${text.id}</th><th>${text.name}</th><th>${text.coursework}</th><th>${text.examScore}</th><th>${text.scoreTotal}</th><th>${text.signature}</th></tr></thead>
+      <tbody>${rows}</tbody></table><p class="total">${text.total}: ${roomStudents.length} ${text.students}</p>
+      <div class="signatures"><div>${text.invigilator} ................................................</div><div>${text.teacher} ................................................</div></div></section>`;
+  };
+
+  const previewHtml = useMemo(() => {
+    if (pagePairs.length === 0) return "";
+    const first = pagePairs[0];
+    const firstPage = renderPage(first.subject, first.classroom);
+    const css = buildDocumentCss(language);
+    return `<!doctype html><html lang="${language === "th" ? "th" : "ms"}" dir="${direction}"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"><style>${css}body{background:#fff;padding:0}.page{margin:0;box-shadow:none;min-height:auto;width:100%;padding:12mm 10mm}</style></head><body>${firstPage}</body></html>`;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pagePairs, language, direction, schoolName, examDate, students, text]);
+
+  const printDocument = () => {
+    if (pagePairs.length === 0) return;
+    const pages = pagePairs.map(({ subject, classroom }) => renderPage(subject, classroom)).join("");
     if (!pages) return;
     const win = window.open("", "_blank");
     if (!win) return;
+    const css = buildDocumentCss(language);
     win.document.write(`<!doctype html><html lang="${language === "th" ? "th" : "ms"}" dir="${direction}"><head><meta charset="utf-8"><title>${text.examSheet}</title>
       <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-      <style>:root{--font-scale:1}*{box-sizing:border-box}body{font-family:${language === "ms-jawi" ? "Amiri" : "Sarabun"},sans-serif;color:#111827;margin:0;background:#f1f5f9}.toolbar{position:fixed;top:16px;right:16px;z-index:2;display:flex;gap:8px;align-items:center}.font-controls{display:flex;align-items:center;gap:7px;background:#fff;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;font-weight:700}.font-controls button{padding:3px 8px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}.font-controls input{width:90px;accent-color:#4f46e5}button{background:#4f46e5;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}.page{width:210mm;min-height:297mm;margin:12px auto;background:#fff;padding:18mm 15mm;page-break-after:always}h1{text-align:center;font-size:calc(18px * var(--font-scale));margin:0 0 4px;min-height:24px}h2{text-align:center;font-size:calc(22px * var(--font-scale));margin:0 0 12px}.details{display:flex;flex-wrap:wrap;gap:8px 24px;border-top:1px solid #94a3b8;border-bottom:1px solid #94a3b8;padding:9px 0;margin-bottom:14px;font-size:calc(14px * var(--font-scale))}.details span{min-width:30%}table{border-collapse:collapse;width:100%;font-size:calc(12px * var(--font-scale))}th,td{border:1px solid #475569;padding:calc(7px * var(--font-scale)) calc(5px * var(--font-scale));vertical-align:middle}th{background:#e2e8f0;text-align:center;font-weight:700}td:first-child{width:6%;text-align:center}td:nth-child(2){width:13%;text-align:center}.name{width:29%}.score{width:9%;height:calc(38px * var(--font-scale));text-align:center}.signature{height:calc(38px * var(--font-scale));width:25%}.empty{text-align:center;color:#64748b;padding:20px}.total{text-align:${language === "ms-jawi" ? "left" : "right"};font-weight:700;margin-top:10px;font-size:calc(14px * var(--font-scale))}.signatures{display:flex;justify-content:space-between;gap:32px;margin-top:42px;font-size:calc(14px * var(--font-scale))}.signatures div{flex:1;white-space:nowrap}@media print{body{background:#fff}.toolbar{display:none}.page{margin:0;box-shadow:none;page-break-after:always}@page{size:A4 portrait;margin:0}}</style></head><body><div class="toolbar"><div class="font-controls"><span>${text.fontSize}</span><button onclick="changeFont(-10)">A−</button><input id="font-slider" type="range" min="70" max="140" value="100" oninput="setFont(this.value)"><button onclick="changeFont(10)">A+</button><span id="font-value">100%</span></div><button onclick="window.print()">${text.printPdf}</button></div>${pages}<script>function setFont(value){document.documentElement.style.setProperty('--font-scale',value/100);document.getElementById('font-slider').value=value;document.getElementById('font-value').textContent=value+'%'}function changeFont(delta){var slider=document.getElementById('font-slider');setFont(Math.max(70,Math.min(140,Number(slider.value)+delta)))}</script></body></html>`);
+      <style>${css}</style></head><body><div class="toolbar"><div class="font-controls"><span>${text.fontSize}</span><button onclick="changeFont(-10)">A−</button><input id="font-slider" type="range" min="70" max="140" value="100" oninput="setFont(this.value)"><button onclick="changeFont(10)">A+</button><span id="font-value">100%</span></div><button onclick="window.print()">${text.printPdf}</button></div>${pages}<script>function setFont(value){document.documentElement.style.setProperty('--font-scale',value/100);document.getElementById('font-slider').value=value;document.getElementById('font-value').textContent=value+'%'}function changeFont(delta){var slider=document.getElementById('font-slider');setFont(Math.max(70,Math.min(140,Number(slider.value)+delta)))}</script></body></html>`);
     win.document.close();
   };
 
-  return <div className="p-8 animate-fade-in-up" dir={direction}>
-    <SectionHeader icon="M9 12l2 2 4-4" color="indigo" title={text.title} subtitle={text.subtitle}>
-      <button type="button" onClick={printDocument} disabled={loading || selectedClassrooms.length === 0 || selectedSubjects.length === 0} className="bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm disabled:opacity-50 cursor-pointer">
-        {text.print}
-      </button>
-    </SectionHeader>
-    <div className="bg-card rounded-3xl border border-border p-5 sm:p-6 space-y-5 shadow-sm">
-      <div className="grid grid-cols-3 gap-2">
-        {(["th", "ms-rumi", "ms-jawi"] as Language[]).map((item) => <button key={item} type="button" onClick={() => setLanguage(item)} className={`rounded-xl py-2 text-xs font-bold border cursor-pointer ${language === item ? "bg-indigo-600 text-white border-indigo-600" : "border-border text-muted-foreground"}`}>
-          {item === "th" ? "ไทย" : item === "ms-rumi" ? "Melayu (Rumi)" : "ملايو (Jawi)"}
-        </button>)}
+  return (
+    <div className="p-4 sm:p-6 space-y-5" dir={direction}>
+      <SectionHeader icon="M9 12l2 2 4-4" color="indigo" title={text.title} subtitle={text.subtitle}>
+        <Button
+          variant="primary"
+          icon={<Printer className="w-4 h-4" />}
+          onClick={printDocument}
+          disabled={loading || selectedClassrooms.length === 0 || selectedSubjects.length === 0}
+        >
+          {text.print}
+        </Button>
+      </SectionHeader>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left: Settings */}
+        <div className="lg:col-span-5 surface-card p-5 space-y-4">
+          <SegmentedControl
+            ariaLabel="ภาษาเอกสาร"
+            value={language}
+            onChange={setLanguage}
+            options={[
+              { value: "th", label: "ไทย" },
+              { value: "ms-rumi", label: "Melayu (Rumi)" },
+              { value: "ms-jawi", label: "ملايو (Jawi)" },
+            ]}
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="block">
+              <span className="lbl block mb-1.5">{text.school}</span>
+              <input
+                value={schoolName}
+                readOnly
+                className="w-full min-h-[44px] rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-canvas)] px-3 py-2 text-sm font-medium text-[var(--ink-muted)] cursor-not-allowed"
+              />
+            </label>
+            <label className="block">
+              <span className="lbl block mb-1.5">{text.term}</span>
+              <select
+                value={activeSettingId}
+                onChange={(event) => handleSettingChange(event.target.value)}
+                className="w-full min-h-[44px] rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 text-sm font-medium text-[var(--ink)]"
+              >
+                <option value="" disabled>--</option>
+                {settingsList.map((setting) => (
+                  <option key={setting.id} value={String(setting.id)}>
+                    {setting.academic_year} / {setting.term}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="lbl block mb-1.5">{text.room}</span>
+              <select
+                value={classroomId}
+                onChange={(event) => setClassroomId(event.target.value)}
+                className="w-full min-h-[44px] rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 text-sm font-medium text-[var(--ink)]"
+              >
+                <option value="all">{text.allRooms}</option>
+                {classrooms.map((classroom) => (
+                  <option key={classroom.id} value={classroom.id}>
+                    {getClassroomName(classroom, language)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="lbl block mb-1.5">{text.date}</span>
+              <input
+                type="date"
+                value={examDate}
+                onChange={(event) => setExamDate(event.target.value)}
+                className="w-full min-h-[44px] rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 text-sm font-medium text-[var(--ink)]"
+              />
+            </label>
+          </div>
+
+          <div>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <span className="lbl">{text.subjects}</span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedSubjectIds(availableSubjects.map((subject) => subject.id))}
+                  disabled={availableSubjects.length === 0 || selectedSubjectIds.length === availableSubjects.length}
+                  className="min-h-[36px] rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-canvas)] px-2.5 py-1 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--surface-2)] disabled:opacity-50 cursor-pointer"
+                >
+                  {text.selectAll}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedSubjectIds([])}
+                  disabled={selectedSubjectIds.length === 0}
+                  className="min-h-[36px] rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-50 cursor-pointer"
+                >
+                  {text.clearSelection}
+                </button>
+                <span className="text-xs text-[var(--ink-muted)] tabular-nums">
+                  {selectedSubjectIds.length} / {availableSubjects.length}
+                </span>
+              </div>
+            </div>
+
+            {availableSubjects.length === 0 ? (
+              <p className="rounded-lg border border-dashed border-[var(--border-hairline)] p-4 text-sm text-[var(--ink-muted)]">
+                {loading ? text.loading : text.noSubjects}
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
+                {availableSubjects.map((subject) => (
+                  <label
+                    key={subject.id}
+                    className="flex items-center gap-2.5 min-h-[44px] rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-canvas)] px-3 py-2 text-xs font-medium text-[var(--ink)] cursor-pointer hover:bg-[var(--surface-2)]"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedSubjectIds.includes(subject.id)}
+                      onChange={(event) =>
+                        setSelectedSubjectIds((previous) =>
+                          event.target.checked
+                            ? [...previous, subject.id]
+                            : previous.filter((id) => id !== subject.id)
+                        )
+                      }
+                      className="h-4 w-4 accent-[var(--accent)] shrink-0"
+                    />
+                    <span className="truncate" dir={language === "ms-jawi" ? "rtl" : "ltr"}>
+                      {getSubjectName(subject)}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <p className="text-xs text-[var(--ink-muted)] tabular-nums">
+            {loading
+              ? text.loading
+              : `${selectedClassrooms.length} ${text.room} · ${
+                  students.filter(
+                    (student) => classroomId === "all" || student.classroom_id === classroomId
+                  ).length
+                } ${text.students}`}
+          </p>
+        </div>
+
+        {/* Right: Live Preview (Page 1 / N) */}
+        <div className="lg:col-span-7 surface-card p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-hairline)]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
+              <FileText className="w-4 h-4 text-[var(--ink-muted)]" />
+              <span>ตัวอย่างเอกสาร (หน้าแรก)</span>
+            </div>
+            <span className="text-xs font-semibold text-[var(--ink-muted)] tabular-nums">
+              {pagePairs.length > 0 ? `หน้า 1 / ${pagePairs.length}` : "0 หน้า"}
+            </span>
+          </div>
+
+          {pagePairs.length === 0 ? (
+            <div className="h-[460px] rounded-lg border border-dashed border-[var(--border-hairline)] bg-[var(--surface-canvas)] flex flex-col items-center justify-center text-center p-6 text-xs text-[var(--ink-muted)]">
+              <FileText className="w-8 h-8 mb-2 opacity-40" />
+              <p className="font-semibold text-[var(--ink)]">ยังไม่มีตัวอย่างเอกสาร</p>
+              <p className="mt-1">กรุณาเลือกวิชาทางด้านซ้ายเพื่อแสดงตัวอย่างหน้าแรก</p>
+            </div>
+          ) : (
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-white overflow-hidden">
+              <iframe
+                sandbox=""
+                title="ตัวอย่างใบเซ็นชื่อเข้าห้องสอบ"
+                srcDoc={previewHtml}
+                className="w-full h-[540px] border-0 bg-white"
+              />
+            </div>
+          )}
+        </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <label className="text-sm font-bold text-foreground">{text.school}<input value={schoolName} readOnly className="mt-1.5 w-full rounded-xl border border-border bg-muted px-3 py-2.5 font-medium cursor-not-allowed" /></label>
-        <label className="text-sm font-bold text-foreground">{text.term}<select value={activeSettingId} onChange={(event) => handleSettingChange(event.target.value)} className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 font-medium"><option value="" disabled>--</option>{settingsList.map((setting) => <option key={setting.id} value={String(setting.id)}>{setting.academic_year} / {setting.term}</option>)}</select></label>
-        <label className="text-sm font-bold text-foreground">{text.room}<select value={classroomId} onChange={(event) => setClassroomId(event.target.value)} className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 font-medium"><option value="all">{text.allRooms}</option>{classrooms.map((classroom) => <option key={classroom.id} value={classroom.id}>{getClassroomName(classroom, language)}</option>)}</select></label>
-        <label className="text-sm font-bold text-foreground">{text.date}<input type="date" value={examDate} onChange={(event) => setExamDate(event.target.value)} className="mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 font-medium" /></label>
-      </div>
-      <div>
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><label className="text-sm font-bold text-foreground">{text.subjects}</label><div className="flex items-center gap-2"><button type="button" onClick={() => setSelectedSubjectIds(availableSubjects.map((subject) => subject.id))} disabled={availableSubjects.length === 0 || selectedSubjectIds.length === availableSubjects.length} className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 disabled:opacity-50 cursor-pointer">{text.selectAll}</button><button type="button" onClick={() => setSelectedSubjectIds([])} disabled={selectedSubjectIds.length === 0} className="rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-bold text-muted-foreground disabled:opacity-50 cursor-pointer">{text.clearSelection}</button><span className="text-xs text-muted-foreground">{selectedSubjectIds.length} / {availableSubjects.length}</span></div></div>
-        {availableSubjects.length === 0 ? <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">{loading ? text.loading : text.noSubjects}</p> : <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
-          {availableSubjects.map((subject) => <label key={subject.id} className="flex items-center gap-3 rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-medium cursor-pointer"><input type="checkbox" checked={selectedSubjectIds.includes(subject.id)} onChange={(event) => setSelectedSubjectIds((previous) => event.target.checked ? [...previous, subject.id] : previous.filter((id) => id !== subject.id))} className="h-4 w-4 accent-indigo-600" /><span dir={language === "ms-jawi" ? "rtl" : "ltr"}>{getSubjectName(subject)}</span></label>)}
-        </div>}
-      </div>
-      <p className="text-sm text-muted-foreground">{loading ? text.loading : `${selectedClassrooms.length} ${text.room} · ${students.filter((student) => classroomId === "all" || student.classroom_id === classroomId).length} ${text.students}`}</p>
     </div>
-  </div>;
+  );
 }
