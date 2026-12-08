@@ -1,19 +1,36 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import { getSchoolFromUrl } from "@/app/lib/getSchoolByParam";
+import { getSchoolContext } from "@/app/lib/schoolContext";
 
 const PUBLIC_CACHE_HEADERS = { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" };
+const PRIVATE_CACHE_HEADERS = { "Cache-Control": "private, no-store" };
 
 export async function GET(req: NextRequest) {
   try {
-    const subdomain = getSchoolFromUrl(req);
+    const explicitSchool = req.nextUrl.searchParams.get("school") || req.nextUrl.searchParams.get("subdomain");
+    let schoolId: string | null = null;
+    let cacheHeaders = PUBLIC_CACHE_HEADERS;
 
-    const schoolResult = await pool.query(
-      "SELECT id FROM public.schools WHERE LOWER(subdomain) = LOWER($1) AND is_active = true LIMIT 1",
-      [subdomain]
-    );
-    const schoolId = schoolResult.rows[0]?.id || "00000000-0000-0000-0000-000000000001";
-    const settingId = req.nextUrl.searchParams.get("settingId");
+    if (!explicitSchool) {
+      const context = await getSchoolContext(req);
+      if (context?.schoolId) {
+        schoolId = context.schoolId;
+        cacheHeaders = PRIVATE_CACHE_HEADERS;
+      }
+    }
+
+    if (!schoolId) {
+      const subdomain = getSchoolFromUrl(req);
+      const schoolResult = await pool.query(
+        "SELECT id FROM public.schools WHERE (LOWER(subdomain) = LOWER($1) OR id::text = $1) AND is_active = true LIMIT 1",
+        [subdomain]
+      );
+      schoolId = schoolResult.rows[0]?.id || "00000000-0000-0000-0000-000000000001";
+    }
+
+    const rawSettingId = req.nextUrl.searchParams.get("settingId");
+    const settingId = rawSettingId && /^\d+$/.test(rawSettingId.trim()) ? rawSettingId.trim() : null;
 
     const result = await pool.query(`
       WITH target_setting AS (
@@ -48,7 +65,7 @@ export async function GET(req: NextRequest) {
 
     if (result.rows.length === 0) {
       // A requested term must not silently fall back to a different term.
-      if (settingId) return NextResponse.json([], { headers: PUBLIC_CACHE_HEADERS });
+      if (settingId) return NextResponse.json([], { headers: cacheHeaders });
       const fallback = await pool.query(
         `SELECT id, name, name_thai, name_rumi, name_jawi, setting_id,
           COALESCE((SELECT array_agg(cht.teacher_id::text) FROM classroom_homeroom_teachers cht WHERE cht.classroom_id = classrooms.id), ARRAY[]::text[]) AS homeroom_teacher_ids,
@@ -63,10 +80,10 @@ export async function GET(req: NextRequest) {
          ORDER BY name`,
         [schoolId]
       );
-      return NextResponse.json(fallback.rows, { headers: PUBLIC_CACHE_HEADERS });
+      return NextResponse.json(fallback.rows, { headers: cacheHeaders });
     }
 
-    return NextResponse.json(result.rows, { headers: PUBLIC_CACHE_HEADERS });
+    return NextResponse.json(result.rows, { headers: cacheHeaders });
   } catch (error) {
     console.error("Error fetching public classrooms:", error);
     return NextResponse.json([]);

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyUser } from "@/app/lib/verifyUser";
+import { getSchoolContext } from "@/app/lib/schoolContext";
 import pool from "@/app/lib/db";
 import { ensureChatTables } from "@/app/lib/chatDb";
 
@@ -11,15 +12,20 @@ export async function GET(req: NextRequest) {
 
   await ensureChatTables();
 
+  const context = await getSchoolContext(req);
+  const schoolId = context?.schoolId || "00000000-0000-0000-0000-000000000001";
   const { id, role } = currentUser;
 
   if (role === "admin") {
     const result = await pool.query(
       `SELECT u.id, u.username, u.role, u.student_id, u.homeroom_classroom_id, u.email, s.name as student_name
        FROM users u
-       LEFT JOIN students s ON s.student_id = u.student_id
-       WHERE u.id != $1 ORDER BY u.role, u.username`,
-      [id]
+       LEFT JOIN students s ON s.student_id = u.student_id AND (s.school_id = u.school_id OR s.school_id IS NULL)
+       WHERE u.id != $1
+         AND u.role != 'super_admin'
+         AND (u.school_id = $2 OR u.school_id IS NULL)
+       ORDER BY u.role, u.username`,
+      [id, schoolId]
     );
     return NextResponse.json(result.rows);
   }
@@ -30,10 +36,13 @@ export async function GET(req: NextRequest) {
          FROM classroom_homeroom_teachers cht
         WHERE cht.teacher_id = $1
           AND cht.setting_id = (
-            SELECT id FROM system_settings WHERE CURRENT_DATE BETWEEN start_date AND end_date ORDER BY id DESC LIMIT 1
+            SELECT id FROM system_settings
+             WHERE CURRENT_DATE BETWEEN start_date AND end_date
+               AND (school_id = $2 OR school_id IS NULL)
+             ORDER BY id DESC LIMIT 1
           )
         LIMIT 1`,
-      [id]
+      [id, schoolId]
     );
     // ครูที่ไม่มีห้องประจำชั้นในเทอมนี้ยังต้องเห็นนักเรียนในรายวิชาและแอดมิน
     const homeroomId: string | null = me.rows[0]?.homeroom_classroom_id ?? null;
@@ -78,7 +87,8 @@ export async function GET(req: NextRequest) {
 
     // admins (for support)
     const admins = await pool.query(
-      `SELECT id, username, role, email FROM users WHERE role = 'admin'`
+      `SELECT id, username, role, email FROM users WHERE role = 'admin' AND (school_id = $1 OR school_id IS NULL)`,
+      [schoolId]
     );
 
     let students: any[] = [];
@@ -87,13 +97,18 @@ export async function GET(req: NextRequest) {
         `SELECT u.id, u.username, u.role, u.student_id, u.email,
                 s.name as student_name, cs.classroom_id, c.name as classroom_name
          FROM users u
-         LEFT JOIN students s ON s.student_id = u.student_id
+         LEFT JOIN students s ON s.student_id = u.student_id AND (s.school_id = u.school_id OR s.school_id IS NULL)
          LEFT JOIN classroom_students cs ON cs.student_id = s.id
-           AND cs.setting_id = (SELECT id FROM system_settings WHERE CURRENT_DATE BETWEEN start_date AND end_date ORDER BY id DESC LIMIT 1)
+           AND cs.setting_id = (
+             SELECT id FROM system_settings
+              WHERE CURRENT_DATE BETWEEN start_date AND end_date
+                AND (school_id = $2 OR school_id IS NULL)
+              ORDER BY id DESC LIMIT 1
+           )
          LEFT JOIN classrooms c ON c.id = cs.classroom_id
          WHERE u.id = ANY($1)
          ORDER BY c.name, cs.student_number, u.username`,
-        [allStudentIds]
+        [allStudentIds, schoolId]
       );
       students = st.rows;
     }
@@ -121,9 +136,14 @@ export async function GET(req: NextRequest) {
       `SELECT cs.classroom_id
        FROM students s
        LEFT JOIN classroom_students cs ON cs.student_id = s.id
-         AND cs.setting_id = (SELECT id FROM system_settings WHERE CURRENT_DATE BETWEEN start_date AND end_date ORDER BY id DESC LIMIT 1)
-       WHERE s.student_id = $1`,
-      [student.student_id]
+         AND cs.setting_id = (
+           SELECT id FROM system_settings
+            WHERE CURRENT_DATE BETWEEN start_date AND end_date
+              AND (school_id = $2 OR school_id IS NULL)
+            ORDER BY id DESC LIMIT 1
+         )
+       WHERE s.student_id = $1 AND (s.school_id = $2 OR s.school_id IS NULL)`,
+      [student.student_id, schoolId]
     );
     const classroomId = studentInfo.rows[0]?.classroom_id;
 
@@ -157,7 +177,8 @@ export async function GET(req: NextRequest) {
 
     // admins (for support)
     const admins = await pool.query(
-      `SELECT id, username, role, email FROM users WHERE role = 'admin'`
+      `SELECT id, username, role, email FROM users WHERE role = 'admin' AND (school_id = $1 OR school_id IS NULL)`,
+      [schoolId]
     );
 
     const seenIds = new Set<string>();

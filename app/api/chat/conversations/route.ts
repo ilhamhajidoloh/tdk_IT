@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyUser } from "@/app/lib/verifyUser";
+import { getSchoolContext } from "@/app/lib/schoolContext";
 import pool from "@/app/lib/db";
 import { ensureChatTables } from "@/app/lib/chatDb";
 
@@ -83,8 +84,11 @@ export async function POST(req: NextRequest) {
   }
 
   // create new conversation
+  const context = await getSchoolContext(req);
+  const schoolId = context?.schoolId || "00000000-0000-0000-0000-000000000001";
   const conv = await pool.query(
-    `INSERT INTO chat_conversations (type) VALUES ('direct') RETURNING id`
+    `INSERT INTO chat_conversations (type, school_id) VALUES ('direct', $1) RETURNING id`,
+    [schoolId]
   );
   const convId = conv.rows[0].id;
 

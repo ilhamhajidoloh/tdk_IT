@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import { getSchoolFromUrl } from "@/app/lib/getSchoolByParam";
+import { getSchoolContext } from "@/app/lib/schoolContext";
 import { normalizeScheduleDays } from "@/app/lib/duty";
 
 const PUBLIC_CACHE_HEADERS = { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" };
+const PRIVATE_CACHE_HEADERS = { "Cache-Control": "private, no-store" };
 
 function formatRow(row: Record<string, unknown>) {
   return {
@@ -20,13 +22,26 @@ function formatRow(row: Record<string, unknown>) {
 
 export async function GET(req: NextRequest) {
   try {
-    const subdomain = getSchoolFromUrl(req);
+    const explicitSchool = req.nextUrl.searchParams.get("school") || req.nextUrl.searchParams.get("subdomain");
+    let schoolId: string | null = null;
+    let cacheHeaders = PUBLIC_CACHE_HEADERS;
 
-    const schoolResult = await pool.query(
-      "SELECT id FROM public.schools WHERE LOWER(subdomain) = LOWER($1) AND is_active = true LIMIT 1",
-      [subdomain]
-    );
-    const schoolId = schoolResult.rows[0]?.id || "00000000-0000-0000-0000-000000000001";
+    if (!explicitSchool) {
+      const context = await getSchoolContext(req);
+      if (context?.schoolId) {
+        schoolId = context.schoolId;
+        cacheHeaders = PRIVATE_CACHE_HEADERS;
+      }
+    }
+
+    if (!schoolId) {
+      const subdomain = getSchoolFromUrl(req);
+      const schoolResult = await pool.query(
+        "SELECT id FROM public.schools WHERE (LOWER(subdomain) = LOWER($1) OR id::text = $1) AND is_active = true LIMIT 1",
+        [subdomain]
+      );
+      schoolId = schoolResult.rows[0]?.id || "00000000-0000-0000-0000-000000000001";
+    }
 
     const all = req.nextUrl.searchParams.get("all");
     if (all === "true") {
@@ -34,7 +49,7 @@ export async function GET(req: NextRequest) {
         "SELECT id, academic_year, term, start_date, end_date, academic_head, midterm_max_score, final_max_score, attendance_total_weeks, schedule_days, is_grade_released, grade_release_date, is_ranking_released, (CURRENT_DATE >= start_date AND CURRENT_DATE <= end_date) AS is_active FROM system_settings WHERE school_id = $1 OR school_id IS NULL ORDER BY academic_year DESC, term DESC",
         [schoolId]
       );
-      return NextResponse.json(result.rows.map(formatRow), { headers: PUBLIC_CACHE_HEADERS });
+      return NextResponse.json(result.rows.map(formatRow), { headers: cacheHeaders });
     }
 
     // Find active term or next upcoming term
@@ -57,13 +72,13 @@ export async function GET(req: NextRequest) {
         LIMIT 1
       `, [schoolId]);
       if (fallback.rows.length === 0) {
-        return NextResponse.json({ academic_year: "2569", term: "1", midterm_max_score: 50, final_max_score: 50, is_active: false, is_grade_released: true, grade_release_date: null, is_ranking_released: false }, { headers: PUBLIC_CACHE_HEADERS });
+        return NextResponse.json({ academic_year: "2569", term: "1", midterm_max_score: 50, final_max_score: 50, is_active: false, is_grade_released: true, grade_release_date: null, is_ranking_released: false }, { headers: cacheHeaders });
       }
-      return NextResponse.json(formatRow(fallback.rows[0]), { headers: PUBLIC_CACHE_HEADERS });
+      return NextResponse.json(formatRow(fallback.rows[0]), { headers: cacheHeaders });
     }
-    return NextResponse.json(formatRow(result.rows[0]), { headers: PUBLIC_CACHE_HEADERS });
+    return NextResponse.json(formatRow(result.rows[0]), { headers: cacheHeaders });
   } catch (error) {
     console.error("Error fetching public settings:", error);
-    return NextResponse.json({ academic_year: "2569", term: "1", midterm_max_score: 50, final_max_score: 50, is_active: false, is_grade_released: true, grade_release_date: null, is_ranking_released: false }, { headers: PUBLIC_CACHE_HEADERS });
+    return NextResponse.json({ academic_year: "2569", term: "1", midterm_max_score: 50, final_max_score: 50, is_active: false, is_grade_released: true, grade_release_date: null, is_ranking_released: false }, { headers: PRIVATE_CACHE_HEADERS });
   }
 }

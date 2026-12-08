@@ -32,6 +32,7 @@ export async function GET(
      FROM chat_messages m
      LEFT JOIN users u ON u.id = m.sender_user_id
      LEFT JOIN students s ON s.student_id = u.student_id
+       AND (s.school_id = u.school_id OR s.school_id IS NULL OR u.school_id IS NULL)
      LEFT JOIN chat_participants p ON p.conversation_id = m.conversation_id AND p.guest_session_id = m.sender_guest_session_id
      WHERE m.conversation_id = $1
      ORDER BY m.created_at ASC`,

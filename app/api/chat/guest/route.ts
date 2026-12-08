@@ -4,7 +4,7 @@ import { ensureChatTables } from "@/app/lib/chatDb";
 
 export async function POST(req: NextRequest) {
   await ensureChatTables();
-  const { guestName, sessionId } = await req.json();
+  const { guestName, sessionId, school } = await req.json();
 
   if (!guestName?.trim() || !sessionId?.trim()) {
     return NextResponse.json({ error: "guestName and sessionId are required" }, { status: 400 });
@@ -12,6 +12,19 @@ export async function POST(req: NextRequest) {
 
   const sanitizedName = guestName.trim().slice(0, 100);
   const sanitizedSession = sessionId.trim().slice(0, 255);
+
+  const schoolParam = (typeof school === "string" ? school : null) || req.nextUrl.searchParams.get("school");
+  let targetSchoolId: string | null = null;
+  if (schoolParam?.trim()) {
+    const schoolRes = await pool.query(
+      `SELECT id FROM public.schools
+       WHERE is_active = true
+         AND (LOWER(subdomain) = LOWER($1) OR id::text = $1)
+       LIMIT 1`,
+      [schoolParam.trim()]
+    );
+    targetSchoolId = schoolRes.rows[0]?.id ?? null;
+  }
 
   // check if guest conversation already exists
   const existing = await pool.query(
@@ -25,16 +38,23 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ conversationId: existing.rows[0].id });
   }
 
-  // find an admin to connect to
-  const admin = await pool.query(
-    `SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1`
-  );
+  // find an admin in the target school to connect to
+  const admin = targetSchoolId
+    ? await pool.query(
+        `SELECT id, school_id FROM users WHERE role = 'admin' AND school_id = $1 ORDER BY id LIMIT 1`,
+        [targetSchoolId]
+      )
+    : await pool.query(
+        `SELECT id, school_id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1`
+      );
   if (admin.rows.length === 0) {
     return NextResponse.json({ error: "No admin available" }, { status: 500 });
   }
 
+  const convSchoolId = targetSchoolId || admin.rows[0].school_id || "00000000-0000-0000-0000-000000000001";
   const conv = await pool.query(
-    `INSERT INTO chat_conversations (type) VALUES ('guest') RETURNING id`
+    `INSERT INTO chat_conversations (type, school_id) VALUES ('guest', $1) RETURNING id`,
+    [convSchoolId]
   );
   const convId = conv.rows[0].id;
 

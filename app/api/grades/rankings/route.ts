@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import { verifyUser } from "@/app/lib/verifyUser";
+import { getSchoolContext } from "@/app/lib/schoolContext";
 
 export async function GET(req: NextRequest) {
   const user = await verifyUser(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const context = await getSchoolContext(req);
 
   const settingId = req.nextUrl.searchParams.get("settingId");
   if (!settingId) return NextResponse.json({ error: "settingId required" }, { status: 400 });
@@ -14,13 +16,24 @@ export async function GET(req: NextRequest) {
   const includeDetails = req.nextUrl.searchParams.get("includeDetails") === "1";
 
   const settingRes = await pool.query(
-    "SELECT academic_year, term, midterm_max_score, final_max_score, is_ranking_released FROM system_settings WHERE id = $1",
+    "SELECT academic_year, term, midterm_max_score, final_max_score, is_ranking_released, school_id FROM system_settings WHERE id = $1",
     [settingId]
   );
   if (settingRes.rows.length === 0) {
     return NextResponse.json({ error: "Setting not found" }, { status: 404 });
   }
-  const { academic_year, term: settingTerm, midterm_max_score: defaultMidMax, final_max_score: defaultFinMax, is_ranking_released: isRankingReleased } = settingRes.rows[0];
+  const {
+    academic_year,
+    term: settingTerm,
+    midterm_max_score: defaultMidMax,
+    final_max_score: defaultFinMax,
+    is_ranking_released: isRankingReleased,
+    school_id: settingSchoolId,
+  } = settingRes.rows[0];
+
+  if (!context?.isSuperAdmin && settingSchoolId && context?.schoolId && settingSchoolId !== context.schoolId) {
+    return NextResponse.json({ error: "Forbidden: Cannot access other school's data" }, { status: 403 });
+  }
 
   // Students may only retrieve their own rank, and only after the admin
   // explicitly publishes rankings for this term.
@@ -30,18 +43,18 @@ export async function GET(req: NextRequest) {
   }
 
   if (mode === "combined") {
-    const response = await handleCombined(settingId, academic_year, defaultMidMax, defaultFinMax, studentId, includeActivityScores, includeDetails);
+    const response = await handleCombined(settingId, academic_year, settingSchoolId ?? null, defaultMidMax, defaultFinMax, studentId, includeActivityScores, includeDetails);
     response.headers.set("Cache-Control", "private, no-store");
     return response;
   }
 
   const termKey = `${settingTerm}/${academic_year}`;
-  const response = await handleSingleTerm(settingId, termKey, defaultMidMax, defaultFinMax, studentId, includeActivityScores);
+  const response = await handleSingleTerm(settingId, termKey, settingSchoolId ?? null, defaultMidMax, defaultFinMax, studentId, includeActivityScores);
   response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
 
-async function handleSingleTerm(settingId: string, termKey: string, defaultMidMax: number, defaultFinMax: number, studentId: string | null, includeActivityScores: boolean) {
+async function handleSingleTerm(settingId: string, termKey: string, schoolId: string | null, defaultMidMax: number, defaultFinMax: number, studentId: string | null, includeActivityScores: boolean) {
   const [subjectsRes, studentsRes] = await Promise.all([
     pool.query(
       `SELECT s.id, s.name, s.subject_type, s.midterm_max_score, s.final_max_score, s.credit_hours, s.sort_order,
@@ -71,11 +84,17 @@ async function handleSingleTerm(settingId: string, termKey: string, defaultMidMa
     return NextResponse.json([]);
   }
 
-  const gradesRes = await pool.query(
-    `SELECT student_id, subject, midterm_score, final_score
-     FROM grades WHERE term = $1 AND student_id = ANY($2)`,
-    [termKey, studentIds]
-  );
+  const gradesRes = schoolId
+    ? await pool.query(
+        `SELECT student_id, subject, midterm_score, final_score
+         FROM grades WHERE term = $1 AND student_id = ANY($2) AND (school_id = $3 OR school_id IS NULL)`,
+        [termKey, studentIds, schoolId]
+      )
+    : await pool.query(
+        `SELECT student_id, subject, midterm_score, final_score
+         FROM grades WHERE term = $1 AND student_id = ANY($2)`,
+        [termKey, studentIds]
+      );
 
   const gradeMap = new Map<string, { subject: string; midterm_score: number | null; final_score: number | null }[]>();
   for (const g of gradesRes.rows) {
@@ -94,11 +113,16 @@ async function handleSingleTerm(settingId: string, termKey: string, defaultMidMa
   return NextResponse.json(studentId ? result.filter((row: any) => row.student_id === studentId) : result);
 }
 
-async function handleCombined(settingId: string, academicYear: string, defaultMidMax: number, defaultFinMax: number, studentId: string | null, includeActivityScores: boolean, includeDetails: boolean = false) {
-  const bothSettingsRes = await pool.query(
-    `SELECT id, term, midterm_max_score, final_max_score FROM system_settings WHERE academic_year = $1 ORDER BY term`,
-    [academicYear]
-  );
+async function handleCombined(settingId: string, academicYear: string, schoolId: string | null, defaultMidMax: number, defaultFinMax: number, studentId: string | null, includeActivityScores: boolean, includeDetails: boolean = false) {
+  const bothSettingsRes = schoolId
+    ? await pool.query(
+        `SELECT id, term, midterm_max_score, final_max_score FROM system_settings WHERE academic_year = $1 AND (school_id = $2 OR school_id IS NULL) ORDER BY term`,
+        [academicYear, schoolId]
+      )
+    : await pool.query(
+        `SELECT id, term, midterm_max_score, final_max_score FROM system_settings WHERE academic_year = $1 ORDER BY term`,
+        [academicYear]
+      );
 
   if (bothSettingsRes.rows.length < 2) {
     return NextResponse.json({ error: "ยังไม่มีข้อมูลครบทั้ง 2 เทอม", combined_available: false }, { status: 400 });
@@ -149,11 +173,17 @@ async function handleCombined(settingId: string, academicYear: string, defaultMi
     return NextResponse.json(includeDetails ? { rankings: [], subjects: [], grades: [] } : []);
   }
 
-  const gradesRes = await pool.query(
-    `SELECT student_id, subject, midterm_score, final_score, term
-     FROM grades WHERE term = ANY($1) AND student_id = ANY($2)`,
-    [termKeys, studentIds]
-  );
+  const gradesRes = schoolId
+    ? await pool.query(
+        `SELECT student_id, subject, midterm_score, final_score, term
+         FROM grades WHERE term = ANY($1) AND student_id = ANY($2) AND (school_id = $3 OR school_id IS NULL)`,
+        [termKeys, studentIds, schoolId]
+      )
+    : await pool.query(
+        `SELECT student_id, subject, midterm_score, final_score, term
+         FROM grades WHERE term = ANY($1) AND student_id = ANY($2)`,
+        [termKeys, studentIds]
+      );
 
   const hasT1Grades = gradesRes.rows.some((g: any) => g.term === termKeys[0]);
   const hasT2Grades = gradesRes.rows.some((g: any) => g.term === termKeys[1]);

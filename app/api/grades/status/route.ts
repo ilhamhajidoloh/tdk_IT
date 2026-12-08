@@ -1,22 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import { verifyUser } from "@/app/lib/verifyUser";
+import { getSchoolContext } from "@/app/lib/schoolContext";
 
 export async function GET(req: NextRequest) {
   const user = await verifyUser(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const context = await getSchoolContext(req);
 
   const settingId = req.nextUrl.searchParams.get("settingId");
   if (!settingId) return NextResponse.json({ error: "settingId required" }, { status: 400 });
 
   const settingRes = await pool.query(
-    "SELECT academic_year, term FROM system_settings WHERE id = $1",
+    "SELECT academic_year, term, school_id FROM system_settings WHERE id = $1",
     [settingId]
   );
   if (settingRes.rows.length === 0) {
     return NextResponse.json({ error: "Setting not found" }, { status: 404 });
   }
-  const { academic_year, term: settingTerm } = settingRes.rows[0];
+  const { academic_year, term: settingTerm, school_id: settingSchoolId } = settingRes.rows[0];
+  if (!context?.isSuperAdmin && settingSchoolId && context?.schoolId && settingSchoolId !== context.schoolId) {
+    return NextResponse.json({ error: "Forbidden: Cannot access other school's data" }, { status: 403 });
+  }
   const termKey = `${settingTerm}/${academic_year}`;
 
   // Count each subject/classroom once, then attach teachers. Joining teachers
@@ -46,7 +51,7 @@ export async function GET(req: NextRequest) {
       LEFT JOIN classrooms c ON c.id = sc.classroom_id AND c.setting_id = s.setting_id
       LEFT JOIN classroom_students cs2 ON cs2.classroom_id = sc.classroom_id AND cs2.setting_id = s.setting_id
       LEFT JOIN students st ON st.id = cs2.student_id
-      LEFT JOIN grades g ON g.student_id = st.student_id AND g.subject = s.name AND g.term = $2
+      LEFT JOIN grades g ON g.student_id = st.student_id AND g.subject = s.name AND g.term = $2 AND (g.school_id = s.school_id OR g.school_id IS NULL)
       WHERE s.setting_id = $1
         AND (COALESCE(s.midterm_max_score, 0) + COALESCE(s.final_max_score, 0)) > 0
         AND COALESCE(sc.score_enabled, TRUE) = TRUE
