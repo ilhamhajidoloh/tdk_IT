@@ -17,8 +17,11 @@ import {
   Clock,
   CheckSquare,
   X,
+  FileText,
+  FileSpreadsheet,
 } from "lucide-react";
 import SectionHeader from "../SectionHeader";
+import { Drawer, Button } from "../ui";
 import { formatThaiDate } from "../../../lib/format";
 import { buildCookSchedule } from "../../../lib/duty";
 import PermissionGate from "@/app/components/PermissionGate";
@@ -92,13 +95,10 @@ const SUB_TABS: {
   { key: "settings", label: "ตั้งค่าหมุนเวร", icon: SlidersHorizontal },
 ];
 
-const inputClass =
-  "w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm";
-const labelClass = "block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider";
 const swalPopupClasses = {
   popup: "rounded-3xl border border-border/50 p-8 shadow-xl bg-card max-w-md w-full",
   title: "text-2xl font-extrabold text-foreground mb-4",
-  confirmButton: "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-6 py-3 rounded-xl transition-all shadow-md text-sm cursor-pointer mr-3",
+  confirmButton: "bg-[var(--accent)] hover:opacity-90 text-[var(--accent-foreground)] font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer mr-3",
   cancelButton: "bg-muted hover:bg-muted text-muted-foreground font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer",
 };
 
@@ -343,80 +343,85 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  // ---------- News ----------
-  const openNewsForm = async (existing?: NewsItem) => {
-    const { value } = await Swal.fire({
-      title: existing ? "แก้ไขข่าวประชาสัมพันธ์" : "เพิ่มข่าวประชาสัมพันธ์",
-      html: `
-        <div class="space-y-4 text-left mt-4">
-          <div>
-            <label class="${labelClass}">หัวข้อข่าว <span class="text-red-500">*</span></label>
-            <input id="swal-title" class="${inputClass}" value="${existing?.title ?? ""}">
-          </div>
-          <div>
-            <label class="${labelClass}">รายละเอียด <span class="text-red-500">*</span></label>
-            <textarea id="swal-content" rows="5" class="${inputClass}">${existing?.content ?? ""}</textarea>
-          </div>
-          <div>
-            <label class="${labelClass}">กลุ่มเป้าหมาย <span class="text-red-500">*</span></label>
-            <select id="swal-target-audience" class="${inputClass}">
-              <option value="all" ${!existing || existing.target_audience === 'all' ? 'selected' : ''}>ทุกคน (ผู้ดูแลระบบ, ครู, นักเรียน)</option>
-              <option value="admin" ${existing?.target_audience === 'admin' ? 'selected' : ''}>ผู้ดูแลระบบเท่านั้น</option>
-              <option value="teacher" ${existing?.target_audience === 'teacher' ? 'selected' : ''}>ครูเท่านั้น</option>
-              <option value="student" ${existing?.target_audience === 'student' ? 'selected' : ''}>นักเรียนเท่านั้น</option>
-            </select>
-          </div>
-          <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
-            <input type="checkbox" id="swal-published" class="w-4 h-4" ${existing?.is_published !== false ? "checked" : ""}>
-            เผยแพร่บนหน้าแรกทันที
-          </label>
-          <div>
-            <label class="${labelClass}">วัน–เวลาหมดอายุ <span class="normal-case font-medium">(ไม่บังคับ)</span></label>
-            <input id="swal-expires-at" type="datetime-local" class="${inputClass}" value="${toDateTimeLocalValue(existing?.expires_at)}">
-            <p class="text-xs text-muted-foreground mt-1.5">เมื่อถึงเวลานี้ ข่าวจะไม่แสดงบนหน้าหลัก แต่ยังจัดการได้ที่นี่</p>
-          </div>
-        </div>
-      `,
-      focusConfirm: false,
-      showCancelButton: true,
-      confirmButtonText: "บันทึก",
-      cancelButtonText: "ยกเลิก",
-      buttonsStyling: false,
-      customClass: swalPopupClasses,
-      preConfirm: () => {
-        const title = (document.getElementById("swal-title") as HTMLInputElement).value.trim();
-        const content = (document.getElementById("swal-content") as HTMLTextAreaElement).value.trim();
-        const targetAudience = (document.getElementById("swal-target-audience") as HTMLSelectElement).value;
-        const isPublished = (document.getElementById("swal-published") as HTMLInputElement).checked;
-        const expiresAt = (document.getElementById("swal-expires-at") as HTMLInputElement).value;
-        if (!title || !content) {
-          Swal.showValidationMessage("กรุณากรอกหัวข้อและรายละเอียดข่าว");
-          return null;
-        }
-        return { title, content, targetAudience, isPublished, expiresAt };
-      },
-    });
+  // Drawer state (replaces Swal HTML forms)
+  type DutyDrawerState =
+    | null
+    | { kind: "news"; existing?: NewsItem }
+    | { kind: "teacher-group"; existing?: TeacherGroup }
+    | { kind: "cook"; existing?: CookItem }
+    | { kind: "cook-group"; existing?: CookGroup }
+    | { kind: "template" }
+    | { kind: "settings" };
 
-    if (!value) return;
-    const url = existing ? `/api/news/${existing.id}` : "/api/news";
-    const res = await fetch(url, {
-      method: existing ? "PUT" : "POST",
-      headers: authHeaders(),
-      body: JSON.stringify({
-        title: value.title,
-        content: value.content,
-        target_audience: value.targetAudience,
-        is_published: value.isPublished,
-        // datetime-local has no timezone. Convert it in the browser so the
-        // selected local time is persisted as an unambiguous instant.
-        expires_at: value.expiresAt ? new Date(value.expiresAt).toISOString() : null,
-      }),
-    });
-    if (res.ok) {
-      Swal.fire({ icon: "success", title: "บันทึกสำเร็จ", timer: 1200, showConfirmButton: false });
-      loadAll();
-    } else {
-      Swal.fire("ข้อผิดพลาด", "บันทึกไม่สำเร็จ กรุณาลองใหม่", "error");
+  const [dutyDrawer, setDutyDrawer] = useState<DutyDrawerState>(null);
+  const [drawerError, setDrawerError] = useState<string | null>(null);
+  const [drawerSaving, setDrawerSaving] = useState(false);
+
+  // News drawer fields
+  const [newsTitle, setNewsTitle] = useState("");
+  const [newsContent, setNewsContent] = useState("");
+  const [newsAudience, setNewsAudience] = useState<"all" | "admin" | "teacher" | "student">("all");
+  const [newsPublished, setNewsPublished] = useState(true);
+  const [newsExpiresAt, setNewsExpiresAt] = useState("");
+
+  // Group drawer fields (shared by teacher-group & cook-group)
+  const [groupName, setGroupName] = useState("");
+  const [groupOrder, setGroupOrder] = useState(0);
+  const [groupMemberIds, setGroupMemberIds] = useState<string[]>([]);
+
+  // Cook drawer field
+  const [cookName, setCookName] = useState("");
+
+  // Settings drawer fields
+  const [teacherAnchor, setTeacherAnchor] = useState("");
+  const [teacherOffset, setTeacherOffset] = useState(0);
+  const [cookAnchor, setCookAnchor] = useState("");
+  const [cookOffset, setCookOffset] = useState(0);
+
+  // ---------- News ----------
+  const openNewsForm = (existing?: NewsItem) => {
+    setNewsTitle(existing?.title ?? "");
+    setNewsContent(existing?.content ?? "");
+    setNewsAudience(existing?.target_audience ?? "all");
+    setNewsPublished(existing?.is_published !== false);
+    setNewsExpiresAt(toDateTimeLocalValue(existing?.expires_at));
+    setDrawerError(null);
+    setDutyDrawer({ kind: "news", existing });
+  };
+
+  const handleSaveNewsDrawer = async () => {
+    if (dutyDrawer?.kind !== "news") return;
+    if (!newsTitle.trim() || !newsContent.trim()) {
+      setDrawerError("กรุณากรอกหัวข้อและรายละเอียดข่าว");
+      return;
+    }
+    setDrawerError(null);
+    setDrawerSaving(true);
+    try {
+      const existing = dutyDrawer.existing;
+      const url = existing ? `/api/news/${existing.id}` : "/api/news";
+      const res = await fetch(url, {
+        method: existing ? "PUT" : "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({
+          title: newsTitle.trim(),
+          content: newsContent.trim(),
+          target_audience: newsAudience,
+          is_published: newsPublished,
+          expires_at: newsExpiresAt ? new Date(newsExpiresAt).toISOString() : null,
+        }),
+      });
+      if (res.ok) {
+        setDutyDrawer(null);
+        Swal.fire({ icon: "success", title: "บันทึกสำเร็จ", timer: 1200, showConfirmButton: false });
+        loadAll();
+      } else {
+        setDrawerError("บันทึกไม่สำเร็จ กรุณาลองใหม่");
+      }
+    } catch {
+      setDrawerError("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+    } finally {
+      setDrawerSaving(false);
     }
   };
 
@@ -435,77 +440,47 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
   };
 
   // ---------- Teacher duty groups ----------
-  const openTeacherGroupForm = async (existing?: TeacherGroup) => {
-    const selectedIds = new Set(existing?.members.map((m) => m.id) ?? []);
-    const otherGroupByTeacherId = new Map<string, string>();
-    teacherGroups.forEach((g) => {
-      if (g.id === existing?.id) return;
-      g.members.forEach((m) => otherGroupByTeacherId.set(m.id, g.name));
-    });
-    const { value } = await Swal.fire({
-      title: existing ? "แก้ไขกลุ่มเวรครู" : "เพิ่มกลุ่มเวรครู",
-      html: `
-        <div class="space-y-4 text-left mt-4">
-          <div>
-            <label class="${labelClass}">ชื่อกลุ่ม <span class="text-red-500">*</span></label>
-            <input id="swal-name" class="${inputClass}" value="${existing?.name ?? ""}" placeholder="เช่น กลุ่ม 1">
-          </div>
-          <div>
-            <label class="${labelClass}">ลำดับการหมุนเวร (เริ่มที่ 0)</label>
-            <p class="text-[11px] text-subtle-foreground mb-1.5">แต่ละกลุ่มขึ้นเวร 1 สัปดาห์การเรียน (นับเฉพาะวันเปิดเรียนจริง) แล้วหมุนไปกลุ่มถัดไป</p>
-            <input id="swal-order" type="number" min="0" class="${inputClass}" value="${existing?.order_no ?? teacherGroupsNextOrder()}">
-          </div>
-          <div>
-            <label class="${labelClass}">สมาชิกครูในกลุ่ม</label>
-            <p class="text-[11px] text-subtle-foreground mb-2">ครู 1 คนอยู่ได้เพียง 1 กลุ่ม ครูที่อยู่กลุ่มอื่นแล้วจะเลือกไม่ได้ ต้องนำออกจากกลุ่มเดิมก่อน</p>
-            <div class="max-h-48 overflow-y-auto space-y-1.5 border border-border rounded-xl p-3">
-              ${teachers.length === 0 ? '<p class="text-xs text-subtle-foreground">ไม่มีรายชื่อครูในระบบ</p>' : teachers.map((t) => `
-                <label class="flex items-center gap-2 text-sm ${otherGroupByTeacherId.has(t.id) ? "text-subtle-foreground cursor-not-allowed" : "text-foreground cursor-pointer"}">
-                  <input type="checkbox" value="${t.id}" class="swal-teacher-checkbox w-4 h-4" ${selectedIds.has(t.id) ? "checked" : ""} ${otherGroupByTeacherId.has(t.id) ? "disabled" : ""}>
-                  ${t.username}
-                  ${otherGroupByTeacherId.has(t.id) ? `<span class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">(อยู่ในกลุ่ม ${otherGroupByTeacherId.get(t.id)})</span>` : ""}
-                </label>
-              `).join("")}
-            </div>
-          </div>
-        </div>
-      `,
-      focusConfirm: false,
-      showCancelButton: true,
-      confirmButtonText: "บันทึก",
-      cancelButtonText: "ยกเลิก",
-      buttonsStyling: false,
-      customClass: swalPopupClasses,
-      preConfirm: () => {
-        const name = (document.getElementById("swal-name") as HTMLInputElement).value.trim();
-        const order = Number((document.getElementById("swal-order") as HTMLInputElement).value);
-        const teacherIds = Array.from(document.querySelectorAll(".swal-teacher-checkbox:checked")).map(
-          (cb) => (cb as HTMLInputElement).value
-        );
-        if (!name) {
-          Swal.showValidationMessage("กรุณากรอกชื่อกลุ่ม");
-          return null;
-        }
-        return { name, order, teacherIds };
-      },
-    });
-
-    if (!value) return;
-    const url = existing ? `/api/teacher-duty-groups/${existing.id}` : "/api/teacher-duty-groups";
-    const res = await fetch(url, {
-      method: existing ? "PUT" : "POST",
-      headers: authHeaders(),
-      body: JSON.stringify({ name: value.name, order_no: value.order, teacher_ids: value.teacherIds }),
-    });
-    if (res.ok) {
-      Swal.fire({ icon: "success", title: "บันทึกสำเร็จ", timer: 1200, showConfirmButton: false });
-      loadAll();
-    } else {
-      Swal.fire("ข้อผิดพลาด", "บันทึกไม่สำเร็จ กรุณาลองใหม่", "error");
-    }
+  const openTeacherGroupForm = (existing?: TeacherGroup) => {
+    setGroupName(existing?.name ?? "");
+    setGroupOrder(existing?.order_no ?? teacherGroups.length);
+    setGroupMemberIds(existing?.members.map((m) => m.id) ?? []);
+    setDrawerError(null);
+    setDutyDrawer({ kind: "teacher-group", existing });
   };
 
-  const teacherGroupsNextOrder = () => teacherGroups.length;
+  const handleSaveTeacherGroupDrawer = async () => {
+    if (dutyDrawer?.kind !== "teacher-group") return;
+    if (!groupName.trim()) {
+      setDrawerError("กรุณากรอกชื่อกลุ่ม");
+      return;
+    }
+    setDrawerError(null);
+    setDrawerSaving(true);
+    try {
+      const existing = dutyDrawer.existing;
+      const url = existing ? `/api/teacher-duty-groups/${existing.id}` : "/api/teacher-duty-groups";
+      const res = await fetch(url, {
+        method: existing ? "PUT" : "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({
+          name: groupName.trim(),
+          order_no: groupOrder,
+          teacher_ids: groupMemberIds,
+        }),
+      });
+      if (res.ok) {
+        setDutyDrawer(null);
+        Swal.fire({ icon: "success", title: "บันทึกสำเร็จ", timer: 1200, showConfirmButton: false });
+        loadAll();
+      } else {
+        setDrawerError("บันทึกไม่สำเร็จ กรุณาลองใหม่");
+      }
+    } catch {
+      setDrawerError("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+    } finally {
+      setDrawerSaving(false);
+    }
+  };
 
   const handleDeleteTeacherGroup = async (group: TeacherGroup) => {
     const confirm = await Swal.fire({
@@ -522,31 +497,39 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
   };
 
   // ---------- Cooks (master data) ----------
-  const openCookForm = async (existing?: CookItem) => {
-    const { value: name } = await Swal.fire({
-      title: existing ? "แก้ไขชื่อแม่ครัว" : "เพิ่มแม่ครัว",
-      input: "text",
-      inputValue: existing?.name ?? "",
-      inputLabel: "ชื่อ-นามสกุล",
-      showCancelButton: true,
-      confirmButtonText: "บันทึก",
-      cancelButtonText: "ยกเลิก",
-      buttonsStyling: false,
-      customClass: swalPopupClasses,
-      inputValidator: (v) => (!v?.trim() ? "กรุณากรอกชื่อ" : undefined),
-    });
-    if (!name) return;
-    const url = existing ? `/api/cooks/${existing.id}` : "/api/cooks";
-    const res = await fetch(url, {
-      method: existing ? "PUT" : "POST",
-      headers: authHeaders(),
-      body: JSON.stringify({ name: name.trim() }),
-    });
-    if (res.ok) {
-      Swal.fire({ icon: "success", title: "บันทึกสำเร็จ", timer: 1200, showConfirmButton: false });
-      loadAll();
-    } else {
-      Swal.fire("ข้อผิดพลาด", "บันทึกไม่สำเร็จ กรุณาลองใหม่", "error");
+  const openCookForm = (existing?: CookItem) => {
+    setCookName(existing?.name ?? "");
+    setDrawerError(null);
+    setDutyDrawer({ kind: "cook", existing });
+  };
+
+  const handleSaveCookDrawer = async () => {
+    if (dutyDrawer?.kind !== "cook") return;
+    if (!cookName.trim()) {
+      setDrawerError("กรุณากรอกชื่อ");
+      return;
+    }
+    setDrawerError(null);
+    setDrawerSaving(true);
+    try {
+      const existing = dutyDrawer.existing;
+      const url = existing ? `/api/cooks/${existing.id}` : "/api/cooks";
+      const res = await fetch(url, {
+        method: existing ? "PUT" : "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ name: cookName.trim() }),
+      });
+      if (res.ok) {
+        setDutyDrawer(null);
+        Swal.fire({ icon: "success", title: "บันทึกสำเร็จ", timer: 1200, showConfirmButton: false });
+        loadAll();
+      } else {
+        setDrawerError("บันทึกไม่สำเร็จ กรุณาลองใหม่");
+      }
+    } catch {
+      setDrawerError("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+    } finally {
+      setDrawerSaving(false);
     }
   };
 
@@ -840,73 +823,45 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
   };
 
   // ---------- Cook duty groups ----------
-  const openCookGroupForm = async (existing?: CookGroup) => {
-    const selectedIds = new Set(existing?.members.map((m) => m.id) ?? []);
-    const otherGroupByCookId = new Map<string, string>();
-    cookGroups.forEach((g) => {
-      if (g.id === existing?.id) return;
-      g.members.forEach((m) => otherGroupByCookId.set(m.id, g.name));
-    });
-    const { value } = await Swal.fire({
-      title: existing ? "แก้ไขกลุ่มเวรแม่ครัว" : "เพิ่มกลุ่มเวรแม่ครัว",
-      html: `
-        <div class="space-y-4 text-left mt-4">
-          <div>
-            <label class="${labelClass}">ชื่อกลุ่ม <span class="text-red-500">*</span></label>
-            <input id="swal-name" class="${inputClass}" value="${existing?.name ?? ""}" placeholder="เช่น กลุ่ม 1">
-          </div>
-          <div>
-            <label class="${labelClass}">ลำดับการหมุนเวร (เริ่มที่ 0)</label>
-            <p class="text-[11px] text-subtle-foreground mb-1.5">แต่ละกลุ่มขึ้นเวรทั้งกลุ่มพร้อมกัน 1 วันเปิดเรียน แล้วหมุนไปกลุ่มถัดไปในวันเปิดเรียนถัดไป</p>
-            <input id="swal-order" type="number" min="0" class="${inputClass}" value="${existing?.order_no ?? cookGroups.length}">
-          </div>
-          <div>
-            <label class="${labelClass}">สมาชิกแม่ครัวในกลุ่ม</label>
-            <p class="text-[11px] text-subtle-foreground mb-2">แม่ครัว 1 คนอยู่ได้เพียง 1 กลุ่ม คนที่อยู่กลุ่มอื่นแล้วจะเลือกไม่ได้ ต้องนำออกจากกลุ่มเดิมก่อน</p>
-            <div class="max-h-48 overflow-y-auto space-y-1.5 border border-border rounded-xl p-3">
-              ${cooks.length === 0 ? '<p class="text-xs text-subtle-foreground">ยังไม่มีรายชื่อแม่ครัว</p>' : cooks.map((c) => `
-                <label class="flex items-center gap-2 text-sm ${otherGroupByCookId.has(c.id) ? "text-subtle-foreground cursor-not-allowed" : "text-foreground cursor-pointer"}">
-                  <input type="checkbox" value="${c.id}" class="swal-cook-checkbox w-4 h-4" ${selectedIds.has(c.id) ? "checked" : ""} ${otherGroupByCookId.has(c.id) ? "disabled" : ""}>
-                  ${c.name}
-                  ${otherGroupByCookId.has(c.id) ? `<span class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">(อยู่ในกลุ่ม ${otherGroupByCookId.get(c.id)})</span>` : ""}
-                </label>
-              `).join("")}
-            </div>
-          </div>
-        </div>
-      `,
-      focusConfirm: false,
-      showCancelButton: true,
-      confirmButtonText: "บันทึก",
-      cancelButtonText: "ยกเลิก",
-      buttonsStyling: false,
-      customClass: swalPopupClasses,
-      preConfirm: () => {
-        const name = (document.getElementById("swal-name") as HTMLInputElement).value.trim();
-        const order = Number((document.getElementById("swal-order") as HTMLInputElement).value);
-        const cookIds = Array.from(document.querySelectorAll(".swal-cook-checkbox:checked")).map(
-          (cb) => (cb as HTMLInputElement).value
-        );
-        if (!name) {
-          Swal.showValidationMessage("กรุณากรอกชื่อกลุ่ม");
-          return null;
-        }
-        return { name, order, cookIds };
-      },
-    });
+  const openCookGroupForm = (existing?: CookGroup) => {
+    setGroupName(existing?.name ?? "");
+    setGroupOrder(existing?.order_no ?? cookGroups.length);
+    setGroupMemberIds(existing?.members.map((m) => m.id) ?? []);
+    setDrawerError(null);
+    setDutyDrawer({ kind: "cook-group", existing });
+  };
 
-    if (!value) return;
-    const url = existing ? `/api/cook-duty-groups/${existing.id}` : "/api/cook-duty-groups";
-    const res = await fetch(url, {
-      method: existing ? "PUT" : "POST",
-      headers: authHeaders(),
-      body: JSON.stringify({ name: value.name, order_no: value.order, cook_ids: value.cookIds }),
-    });
-    if (res.ok) {
-      Swal.fire({ icon: "success", title: "บันทึกสำเร็จ", timer: 1200, showConfirmButton: false });
-      loadAll();
-    } else {
-      Swal.fire("ข้อผิดพลาด", "บันทึกไม่สำเร็จ กรุณาลองใหม่", "error");
+  const handleSaveCookGroupDrawer = async () => {
+    if (dutyDrawer?.kind !== "cook-group") return;
+    if (!groupName.trim()) {
+      setDrawerError("กรุณากรอกชื่อกลุ่ม");
+      return;
+    }
+    setDrawerError(null);
+    setDrawerSaving(true);
+    try {
+      const existing = dutyDrawer.existing;
+      const url = existing ? `/api/cook-duty-groups/${existing.id}` : "/api/cook-duty-groups";
+      const res = await fetch(url, {
+        method: existing ? "PUT" : "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({
+          name: groupName.trim(),
+          order_no: groupOrder,
+          cook_ids: groupMemberIds,
+        }),
+      });
+      if (res.ok) {
+        setDutyDrawer(null);
+        Swal.fire({ icon: "success", title: "บันทึกสำเร็จ", timer: 1200, showConfirmButton: false });
+        loadAll();
+      } else {
+        setDrawerError("บันทึกไม่สำเร็จ กรุณาลองใหม่");
+      }
+    } catch {
+      setDrawerError("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+    } finally {
+      setDrawerSaving(false);
     }
   };
 
@@ -926,109 +881,50 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
 
   // ---------- Open Template Modal ----------
   const openTemplateModal = () => {
-    Swal.fire({
-      title: "ดาวน์โหลดเทมเพลตนำเข้า",
-      html: `
-        <div class="space-y-4 text-left mt-4 text-sm">
-          <p class="font-bold text-muted-foreground mb-1.5 text-xs uppercase tracking-wider">📋 แบบที่ 1: เฉพาะรายชื่อ</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btn-tmpl-name-txt" class="w-full bg-card hover:bg-muted py-2.5 px-3 text-xs text-foreground font-bold rounded-xl transition-all cursor-pointer border border-border">📄 ข้อความ (.txt)</button>
-            <button id="btn-tmpl-name-csv" class="w-full bg-card hover:bg-muted py-2.5 px-3 text-xs text-foreground font-bold rounded-xl transition-all cursor-pointer border border-border">📊 ตาราง (.csv)</button>
-          </div>
-          <p class="font-bold text-muted-foreground mb-1.5 text-xs uppercase tracking-wider pt-3 border-t border-border mt-3">👥 แบบที่ 2: รายชื่อพร้อมจัดกลุ่ม (ชื่อ, กลุ่ม)</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btn-tmpl-group-txt" class="w-full bg-card hover:bg-muted py-2.5 px-3 text-xs text-foreground font-bold rounded-xl transition-all cursor-pointer border border-border">📄 ข้อความ (.txt)</button>
-            <button id="btn-tmpl-group-csv" class="w-full bg-card hover:bg-muted py-2.5 px-3 text-xs text-foreground font-bold rounded-xl transition-all cursor-pointer border border-border">📊 ตาราง (.csv)</button>
-          </div>
-        </div>
-      `,
-      showConfirmButton: false,
-      showCancelButton: true,
-      cancelButtonText: "ปิด",
-      customClass: swalPopupClasses,
-      didOpen: () => {
-        document.getElementById("btn-tmpl-name-txt")?.addEventListener("click", () => {
-          downloadTemplate("name", "txt");
-          Swal.close();
-        });
-        document.getElementById("btn-tmpl-name-csv")?.addEventListener("click", () => {
-          downloadTemplate("name", "csv");
-          Swal.close();
-        });
-        document.getElementById("btn-tmpl-group-txt")?.addEventListener("click", () => {
-          downloadTemplate("name-group", "txt");
-          Swal.close();
-        });
-        document.getElementById("btn-tmpl-group-csv")?.addEventListener("click", () => {
-          downloadTemplate("name-group", "csv");
-          Swal.close();
-        });
-      }
-    });
+    setDrawerError(null);
+    setDutyDrawer({ kind: "template" });
   };
 
   // ---------- Duty rotation settings ----------
-  const openDutySettingsForm = async () => {
-    const { value } = await Swal.fire({
-      title: "ตั้งค่าจุดเริ่มต้นการหมุนเวร",
-      html: `
-        <div class="space-y-4 text-left mt-4">
-          <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-xs text-indigo-700 dark:text-indigo-300 font-semibold mb-2">
-            📌 สามารถกำหนดได้ว่า ณ วันที่ตั้งต้น (Anchor Date) ให้ระบบเริ่มรันเวรด้วยกลุ่มลำดับที่เท่าใด (เช่น สำหรับสัปดาห์แรกของการเปิดใช้เว็บ)
-          </div>
-          <div>
-            <label class="${labelClass}">วันเริ่มต้นของกลุ่มเวรครู</label>
-            <input id="swal-teacher-anchor" type="date" class="${inputClass}" value="${dutySettings?.teacher_anchor_date ?? ""}">
-          </div>
-          <div>
-            <label class="${labelClass}">กลุ่มเวรครูเริ่มต้น (ระบุลำดับ เช่น 3)</label>
-            <input id="swal-teacher-offset" type="number" min="0" class="${inputClass}" value="${dutySettings?.teacher_anchor_offset ?? 0}">
-          </div>
-          <div class="border-t border-border pt-3">
-            <label class="${labelClass}">วันเริ่มต้นของกลุ่มเวรแม่ครัว</label>
-            <input id="swal-cook-anchor" type="date" class="${inputClass}" value="${dutySettings?.cook_anchor_date ?? ""}">
-          </div>
-          <div>
-            <label class="${labelClass}">กลุ่มเวรแม่ครัวเริ่มต้น (ระบุลำดับ เช่น 7)</label>
-            <input id="swal-cook-offset" type="number" min="0" class="${inputClass}" value="${dutySettings?.cook_anchor_offset ?? 0}">
-          </div>
-        </div>
-      `,
-      focusConfirm: false,
-      showCancelButton: true,
-      confirmButtonText: "บันทึก",
-      cancelButtonText: "ยกเลิก",
-      buttonsStyling: false,
-      customClass: swalPopupClasses,
-      preConfirm: () => {
-        const teacherAnchor = (document.getElementById("swal-teacher-anchor") as HTMLInputElement).value;
-        const teacherOffset = Number((document.getElementById("swal-teacher-offset") as HTMLInputElement).value || 0);
-        const cookAnchor = (document.getElementById("swal-cook-anchor") as HTMLInputElement).value;
-        const cookOffset = Number((document.getElementById("swal-cook-offset") as HTMLInputElement).value || 0);
-        if (!teacherAnchor || !cookAnchor) {
-          Swal.showValidationMessage("กรุณาเลือกวันที่ให้ครบถ้วน");
-          return null;
-        }
-        return { teacherAnchor, teacherOffset, cookAnchor, cookOffset };
-      },
-    });
+  const openDutySettingsForm = () => {
+    setTeacherAnchor(dutySettings?.teacher_anchor_date ?? "");
+    setTeacherOffset(dutySettings?.teacher_anchor_offset ?? 0);
+    setCookAnchor(dutySettings?.cook_anchor_date ?? "");
+    setCookOffset(dutySettings?.cook_anchor_offset ?? 0);
+    setDrawerError(null);
+    setDutyDrawer({ kind: "settings" });
+  };
 
-    if (!value) return;
-    const res = await fetch("/api/duty-settings", {
-      method: "PUT",
-      headers: authHeaders(),
-      body: JSON.stringify({ 
-        teacher_anchor_date: value.teacherAnchor, 
-        teacher_anchor_offset: value.teacherOffset,
-        cook_anchor_date: value.cookAnchor,
-        cook_anchor_offset: value.cookOffset
-      }),
-    });
-    if (res.ok) {
-      Swal.fire({ icon: "success", title: "บันทึกสำเร็จ", timer: 1200, showConfirmButton: false });
-      loadAll();
-    } else {
-      Swal.fire("ข้อผิดพลาด", "บันทึกไม่สำเร็จ กรุณาลองใหม่", "error");
+  const handleSaveDutySettingsDrawer = async () => {
+    if (dutyDrawer?.kind !== "settings") return;
+    if (!teacherAnchor || !cookAnchor) {
+      setDrawerError("กรุณาเลือกวันที่ให้ครบถ้วน");
+      return;
+    }
+    setDrawerError(null);
+    setDrawerSaving(true);
+    try {
+      const res = await fetch("/api/duty-settings", {
+        method: "PUT",
+        headers: authHeaders(),
+        body: JSON.stringify({
+          teacher_anchor_date: teacherAnchor,
+          teacher_anchor_offset: teacherOffset,
+          cook_anchor_date: cookAnchor,
+          cook_anchor_offset: cookOffset,
+        }),
+      });
+      if (res.ok) {
+        setDutyDrawer(null);
+        Swal.fire({ icon: "success", title: "บันทึกสำเร็จ", timer: 1200, showConfirmButton: false });
+        loadAll();
+      } else {
+        setDrawerError("บันทึกไม่สำเร็จ กรุณาลองใหม่");
+      }
+    } catch {
+      setDrawerError("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+    } finally {
+      setDrawerSaving(false);
     }
   };
 
@@ -1752,6 +1648,454 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
           )}
         </>
       )}
+
+      {/* Unified React Drawer (replaces Swal HTML forms) */}
+      <Drawer
+        open={Boolean(dutyDrawer)}
+        onClose={() => !drawerSaving && setDutyDrawer(null)}
+        title={
+          dutyDrawer?.kind === "news"
+            ? dutyDrawer.existing
+              ? "แก้ไขข่าวประชาสัมพันธ์"
+              : "เพิ่มข่าวประชาสัมพันธ์"
+            : dutyDrawer?.kind === "teacher-group"
+            ? dutyDrawer.existing
+              ? "แก้ไขกลุ่มเวรครู"
+              : "เพิ่มกลุ่มเวรครู"
+            : dutyDrawer?.kind === "cook"
+            ? dutyDrawer.existing
+              ? "แก้ไขชื่อแม่ครัว"
+              : "เพิ่มแม่ครัว"
+            : dutyDrawer?.kind === "cook-group"
+            ? dutyDrawer.existing
+              ? "แก้ไขกลุ่มเวรแม่ครัว"
+              : "เพิ่มกลุ่มเวรแม่ครัว"
+            : dutyDrawer?.kind === "template"
+            ? "ดาวน์โหลดเทมเพลตนำเข้า"
+            : dutyDrawer?.kind === "settings"
+            ? "ตั้งค่าจุดเริ่มต้นการหมุนเวร"
+            : ""
+        }
+        widthClassName="max-w-md"
+        footer={
+          dutyDrawer &&
+          (dutyDrawer.kind === "template" ? (
+            <Button variant="secondary" onClick={() => setDutyDrawer(null)}>
+              ปิด
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => setDutyDrawer(null)}
+                disabled={drawerSaving}
+              >
+                ยกเลิก
+              </Button>
+              <Button
+                variant="primary"
+                loading={drawerSaving}
+                onClick={() => {
+                  if (dutyDrawer.kind === "news") void handleSaveNewsDrawer();
+                  else if (dutyDrawer.kind === "teacher-group") void handleSaveTeacherGroupDrawer();
+                  else if (dutyDrawer.kind === "cook") void handleSaveCookDrawer();
+                  else if (dutyDrawer.kind === "cook-group") void handleSaveCookGroupDrawer();
+                  else if (dutyDrawer.kind === "settings") void handleSaveDutySettingsDrawer();
+                }}
+              >
+                บันทึก
+              </Button>
+            </>
+          ))
+        }
+      >
+        {dutyDrawer && (
+          <div className="space-y-4">
+            {drawerError && (
+              <div className="p-3 rounded-lg bg-[var(--status-danger-soft)] text-[var(--status-danger)] text-xs font-semibold">
+                {drawerError}
+              </div>
+            )}
+
+            {dutyDrawer.kind === "news" && (
+              <>
+                <div>
+                  <label htmlFor="duty-news-title" className="lbl block mb-1.5">
+                    หัวข้อข่าว <span className="text-[var(--status-danger)]">*</span>
+                  </label>
+                  <input
+                    id="duty-news-title"
+                    type="text"
+                    value={newsTitle}
+                    onChange={(e) => setNewsTitle(e.target.value)}
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="duty-news-content" className="lbl block mb-1.5">
+                    รายละเอียด <span className="text-[var(--status-danger)]">*</span>
+                  </label>
+                  <textarea
+                    id="duty-news-content"
+                    rows={5}
+                    value={newsContent}
+                    onChange={(e) => setNewsContent(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="duty-news-audience" className="lbl block mb-1.5">
+                    กลุ่มเป้าหมาย <span className="text-[var(--status-danger)]">*</span>
+                  </label>
+                  <select
+                    id="duty-news-audience"
+                    value={newsAudience}
+                    onChange={(e) =>
+                      setNewsAudience(
+                        e.target.value as "all" | "admin" | "teacher" | "student"
+                      )
+                    }
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)]"
+                  >
+                    <option value="all">ทุกคน (ผู้ดูแลระบบ, ครู, นักเรียน)</option>
+                    <option value="admin">ผู้ดูแลระบบเท่านั้น</option>
+                    <option value="teacher">ครูเท่านั้น</option>
+                    <option value="student">นักเรียนเท่านั้น</option>
+                  </select>
+                </div>
+                <label className="flex items-center gap-2.5 text-sm text-[var(--ink)] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={newsPublished}
+                    onChange={(e) => setNewsPublished(e.target.checked)}
+                    className="w-4 h-4 accent-[var(--accent)]"
+                  />
+                  <span>เผยแพร่บนหน้าแรกทันที</span>
+                </label>
+                <div>
+                  <label htmlFor="duty-news-expires" className="lbl block mb-1.5">
+                    วัน–เวลาหมดอายุ <span className="normal-case font-normal">(ไม่บังคับ)</span>
+                  </label>
+                  <input
+                    id="duty-news-expires"
+                    type="datetime-local"
+                    value={newsExpiresAt}
+                    onChange={(e) => setNewsExpiresAt(e.target.value)}
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)]"
+                  />
+                  <p className="text-xs text-[var(--ink-muted)] mt-1.5">
+                    เมื่อถึงเวลานี้ ข่าวจะไม่แสดงบนหน้าหลัก แต่ยังจัดการได้ที่นี่
+                  </p>
+                </div>
+              </>
+            )}
+
+            {dutyDrawer.kind === "teacher-group" && (() => {
+              const otherGroupByTeacherId = new Map<string, string>();
+              teacherGroups.forEach((g) => {
+                if (g.id === dutyDrawer.existing?.id) return;
+                g.members.forEach((m) => otherGroupByTeacherId.set(m.id, g.name));
+              });
+              return (
+                <>
+                  <div>
+                    <label htmlFor="duty-tg-name" className="lbl block mb-1.5">
+                      ชื่อกลุ่ม <span className="text-[var(--status-danger)]">*</span>
+                    </label>
+                    <input
+                      id="duty-tg-name"
+                      type="text"
+                      value={groupName}
+                      onChange={(e) => setGroupName(e.target.value)}
+                      placeholder="เช่น กลุ่ม 1"
+                      className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="duty-tg-order" className="lbl block mb-1.5">
+                      ลำดับการหมุนเวร (เริ่มที่ 0)
+                    </label>
+                    <p className="text-[11px] text-[var(--ink-muted)] mb-1.5">
+                      แต่ละกลุ่มขึ้นเวร 1 สัปดาห์การเรียน (นับเฉพาะวันเปิดเรียนจริง) แล้วหมุนไปกลุ่มถัดไป
+                    </p>
+                    <input
+                      id="duty-tg-order"
+                      type="number"
+                      min={0}
+                      value={groupOrder}
+                      onChange={(e) => setGroupOrder(Number(e.target.value))}
+                      className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)] tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <div className="lbl mb-1">สมาชิกครูในกลุ่ม</div>
+                    <p className="text-[11px] text-[var(--ink-muted)] mb-2">
+                      ครู 1 คนอยู่ได้เพียง 1 กลุ่ม ครูที่อยู่กลุ่มอื่นแล้วจะเลือกไม่ได้ ต้องนำออกจากกลุ่มเดิมก่อน
+                    </p>
+                    <div className="max-h-56 overflow-y-auto space-y-1.5 border border-[var(--border-hairline)] rounded-lg p-3 bg-[var(--surface-canvas)]">
+                      {teachers.length === 0 ? (
+                        <p className="text-xs text-[var(--ink-muted)]">ไม่มีรายชื่อครูในระบบ</p>
+                      ) : (
+                        teachers.map((t) => {
+                          const otherName = otherGroupByTeacherId.get(t.id);
+                          const checked = groupMemberIds.includes(t.id);
+                          return (
+                            <label
+                              key={t.id}
+                              className={`flex items-center gap-2 text-sm ${
+                                otherName
+                                  ? "text-[var(--ink-muted)] opacity-60 cursor-not-allowed"
+                                  : "text-[var(--ink)] cursor-pointer"
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                disabled={Boolean(otherName)}
+                                onChange={(e) => {
+                                  setGroupMemberIds((prev) =>
+                                    e.target.checked
+                                      ? [...prev, t.id]
+                                      : prev.filter((id) => id !== t.id)
+                                  );
+                                }}
+                                className="w-4 h-4 accent-[var(--accent)]"
+                              />
+                              <span>{t.username}</span>
+                              {otherName && (
+                                <span className="text-[10px] text-[var(--status-warn)] font-semibold">
+                                  (อยู่ในกลุ่ม {otherName})
+                                </span>
+                              )}
+                            </label>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
+
+            {dutyDrawer.kind === "cook" && (
+              <div>
+                <label htmlFor="duty-cook-name" className="lbl block mb-1.5">
+                  ชื่อ-นามสกุล <span className="text-[var(--status-danger)]">*</span>
+                </label>
+                <input
+                  id="duty-cook-name"
+                  type="text"
+                  value={cookName}
+                  onChange={(e) => setCookName(e.target.value)}
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)]"
+                />
+              </div>
+            )}
+
+            {dutyDrawer.kind === "cook-group" && (() => {
+              const otherGroupByCookId = new Map<string, string>();
+              cookGroups.forEach((g) => {
+                if (g.id === dutyDrawer.existing?.id) return;
+                g.members.forEach((m) => otherGroupByCookId.set(m.id, g.name));
+              });
+              return (
+                <>
+                  <div>
+                    <label htmlFor="duty-cg-name" className="lbl block mb-1.5">
+                      ชื่อกลุ่ม <span className="text-[var(--status-danger)]">*</span>
+                    </label>
+                    <input
+                      id="duty-cg-name"
+                      type="text"
+                      value={groupName}
+                      onChange={(e) => setGroupName(e.target.value)}
+                      placeholder="เช่น กลุ่ม 1"
+                      className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="duty-cg-order" className="lbl block mb-1.5">
+                      ลำดับการหมุนเวร (เริ่มที่ 0)
+                    </label>
+                    <p className="text-[11px] text-[var(--ink-muted)] mb-1.5">
+                      แต่ละกลุ่มขึ้นเวรทั้งกลุ่มพร้อมกัน 1 วันเปิดเรียน แล้วหมุนไปกลุ่มถัดไปในวันเปิดเรียนถัดไป
+                    </p>
+                    <input
+                      id="duty-cg-order"
+                      type="number"
+                      min={0}
+                      value={groupOrder}
+                      onChange={(e) => setGroupOrder(Number(e.target.value))}
+                      className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)] tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <div className="lbl mb-1">สมาชิกแม่ครัวในกลุ่ม</div>
+                    <p className="text-[11px] text-[var(--ink-muted)] mb-2">
+                      แม่ครัว 1 คนอยู่ได้เพียง 1 กลุ่ม คนที่อยู่กลุ่มอื่นแล้วจะเลือกไม่ได้ ต้องนำออกจากกลุ่มเดิมก่อน
+                    </p>
+                    <div className="max-h-56 overflow-y-auto space-y-1.5 border border-[var(--border-hairline)] rounded-lg p-3 bg-[var(--surface-canvas)]">
+                      {cooks.length === 0 ? (
+                        <p className="text-xs text-[var(--ink-muted)]">ยังไม่มีรายชื่อแม่ครัว</p>
+                      ) : (
+                        cooks.map((c) => {
+                          const otherName = otherGroupByCookId.get(c.id);
+                          const checked = groupMemberIds.includes(c.id);
+                          return (
+                            <label
+                              key={c.id}
+                              className={`flex items-center gap-2 text-sm ${
+                                otherName
+                                  ? "text-[var(--ink-muted)] opacity-60 cursor-not-allowed"
+                                  : "text-[var(--ink)] cursor-pointer"
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                disabled={Boolean(otherName)}
+                                onChange={(e) => {
+                                  setGroupMemberIds((prev) =>
+                                    e.target.checked
+                                      ? [...prev, c.id]
+                                      : prev.filter((id) => id !== c.id)
+                                  );
+                                }}
+                                className="w-4 h-4 accent-[var(--accent)]"
+                              />
+                              <span>{c.name}</span>
+                              {otherName && (
+                                <span className="text-[10px] text-[var(--status-warn)] font-semibold">
+                                  (อยู่ในกลุ่ม {otherName})
+                                </span>
+                              )}
+                            </label>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
+
+            {dutyDrawer.kind === "template" && (
+              <div className="space-y-4">
+                <div>
+                  <p className="lbl uppercase mb-2">แบบที่ 1: เฉพาะรายชื่อ</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant="secondary"
+                      icon={<FileText className="w-4 h-4" />}
+                      onClick={() => {
+                        downloadTemplate("name", "txt");
+                        setDutyDrawer(null);
+                      }}
+                    >
+                      ข้อความ (.txt)
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      icon={<FileSpreadsheet className="w-4 h-4" />}
+                      onClick={() => {
+                        downloadTemplate("name", "csv");
+                        setDutyDrawer(null);
+                      }}
+                    >
+                      ตาราง (.csv)
+                    </Button>
+                  </div>
+                </div>
+                <div className="pt-3 border-t border-[var(--border-hairline)]">
+                  <p className="lbl uppercase mb-2">
+                    แบบที่ 2: รายชื่อพร้อมจัดกลุ่ม (ชื่อ, กลุ่ม)
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant="secondary"
+                      icon={<FileText className="w-4 h-4" />}
+                      onClick={() => {
+                        downloadTemplate("name-group", "txt");
+                        setDutyDrawer(null);
+                      }}
+                    >
+                      ข้อความ (.txt)
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      icon={<FileSpreadsheet className="w-4 h-4" />}
+                      onClick={() => {
+                        downloadTemplate("name-group", "csv");
+                        setDutyDrawer(null);
+                      }}
+                    >
+                      ตาราง (.csv)
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {dutyDrawer.kind === "settings" && (
+              <>
+                <div className="p-3 rounded-lg bg-[var(--accent-soft)] border border-[var(--border-hairline)] text-xs text-[var(--ink)] font-medium">
+                  สามารถกำหนดได้ว่า ณ วันที่ตั้งต้น (Anchor Date) ให้ระบบเริ่มรันเวรด้วยกลุ่มลำดับที่เท่าใด (เช่น สำหรับสัปดาห์แรกของการเปิดใช้เว็บ)
+                </div>
+                <div>
+                  <label htmlFor="duty-teacher-anchor" className="lbl block mb-1.5">
+                    วันเริ่มต้นของกลุ่มเวรครู
+                  </label>
+                  <input
+                    id="duty-teacher-anchor"
+                    type="date"
+                    value={teacherAnchor}
+                    onChange={(e) => setTeacherAnchor(e.target.value)}
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="duty-teacher-offset" className="lbl block mb-1.5">
+                    กลุ่มเวรครูเริ่มต้น (ระบุลำดับ เช่น 3)
+                  </label>
+                  <input
+                    id="duty-teacher-offset"
+                    type="number"
+                    min={0}
+                    value={teacherOffset}
+                    onChange={(e) => setTeacherOffset(Number(e.target.value || 0))}
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)] tabular-nums"
+                  />
+                </div>
+                <div className="border-t border-[var(--border-hairline)] pt-3">
+                  <label htmlFor="duty-cook-anchor" className="lbl block mb-1.5">
+                    วันเริ่มต้นของกลุ่มเวรแม่ครัว
+                  </label>
+                  <input
+                    id="duty-cook-anchor"
+                    type="date"
+                    value={cookAnchor}
+                    onChange={(e) => setCookAnchor(e.target.value)}
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="duty-cook-offset" className="lbl block mb-1.5">
+                    กลุ่มเวรแม่ครัวเริ่มต้น (ระบุลำดับ เช่น 7)
+                  </label>
+                  <input
+                    id="duty-cook-offset"
+                    type="number"
+                    min={0}
+                    value={cookOffset}
+                    onChange={(e) => setCookOffset(Number(e.target.value || 0))}
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-sm text-[var(--ink)] tabular-nums"
+                  />
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </Drawer>
     </div>
   );
 }
