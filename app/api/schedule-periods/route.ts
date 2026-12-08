@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assertRowsInSchool } from "@/app/lib/schoolScope";
 import { verifyUser } from "@/app/lib/verifyUser";
 import pool from "@/app/lib/db";
 import { requirePermission } from "@/app/lib/permissions/middleware";
@@ -28,6 +29,9 @@ export async function POST(req: NextRequest) {
   if (permError) return permError;
 
   const { setting_id, period_no, start_time, end_time, label, is_break } = await req.json();
+  const refScopeError =
+    (await assertRowsInSchool(req, "system_settings", [setting_id], "ไม่พบข้อมูลภาคเรียนที่เลือก"));
+  if (refScopeError) return refScopeError;
   const schoolId = (await getSchoolContext(req))?.schoolId || DEFAULT_SCHOOL_ID;
   if (!setting_id || !start_time || !end_time) {
     return NextResponse.json({ error: "Missing required fields: setting_id, start_time, end_time" }, { status: 400 });

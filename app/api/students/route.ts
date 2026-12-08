@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assertRowsInSchool } from "@/app/lib/schoolScope";
 import pool from "@/app/lib/db";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 import { requirePermission } from "@/app/lib/permissions/middleware";
@@ -55,8 +56,9 @@ export async function GET(req: NextRequest) {
       params
     );
   } else {
-    // Resolve target setting ID cleanly in JS
-    let targetSettingId = settingIdParam;
+    // Resolve target setting ID cleanly in JS (ignore invalid values like "undefined" or "null")
+    let targetSettingId: string | null =
+      settingIdParam && /^\d+$/.test(settingIdParam.trim()) ? settingIdParam.trim() : null;
     if (!targetSettingId) {
       try {
         const activeRes = await pool.query(
@@ -104,6 +106,10 @@ export async function POST(req: NextRequest) {
   if (!schoolId) schoolId = "00000000-0000-0000-0000-000000000001";
 
   const { name, student_id, gender, classroom_id, setting_id } = await req.json();
+  const refScopeError =
+    (await assertRowsInSchool(req, "system_settings", [setting_id], "ไม่พบข้อมูลภาคเรียนที่เลือก")) ||
+    (await assertRowsInSchool(req, "classrooms", [classroom_id], "Classroom not found"));
+  if (refScopeError) return refScopeError;
 
   if (!name?.trim() || !student_id?.trim()) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -169,6 +175,11 @@ export async function PUT(req: NextRequest) {
   let schoolId = context?.schoolId || "00000000-0000-0000-0000-000000000001";
 
   const { id, classroom_id, student_number, setting_id } = await req.json();
+  const refScopeError =
+    (await assertRowsInSchool(req, "students", [id], "Student not found")) ||
+    (await assertRowsInSchool(req, "system_settings", [setting_id], "ไม่พบข้อมูลภาคเรียนที่เลือก")) ||
+    (await assertRowsInSchool(req, "classrooms", [classroom_id], "Classroom not found"));
+  if (refScopeError) return refScopeError;
 
   if (!id) {
     return NextResponse.json({ error: "Student ID is required" }, { status: 400 });

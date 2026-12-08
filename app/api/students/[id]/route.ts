@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assertRowInSchool, assertRowsInSchool } from "@/app/lib/schoolScope";
 import pool from "@/app/lib/db";
 import { requirePermission } from "@/app/lib/permissions/middleware";
 import { getSchoolContext } from "@/app/lib/schoolContext";
@@ -14,9 +15,15 @@ export async function PUT(
   if (permError) return permError;
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "students", id, "Student not found");
+  if (scopeError) return scopeError;
   const schoolContext = await getSchoolContext(req);
   const schoolId = schoolContext?.schoolId || DEFAULT_SCHOOL_ID;
   const { name, student_id, gender, classroom_id, setting_id, status, graduation_year, status_note, enrollment_date, graduation_date } = await req.json();
+  const refScopeError =
+    (await assertRowsInSchool(req, "system_settings", [setting_id], "ไม่พบข้อมูลภาคเรียนที่เลือก")) ||
+    (await assertRowsInSchool(req, "classrooms", [classroom_id], "Classroom not found"));
+  if (refScopeError) return refScopeError;
 
   if (!name?.trim() || !student_id?.trim() || (classroom_id === undefined && !status) || (!setting_id && !status)) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -39,12 +46,41 @@ export async function PUT(
   const hasGender = gender !== undefined;
   const genderVal = gender === "male" || gender === "female" ? gender : null;
 
-  const oldStudent = await pool.query("SELECT student_id, name, school_id FROM students WHERE id = $1", [id]);
+  const oldStudent = await pool.query("SELECT student_id, name, school_id, COALESCE(status, 'active') AS status FROM students WHERE id = $1", [id]);
   if (oldStudent.rows.length === 0) {
     return NextResponse.json({ error: "Student not found" }, { status: 404 });
   }
   const oldStudentCode = oldStudent.rows[0].student_id;
+  const oldStatus = oldStudent.rows[0].status;
   const targetSchoolId = oldStudent.rows[0].school_id || schoolId;
+
+  // Enforce: only students in a graduating classroom of a final term can be marked as graduated
+  if (statusVal === "graduated" && oldStatus !== "graduated") {
+    if (!setting_id) {
+      return NextResponse.json(
+        { error: "สามารถเปลี่ยนสถานะเป็น 'จบการศึกษา' ได้เฉพาะนักเรียนที่อยู่ในชั้นเรียนสุดท้ายของเทอมสุดท้ายเท่านั้น" },
+        { status: 400 }
+      );
+    }
+    const eligibleRes = await pool.query(
+      `SELECT 1
+       FROM system_settings ss
+       JOIN classrooms c ON c.setting_id = ss.id
+       LEFT JOIN classroom_students cs ON cs.classroom_id = c.id AND cs.setting_id = ss.id AND cs.student_id = $2
+       WHERE ss.id = $1
+         AND ss.is_final_term = true
+         AND c.is_graduating = true
+         AND (c.id = $3::uuid OR cs.student_id IS NOT NULL)
+       LIMIT 1`,
+      [setting_id, id, classroom_id || null]
+    );
+    if (eligibleRes.rows.length === 0) {
+      return NextResponse.json(
+        { error: "สามารถเปลี่ยนสถานะเป็น 'จบการศึกษา' ได้เฉพาะนักเรียนที่อยู่ในชั้นเรียนสุดท้ายของเทอมสุดท้ายเท่านั้น" },
+        { status: 400 }
+      );
+    }
+  }
 
   const client = await pool.connect();
   try {
@@ -113,6 +149,8 @@ export async function DELETE(
   if (permError) return permError;
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "students", id, "Student not found");
+  if (scopeError) return scopeError;
 
   const studentRow = await pool.query("SELECT student_id FROM students WHERE id = $1", [id]);
   if (studentRow.rows.length === 0) {
@@ -125,9 +163,11 @@ export async function DELETE(
     const historyCheck = await pool.query(
       `SELECT 1 FROM grades WHERE student_id = $1
        UNION
-       SELECT 1 FROM evaluations WHERE student_id = $1
+       SELECT 1 FROM evaluation_records WHERE student_id = $1
        UNION
-       SELECT 1 FROM attendance WHERE student_id = $1
+       SELECT 1 FROM attendance_records WHERE student_id = $1
+       UNION
+       SELECT 1 FROM attendance_yearly_summaries WHERE student_id = $1
        LIMIT 1`,
       [studentCode]
     );

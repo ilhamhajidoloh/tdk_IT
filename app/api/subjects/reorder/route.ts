@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/app/lib/verifyAdmin";
 import pool from "@/app/lib/db";
+import { assertRowsInSchool } from "@/app/lib/schoolScope";
 
 export async function POST(req: NextRequest) {
   try {
@@ -13,6 +14,14 @@ export async function POST(req: NextRequest) {
     if (!Array.isArray(updates) || updates.length === 0) {
       return NextResponse.json({ error: "Invalid updates array" }, { status: 400 });
     }
+
+    const scopeError = await assertRowsInSchool(
+      req,
+      "subjects",
+      updates.map((update: { id: unknown }) => update.id),
+      "Subject not found"
+    );
+    if (scopeError) return scopeError;
 
     // Update sort_order for each subject
     const client = await pool.connect();

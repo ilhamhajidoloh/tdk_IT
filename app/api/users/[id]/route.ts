@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assertRowInSchool } from "@/app/lib/schoolScope";
 import pool from "@/app/lib/db";
 import bcrypt from "bcrypt";
 import { requirePermission } from "@/app/lib/permissions/middleware";
@@ -12,6 +13,8 @@ export async function PUT(
   if (permError) return permError;
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "users", id, "User not found");
+  if (scopeError) return scopeError;
   const {
     username,
     password,
@@ -121,19 +124,16 @@ export async function PUT(
         );
         await cascadeStudentIdReferences(client, oldStudentId, trimmedStudentId, userSchoolId);
       } else {
-        const checkRes = await client.query("SELECT id FROM students WHERE student_id = $1", [trimmedStudentId]);
+        const checkRes = await client.query(
+          "SELECT id FROM students WHERE student_id = $1 AND ($2::uuid IS NULL OR school_id = $2 OR school_id IS NULL)",
+          [trimmedStudentId, userSchoolId]
+        );
         if (checkRes.rows.length === 0) {
-          if (userSchoolId) {
-            await client.query(
-              "INSERT INTO students (name, student_id, school_id) VALUES ($1, $2, $3)",
-              [username.trim(), trimmedStudentId, userSchoolId]
-            );
-          } else {
-            await client.query(
-              "INSERT INTO students (name, student_id) VALUES ($1, $2)",
-              [username.trim(), trimmedStudentId]
-            );
-          }
+          const targetSchoolId = userSchoolId || "00000000-0000-0000-0000-000000000001";
+          await client.query(
+            "INSERT INTO students (name, student_id, school_id) VALUES ($1, $2, $3)",
+            [username.trim(), trimmedStudentId, targetSchoolId]
+          );
         }
       }
     } else if (role !== "student" && oldStudentId) {
@@ -172,6 +172,8 @@ export async function DELETE(
   if (permError) return permError;
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "users", id, "User not found");
+  if (scopeError) return scopeError;
 
   // ดึง role และ student_id ก่อนลบ
   const userRow = await pool.query("SELECT role, student_id FROM users WHERE id = $1", [id]);
@@ -185,9 +187,11 @@ export async function DELETE(
     const historyCheck = await pool.query(
       `SELECT 1 FROM grades WHERE student_id = $1
        UNION
-       SELECT 1 FROM evaluations WHERE student_id = $1
+       SELECT 1 FROM evaluation_records WHERE student_id = $1
        UNION
-       SELECT 1 FROM attendance WHERE student_id = $1
+       SELECT 1 FROM attendance_records WHERE student_id = $1
+       UNION
+       SELECT 1 FROM attendance_yearly_summaries WHERE student_id = $1
        LIMIT 1`,
       [studentCode]
     );
@@ -202,9 +206,9 @@ export async function DELETE(
   // ตรวจสอบประวัติของครูก่อนลบ
   if (role === "teacher") {
     const historyCheck = await pool.query(
-      `SELECT 1 FROM attendance WHERE teacher_id = $1
+      `SELECT 1 FROM attendance_records WHERE recorded_by = $1::uuid
        UNION
-       SELECT 1 FROM evaluations WHERE evaluated_by = $1
+       SELECT 1 FROM attendance_yearly_summaries WHERE recorded_by = $1::text
        LIMIT 1`,
       [id]
     );
@@ -246,6 +250,8 @@ export async function PATCH(
   if (permError) return permError;
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "users", id, "User not found");
+  if (scopeError) return scopeError;
   const { color } = await req.json();
 
   const finalColor = typeof color === "string" && color.trim() ? color.trim() : null;

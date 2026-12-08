@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import { requirePermission } from "@/app/lib/permissions/middleware";
 import { getSchoolContext } from "@/app/lib/schoolContext";
+import { assertRowsInSchool, assertSettingInSchool } from "@/app/lib/schoolScope";
 
 const DEFAULT_SCHOOL_ID = "00000000-0000-0000-0000-000000000001";
 
@@ -15,6 +16,16 @@ export async function POST(req: NextRequest) {
   if (!target_setting_id || !Array.isArray(classrooms) || classrooms.length === 0) {
     return NextResponse.json({ error: "Missing required fields or empty classrooms" }, { status: 400 });
   }
+
+  const settingScopeError = await assertSettingInSchool(req, target_setting_id);
+  if (settingScopeError) return settingScopeError;
+  const sourceScopeError = await assertRowsInSchool(
+    req,
+    "classrooms",
+    classrooms.map((c: { old_classroom_id?: unknown }) => c.old_classroom_id).filter(Boolean),
+    "Classroom not found"
+  );
+  if (sourceScopeError) return sourceScopeError;
 
   const client = await pool.connect();
   try {

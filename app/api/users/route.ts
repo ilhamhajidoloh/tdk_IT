@@ -101,7 +101,7 @@ export async function POST(req: NextRequest) {
   const context = await getSchoolContext(req);
   const schoolId = context?.schoolId || "00000000-0000-0000-0000-000000000001";
 
-  const { name, username, password, role, student_id, homeroom_classroom_id, email, is_clerical, color } = await req.json();
+  const { name, username, password, role, student_id, homeroom_classroom_id, email, is_clerical, color, gender } = await req.json();
 
   const finalName = name?.trim();
   let finalUsername = username?.trim();
@@ -109,6 +109,7 @@ export async function POST(req: NextRequest) {
   let finalStudentId = student_id?.trim();
   const finalEmail = email?.trim() || null;
   const finalColor = typeof color === "string" && color.trim() ? color.trim() : null;
+  const finalGender = gender === "male" || gender === "female" ? gender : null;
 
   if (role === "student") {
     if (!finalStudentId) {
@@ -133,20 +134,39 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  const client = await pool.connect();
   try {
+    await client.query("BEGIN");
     const hashedPassword = await bcrypt.hash(finalPassword, 10);
-    const result = await pool.query(
+    const result = await client.query(
       `INSERT INTO users (username, password, role, student_id, homeroom_classroom_id, email, is_clerical, color, school_id)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        RETURNING id, username, role, student_id, homeroom_classroom_id, email, is_clerical, color, school_id`,
       [finalUsername, hashedPassword, role, finalStudentId || null, homeroom_classroom_id || null, finalEmail, is_clerical || false, finalColor, schoolId]
     );
 
+    if (role === "student" && finalStudentId) {
+      const existingStudent = await client.query(
+        "SELECT id FROM students WHERE student_id = $1 AND (school_id = $2 OR school_id IS NULL) LIMIT 1",
+        [finalStudentId, schoolId]
+      );
+      if (existingStudent.rows.length === 0) {
+        await client.query(
+          "INSERT INTO students (name, student_id, school_id, gender) VALUES ($1, $2, $3, $4)",
+          [finalName || finalUsername, finalStudentId, schoolId, finalGender]
+        );
+      }
+    }
+
+    await client.query("COMMIT");
     return NextResponse.json(result.rows[0], { status: 201 });
   } catch (error) {
+    await client.query("ROLLBACK");
     if ((error as { code?: string }).code === "23505") {
       return NextResponse.json({ error: "ชื่อผู้ใช้ หรือ รหัสนักเรียน หรือ อีเมล นี้ถูกใช้งานแล้ว" }, { status: 400 });
     }
     return NextResponse.json({ error: error instanceof Error ? error.message : "Failed to create user" }, { status: 500 });
+  } finally {
+    client.release();
   }
 }

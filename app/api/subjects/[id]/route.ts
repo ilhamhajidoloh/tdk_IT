@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assertRowInSchool, assertRowsInSchool } from "@/app/lib/schoolScope";
 import pool from "@/app/lib/db";
 import { requirePermission } from "@/app/lib/permissions/middleware";
 import { getSchoolContext } from "@/app/lib/schoolContext";
@@ -26,7 +27,14 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   if (permError) return permError;
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "subjects", id, "Subject not found");
+  if (scopeError) return scopeError;
   const { name, teacher_ids, classroom_ids, score_disabled_classroom_ids, setting_id, midterm_max_score, final_max_score, subject_type, credit_hours } = await req.json();
+  const refScopeError =
+    (await assertRowsInSchool(req, "system_settings", [setting_id], "ไม่พบข้อมูลภาคเรียนที่เลือก")) ||
+    (await assertRowsInSchool(req, "classrooms", Array.isArray(classroom_ids) ? classroom_ids : [], "Classroom not found")) ||
+    (await assertRowsInSchool(req, "users", Array.isArray(teacher_ids) ? teacher_ids : [], "Teacher not found"));
+  if (refScopeError) return refScopeError;
   const schoolId = (await getSchoolContext(req))?.schoolId || "00000000-0000-0000-0000-000000000001";
 
   if (!name?.trim()) {
@@ -72,10 +80,11 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     if (multiTeacherReady) {
       await client.query("DELETE FROM subject_teachers WHERE subject_id = $1", [id]);
       if (cleanedTeacherIds.length > 0) {
-        const values = cleanedTeacherIds.map((_: string, i: number) => `($1, $${i + 2})`).join(", ");
+        const subjectSchoolId = result.rows[0].school_id || null;
+        const values = cleanedTeacherIds.map((_: string, i: number) => `($1, $${i + 3}, $2)`).join(", ");
         await client.query(
-          `INSERT INTO subject_teachers (subject_id, user_id) VALUES ${values} ON CONFLICT DO NOTHING`,
-          [id, ...cleanedTeacherIds]
+          `INSERT INTO subject_teachers (subject_id, user_id, school_id) VALUES ${values} ON CONFLICT DO NOTHING`,
+          [id, subjectSchoolId, ...cleanedTeacherIds]
         );
       }
     }
@@ -123,6 +132,8 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   if (permError) return permError;
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "subjects", id, "Subject not found");
+  if (scopeError) return scopeError;
 
   const client = await pool.connect();
   try {
@@ -140,11 +151,20 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     }
 
     const subjectName = result.rows[0].name;
-    await client.query("DELETE FROM grades WHERE subject = $1", [subjectName]);
-    await client.query(
-      "UPDATE users SET subjects = array_remove(subjects, $1::text) WHERE $1::text = ANY(subjects)",
-      [subjectName]
-    );
+    const subjectSchoolId = result.rows[0].school_id;
+    if (subjectSchoolId) {
+      await client.query("DELETE FROM grades WHERE subject = $1 AND school_id = $2", [subjectName, subjectSchoolId]);
+      await client.query(
+        "UPDATE users SET subjects = array_remove(subjects, $1::text) WHERE $1::text = ANY(subjects) AND school_id = $2",
+        [subjectName, subjectSchoolId]
+      );
+    } else {
+      await client.query("DELETE FROM grades WHERE subject = $1", [subjectName]);
+      await client.query(
+        "UPDATE users SET subjects = array_remove(subjects, $1::text) WHERE $1::text = ANY(subjects)",
+        [subjectName]
+      );
+    }
 
     await client.query("COMMIT");
     return NextResponse.json({ message: "Deleted successfully" });

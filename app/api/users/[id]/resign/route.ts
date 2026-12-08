@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assertRowInSchool } from "@/app/lib/schoolScope";
 import pool from "@/app/lib/db";
 import { requirePermission } from "@/app/lib/permissions/middleware";
 import { getSchoolContext } from "@/app/lib/schoolContext";
@@ -31,6 +32,8 @@ export async function POST(
   if (permError) return permError;
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "users", id, "User not found");
+  if (scopeError) return scopeError;
   const { resignation_reason, replacement_teacher_id } = await req.json();
   const schoolId = (await getSchoolContext(req))?.schoolId || DEFAULT_SCHOOL_ID;
   const client = await pool.connect();
@@ -99,10 +102,12 @@ export async function POST(
     if (subjectTeachersReady) {
       await client.query("DELETE FROM subject_teachers WHERE user_id = $1", [id]);
       if (replacementId && subjectIds.length > 0) {
-        const values = subjectIds.map((_: string, index: number) => `($${index + 1}, $${subjectIds.length + 1})`).join(", ");
+        const values = subjectIds
+          .map((_: string, index: number) => `($${index + 1}, $${subjectIds.length + 1}, $${subjectIds.length + 2})`)
+          .join(", ");
         await client.query(
-          `INSERT INTO subject_teachers (subject_id, user_id) VALUES ${values} ON CONFLICT DO NOTHING`,
-          [...subjectIds, replacementId]
+          `INSERT INTO subject_teachers (subject_id, user_id, school_id) VALUES ${values} ON CONFLICT DO NOTHING`,
+          [...subjectIds, replacementId, schoolId]
         );
       }
     }

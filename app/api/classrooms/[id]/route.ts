@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import { requirePermission } from "@/app/lib/permissions/middleware";
+import { assertRowInSchool } from "@/app/lib/schoolScope";
 
 export async function PUT(
   req: NextRequest,
@@ -10,6 +11,8 @@ export async function PUT(
   if (permError) return permError;
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "classrooms", id, "Classroom not found");
+  if (scopeError) return scopeError;
   const { name, name_thai, name_rumi, name_jawi, is_graduating } = await req.json();
   if (!name?.trim()) {
     return NextResponse.json({ error: "Missing name" }, { status: 400 });
@@ -50,6 +53,8 @@ export async function DELETE(
   if (permError) return permError;
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "classrooms", id, "Classroom not found");
+  if (scopeError) return scopeError;
 
   const studentCheck = await pool.query("SELECT 1 FROM classroom_students WHERE classroom_id = $1 LIMIT 1", [id]);
   if (studentCheck.rows.length > 0) {

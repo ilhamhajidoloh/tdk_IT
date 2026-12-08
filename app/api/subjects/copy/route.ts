@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assertRowsInSchool } from "@/app/lib/schoolScope";
 import pool from "@/app/lib/db";
 import { requirePermission } from "@/app/lib/permissions/middleware";
 import { getSchoolContext } from "@/app/lib/schoolContext";
@@ -21,6 +22,9 @@ export async function POST(req: NextRequest) {
   if (permError) return permError;
 
   const { source_setting_id, target_setting_id, subject_ids } = await req.json();
+  const refScopeError =
+    (await assertRowsInSchool(req, "system_settings", [source_setting_id, target_setting_id], "ไม่พบข้อมูลภาคเรียนที่เลือก"));
+  if (refScopeError) return refScopeError;
   const schoolId = (await getSchoolContext(req))?.schoolId || DEFAULT_SCHOOL_ID;
 
   if (!source_setting_id || !target_setting_id || !Array.isArray(subject_ids) || subject_ids.length === 0) {

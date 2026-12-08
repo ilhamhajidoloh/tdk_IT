@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import pool from "@/app/lib/db";
+import { assertRowInSchool } from "@/app/lib/schoolScope";
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
@@ -15,6 +16,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   }
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "subjects", id, "Subject not found");
+  if (scopeError) return scopeError;
 
   const subjectResult = await pool.query("SELECT teacher_id, subject_type FROM subjects WHERE id = $1", [id]);
   if (subjectResult.rows.length === 0) {

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assertRowsInSchool } from "@/app/lib/schoolScope";
 import pool from "@/app/lib/db";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 import { requirePermission } from "@/app/lib/permissions/middleware";
@@ -117,6 +118,11 @@ export async function POST(req: NextRequest) {
   let schoolId = context?.schoolId || "00000000-0000-0000-0000-000000000001";
 
   const { name, teacher_ids, classroom_ids, score_disabled_classroom_ids, setting_id, midterm_max_score, final_max_score, subject_type, credit_hours } = await req.json();
+  const refScopeError =
+    (await assertRowsInSchool(req, "system_settings", [setting_id], "ไม่พบข้อมูลภาคเรียนที่เลือก")) ||
+    (await assertRowsInSchool(req, "classrooms", Array.isArray(classroom_ids) ? classroom_ids : [], "Classroom not found")) ||
+    (await assertRowsInSchool(req, "users", Array.isArray(teacher_ids) ? teacher_ids : [], "Teacher not found"));
+  if (refScopeError) return refScopeError;
   if (!name?.trim()) {
     return NextResponse.json({ error: "Missing name" }, { status: 400 });
   }
