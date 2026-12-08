@@ -14,15 +14,20 @@
   --card-foreground: #0b1220;
   --surface-2: #f7f8fa;
   --elevated: #ffffff;
+  --surface-canvas: #f7f7f5;
+  --surface-card: #ffffff;
 
   /* Text */
   --foreground: #0b1220;
   --muted: #f1f3f6;
   --muted-foreground: #5b6472;
   --subtle-foreground: #8a93a3;
+  --ink: #0b1220;
+  --ink-muted: #525866;
 
   /* Lines & inputs */
   --border: #e7e9ee;
+  --border-hairline: #e2e2dc;
   --border-strong: #d6dae1;
   --input: #e2e5ec;
   --ring: rgba(99, 102, 241, 0.45);
@@ -32,8 +37,9 @@
   --primary-hover: #4338ca;
   --primary-foreground: #ffffff;
   --primary-soft: rgba(99, 102, 241, 0.10);
-  --accent: #f2f2fb;
-  --accent-foreground: #4f46e5;
+  --accent: var(--primary);
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --accent-foreground: #ffffff;
 
   /* Semantic */
   --success: #16a34a;
@@ -42,6 +48,12 @@
   --warning-soft: rgba(217, 119, 6, 0.12);
   --destructive: #dc2626;
   --destructive-soft: rgba(220, 38, 38, 0.12);
+  --status-ok: var(--success);
+  --status-ok-soft: var(--success-soft);
+  --status-warn: var(--warning);
+  --status-warn-soft: var(--warning-soft);
+  --status-danger: var(--destructive);
+  --status-danger-soft: var(--destructive-soft);
 
   /* Effects */
   --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
@@ -59,13 +71,18 @@
   --card-foreground: #eef1f6;
   --surface-2: #1a1d28;
   --elevated: #191c26;
+  --surface-canvas: #0a0b10;
+  --surface-card: #14161f;
 
   --foreground: #eef1f6;
   --muted: #1a1d28;
   --muted-foreground: #97a0b0;
   --subtle-foreground: #6b7484;
+  --ink: #eef1f6;
+  --ink-muted: #9ca3b4;
 
   --border: rgba(255, 255, 255, 0.08);
+  --border-hairline: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
   --input: rgba(255, 255, 255, 0.12);
   --ring: rgba(129, 140, 248, 0.55);
@@ -74,8 +91,9 @@
   --primary-hover: #a5b4fc;
   --primary-foreground: #0a0b10;
   --primary-soft: rgba(129, 140, 248, 0.16);
-  --accent: #1d2030;
-  --accent-foreground: #c7d2fe;
+  --accent: var(--primary);
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --accent-foreground: #0a0b10;
 
   --success: #34d399;
   --success-soft: rgba(52, 211, 153, 0.16);
@@ -83,6 +101,12 @@
   --warning-soft: rgba(251, 191, 36, 0.16);
   --destructive: #f87171;
   --destructive-soft: rgba(248, 113, 113, 0.16);
+  --status-ok: var(--success);
+  --status-ok-soft: var(--success-soft);
+  --status-warn: var(--warning);
+  --status-warn-soft: var(--warning-soft);
+  --status-danger: var(--destructive);
+  --status-danger-soft: var(--destructive-soft);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 16px -4px rgba(0, 0, 0, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
@@ -96,13 +120,18 @@
   --color-card-foreground: var(--card-foreground);
   --color-surface-2: var(--surface-2);
   --color-elevated: var(--elevated);
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-card: var(--surface-card);
 
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-subtle-foreground: var(--subtle-foreground);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
 
   --color-border: var(--border);
+  --color-border-hairline: var(--border-hairline);
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -111,11 +140,18 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
 
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-destructive: var(--destructive);
+  --color-status-ok: var(--status-ok);
+  --color-status-ok-soft: var(--status-ok-soft);
+  --color-status-warn: var(--status-warn);
+  --color-status-warn-soft: var(--status-warn-soft);
+  --color-status-danger: var(--status-danger);
+  --color-status-danger-soft: var(--status-danger-soft);
 
   --radius-lg: var(--radius);
 
@@ -179,15 +215,31 @@ input:focus, select:focus, textarea:focus {
 .ui-card-interactive {
   background: var(--card);
   color: var(--card-foreground);
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  box-shadow: var(--shadow-sm);
-  transition: transform .25s cubic-bezier(.4,0,.2,1), box-shadow .25s, border-color .25s;
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.75rem;
+  transition: background-color .15s, border-color .15s;
 }
 .ui-card-interactive:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
+  background: var(--surface-2);
   border-color: var(--border-strong);
+}
+
+/* Swiss Precision surface & typography utilities */
+.surface-card {
+  background: var(--surface-card);
+  color: var(--ink);
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.75rem;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.lbl {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
 }
 
 /* Buttons */
@@ -436,8 +488,8 @@ div:where(.swal2-container) select:where(.swal2-select):focus {
 [data-theme="dark"] .gradient-text { background: linear-gradient(135deg, #a5b4fc 0%, #c4b5fd 45%, #f0abfc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 .card-modern { background-color: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: 1rem; box-shadow: var(--shadow-sm); transition: all .3s cubic-bezier(.4,0,.2,1); }
 .card-modern:hover { box-shadow: var(--shadow-md); border-color: var(--border-strong); }
-.card-interactive { background-color: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: 1rem; box-shadow: var(--shadow-sm); transition: all .3s cubic-bezier(.4,0,.2,1); }
-.card-interactive:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+.card-interactive { background-color: var(--card); color: var(--card-foreground); border: 1px solid var(--border-hairline); border-radius: 0.75rem; transition: background-color .15s, border-color .15s; }
+.card-interactive:hover { background-color: var(--surface-2); border-color: var(--border-strong); }
 .mesh-gradient { background:
   radial-gradient(ellipse at 20% 50%, color-mix(in srgb, var(--primary) 12%, transparent) 0%, transparent 50%),
   radial-gradient(ellipse at 80% 50%, color-mix(in srgb, var(--primary) 8%, transparent) 0%, transparent 50%),

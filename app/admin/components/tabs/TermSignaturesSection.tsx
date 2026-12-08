@@ -18,7 +18,11 @@ import {
   FileSignature,
   PenTool,
   Check,
-  Copy
+  Copy,
+  Crown,
+  Smartphone,
+  GraduationCap,
+  X
 } from "lucide-react";
 
 interface TeacherSignatureItem {
@@ -497,7 +501,10 @@ export default function TermSignaturesSection({
         <div className="flex items-center justify-between mb-4">
           <div>
             <h4 className="text-sm font-bold text-foreground flex items-center gap-2 flex-wrap">
-              <span>👑 ลายเซ็นหัวหน้าฝ่ายวิชาการ / ผู้อำนวยการ</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Crown className="w-4 h-4 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
+                ลายเซ็นหัวหน้าฝ่ายวิชาการ / ผู้อำนวยการ
+              </span>
               {hasAcademicSignature ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 border border-emerald-200 dark:border-emerald-500/30">
                   <CheckCircle2 className="w-3 h-3" /> อัปโหลดแล้ว
@@ -618,8 +625,9 @@ export default function TermSignaturesSection({
               )}
             </div>
 
-            <p className="text-[11px] text-muted-foreground">
-              📱 รองรับ iPad/iPhone เต็มรูปแบบ: รูปถ่าย HEIC/HEIF จากกล้อง, คลังภาพ, หรือไฟล์ PNG/JPEG (แปลงไฟล์ให้อัตโนมัติ)
+            <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+              <Smartphone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>รองรับ iPad/iPhone เต็มรูปแบบ: รูปถ่าย HEIC/HEIF จากกล้อง, คลังภาพ, หรือไฟล์ PNG/JPEG (แปลงไฟล์ให้อัตโนมัติ)</span>
             </p>
           </div>
         </div>
@@ -630,7 +638,10 @@ export default function TermSignaturesSection({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h4 className="text-sm font-bold text-foreground flex items-center gap-2 flex-wrap">
-              <span>👨‍🏫 ลายเซ็นครูผู้สอนประจำภาคเรียน</span>
+              <span className="inline-flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4 text-[var(--ink-muted)] shrink-0" aria-hidden="true" />
+                ลายเซ็นครูผู้สอนประจำภาคเรียน
+              </span>
               <span className="text-xs font-medium text-muted-foreground">
                 ({uploadedCount}/{totalTeachers} คน)
               </span>
@@ -1316,10 +1327,11 @@ function SignaturePadModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 sm:p-2 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground transition-all text-xs sm:text-sm font-bold cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground transition-all text-xs sm:text-sm font-bold cursor-pointer inline-flex items-center justify-center"
               title="ปิด"
+              aria-label="ปิด"
             >
-              ✕
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -1337,8 +1349,9 @@ function SignaturePadModal({
         >
           {/* Guide baseline */}
           <div className="absolute left-6 sm:left-12 right-6 sm:right-12 bottom-1/4 border-b-2 border-dashed border-slate-300 dark:border-slate-700 pointer-events-none flex justify-end">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 dark:text-slate-500 mb-1 select-none">
-              ✍️ เส้นบอกแนวการเซ็นชื่อ (ระบบตัดขอบให้อัตโนมัติ)
+            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 dark:text-slate-500 mb-1 select-none inline-flex items-center gap-1">
+              <PenTool className="w-3 h-3 shrink-0" aria-hidden="true" />
+              เส้นบอกแนวการเซ็นชื่อ (ระบบตัดขอบให้อัตโนมัติ)
             </span>
           </div>
 
@@ -1391,7 +1404,7 @@ function SignaturePadModal({
               type="button"
               onClick={handleSave}
               disabled={!hasDrawn || saving}
-              className="flex-1 sm:flex-initial px-5 sm:px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 hover:from-indigo-700 hover:to-violet-800 text-white text-xs sm:text-sm font-bold shadow-lg transition-all cursor-pointer disabled:opacity-40 flex items-center justify-center gap-2 text-center"
+              className="flex-1 sm:flex-initial px-5 sm:px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-foreground)] text-xs sm:text-sm font-bold transition-colors cursor-pointer disabled:opacity-40 flex items-center justify-center gap-2 text-center"
             >
               {saving ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />

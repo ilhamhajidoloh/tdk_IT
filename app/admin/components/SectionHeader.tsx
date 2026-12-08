@@ -48,7 +48,7 @@ export default function SectionHeader({
           <div className="flex items-center gap-2.5 flex-wrap">
             <h2 className="text-2xl font-extrabold text-foreground">{title}</h2>
             {count !== undefined && (
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-indigo-50 dark:from-indigo-500/10 to-violet-50 dark:to-violet-500/10 text-indigo-600 dark:text-indigo-400 border border-border/50/50">
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--border-hairline)]">
                 {count}
                 {countLabel ? ` ${countLabel}` : ""}
               </span>
