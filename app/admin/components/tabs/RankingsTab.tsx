@@ -1,7 +1,9 @@
-import { type SystemSetting, type RankingRow } from "../types";
+import { ArrowRight, RefreshCw } from "lucide-react";
+import { type SystemSetting, type RankingRow, type Tab } from "../types";
 import SectionHeader from "../SectionHeader";
 import TermSelector from "../TermSelector";
 import RankingGrid from "../RankingGrid";
+import { Button } from "../ui";
 
 interface RankingsTabProps {
   settingsList: SystemSetting[];
@@ -15,6 +17,7 @@ interface RankingsTabProps {
   setRankingsIncludeActivityScores: (include: boolean) => void;
   token: string | null;
   loadRankings: (settingId: number, token: string, includeActivityScores?: boolean) => void;
+  onNavigateTab?: (tab: Tab) => void;
 }
 
 export default function RankingsTab({
@@ -29,6 +32,7 @@ export default function RankingsTab({
   setRankingsIncludeActivityScores,
   token,
   loadRankings,
+  onNavigateTab,
 }: RankingsTabProps) {
   return (
     <div className="p-8 animate-fade-in-up">
@@ -38,18 +42,27 @@ export default function RankingsTab({
         title="อันดับผลการเรียน"
         subtitle="จัดอันดับนักเรียนจากคะแนนรวม ทั้งภายในห้องเรียนและทั้งโรงเรียน"
       >
-        <button
-          onClick={() => {
-            if (rankingsSettingId && token) loadRankings(rankingsSettingId, token, rankingsIncludeActivityScores);
-          }}
-          disabled={!rankingsSettingId}
-          className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:bg-muted disabled:cursor-not-allowed text-white px-4 py-2 rounded-xl font-medium shadow-md transition-all flex items-center gap-2 border-0 cursor-pointer text-sm"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          รีเฟรชข้อมูล
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {onNavigateTab && (
+            <Button
+              variant="secondary"
+              onClick={() => onNavigateTab("student-scores")}
+            >
+              <span>ดูคะแนนนักเรียน</span>
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          )}
+          <Button
+            variant="primary"
+            icon={<RefreshCw className="w-4 h-4" />}
+            onClick={() => {
+              if (rankingsSettingId && token) loadRankings(rankingsSettingId, token, rankingsIncludeActivityScores);
+            }}
+            disabled={!rankingsSettingId}
+          >
+            รีเฟรชข้อมูล
+          </Button>
+        </div>
       </SectionHeader>
 
       <TermSelector

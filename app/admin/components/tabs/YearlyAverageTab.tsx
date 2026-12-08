@@ -1,9 +1,10 @@
 import { useState, useEffect, useMemo } from "react";
-import { type SystemSetting, type RankingRow, type DBSubject, type DBGrade } from "../types";
+import { ArrowRight } from "lucide-react";
+import { type SystemSetting, type RankingRow, type DBSubject, type DBGrade, type Tab } from "../types";
 import SectionHeader from "../SectionHeader";
 import RankingGrid from "../RankingGrid";
-import PaginationBar, { usePagination } from "../PaginationBar";
-import { gradeInfo } from "./StudentScoresTab";
+import ScoresTable, { gradeInfo } from "../ScoresTable";
+import { SegmentedControl, Button } from "../ui";
 
 interface YearlyAverageTabProps {
   settingsList: SystemSetting[];
@@ -25,6 +26,7 @@ interface YearlyAverageTabProps {
     mode?: "classroom" | "individual",
     type?: "term" | "yearly"
   ) => void;
+  onNavigateTab?: (tab: Tab) => void;
 }
 
 export default function YearlyAverageTab({
@@ -42,6 +44,7 @@ export default function YearlyAverageTab({
   token,
   loadYearlyAverage,
   handleOpenExportScoreModal,
+  onNavigateTab,
 }: YearlyAverageTabProps) {
   const [innerTab, setInnerTab] = useState<"rankings" | "scores">("rankings");
   const [scoresViewMode, setScoresViewMode] = useState<"classroom" | "individual">("classroom");
@@ -93,7 +96,15 @@ export default function YearlyAverageTab({
     [yearlyAvgData, scoresClassroomId]
   );
 
-  const scoresPagination = usePagination(classroomStudents, 5);
+  const tableStudents = useMemo(
+    () =>
+      classroomStudents.map((s) => ({
+        id: s.student_id,
+        student_id: s.student_id,
+        name: s.student_name,
+      })),
+    [classroomStudents]
+  );
 
   const gradedSubjects = useMemo(
     () => yearlyAvgSubjects.filter((su) => (Number(su.midterm_max_score) || 0) + (Number(su.final_max_score) || 0) > 0),
@@ -270,27 +281,36 @@ export default function YearlyAverageTab({
           return (
             <div>
               {/* Inner Sub-Tabs */}
-              <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-border pb-4">
-                <button
-                  onClick={() => setInnerTab("rankings")}
-                  className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all border cursor-pointer ${
-                    innerTab === "rankings"
-                      ? "bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white border-purple-600 shadow-md"
-                      : "bg-card text-muted-foreground border-border hover:border-purple-300 hover:bg-purple-50 dark:hover:bg-purple-500/20"
-                  }`}
-                >
-                  จัดอันดับเฉลี่ยทั้งปี
-                </button>
-                <button
-                  onClick={() => setInnerTab("scores")}
-                  className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all border cursor-pointer ${
-                    innerTab === "scores"
-                      ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-md"
-                      : "bg-card text-muted-foreground border-border hover:border-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/20"
-                  }`}
-                >
-                  ดูคะแนนเฉลี่ยทั้งปี
-                </button>
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
+                <div className="w-full sm:w-80">
+                  <SegmentedControl
+                    ariaLabel="มุมมองเฉลี่ยทั้งปี"
+                    value={innerTab}
+                    onChange={setInnerTab}
+                    options={[
+                      { value: "rankings", label: "จัดอันดับเฉลี่ยทั้งปี" },
+                      { value: "scores", label: "ดูคะแนนเฉลี่ยทั้งปี" },
+                    ]}
+                  />
+                </div>
+                {onNavigateTab && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      variant="secondary"
+                      onClick={() => onNavigateTab("student-scores")}
+                    >
+                      <span>ดูคะแนนรายเทอม</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => onNavigateTab("rankings")}
+                    >
+                      <span>ดูอันดับ</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  </div>
+                )}
               </div>
 
               {innerTab === "rankings" ? (
@@ -302,10 +322,10 @@ export default function YearlyAverageTab({
                     </span>
                     <button
                       onClick={() => setYearlyAvgClassroomFilter("all")}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                      className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border cursor-pointer ${
                         yearlyAvgClassroomFilter === "all"
-                          ? "bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white border-purple-600 shadow-md"
-                          : "bg-card text-muted-foreground border-border hover:border-purple-300 hover:bg-purple-50 dark:hover:bg-purple-500/20"
+                          ? "bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]"
+                          : "bg-[var(--surface-card)] text-[var(--ink-muted)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
                       }`}
                     >
                       ทั้งหมด
@@ -314,10 +334,10 @@ export default function YearlyAverageTab({
                       <button
                         key={c.name}
                         onClick={() => setYearlyAvgClassroomFilter(c.name)}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                        className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border cursor-pointer ${
                           yearlyAvgClassroomFilter === c.name
-                            ? "bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white border-purple-600 shadow-md"
-                            : "bg-card text-muted-foreground border-border hover:border-purple-300 hover:bg-purple-50 dark:hover:bg-purple-500/20"
+                            ? "bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]"
+                            : "bg-[var(--surface-card)] text-[var(--ink-muted)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
                         }`}
                       >
                         {c.name}{c.name_thai && c.name_thai !== c.name ? ` (${c.name_thai})` : ""}
@@ -336,29 +356,17 @@ export default function YearlyAverageTab({
               ) : (
                 <div>
                   {/* Mode Toggle & Activity Sum Toggle */}
-                  <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-subtle-foreground uppercase tracking-wider">มุมมอง:</span>
-                      <button
-                        onClick={() => setScoresViewMode("classroom")}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                          scoresViewMode === "classroom"
-                            ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-md"
-                            : "bg-card text-muted-foreground border-border hover:border-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/20"
-                        }`}
-                      >
-                        รายห้องเรียน
-                      </button>
-                      <button
-                        onClick={() => setScoresViewMode("individual")}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                          scoresViewMode === "individual"
-                            ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-md"
-                            : "bg-card text-muted-foreground border-border hover:border-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/20"
-                        }`}
-                      >
-                        รายบุคคล
-                      </button>
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+                    <div className="w-full sm:w-64">
+                      <SegmentedControl
+                        ariaLabel="มุมมองคะแนนเฉลี่ยทั้งปี"
+                        value={scoresViewMode}
+                        onChange={setScoresViewMode}
+                        options={[
+                          { value: "classroom", label: "รายห้องเรียน" },
+                          { value: "individual", label: "รายบุคคล" },
+                        ]}
+                      />
                     </div>
 
                     <div className="flex flex-wrap items-center gap-4 p-2 bg-card rounded-xl border border-border shadow-sm">
@@ -408,10 +416,10 @@ export default function YearlyAverageTab({
                             setScoresClassroomId(c.id);
                             setScoresSelectedStudentId("");
                           }}
-                          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                          className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border cursor-pointer ${
                             scoresClassroomId === c.id
-                              ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-md"
-                              : "bg-card text-muted-foreground border-border hover:border-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/20"
+                              ? "bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]"
+                              : "bg-[var(--surface-card)] text-[var(--ink-muted)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
                           }`}
                         >
                           {c.name}{c.name_thai && c.name_thai !== c.name ? ` (${c.name_thai})` : ""}
@@ -430,161 +438,15 @@ export default function YearlyAverageTab({
                         {classroomStudents.length === 0 ? "ไม่มีนักเรียนในห้องนี้" : "ยังไม่มีวิชาที่กำหนดให้ห้องนี้"}
                       </div>
                     ) : (
-                      <>
-                        <div className="hidden card-modern overflow-hidden md:block">
-                          <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
-                              <thead className="bg-muted text-muted-foreground text-xs">
-                                <tr>
-                                  <th className="px-3 py-2.5 text-center font-bold w-10">#</th>
-                                  <th className="px-3 py-2.5 font-bold min-w-[160px]">ชื่อ-สกุล</th>
-                                  {classroomSubjects.map((su) => (
-                                    <th key={su.id} className="px-3 py-2.5 text-center font-bold min-w-[90px] whitespace-nowrap">
-                                      <div>{su.name}</div>
-                                      {(su.name_rumi || su.name_jawi) && (
-                                        <div className="text-[10px] font-medium text-subtle-foreground">
-                                          {[su.name_rumi, su.name_jawi].filter(Boolean).join(" · ")}
-                                        </div>
-                                      )}
-                                    </th>
-                                  ))}
-                                  <th className="px-3 py-2.5 text-center font-bold min-w-[90px]">รวม (2 เทอม)</th>
-                                  <th className="px-3 py-2.5 text-center font-bold w-20">เฉลี่ย %</th>
-                                </tr>
-                              </thead>
-                              <tbody className="divide-y divide-border">
-                                {scoresPagination.paginatedItems.map((s, idx) => {
-                                  const rowNum =
-                                    scoresPagination.perPage === 0
-                                      ? idx + 1
-                                      : (scoresPagination.currentPage - 1) * scoresPagination.perPage + idx + 1;
-                                  let totalScore = 0;
-                                  let totalMax = 0;
-                                  classroomSubjects.forEach((su) => {
-                                    if (su.subject_type === "activity" && !includeActivityInSum) return;
-                                    const g = findGrade(s.student_id, su.name);
-                                    totalScore += (g?.midterm_score ?? 0) + (g?.final_score ?? 0);
-                                    totalMax += (Number(su.midterm_max_score) || 100) + (Number(su.final_max_score) || 100);
-                                  });
-                                  const pct = totalMax > 0 ? (totalScore / totalMax) * 100 : 0;
-                                  const info = gradeInfo(pct);
-                                  return (
-                                    <tr key={s.student_id} className="hover:bg-muted transition-colors">
-                                      <td className="px-3 py-2.5 text-center text-muted-foreground text-xs">{rowNum}</td>
-                                      <td className="px-3 py-2.5">
-                                        <div className="font-semibold text-foreground text-xs">{s.student_name}</div>
-                                        <div className="text-[10px] text-subtle-foreground">{s.student_id}</div>
-                                      </td>
-                                      {classroomSubjects.map((su) => {
-                                        const g = findGrade(s.student_id, su.name);
-                                        const mMax = Number(su.midterm_max_score) || 100;
-                                        const fMax = Number(su.final_max_score) || 100;
-                                        if (!g) {
-                                          return (
-                                            <td key={su.id} className="px-3 py-2.5 text-center text-xs text-subtle-foreground">—</td>
-                                          );
-                                        }
-                                        const sum = (g.midterm_score ?? 0) + (g.final_score ?? 0);
-                                        const cellPct = mMax + fMax > 0 ? (sum / (mMax + fMax)) * 100 : 0;
-                                        return (
-                                          <td
-                                            key={su.id}
-                                            className={`px-3 py-2.5 text-center text-xs font-semibold ${cellPct >= 50 ? "text-foreground" : "text-rose-600 dark:text-rose-400"}`}
-                                          >
-                                            {sum}/{mMax + fMax}
-                                          </td>
-                                        );
-                                      })}
-                                      <td className="px-3 py-2.5 text-center text-xs font-bold text-foreground">
-                                        {totalScore}/{totalMax}
-                                      </td>
-                                      <td className="px-3 py-2.5 text-center">
-                                        <span className={`inline-block px-2 py-0.5 rounded-lg text-xs font-bold border ${info.badge}`}>
-                                          {pct.toFixed(1)}%
-                                        </span>
-                                      </td>
-                                    </tr>
-                                  );
-                                })}
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-
-                        <div className="space-y-3 md:hidden">
-                          {scoresPagination.paginatedItems.map((student, index) => {
-                            const rowNum =
-                              scoresPagination.perPage === 0
-                                ? index + 1
-                                : (scoresPagination.currentPage - 1) * scoresPagination.perPage + index + 1;
-                            let totalScore = 0;
-                            let totalMax = 0;
-                            const subjectScores = classroomSubjects.map((subject) => {
-                              const grade = findGrade(student.student_id, subject.name);
-                              const max = (Number(subject.midterm_max_score) || 100) + (Number(subject.final_max_score) || 100);
-                              const score = grade ? (grade.midterm_score ?? 0) + (grade.final_score ?? 0) : null;
-                              if (subject.subject_type !== "activity" || includeActivityInSum) {
-                                totalScore += score ?? 0;
-                                totalMax += max;
-                              }
-                              return { subject, score, max };
-                            });
-                            const percent = totalMax > 0 ? (totalScore / totalMax) * 100 : 0;
-                            return (
-                              <article key={student.student_id} className="card-modern space-y-3 p-4">
-                                <div className="flex items-start justify-between gap-3">
-                                  <div className="min-w-0">
-                                    <div className="truncate font-bold text-foreground">{student.student_name}</div>
-                                    <div className="text-xs text-muted-foreground">{student.student_id}</div>
-                                  </div>
-                                  <span className="shrink-0 text-xs font-semibold text-muted-foreground">{rowNum}</span>
-                                </div>
-                                <div className="grid grid-cols-2 gap-2 border-y border-border py-3 text-center">
-                                  <div>
-                                    <div className="text-xs text-muted-foreground">รวม (2 เทอม)</div>
-                                    <div className="font-bold text-foreground">{totalScore}/{totalMax}</div>
-                                  </div>
-                                  <div>
-                                    <div className="text-xs text-muted-foreground">เฉลี่ย</div>
-                                    <span className={`inline-block rounded-lg border px-2 py-0.5 text-xs font-bold ${gradeInfo(percent).badge}`}>
-                                      {percent.toFixed(1)}%
-                                    </span>
-                                  </div>
-                                </div>
-                                <div className="space-y-2">
-                                  {subjectScores.map(({ subject, score, max }) => (
-                                    <div key={subject.id} className="flex items-center justify-between gap-3 text-xs">
-                                      <div className="min-w-0">
-                                        <div className="truncate text-muted-foreground">{subject.name}</div>
-                                        {(subject.name_rumi || subject.name_jawi) && (
-                                          <div className="truncate text-[10px] text-subtle-foreground">
-                                            {[subject.name_rumi, subject.name_jawi].filter(Boolean).join(" / ")}
-                                          </div>
-                                        )}
-                                      </div>
-                                      <span className={score !== null && score / max < 0.5 ? "shrink-0 font-bold text-rose-600 dark:text-rose-400" : "shrink-0 font-bold text-foreground"}>
-                                        {score === null ? "—" : `${score}/${max}`}
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              </article>
-                            );
-                          })}
-                        </div>
-
-                        <div className="mt-4">
-                          <PaginationBar
-                            totalItems={scoresPagination.totalItems}
-                            currentPage={scoresPagination.currentPage}
-                            totalPages={scoresPagination.totalPages}
-                            perPage={scoresPagination.perPage}
-                            onPageChange={scoresPagination.setCurrentPage}
-                            onPerPageChange={scoresPagination.setPerPage}
-                            unitLabel="คน"
-                          />
-                        </div>
-                      </>
+                      <ScoresTable
+                        students={tableStudents}
+                        subjects={classroomSubjects}
+                        findGrade={findGrade}
+                        includeActivityInSum={includeActivityInSum}
+                        defaultMaxPerPart={100}
+                        totalColumnLabel="รวม (2 เทอม)"
+                        showSubjectSubtitles
+                      />
                     )
                   ) : (
                     <div>

@@ -1,9 +1,13 @@
 import { useState, useEffect } from "react";
-import { type SystemSetting, type DBStudent, type DBSubject, type DBGrade } from "../types";
+import { ArrowRight } from "lucide-react";
+import { type SystemSetting, type DBStudent, type DBSubject, type DBGrade, type Tab } from "../types";
 import SectionHeader from "../SectionHeader";
 import TermSelector from "../TermSelector";
-import PaginationBar, { usePagination } from "../PaginationBar";
+import ScoresTable, { gradeInfo } from "../ScoresTable";
+import { SegmentedControl, Button } from "../ui";
 import Swal from "sweetalert2";
+
+export { gradeInfo };
 
 interface StudentScoresTabProps {
   settingsList: SystemSetting[];
@@ -28,18 +32,7 @@ interface StudentScoresTabProps {
   setScoresSelectedStudentId: (id: string) => void;
   token: string | null;
   onRefreshGrades: () => void;
-}
-
-export function gradeInfo(percent: number) {
-  if (percent >= 95) return { letter: "A+", color: "text-emerald-700 dark:text-emerald-300", badge: "bg-emerald-200 dark:bg-emerald-500/25 text-emerald-800 dark:text-emerald-200 border-emerald-300 dark:border-emerald-400/40" };
-  if (percent >= 80) return { letter: "A", color: "text-emerald-600 dark:text-emerald-400", badge: "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30" };
-  if (percent >= 75) return { letter: "B+", color: "text-green-600 dark:text-green-400", badge: "bg-green-100 dark:bg-green-500/15 text-green-700 dark:text-green-300 border-green-200 dark:border-green-500/30" };
-  if (percent >= 70) return { letter: "B", color: "text-teal-600 dark:text-teal-400", badge: "bg-teal-100 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-500/30" };
-  if (percent >= 65) return { letter: "C+", color: "text-sky-600 dark:text-sky-400", badge: "bg-sky-100 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-500/30" };
-  if (percent >= 60) return { letter: "C", color: "text-blue-600 dark:text-blue-400", badge: "bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-500/30" };
-  if (percent >= 55) return { letter: "D+", color: "text-yellow-600 dark:text-yellow-400", badge: "bg-yellow-100 dark:bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-500/30" };
-  if (percent >= 50) return { letter: "D", color: "text-orange-600 dark:text-orange-400", badge: "bg-orange-100 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-500/30" };
-  return { letter: "F", color: "text-rose-600 dark:text-rose-400", badge: "bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30" };
+  onNavigateTab?: (tab: Tab) => void;
 }
 
 export default function StudentScoresTab({
@@ -59,6 +52,7 @@ export default function StudentScoresTab({
   setScoresSelectedStudentId,
   token,
   onRefreshGrades,
+  onNavigateTab,
 }: StudentScoresTabProps) {
   const [showActivitySubjects, setShowActivitySubjects] = useState<boolean>(false);
   const [includeActivityInSum, setIncludeActivityInSum] = useState<boolean>(false);
@@ -189,8 +183,6 @@ export default function StudentScoresTab({
     .filter(s => s.classroom_id === scoresClassroomId)
     .sort((a, b) => (a.student_number ?? 9999) - (b.student_number ?? 9999) || a.name.localeCompare(b.name, "th"));
 
-  const scoresPagination = usePagination(classroomStudents, 5);
-
   const gradedScoresSubjects = scoresSubjects.filter(
     su => (Number(su.midterm_max_score) || 0) + (Number(su.final_max_score) || 0) > 0
   );
@@ -226,7 +218,26 @@ export default function StudentScoresTab({
         color="blue"
         title="ดูคะแนนนักเรียน"
         subtitle="ดูคะแนนดิบรายวิชา ทั้งรายบุคคลและรายห้องเรียน"
-      />
+      >
+        {onNavigateTab && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => onNavigateTab("rankings")}
+            >
+              <span>ดูอันดับ</span>
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => onNavigateTab("yearly-average")}
+            >
+              <span>เฉลี่ยรวมทั้งปี</span>
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </div>
+        )}
+      </SectionHeader>
 
       <TermSelector
         settingsList={settingsList}
@@ -246,29 +257,17 @@ export default function StudentScoresTab({
       ) : (
         <div>
           {/* Mode Toggle & Activity Sum Toggle */}
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-subtle-foreground uppercase tracking-wider">มุมมอง:</span>
-              <button
-                onClick={() => setScoresViewMode("classroom")}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                  scoresViewMode === "classroom"
-                    ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-md"
-                    : "bg-card text-muted-foreground border-border hover:border-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/20"
-                }`}
-              >
-                รายห้องเรียน
-              </button>
-              <button
-                onClick={() => setScoresViewMode("individual")}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                  scoresViewMode === "individual"
-                    ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-md"
-                    : "bg-card text-muted-foreground border-border hover:border-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/20"
-                }`}
-              >
-                รายบุคคล
-              </button>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="w-full sm:w-64">
+              <SegmentedControl
+                ariaLabel="มุมมองคะแนน"
+                value={scoresViewMode}
+                onChange={setScoresViewMode}
+                options={[
+                  { value: "classroom", label: "รายห้องเรียน" },
+                  { value: "individual", label: "รายบุคคล" },
+                ]}
+              />
             </div>
 
             <div className="flex flex-wrap items-center gap-4 p-2 bg-card rounded-xl border border-border shadow-sm">
@@ -316,10 +315,10 @@ export default function StudentScoresTab({
                     setScoresClassroomId(c.id);
                     setScoresSelectedStudentId("");
                   }}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border cursor-pointer ${
                     scoresClassroomId === c.id
-                      ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-md"
-                      : "bg-card text-muted-foreground border-border hover:border-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/20"
+                      ? "bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]"
+                      : "bg-[var(--surface-card)] text-[var(--ink-muted)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
                   }`}
                 >
                   {c.name}{c.name_thai && c.name_thai !== c.name ? ` (${c.name_thai})` : ""}
@@ -338,114 +337,14 @@ export default function StudentScoresTab({
                 {classroomStudents.length === 0 ? "ไม่มีนักเรียนในห้องนี้" : "ยังไม่มีวิชาที่กำหนดให้ห้องนี้"}
               </div>
             ) : (
-              <>
-              <div className="hidden card-modern overflow-hidden md:block">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="bg-muted text-muted-foreground text-xs">
-                      <tr>
-                        <th className="px-3 py-2.5 text-center font-bold w-10">#</th>
-                        <th className="px-3 py-2.5 font-bold min-w-[160px]">ชื่อ-สกุล</th>
-                        {classroomSubjects.map(su => (
-                          <th key={su.id} className="px-3 py-2.5 text-center font-bold min-w-[90px] whitespace-nowrap">
-                            {su.name}
-                          </th>
-                        ))}
-                        <th className="px-3 py-2.5 text-center font-bold min-w-[90px]">รวม</th>
-                        <th className="px-3 py-2.5 text-center font-bold w-20">เฉลี่ย %</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
-                      {scoresPagination.paginatedItems.map((s, idx) => {
-                        const rowNum =
-                          scoresPagination.perPage === 0
-                            ? idx + 1
-                            : (scoresPagination.currentPage - 1) * scoresPagination.perPage + idx + 1;
-                        let totalScore = 0, totalMax = 0;
-                        classroomSubjects.forEach(su => {
-                          if (su.subject_type === "activity" && !includeActivityInSum) return;
-                          const g = findGrade(s.student_id, su.name);
-                          totalScore += (g?.midterm_score ?? 0) + (g?.final_score ?? 0);
-                          totalMax += (Number(su.midterm_max_score) || 50) + (Number(su.final_max_score) || 50);
-                        });
-                        const pct = totalMax > 0 ? (totalScore / totalMax) * 100 : 0;
-                        const info = gradeInfo(pct);
-                        return (
-                          <tr key={s.id} className="hover:bg-muted transition-colors">
-                            <td className="px-3 py-2.5 text-center text-muted-foreground text-xs">{rowNum}</td>
-                            <td className="px-3 py-2.5">
-                              <div className="font-semibold text-foreground text-xs">{s.name}</div>
-                              <div className="text-[10px] text-subtle-foreground">{s.student_id}</div>
-                            </td>
-                            {classroomSubjects.map(su => {
-                              const g = findGrade(s.student_id, su.name);
-                              const mMax = Number(su.midterm_max_score) || 50;
-                              const fMax = Number(su.final_max_score) || 50;
-                              if (!g) {
-                                return (
-                                  <td key={su.id} className="px-3 py-2.5 text-center text-xs text-subtle-foreground">—</td>
-                                );
-                              }
-                              const sum = (g.midterm_score ?? 0) + (g.final_score ?? 0);
-                              const cellPct = mMax + fMax > 0 ? (sum / (mMax + fMax)) * 100 : 0;
-                              return (
-                                <td
-                                  key={su.id}
-                                  className={`px-3 py-2.5 text-center text-xs font-semibold ${cellPct >= 50 ? "text-foreground" : "text-rose-600 dark:text-rose-400"}`}
-                                >
-                                  {sum}/{mMax + fMax}
-                                </td>
-                              );
-                            })}
-                            <td className="px-3 py-2.5 text-center text-xs font-bold text-foreground">
-                              {totalScore}/{totalMax}
-                            </td>
-                            <td className="px-3 py-2.5 text-center">
-                              <span className={`inline-block px-2 py-0.5 rounded-lg text-xs font-bold border ${info.badge}`}>
-                                {pct.toFixed(1)}%
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <div className="space-y-3 md:hidden">
-                {scoresPagination.paginatedItems.map((student, index) => {
-                  const rowNum =
-                    scoresPagination.perPage === 0
-                      ? index + 1
-                      : (scoresPagination.currentPage - 1) * scoresPagination.perPage + index + 1;
-                  let totalScore = 0;
-                  let totalMax = 0;
-                  const subjectScores = classroomSubjects.map((subject) => {
-                    const grade = findGrade(student.student_id, subject.name);
-                    const max = (Number(subject.midterm_max_score) || 50) + (Number(subject.final_max_score) || 50);
-                    const score = grade ? (grade.midterm_score ?? 0) + (grade.final_score ?? 0) : null;
-                    if (subject.subject_type !== "activity" || includeActivityInSum) {
-                      totalScore += score ?? 0;
-                      totalMax += max;
-                    }
-                    return { subject, score, max };
-                  });
-                  const percent = totalMax > 0 ? (totalScore / totalMax) * 100 : 0;
-                  return <article key={student.id} className="card-modern space-y-3 p-4"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><div className="truncate font-bold text-foreground">{student.name}</div><div className="text-xs text-muted-foreground">{student.student_id}</div></div><span className="shrink-0 text-xs font-semibold text-muted-foreground">{rowNum}</span></div><div className="grid grid-cols-2 gap-2 border-y border-border py-3 text-center"><div><div className="text-xs text-muted-foreground">รวม</div><div className="font-bold text-foreground">{totalScore}/{totalMax}</div></div><div><div className="text-xs text-muted-foreground">เฉลี่ย</div><span className={`inline-block rounded-lg border px-2 py-0.5 text-xs font-bold ${gradeInfo(percent).badge}`}>{percent.toFixed(1)}%</span></div></div><div className="space-y-2">{subjectScores.map(({ subject, score, max }) => <div key={subject.id} className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 truncate text-muted-foreground">{subject.name}</span><span className={score !== null && score / max < 0.5 ? "shrink-0 font-bold text-rose-600 dark:text-rose-400" : "shrink-0 font-bold text-foreground"}>{score === null ? "—" : `${score}/${max}`}</span></div>)}</div></article>;
-                })}
-              </div>
-              <div className="mt-4">
-                <PaginationBar
-                  totalItems={scoresPagination.totalItems}
-                  currentPage={scoresPagination.currentPage}
-                  totalPages={scoresPagination.totalPages}
-                  perPage={scoresPagination.perPage}
-                  onPageChange={scoresPagination.setCurrentPage}
-                  onPerPageChange={scoresPagination.setPerPage}
-                  unitLabel="คน"
-                />
-              </div>
-              </>
+              <ScoresTable
+                students={classroomStudents}
+                subjects={classroomSubjects}
+                findGrade={findGrade}
+                includeActivityInSum={includeActivityInSum}
+                defaultMaxPerPart={50}
+                totalColumnLabel="รวม"
+              />
             )
           ) : (
             <div>
