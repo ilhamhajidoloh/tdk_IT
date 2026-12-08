@@ -285,8 +285,8 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
           <td style="padding:8px 12px;border:1px solid #e5e7eb;">
             ${
               d.group
-                ? `<span style="background:#ede9fe;color:#5b21b6;padding:4px 12px;border-radius:9999px;font-size:13px;font-weight:700;">${d.group.name}</span>
-                   <div style="margin-top:4px;font-size:12px;color:#6b7280;">${d.group.members.map((m) => m.name).join(", ")}</div>`
+                ? `<span style="background:var(--primary-soft);color:var(--primary);padding:4px 12px;border-radius:9999px;font-size:13px;font-weight:700;">${d.group.name}</span>
+                   <div style="margin-top:4px;font-size:12px;color:var(--muted-foreground);">${d.group.members.map((m) => m.name).join(", ")}</div>`
                 : `<span style="color:#ef4444;font-weight:600;">วันหยุด</span>`
             }
           </td>

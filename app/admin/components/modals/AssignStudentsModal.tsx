@@ -118,13 +118,13 @@ export default function AssignStudentsModal({
                               <div className="flex items-center gap-2">
                                 <button
                                   onClick={() => handleEditStudent(s)}
-                                  className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:text-indigo-300 text-xs font-bold px-3 py-1.5 bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:bg-indigo-500/15 rounded-lg transition-colors"
+                                  className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200 text-xs font-bold px-3 py-1.5 bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 rounded-lg transition-colors"
                                 >
                                   แก้ไข
                                 </button>
                                 <button
                                   onClick={() => handleRemoveStudentFromClass(s)}
-                                  className="text-amber-600 dark:text-amber-400 hover:text-amber-800 dark:text-amber-300 text-xs font-bold px-3 py-1.5 bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:bg-amber-500/15 rounded-lg transition-colors"
+                                  className="text-amber-600 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-200 text-xs font-bold px-3 py-1.5 bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/25 rounded-lg transition-colors"
                                 >
                                   นำออก
                                 </button>

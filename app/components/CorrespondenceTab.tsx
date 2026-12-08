@@ -165,7 +165,7 @@ export default function CorrespondenceTab() {
               <td>${b.receiver || "-"}</td>
               <td>
                 <div style="font-weight: bold;">${b.title}</div>
-                ${targetType === "all" ? `<div style="font-size: 11px; color: #4b5563;">[${typeBadge}]</div>` : ""}
+                ${targetType === "all" ? `<div style="font-size: 11px; color: var(--muted-foreground);">[${typeBadge}]</div>` : ""}
               </td>
               <td>${b.description || "-"}</td>
             </tr>
