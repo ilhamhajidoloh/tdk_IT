@@ -98,16 +98,16 @@ export async function PUT(req: NextRequest) {
   const highestLevel = highest_grade_level || "ม.6";
   const retentionYears = Number(data_retention_years ?? 5);
   const autoCleanup = auto_cleanup_enabled !== false;
-  const isReleased = is_grade_released !== false;
+  let isReleased = is_grade_released === true;
   const releaseDate = grade_release_date ? String(grade_release_date) : null;
   const isRankingReleased = is_ranking_released === true;
   // Older clients do not yet send these fields when editing another setting.
   // Preserve their previously configured values instead of resetting them.
   let attendanceWeeks = Number(attendance_total_weeks ?? 0);
   let isFinalTerm = is_final_term === true;
-  if (id && (attendance_total_weeks === undefined || is_final_term === undefined)) {
+  if (id && (attendance_total_weeks === undefined || is_final_term === undefined || is_grade_released === undefined)) {
     const existing = await pool.query(
-      "SELECT attendance_total_weeks, is_final_term FROM system_settings WHERE id = $1 AND (school_id = $2 OR school_id IS NULL)",
+      "SELECT attendance_total_weeks, is_final_term, is_grade_released FROM system_settings WHERE id = $1 AND (school_id = $2 OR school_id IS NULL)",
       [id, schoolId]
     );
     if (attendance_total_weeks === undefined) {
@@ -115,6 +115,9 @@ export async function PUT(req: NextRequest) {
     }
     if (is_final_term === undefined) {
       isFinalTerm = existing.rows[0]?.is_final_term === true;
+    }
+    if (is_grade_released === undefined) {
+      isReleased = existing.rows[0]?.is_grade_released !== false;
     }
   }
   if (!Number.isInteger(attendanceWeeks) || attendanceWeeks < 0) {

@@ -1534,6 +1534,7 @@ function AdminPortalContent() {
           midterm_max_score: Number(formValues.midtermMax),
           final_max_score: Number(formValues.finalMax),
           schedule_days: formValues.scheduleDays,
+          is_grade_released: false,
         }),
       });
 
