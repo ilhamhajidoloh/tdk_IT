@@ -142,7 +142,13 @@ export async function DELETE(
       }
     }
 
-    // Hard delete the school (CASCADE will remove related users, etc.)
+    // Detach any super_admin accounts from this school before cascading delete
+    await pool.query(
+      "UPDATE public.users SET school_id = NULL WHERE school_id = $1 AND role = 'super_admin'",
+      [id]
+    );
+
+    // Hard delete the school (CASCADE will remove related school users, etc.)
     await pool.query("DELETE FROM public.schools WHERE id = $1", [id]);
 
     return NextResponse.json({ success: true, message: `ลบโรงเรียน "${check.rows[0].name}" เรียบร้อยแล้ว` });

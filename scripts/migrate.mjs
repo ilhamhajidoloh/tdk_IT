@@ -161,6 +161,17 @@ const MIGRATIONS = [
       await pool.query("ALTER TABLE classrooms ADD COLUMN IF NOT EXISTS is_graduating BOOLEAN NOT NULL DEFAULT false;");
     },
   },
+  {
+    id: "004_super_admin_nullable_school_id",
+    run: async (pool) => {
+      await pool.query("ALTER TABLE public.users ALTER COLUMN school_id DROP NOT NULL;");
+      await pool.query("UPDATE public.users SET school_id = NULL WHERE role = 'super_admin' AND school_id IS NOT NULL;");
+      await pool.query("ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_school_id_required_for_non_super_admin;");
+      await pool.query(
+        "ALTER TABLE public.users ADD CONSTRAINT users_school_id_required_for_non_super_admin CHECK (role = 'super_admin' OR school_id IS NOT NULL);"
+      );
+    },
+  },
 ];
 
 async function migrate() {
