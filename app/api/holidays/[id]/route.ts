@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/app/lib/verifyAdmin";
 import pool from "@/app/lib/db";
+import { assertRowInSchool } from "@/app/lib/schoolScope";
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!await verifyAdmin(req)) {
     return NextResponse.json({ error: "Unauthorized / Forbidden" }, { status: 401 });
   }
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "school_holidays", id, "Not found");
+  if (scopeError) return scopeError;
   const { date, reason, is_published, applies_to } = await req.json();
   if (!date || !reason) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -33,6 +36,8 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     return NextResponse.json({ error: "Unauthorized / Forbidden" }, { status: 401 });
   }
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "school_holidays", id, "Not found");
+  if (scopeError) return scopeError;
   await pool.query("DELETE FROM school_holidays WHERE id = $1", [id]);
   return NextResponse.json({ success: true });
 }

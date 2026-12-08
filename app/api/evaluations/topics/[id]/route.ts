@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/app/lib/verifyAdmin";
 import pool from "@/app/lib/db";
+import { assertRowInSchool } from "@/app/lib/schoolScope";
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!await verifyAdmin(req)) {
@@ -8,6 +9,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   }
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "evaluation_topics", id, "Topic not found");
+  if (scopeError) return scopeError;
   const { name_th, name_rumi, name_jawi, sort_order, is_active } = await req.json();
 
   const fields: string[] = [];
@@ -60,6 +63,8 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   }
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "evaluation_topics", id, "Topic not found");
+  if (scopeError) return scopeError;
 
   const usedCheck = await pool.query(
     "SELECT 1 FROM evaluation_records WHERE category = 'character' AND topic_key = $1 LIMIT 1",

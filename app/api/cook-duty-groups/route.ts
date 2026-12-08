@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyCoAdminOrAdmin } from "@/app/lib/verifyAdmin";
 import { requirePermission } from "@/app/lib/permissions/middleware";
 import pool from "@/app/lib/db";
+import { assertRowsInSchool } from "@/app/lib/schoolScope";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 
 export async function GET(req: NextRequest) {
@@ -42,6 +43,10 @@ export async function POST(req: NextRequest) {
   if (!schoolId) schoolId = "00000000-0000-0000-0000-000000000001";
 
   const { name, order_no, cook_ids } = await req.json();
+  if (Array.isArray(cook_ids)) {
+    const memberError = await assertRowsInSchool(req, "cooks", cook_ids, "Cook not found");
+    if (memberError) return memberError;
+  }
   if (!name?.trim()) {
     return NextResponse.json({ error: "Missing name" }, { status: 400 });
   }

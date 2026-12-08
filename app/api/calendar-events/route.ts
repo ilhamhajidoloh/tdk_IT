@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthToken } from "@/app/lib/getAuthToken";
 import { normalizeScheduleDays } from "@/app/lib/duty";
 import pool from "@/app/lib/db";
+import { assertRowInSchool } from "@/app/lib/schoolScope";
 
 const PUBLIC_CACHE_HEADERS = { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" };
 
@@ -152,6 +153,9 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
+    const scopeError = await assertRowInSchool(req, "calendar_events", id, "Calendar event not found");
+    if (scopeError) return scopeError;
+
     const result = await pool.query(
       `UPDATE calendar_events
        SET title = $1, description = $2, event_date = $3, event_type = $4,
@@ -221,6 +225,9 @@ export async function DELETE(req: NextRequest) {
     if (!id) {
       return NextResponse.json({ error: "Missing event ID" }, { status: 400 });
     }
+
+    const scopeError = await assertRowInSchool(req, "calendar_events", id, "Calendar event not found");
+    if (scopeError) return scopeError;
 
     await pool.query("DELETE FROM calendar_events WHERE id = $1", [id]);
     return NextResponse.json({ success: true });
