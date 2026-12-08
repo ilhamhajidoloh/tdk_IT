@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyUser } from "@/app/lib/verifyUser";
 import pool from "@/app/lib/db";
 import { uploadFileToDrive, deleteFileFromDrive } from "@/app/lib/googleDrive";
+import { assertRowInSchool } from "@/app/lib/schoolScope";
 
 // Helper to check permission
 function hasAccess(user: any) {
@@ -19,6 +20,8 @@ export async function PUT(
   }
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "correspondence_books", id, "Book not found");
+  if (scopeError) return scopeError;
 
   try {
     const formData = await req.formData();
@@ -117,6 +120,8 @@ export async function DELETE(
   }
 
   const { id } = await params;
+  const scopeError = await assertRowInSchool(req, "correspondence_books", id, "Book not found");
+  if (scopeError) return scopeError;
 
   try {
     const client = await pool.connect();

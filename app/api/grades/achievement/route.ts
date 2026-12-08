@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
+import { assertSettingInSchool } from "@/app/lib/schoolScope";
 import { verifyUser } from "@/app/lib/verifyUser";
 
 export async function GET(req: NextRequest) {
@@ -9,6 +10,8 @@ export async function GET(req: NextRequest) {
 
     const settingId = req.nextUrl.searchParams.get("settingId");
     if (!settingId) return NextResponse.json({ error: "settingId required" }, { status: 400 });
+    const settingScopeError = await assertSettingInSchool(req, settingId);
+    if (settingScopeError) return settingScopeError;
 
     // Ensure column exists
     await pool.query("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS subject_display_names JSONB DEFAULT '{}'::jsonb");
@@ -321,6 +324,8 @@ export async function POST(req: NextRequest) {
     if (!settingId) {
       return NextResponse.json({ error: "settingId required" }, { status: 400 });
     }
+    const settingScopeError = await assertSettingInSchool(req, settingId);
+    if (settingScopeError) return settingScopeError;
 
     await pool.query("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS subject_display_names JSONB DEFAULT '{}'::jsonb");
     await pool.query(

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyUser } from "@/app/lib/verifyUser";
 import pool from "@/app/lib/db";
+import { assertRowInSchool } from "@/app/lib/schoolScope";
 
 async function ownsSubject(userId: string, subjectId: string): Promise<boolean> {
   const result = await pool.query(
@@ -28,6 +29,8 @@ export async function GET(req: NextRequest) {
   if (user.role !== "admin" && !(await ownsSubject(user.id, subjectId))) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const scopeError = await assertRowInSchool(req, "subjects", subjectId, "Subject not found");
+  if (scopeError) return scopeError;
 
   const conditions = ["subject_id = $1", "term = $2"];
   const params: string[] = [subjectId, term];

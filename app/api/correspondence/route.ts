@@ -132,14 +132,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
+    const context = await getSchoolContext(req);
+    const schoolId = context?.schoolId || "00000000-0000-0000-0000-000000000001";
+
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
 
       // 1. Insert book metadata
       const insertBookQuery = `
-        INSERT INTO correspondence_books (book_type, book_number, register_number, date_issued, sender, receiver, title, description, created_by)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        INSERT INTO correspondence_books (book_type, book_number, register_number, date_issued, sender, receiver, title, description, created_by, school_id)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
         RETURNING id;
       `;
       const bookRes = await client.query(insertBookQuery, [
@@ -152,6 +155,7 @@ export async function POST(req: NextRequest) {
         title,
         description,
         user.id,
+        schoolId,
       ]);
       const bookId = bookRes.rows[0].id;
 

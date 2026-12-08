@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyUser } from "@/app/lib/verifyUser";
 import pool from "@/app/lib/db";
+import { assertSettingInSchool } from "@/app/lib/schoolScope";
 import { RWT_TOPICS } from "@/app/lib/evaluation";
 import { requirePermission } from "@/app/lib/permissions/middleware";
 
@@ -18,6 +19,8 @@ export async function GET(req: NextRequest) {
     if (!settingId) {
       return NextResponse.json({ error: "settingId is required" }, { status: 400 });
     }
+    const settingScopeError = await assertSettingInSchool(req, settingId);
+    if (settingScopeError) return settingScopeError;
 
     // 1. Get Setting info
     const settingRes = await pool.query(

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyUser } from "@/app/lib/verifyUser";
 import pool from "@/app/lib/db";
 import { downloadFileFromDrive } from "@/app/lib/googleDrive";
+import { getSchoolContext } from "@/app/lib/schoolContext";
+import { scopedSchoolId } from "@/app/lib/schoolScope";
 
 export async function GET(
   req: NextRequest,
@@ -16,9 +18,15 @@ export async function GET(
 
   try {
     // 1. Fetch attachment metadata from DB
+    // Only serve attachments of books that belong to the caller's school.
+    const context = await getSchoolContext(req);
     const res = await pool.query(
-      "SELECT drive_file_id, file_name, mime_type FROM book_attachments WHERE id = $1",
-      [id]
+      `SELECT a.drive_file_id, a.file_name, a.mime_type
+       FROM book_attachments a
+       JOIN correspondence_books b ON b.id = a.book_id
+       WHERE a.id = $1
+         AND ($2::uuid IS NULL OR b.school_id = $2 OR b.school_id IS NULL)`,
+      [id, scopedSchoolId(context)]
     );
 
     if (res.rows.length === 0) {

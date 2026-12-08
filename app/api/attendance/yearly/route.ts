@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyUser } from "@/app/lib/verifyUser";
 import pool from "@/app/lib/db";
 import { getSchoolContext } from "@/app/lib/schoolContext";
+import { assertRowInSchool } from "@/app/lib/schoolScope";
 
 const DEFAULT_SCHOOL_ID = "00000000-0000-0000-0000-000000000001";
 
@@ -39,6 +40,8 @@ export async function GET(req: NextRequest) {
   if (user.role !== "admin" && !(await ownsSubject(user.id, subjectId))) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const subjectScopeError = await assertRowInSchool(req, "subjects", subjectId, "Subject not found");
+  if (subjectScopeError) return subjectScopeError;
 
   const schoolId = (await getSchoolContext(req))?.schoolId || DEFAULT_SCHOOL_ID;
   const [records, totalWeeks] = await Promise.all([
@@ -73,6 +76,8 @@ export async function POST(req: NextRequest) {
   if (user.role !== "admin" && !(await ownsSubject(user.id, subjectId))) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const subjectScopeError = await assertRowInSchool(req, "subjects", subjectId, "Subject not found");
+  if (subjectScopeError) return subjectScopeError;
 
   const schoolId = (await getSchoolContext(req))?.schoolId || DEFAULT_SCHOOL_ID;
   const totalWeeks = await getTotalWeeks(schoolId, academicYear);
