@@ -472,6 +472,7 @@ function LoginContent() {
       new URLSearchParams(window.location.search).get("school") ||
       localStorage.getItem("selectedSchool") ||
       "main";
+    document.cookie = "oauth_login_scope=school; path=/; max-age=600; SameSite=Lax";
     document.cookie = `oauth_school=${encodeURIComponent(school)}; path=/; max-age=600; SameSite=Lax`;
     signIn(provider, {
       callbackUrl: `/login?${provider}=1&school=${encodeURIComponent(school)}`,
@@ -561,6 +562,7 @@ function LoginContent() {
           new URLSearchParams(window.location.search).get("school") ||
           localStorage.getItem("selectedSchool") ||
           "main",
+        loginScope: "school",
         redirect: false,
       });
 
@@ -652,7 +654,15 @@ function LoginContent() {
         <div className="mx-auto flex h-full w-full max-w-6xl items-center justify-between px-4 sm:px-8">
           <span className="text-[15px] font-bold tracking-wide">TDK IT</span>
           <div className="flex items-center gap-4 text-sm font-semibold">
-            <Link href="/" className="hover:underline">
+            <Link
+              href="/"
+              onClick={() => {
+                try {
+                  localStorage.removeItem("selectedSchool");
+                } catch {}
+              }}
+              className="hover:underline"
+            >
               เปลี่ยนโรงเรียน
             </Link>
             <ThemeToggle />

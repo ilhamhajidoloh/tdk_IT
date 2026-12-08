@@ -7,7 +7,9 @@ export async function POST(req: NextRequest) {
   try {
     const { email, provider, sig, username, role, password, school } = await req.json();
 
-    if (!email || !provider || !sig || !username || !role || !password || !school) {
+    const isSuperAdmin = role === "super_admin";
+
+    if (!email || !provider || !sig || !username || !role || !password || (!isSuperAdmin && !school)) {
       return NextResponse.json(
         { error: "ข้อมูลไม่ครบถ้วนสำหรับการเชื่อมโยงบัญชี" },
         { status: 400 }
@@ -40,21 +42,30 @@ export async function POST(req: NextRequest) {
 
     // 3. Find the user by username/student_id and role
     const dbRole = role === "staff" ? "admin" : role;
-    const result = await pool.query(
-      `SELECT u.id, u.password, u.email
-       FROM users u
-       WHERE (u.username = $1 OR u.student_id = $1)
-         AND u.role = $2
-         AND EXISTS (
-           SELECT 1
-           FROM public.schools s
-           WHERE s.id = u.school_id
-             AND s.is_active = true
-             AND (LOWER(s.subdomain) = LOWER($3) OR s.id::text = $3)
-         )
-       LIMIT 1`,
-      [username, dbRole, school]
-    );
+    const result = isSuperAdmin
+      ? await pool.query(
+          `SELECT u.id, u.password, u.email
+           FROM users u
+           WHERE u.username = $1
+             AND u.role = 'super_admin'
+           LIMIT 1`,
+          [username]
+        )
+      : await pool.query(
+          `SELECT u.id, u.password, u.email
+           FROM users u
+           WHERE (u.username = $1 OR u.student_id = $1)
+             AND u.role = $2
+             AND EXISTS (
+               SELECT 1
+               FROM public.schools s
+               WHERE s.id = u.school_id
+                 AND s.is_active = true
+                 AND (LOWER(s.subdomain) = LOWER($3) OR s.id::text = $3)
+             )
+           LIMIT 1`,
+          [username, dbRole, school]
+        );
 
     const user = result.rows[0];
     if (!user) {
