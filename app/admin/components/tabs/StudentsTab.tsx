@@ -8,6 +8,7 @@ import {
   FileSpreadsheet,
   FileText,
   GraduationCap,
+  RotateCcw,
   Shuffle,
   Pencil,
   ChevronDown,
@@ -131,6 +132,7 @@ export default function StudentsTab({
   const [searchQuery, setSearchQuery] = useState("");
   const [genderFilter, setGenderFilter] = useState<"all" | "male" | "female" | "unspecified">("all");
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
   const exportMenuRef = useRef<HTMLDivElement>(null);
 
   const activeStudentSetting = settingsList.find((s) => s.id === selectedSettingId);
@@ -141,6 +143,14 @@ export default function StudentsTab({
       map.set(c.id, c.name);
     }
     return map;
+  }, [classrooms]);
+
+  const graduatingClassroomIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const c of classrooms) {
+      if (c.is_graduating === true) set.add(c.id);
+    }
+    return set;
   }, [classrooms]);
 
   const activeClassrooms = useMemo(
@@ -323,6 +333,131 @@ export default function StudentsTab({
     }
   };
 
+  const handleCancelGraduate = async () => {
+    if (!selectedSettingId || !token) return;
+
+    let graduatedList: DBStudent[] = [];
+    try {
+      const res = await fetch(
+        `/api/students?settingId=${selectedSettingId}&status=graduated`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) graduatedList = data;
+      }
+    } catch {
+      Swal.fire("เกิดข้อผิดพลาด", "ไม่สามารถโหลดรายชื่อนักเรียนที่จบการศึกษาได้", "error");
+      return;
+    }
+
+    const gradCountByClassroom = new Map<string, number>();
+    for (const s of graduatedList) {
+      if (s.classroom_id) {
+        gradCountByClassroom.set(
+          s.classroom_id,
+          (gradCountByClassroom.get(s.classroom_id) || 0) + 1
+        );
+      }
+    }
+
+    const eligibleClassrooms = classrooms.filter(
+      (c) => (gradCountByClassroom.get(c.id) || 0) > 0
+    );
+
+    if (eligibleClassrooms.length === 0) {
+      await Swal.fire({
+        icon: "info",
+        title: "ไม่พบนักเรียนที่จบการศึกษาในภาคเรียนนี้",
+        text: "ยังไม่มีนักเรียนที่มีสถานะจบการศึกษาให้ยกเลิกในภาคเรียนที่เลือก",
+        confirmButtonText: "เข้าใจแล้ว",
+        confirmButtonColor: "#4f46e5",
+      });
+      return;
+    }
+
+    const defaultClassroomId = eligibleClassrooms[0].id;
+    const classroomListHtml = eligibleClassrooms
+      .map((c) => {
+        const checked = c.id === defaultClassroomId ? "checked" : "";
+        const count = gradCountByClassroom.get(c.id) || 0;
+        return `
+          <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; cursor:pointer; background:var(--card);">
+            <span style="display:flex; align-items:center; gap:8px; min-width:0;">
+              <input type="radio" name="swal-cancel-grad-classroom" value="${escapeHtml(c.id)}" ${checked} style="width:16px; height:16px; accent-color:#f59e0b; cursor:pointer;" />
+              <span style="font-weight:700; color:var(--foreground); font-size:13px;">${escapeHtml(c.name)}</span>
+            </span>
+            <span style="font-size:12px; color:#d97706; font-weight:700; white-space:nowrap;">จบแล้ว ${count} คน</span>
+          </label>
+        `;
+      })
+      .join("");
+
+    const { value: classroomId } = await Swal.fire({
+      title: "ยกเลิกการอนุมัติจบการศึกษา",
+      html: `
+        <div style="text-align:left; font-size: 13px; line-height: 1.6;">
+          <div style="padding:8px 12px; border-radius:10px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); color:#b45309; font-size:12px; font-weight:600; margin-bottom:12px;">
+            ปีการศึกษา ${escapeHtml(String(activeStudentSetting?.academic_year || "-"))} · เทอม ${escapeHtml(String(activeStudentSetting?.term || "-"))}
+          </div>
+          <p style="margin-bottom:10px; color:var(--muted-foreground);">
+            ระบบจะคืนสถานะนักเรียนที่จบการศึกษาในชั้นเรียนที่เลือกกลับเป็น <b>"กำลังศึกษา"</b> และล้างวันที่/ปีที่จบการศึกษา (รวมถึงปลดล็อกบัญชีผู้ใช้ของนักเรียน)
+          </p>
+          <label style="font-weight:700; display:block; margin-bottom:6px; color:var(--foreground);">🏫 เลือกชั้นเรียนที่ต้องการยกเลิกการอนุมัติจบ:</label>
+          <div style="max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:2px;">
+            ${classroomListHtml}
+          </div>
+        </div>
+      `,
+      showCancelButton: true,
+      confirmButtonText: "ยืนยันยกเลิกอนุมัติจบ",
+      cancelButtonText: "ปิด",
+      confirmButtonColor: "#d97706",
+      preConfirm: () => {
+        const selectedRadio = document.querySelector(
+          'input[name="swal-cancel-grad-classroom"]:checked'
+        ) as HTMLInputElement | null;
+        if (!selectedRadio?.value) {
+          Swal.showValidationMessage("กรุณาเลือกชั้นเรียนที่ต้องการยกเลิก");
+          return false;
+        }
+        return selectedRadio.value;
+      },
+    });
+
+    if (classroomId) {
+      Swal.showLoading();
+      try {
+        const res = await fetch("/api/admin/batch-promote", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({
+            current_setting_id: selectedSettingId,
+            graduating_classroom_id: classroomId,
+          }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          Swal.fire({
+            icon: "success",
+            title: "ยกเลิกการอนุมัติจบการศึกษาสำเร็จ!",
+            html: `
+              <div style="text-align:left; font-size:13px; line-height:1.8;">
+                <p>คืนสถานะกลับเป็นกำลังศึกษา: <b style="color:#d97706;">${data.revertedCount} คน</b></p>
+                <p style="font-size:12px; color:var(--muted-foreground);">ชั้นเรียน: ${escapeHtml(String(data.classroomName || "-"))}</p>
+              </div>
+            `,
+          });
+          loadStudents(selectedSettingId, token);
+        } else {
+          Swal.fire("เกิดข้อผิดพลาด", data.error || "ไม่สามารถยกเลิกการอนุมัติจบการศึกษาได้", "error");
+        }
+      } catch {
+        Swal.fire("เกิดข้อผิดพลาด", "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้", "error");
+      }
+    }
+  };
+
   const handleNumberChange = (studentId: string, rawVal: string) => {
     setStudents((prev) =>
       prev.map((item) =>
@@ -330,6 +465,137 @@ export default function StudentsTab({
           ? { ...item, student_number: rawVal === "" ? null : Number(rawVal) }
           : item
       )
+    );
+  };
+
+  const handleStatusChange = async (
+    student: DBStudent,
+    nextStatus: "active" | "graduated" | "resigned" | "expired"
+  ) => {
+    if (!token || updatingStatusId === student.id) return;
+    const prevStatus = student.status || "active";
+    if (prevStatus === nextStatus) return;
+
+    const nextGradYear =
+      nextStatus === "graduated"
+        ? student.graduation_year || activeStudentSetting?.academic_year || null
+        : null;
+    const nextGradDate =
+      nextStatus === "graduated"
+        ? student.graduation_date || new Date().toISOString().split("T")[0]
+        : null;
+
+    setUpdatingStatusId(student.id);
+    setStudents((prev) =>
+      prev.map((item) =>
+        item.id === student.id
+          ? {
+              ...item,
+              status: nextStatus,
+              graduation_year: nextGradYear,
+              graduation_date: nextGradDate,
+            }
+          : item
+      )
+    );
+
+    try {
+      const res = await fetch(`/api/students/${student.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          student_id: student.student_id,
+          name: student.name,
+          classroom_id: student.classroom_id ?? null,
+          setting_id: selectedSettingId,
+          status: nextStatus,
+          graduation_year: nextGradYear,
+          graduation_date: nextGradDate,
+        }),
+      });
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || "อัปเดตสถานะนักเรียนไม่สำเร็จ");
+      }
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "success",
+        title: "อัปเดตสถานะเรียบร้อยแล้ว",
+        showConfirmButton: false,
+        timer: 1500,
+      });
+    } catch (err: unknown) {
+      setStudents((prev) =>
+        prev.map((item) =>
+          item.id === student.id
+            ? {
+                ...item,
+                status: student.status,
+                graduation_year: student.graduation_year,
+                graduation_date: student.graduation_date,
+              }
+            : item
+        )
+      );
+      Swal.fire(
+        "ข้อผิดพลาด",
+        err instanceof Error ? err.message : "อัปเดตสถานะนักเรียนไม่สำเร็จ",
+        "error"
+      );
+    } finally {
+      setUpdatingStatusId(null);
+    }
+  };
+
+  const renderStatusControl = (student: DBStudent) => {
+    const st = (student.status || "active") as "active" | "graduated" | "resigned" | "expired";
+    const canGraduate =
+      isFinalTerm &&
+      Boolean(student.classroom_id && graduatingClassroomIds.has(student.classroom_id));
+    const showGraduatedOption = canGraduate || st === "graduated";
+    const toneClass =
+      st === "graduated"
+        ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/30"
+        : st === "resigned"
+        ? "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-500/30"
+        : st === "expired"
+        ? "bg-slate-100 dark:bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-500/30"
+        : "bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-200/80 dark:border-blue-500/30";
+
+    return (
+      <PermissionGate permission="students.edit" fallback={<StatusBadge student={student} />}>
+        <div className="relative inline-flex items-center">
+          <select
+            aria-label={`สถานะของ ${student.name}`}
+            value={st}
+            disabled={updatingStatusId === student.id}
+            onChange={(e) =>
+              handleStatusChange(
+                student,
+                e.target.value as "active" | "graduated" | "resigned" | "expired"
+              )
+            }
+            className={`appearance-none rounded-full border pl-3 pr-7 py-1 text-xs font-semibold cursor-pointer outline-none transition-all focus:ring-2 focus:ring-indigo-500/30 disabled:opacity-60 ${toneClass}`}
+          >
+            <option value="active" className="bg-card text-foreground">
+              กำลังศึกษา
+            </option>
+            {showGraduatedOption && (
+              <option value="graduated" className="bg-card text-foreground">
+                จบการศึกษา{student.graduation_year ? ` (${student.graduation_year})` : ""}
+              </option>
+            )}
+            <option value="resigned" className="bg-card text-foreground">
+              ลาออก/จำหน่าย
+            </option>
+            <option value="expired" className="bg-card text-foreground">
+              สิ้นสุดการจัดเก็บ
+            </option>
+          </select>
+          <ChevronDown className="w-3.5 h-3.5 absolute right-2 pointer-events-none opacity-70" />
+        </div>
+      </PermissionGate>
     );
   };
 
@@ -438,6 +704,18 @@ export default function StudentsTab({
             <GraduationCap className="w-4 h-4" />
             <span>อนุมัติจบการศึกษา</span>
           </button>
+          {isFinalTerm && (
+            <button
+              type="button"
+              onClick={handleCancelGraduate}
+              disabled={!selectedSettingId}
+              title="ยกเลิกการอนุมัติจบการศึกษาและคืนสถานะนักเรียนเป็นกำลังศึกษา"
+              className="px-3.5 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition-all flex items-center gap-2 cursor-pointer bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 dark:text-amber-300 dark:border-amber-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>ยกเลิกอนุมัติจบ</span>
+            </button>
+          )}
         </PermissionGate>
       </SectionHeader>
 
@@ -609,7 +887,7 @@ export default function StudentsTab({
                         )}
                       </td>
                       <td className="py-3 px-4 text-center">
-                        <StatusBadge student={s} />
+                        {renderStatusControl(s)}
                       </td>
                       <td className="py-3 px-4 text-right">
                         <PermissionGate permission="students.edit">
@@ -661,7 +939,7 @@ export default function StudentsTab({
                       </div>
                     </div>
                     <div className="shrink-0">
-                      <StatusBadge student={s} />
+                      {renderStatusControl(s)}
                     </div>
                   </div>
 

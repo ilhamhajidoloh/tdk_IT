@@ -2204,6 +2204,11 @@ function AdminPortalContent() {
 
           if (body.role === 'student') {
             body.student_id = row.student_id ? String(row.student_id).trim() : undefined;
+            if (row.gender) {
+              const g = String(row.gender).trim().toLowerCase();
+              if (g === 'male' || g === 'ชาย') body.gender = 'male';
+              else if (g === 'female' || g === 'หญิง') body.gender = 'female';
+            }
           }
 
           const res = await fetch("/api/users", {
@@ -2718,13 +2723,6 @@ function AdminPortalContent() {
       `<option value="${c.id}" ${c.id === student.classroom_id ? 'selected' : ''}>${c.name}</option>`
     ).join("");
 
-    const statusOptions = `
-      <option value="active" ${(!student.status || student.status === 'active') ? 'selected' : ''}>🟢 กำลังศึกษา (Active)</option>
-      <option value="graduated" ${student.status === 'graduated' ? 'selected' : ''}>🎓 จบการศึกษา (Graduated)</option>
-      <option value="resigned" ${student.status === 'resigned' ? 'selected' : ''}>🛑 ลาออก/จำหน่ายออก (Resigned)</option>
-      <option value="expired" ${student.status === 'expired' ? 'selected' : ''}>📁 สิ้นสุดการจัดเก็บ (Expired)</option>
-    `;
-
     const { value: formValues } = await Swal.fire({
       title: "แก้ไขข้อมูลนักเรียน",
       html: `
@@ -2751,12 +2749,6 @@ function AdminPortalContent() {
               ${classroomOptions}
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">สถานะนักเรียน</label>
-            <select id="swal-student-status" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground shadow-sm">
-              ${statusOptions}
-            </select>
-          </div>
         </div>
       `,
       focusConfirm: false,
@@ -2775,7 +2767,6 @@ function AdminPortalContent() {
         const name = (document.getElementById("swal-student-name") as HTMLInputElement).value;
         const gender = (document.getElementById("swal-student-gender") as HTMLSelectElement).value;
         const classroomId = (document.getElementById("swal-student-classroom") as HTMLSelectElement).value;
-        const status = (document.getElementById("swal-student-status") as HTMLSelectElement).value;
 
         if (!studentId?.trim()) {
           Swal.showValidationMessage("กรุณากรอกรหัสนักเรียน");
@@ -2787,7 +2778,7 @@ function AdminPortalContent() {
           return null;
         }
 
-        return { studentId: studentId.trim(), name: name.trim(), gender: gender || null, classroomId: classroomId || null, status };
+        return { studentId: studentId.trim(), name: name.trim(), gender: gender || null, classroomId: classroomId || null };
       }
     });
 
@@ -2801,7 +2792,10 @@ function AdminPortalContent() {
           gender: formValues.gender,
           classroom_id: formValues.classroomId,
           setting_id: selectedSettingId,
-          status: formValues.status,
+          status: student.status || "active",
+          graduation_year: student.graduation_year ?? null,
+          graduation_date: student.graduation_date ?? null,
+          status_note: student.status_note ?? null,
         }),
       });
       if (!res.ok) {

@@ -183,13 +183,16 @@ export default function TeacherPortal() {
       // login increasingly expensive as a school accumulated data.
       const setting = await settingsRequest;
       const activeTerm = `${setting.term}/${setting.academic_year}`;
+      const settingQuery = setting?.id ? `?settingId=${setting.id}` : "";
       await Promise.allSettled([
-        fetch(`/api/students?settingId=${setting.id}`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()).then(setStudents),
-        fetch(`/api/subjects?settingId=${setting.id}`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()).then(data => { if (Array.isArray(data)) setSubjectsList(data); }),
+        fetch(`/api/students${settingQuery}`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).then(data => { if (Array.isArray(data)) setStudents(data); }),
+        fetch(`/api/subjects${settingQuery}`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).then(data => { if (Array.isArray(data)) setSubjectsList(data); }),
         loadGrades(token, activeTerm),
-        fetch("/api/public/classrooms").then(r => r.json()).then((data: DBClassroom[]) => {
-          setClassrooms(data);
-          setHomeroomClass(data.find(c => c.homeroom_teacher_ids?.includes(teacherUser.id)) || null);
+        fetch("/api/public/classrooms").then(r => r.ok ? r.json() : []).then((data: DBClassroom[]) => {
+          if (Array.isArray(data)) {
+            setClassrooms(data);
+            setHomeroomClass(data.find(c => c.homeroom_teacher_ids?.includes(teacherUser.id)) || null);
+          }
         }),
       ]);
       if (!cancelled) setInitialDataLoading(false);
