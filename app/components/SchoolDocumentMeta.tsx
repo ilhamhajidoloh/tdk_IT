@@ -16,7 +16,7 @@ export default function SchoolDocumentMeta() {
       searchParams.get("schoolId") ||
       searchParams.get("school_id") ||
       (typeof window !== "undefined" ? localStorage.getItem("selectedSchool") : null) ||
-      "main";
+      null;
   const { school } = useSchoolBrand(schoolKey);
 
   useEffect(() => {

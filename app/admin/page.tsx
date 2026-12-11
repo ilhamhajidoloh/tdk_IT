@@ -253,10 +253,11 @@ function AdminPortalContent() {
       searchParams.get("school_id") ||
       searchParams.get("school") ||
       (adminUser as any)?.school_id ||
-      (adminUser as any)?.subdomain ||
-      "main";
+      (adminUser as any)?.subdomain;
 
-    fetch(`/api/public/schools/${schoolTarget}`)
+    if (!schoolTarget) return;
+
+    fetch(`/api/public/schools/${encodeURIComponent(schoolTarget)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.enabled_modules) {
