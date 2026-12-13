@@ -223,7 +223,7 @@ export default function SubjectModal({
                 onClick={() => setSubjectType("main")}
                 className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all border cursor-pointer ${
                   subjectType === "main"
-                    ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-md shadow-indigo-100"
+                    ? "bg-primary text-white border-indigo-600 shadow-md shadow-indigo-100"
                     : "bg-muted/50 text-foreground border-border hover:bg-muted"
                 }`}
               >
@@ -234,7 +234,7 @@ export default function SubjectModal({
                 onClick={() => setSubjectType("activity")}
                 className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all border cursor-pointer ${
                   subjectType === "activity"
-                    ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-md shadow-indigo-100"
+                    ? "bg-primary text-white border-indigo-600 shadow-md shadow-indigo-100"
                     : "bg-muted/50 text-foreground border-border hover:bg-muted"
                 }`}
               >
@@ -400,7 +400,7 @@ export default function SubjectModal({
           <button
             type="button"
             onClick={onSave}
-            className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-5 py-2.5 rounded-xl transition-all shadow-md shadow-indigo-100 hover:shadow-indigo-200 text-sm cursor-pointer border-0"
+            className="bg-primary hover:bg-primary-hover text-white font-bold px-5 py-2.5 rounded-xl transition-all shadow-md shadow-indigo-100 hover:shadow-indigo-200 text-sm cursor-pointer border-0"
           >
             {subjectModalMode === "add" ? "สร้างวิชา" : "บันทึกการแก้ไข"}
           </button>

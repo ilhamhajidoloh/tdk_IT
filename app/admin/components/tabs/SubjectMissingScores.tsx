@@ -174,7 +174,7 @@ export default function SubjectMissingScores({ subject, setting, token, onBack }
               type="button"
               onClick={saveAll}
               disabled={isSavingAll || batchSaveCount === 0}
-              className="min-h-10 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:from-indigo-700 hover:to-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="min-h-10 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isSavingAll ? "กำลังบันทึก..." : `บันทึกทั้งหมด${batchSaveCount > 0 ? ` (${batchSaveCount} คน)` : ""}`}
             </button>

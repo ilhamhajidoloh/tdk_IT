@@ -1,0 +1,257 @@
+/* =========================================================================
+   ธีมแอดมิน: สมุดทะเบียน
+   เขียวปกสมุด + เส้นทอง, พื้นกระดาษ, เส้นตีช่อง, หัวข้อ Noto Serif Thai
+   มีผลเฉพาะตอนอยู่ใต้ /admin (ดู layout.tsx)
+   ========================================================================= */
+html[data-role="admin"] {
+  --cover: #0d3b2f;
+  --cover-2: #17503f;
+  --cover-line: #3c7564;
+  --gold: #e7b92e;
+  --gold-ink: #1c1600;
+  --ledger: #d8483e;
+  --rail: #eaf1ed;
+
+  --background: #ffffff;
+  --background-subtle: #f4f8f6;
+  --card: #ffffff;
+  --card-foreground: #12211c;
+  --surface-2: #f1f6f3;
+  --surface-canvas: #f6f9f7;
+  --surface-card: #ffffff;
+  --elevated: #ffffff;
+  --foreground: #12211c;
+  --muted: #eef4f1;
+  --muted-foreground: #4d5f58;
+  --subtle-foreground: #62746d;
+  --ink: #12211c;
+  --ink-muted: #4d5f58;
+  --border: #d3e1e4;
+  --border-hairline: #c3d6dc;
+  --border-strong: #9fbcc4;
+  --input: #c3d6dc;
+  --ring: rgba(13, 74, 58, 0.35);
+
+  --primary: #0d4a3a;
+  --primary-hover: #093528;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e3efe9;
+  --accent: var(--primary);
+  --accent-soft: #e3efe9;
+  --accent-foreground: #ffffff;
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+
+  --success: #17663a;
+  --success-soft: #dff2e6;
+  --warning: #8a4b00;
+  --warning-soft: #fdeccf;
+  --destructive: #b3261e;
+  --destructive-soft: #fbe1de;
+
+  --brand-gradient: linear-gradient(var(--primary), var(--primary));
+  --brand-gradient-vivid: linear-gradient(var(--primary), var(--primary));
+
+  /* สีม่วงที่ยังเขียนตรง ๆ ในคลาส ให้ชี้มาเฉดเขียวชุดเดียวกับปกสมุด */
+  --color-indigo-50: #eef6f2;
+  --color-indigo-100: #dcebe4;
+  --color-indigo-200: #bcd9cc;
+  --color-indigo-300: #8fd1b8;
+  --color-indigo-400: #55ab8d;
+  --color-indigo-500: #1f7a60;
+  --color-indigo-600: #0d4a3a;
+  --color-indigo-700: #0a3c2f;
+  --color-indigo-800: #082f25;
+  --color-indigo-900: #06241c;
+  --color-indigo-950: #041812;
+  --color-violet-50: #eef6f2;
+  --color-violet-100: #dcebe4;
+  --color-violet-200: #bcd9cc;
+  --color-violet-300: #8fd1b8;
+  --color-violet-400: #55ab8d;
+  --color-violet-500: #1f7a60;
+  --color-violet-600: #0d4a3a;
+  --color-violet-700: #0a3c2f;
+  --color-violet-800: #082f25;
+  --color-violet-900: #06241c;
+  --color-violet-950: #041812;
+  --color-purple-50: #eef6f2;
+  --color-purple-100: #dcebe4;
+  --color-purple-200: #bcd9cc;
+  --color-purple-300: #8fd1b8;
+  --color-purple-400: #55ab8d;
+  --color-purple-500: #1f7a60;
+  --color-purple-600: #0d4a3a;
+  --color-purple-700: #0a3c2f;
+  --color-purple-800: #082f25;
+  --color-purple-900: #06241c;
+  --color-purple-950: #041812;
+  --color-fuchsia-500: #1f7a60;
+  --color-fuchsia-600: #0d4a3a;
+  --color-fuchsia-700: #0a3c2f;
+
+  /* มุมเหลี่ยมแบบช่องตาราง */
+  --radius: 3px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 5px;
+  --radius-3xl: 8px;
+}
+
+html[data-theme="dark"][data-role="admin"] {
+  --cover-2: #17503f;
+  --ledger: #b8544c;
+  --rail: #17211d;
+
+  --background: #121715;
+  --background-subtle: #151c19;
+  --card: #171e1b;
+  --card-foreground: #e9efec;
+  --surface-2: #1d2723;
+  --surface-canvas: #151c19;
+  --surface-card: #171e1b;
+  --elevated: #1a221f;
+  --foreground: #e9efec;
+  --muted: #1d2723;
+  --muted-foreground: #a2b3ac;
+  --subtle-foreground: #86978f;
+  --ink: #e9efec;
+  --ink-muted: #a2b3ac;
+  --border: #293a3d;
+  --border-hairline: #2d3f42;
+  --border-strong: #486366;
+  --input: #3a5054;
+  --ring: rgba(143, 209, 184, 0.45);
+
+  --primary: #8fd1b8;
+  --primary-hover: #ade0cd;
+  --primary-foreground: #0b1f19;
+  --primary-soft: #1d322b;
+  --accent-soft: #1d322b;
+  --accent-foreground: #0b1f19;
+
+  --success: #7fd6a0;
+  --success-soft: #173524;
+  --warning: #f5bd6a;
+  --warning-soft: #3d2c10;
+  --destructive: #ff9a90;
+  --destructive-soft: #43201d;
+}
+
+/* หัวข้อแบบหัวหน้าสมุด */
+html[data-role="admin"] :is(h1, h2, h3) {
+  font-family: var(--font-noto-serif-thai), "Noto Serif Thai", var(--font-arabic), serif;
+  letter-spacing: 0;
+}
+
+/* เลิกใช้กระจก เงา และตัวอักษรไล่สี */
+html[data-role="admin"] :is(.glass, .glass-strong, .header-gradient) {
+  background: var(--card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  border-color: var(--border-hairline);
+}
+html[data-role="admin"] .gradient-text {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+html[data-role="admin"] :is(.shadow-2xs, .shadow-xs, .shadow-sm, .shadow, .shadow-md) {
+  box-shadow: none;
+}
+html[data-role="admin"] :is(.btn-primary, .btn-primary:hover, .ui-btn-primary, .ui-btn-primary:hover) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: none;
+  transform: none;
+}
+
+/* ตาราง: เส้นหัวตารางหนา */
+html[data-role="admin"] table thead th {
+  color: var(--ink);
+  border-bottom: 2px solid var(--border-strong);
+}
+/* ตารางทะเบียน: เส้นแดงคั่นหลังช่องเลขที่ */
+html[data-role="admin"] table.led tr > :nth-child(2) {
+  border-inline-start: 2px solid var(--ledger);
+}
+
+/* หัวกระดาษ: ปกเขียว เส้นทอง */
+html[data-role="admin"] .admin-cover {
+  background: var(--cover);
+  color: #ffffff;
+  border-bottom: 4px solid var(--gold);
+}
+html[data-role="admin"] .admin-cover .cover-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.625rem;
+  flex-shrink: 0;
+  border-radius: 3px;
+  border: 1px solid var(--cover-line);
+  background: var(--cover-2);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+html[data-role="admin"] .admin-cover .cover-btn:hover {
+  border-color: var(--gold);
+}
+
+/* แถบเมนูซ้าย */
+@media (min-width: 1024px) {
+  html[data-role="admin"] .admin-rail {
+    background: var(--rail);
+    padding: 0.75rem 0.625rem;
+  }
+}
+html[data-role="admin"] .admin-rail .nav-item[aria-current="page"] {
+  background: var(--cover);
+  color: #ffffff;
+}
+html[data-role="admin"] .admin-rail .nav-item[aria-current="page"] svg {
+  color: var(--gold);
+}
+
+/* =========================================================================
+   โหมดมืด: กันตัวอักษรจมพื้น
+   ========================================================================= */
+
+/* สีหลักในโหมดมืดเป็นเขียวอ่อน ปุ่มที่เขียน text-white ไว้จึงต้องใช้ตัวอักษรเข้มแทน */
+html[data-theme="dark"][data-role="admin"]
+  :is(.bg-primary, .bg-accent, .bg-success, .bg-destructive, .bg-\[var\(--accent\)\], .bg-\[var\(--primary\)\], .bg-\[var\(--status-ok\)\], .bg-\[var\(--status-danger\)\]):is(.text-white, :hover),
+html[data-theme="dark"][data-role="admin"]
+  :is(.bg-primary, .bg-accent, .bg-success, .bg-destructive, .bg-\[var\(--accent\)\], .bg-\[var\(--primary\)\], .bg-\[var\(--status-ok\)\], .bg-\[var\(--status-danger\)\])
+  :is([class*="text-white"], [class*="text-indigo-1"], [class*="text-indigo-2"], [class*="text-violet-1"], [class*="text-violet-2"], [class*="text-purple-1"], [class*="text-purple-2"]) {
+  color: var(--primary-foreground);
+}
+
+/* ปุ่มยืนยันของ SweetAlert ใช้พื้นสีหลัก (ดู globals.css) จึงต้องใช้สีตัวอักษรคู่กัน */
+html[data-role="admin"] div.swal2-container button.swal2-styled.swal2-confirm {
+  color: var(--primary-foreground) !important;
+}
+
+/* เฉดกลางต้องอ่านออกทั้งเมื่อเป็นตัวอักษรบนพื้นมืด และเป็นพื้นปุ่มใต้ตัวอักษรขาว */
+html[data-theme="dark"][data-role="admin"] {
+  --color-indigo-500: #2f9a7a;
+  --color-indigo-600: #23856a;
+  --color-indigo-700: #1f7a60;
+  --color-violet-500: #2f9a7a;
+  --color-violet-600: #23856a;
+  --color-violet-700: #1f7a60;
+  --color-purple-500: #2f9a7a;
+  --color-purple-600: #23856a;
+  --color-purple-700: #1f7a60;
+  --color-fuchsia-500: #2f9a7a;
+  --color-fuchsia-600: #23856a;
+  --color-fuchsia-700: #1f7a60;
+}

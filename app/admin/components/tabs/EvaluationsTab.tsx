@@ -356,7 +356,7 @@ export default function EvaluationsTab({
                         onClick={() => setEvalClassroomId(c.id)}
                         className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer flex items-center gap-1.5 ${
                           isSelected
-                            ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-md shadow-indigo-500/20 scale-[1.02]"
+                            ? "bg-primary text-white border-indigo-600 shadow-md shadow-indigo-500/20 scale-[1.02]"
                             : "bg-card text-foreground border-border/80 hover:border-indigo-300 hover:bg-indigo-50/50 dark:hover:bg-indigo-500/10"
                         }`}
                       >
@@ -891,7 +891,7 @@ export default function EvaluationsTab({
                   type="button"
                   onClick={onAddTopic}
                   disabled={!evalTopicForm.name_th.trim() || evalSavingTopic}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-600 text-white disabled:opacity-50 cursor-pointer shadow-md hover:opacity-95 active:scale-98 transition-all"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-primary text-white disabled:opacity-50 cursor-pointer shadow-md hover:opacity-95 active:scale-98 transition-all"
                 >
                   <Plus className="w-4 h-4" />
                   <span>{evalSavingTopic ? "กำลังเพิ่ม..." : "เพิ่มหัวข้อ"}</span>

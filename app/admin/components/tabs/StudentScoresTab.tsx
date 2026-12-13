@@ -75,6 +75,16 @@ export default function StudentScoresTab({
     setEditScores({});
   }, [scoresSelectedStudentId, scoresViewMode, scoresSettingId, scoresClassroomId]);
 
+  const focusNextScore = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const col = e.currentTarget.dataset.scoreCol;
+    const inputs = Array.from(document.querySelectorAll<HTMLInputElement>(`input[data-score-col="${col}"]`));
+    const next = inputs[inputs.indexOf(e.currentTarget) + 1];
+    next?.focus();
+    next?.select();
+  };
+
   const handleStartEdit = () => {
     const initialScores: Record<string, { midterm: string; final: string }> = {};
     studentSubjects.forEach(su => {
@@ -396,7 +406,7 @@ export default function StudentScoresTab({
                   return (
                     <div className="space-y-5">
                       <div className="card-modern px-6 py-5 flex items-center justify-between gap-5 relative overflow-hidden">
-                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500" />
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
                         <div className="flex items-center gap-5">
                           <div className={`text-3xl font-extrabold ${gradeInfo(overallPct).color}`}>{overallPct.toFixed(1)}%</div>
                           <div>
@@ -435,7 +445,7 @@ export default function StudentScoresTab({
                           ) : (
                             <button
                               onClick={handleStartEdit}
-                              className="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white cursor-pointer border-0 shadow-md transition-all flex items-center gap-1.5"
+                              className="px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-white cursor-pointer border-0 shadow-md transition-all flex items-center gap-1.5"
                             >
                               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -502,6 +512,8 @@ export default function StudentScoresTab({
                                           type="number"
                                           min="0"
                                           max={mMax}
+                                          data-score-col="midterm"
+                                          onKeyDown={focusNextScore}
                                           value={draft.midterm}
                                           onChange={e => setEditScores(prev => ({
                                             ...prev,
@@ -529,6 +541,8 @@ export default function StudentScoresTab({
                                           type="number"
                                           min="0"
                                           max={fMax}
+                                          data-score-col="final"
+                                          onKeyDown={focusNextScore}
                                           value={draft.final}
                                           onChange={e => setEditScores(prev => ({
                                             ...prev,

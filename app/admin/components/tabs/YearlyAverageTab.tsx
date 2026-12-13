@@ -153,7 +153,7 @@ export default function YearlyAverageTab({
               onClick={() => {
                 handleOpenExportScoreModal(undefined, undefined, "individual", "yearly");
               }}
-              className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white px-4 py-2 rounded-xl font-semibold shadow-md transition-all flex items-center gap-2 border-0 cursor-pointer text-sm"
+              className="bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-xl font-semibold shadow-md transition-all flex items-center gap-2 border-0 cursor-pointer text-sm"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -166,7 +166,7 @@ export default function YearlyAverageTab({
               if (yearlyAvgSettingId && token) loadYearlyAverage(yearlyAvgSettingId, token);
             }}
             disabled={!yearlyAvgSettingId}
-            className="bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-700 hover:to-fuchsia-700 disabled:bg-muted disabled:cursor-not-allowed text-white px-4 py-2 rounded-xl font-medium shadow-md transition-all flex items-center gap-2 border-0 cursor-pointer text-sm"
+            className="bg-primary hover:bg-primary-hover disabled:bg-muted disabled:cursor-not-allowed text-white px-4 py-2 rounded-xl font-medium shadow-md transition-all flex items-center gap-2 border-0 cursor-pointer text-sm"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -218,7 +218,7 @@ export default function YearlyAverageTab({
                     onClick={() => handleSelectYearlyAvgSetting(y.id)}
                     className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all border cursor-pointer ${
                       isSelected
-                        ? "bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white border-purple-600 shadow-lg shadow-purple-200/50"
+                        ? "bg-primary text-white border-purple-600 shadow-lg shadow-purple-200/50"
                         : "bg-card text-muted-foreground border-border hover:border-purple-300 hover:bg-purple-50 dark:hover:bg-purple-500/20 hover:shadow-sm"
                     }`}
                   >
@@ -498,7 +498,7 @@ export default function YearlyAverageTab({
                           return (
                             <div className="space-y-5">
                               <div className="card-modern px-6 py-5 flex items-center justify-between gap-5 relative overflow-hidden">
-                                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500" />
+                                <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
                                 <div className="flex items-center gap-5">
                                   <div className={`text-3xl font-extrabold ${gradeInfo(overallPct).color}`}>{overallPct.toFixed(1)}%</div>
                                   <div>

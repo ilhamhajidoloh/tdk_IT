@@ -160,7 +160,7 @@ export default function ScoresTable({
       {/* Desktop Table */}
       <div className="hidden md:block rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] overflow-hidden">
         <div className="overflow-x-auto max-h-[65vh]">
-          <table className="w-full text-sm border-collapse">
+          <table className="led w-full text-sm border-collapse">
             <thead className="sticky top-0 z-10 bg-[var(--surface-canvas)] text-[var(--ink-muted)] border-b border-[var(--border-hairline)] lbl">
               <tr>
                 <th className="px-3 py-3 text-center font-semibold w-10">#</th>

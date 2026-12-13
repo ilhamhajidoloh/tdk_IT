@@ -245,7 +245,7 @@ export default function UsersTab({
           <button
             type="button"
             onClick={handleAddUser}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-bold shadow-sm border-0 cursor-pointer transition-all"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold shadow-sm border-0 cursor-pointer transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>เพิ่มผู้ใช้ใหม่</span>

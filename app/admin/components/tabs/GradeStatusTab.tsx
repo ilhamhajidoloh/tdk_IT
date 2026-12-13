@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { type SystemSetting, type GradeStatusRow } from "../types";
 import SectionHeader from "../SectionHeader";
+import GradeMatrix from "../GradeMatrix";
 import TermSelector from "../TermSelector";
 import PaginationBar, { usePagination } from "../PaginationBar";
 
@@ -286,6 +287,9 @@ export default function GradeStatusTab({
     setGradeStatusSubTab("detail");
   };
 
+  const matrixSetting = settingsList.find((x) => x.id === gradeStatusSettingId);
+  const matrixTermKey = matrixSetting ? `${matrixSetting.term}/${matrixSetting.academic_year}` : "";
+
   return (
     <div className="p-6 md:p-8 animate-fade-in-up">
       <SectionHeader
@@ -374,6 +378,12 @@ export default function GradeStatusTab({
           </div>
 
           {/* ===== SUMMARY SUB-TAB ===== */}
+          {gradeStatusSubTab === "summary" && matrixTermKey && (
+            <div className="mb-6">
+              <GradeMatrix rows={gradeStatusData} termKey={matrixTermKey} token={token} />
+            </div>
+          )}
+
           {gradeStatusSubTab === "summary" && (
             <div className="space-y-4">
               {/* Clickable Compact Summary KPIs */}

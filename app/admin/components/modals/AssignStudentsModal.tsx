@@ -206,7 +206,7 @@ export default function AssignStudentsModal({
           <button
             onClick={onSave}
             disabled={selectedStudentsForAssign.length === 0}
-            className="px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:bg-indigo-300 disabled:cursor-not-allowed transition-colors shadow-md cursor-pointer flex items-center gap-2"
+            className="px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-primary hover:bg-primary-hover disabled:bg-indigo-300 disabled:cursor-not-allowed transition-colors shadow-md cursor-pointer flex items-center gap-2"
           >
             บันทึก ({selectedStudentsForAssign.length})
           </button>

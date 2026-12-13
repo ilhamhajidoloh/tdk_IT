@@ -472,7 +472,7 @@ export default function AdminSidebar({
           DESKTOP LAYOUT (>= lg: >= 1024px)
           Flat rail on canvas with hairline dividers (no glass cards)
           ===================================================================== */}
-      <aside className="hidden lg:flex lg:flex-col lg:sticky lg:top-[5.25rem] lg:max-h-[calc(100vh-6.25rem)] space-y-3">
+      <aside className="admin-rail hidden lg:flex lg:flex-col lg:sticky lg:top-[5.25rem] lg:max-h-[calc(100vh-6.25rem)] space-y-3">
         {/* Top Compact System Status + Quick Search */}
         <div className="pb-3 border-b border-[var(--border-hairline)] space-y-2.5 shrink-0">
           {/* Compact Academic Year / Term & Grading Status */}
@@ -569,7 +569,7 @@ export default function AdminSidebar({
                       {hasActiveInCat && isCollapsed && (
                         <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
                       )}
-                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--status-warn-soft)] text-[var(--status-warn)]">
+                      <span className="text-[11px] font-semibold text-[var(--ink-muted)] tabular-nums">
                         {cat.items.length}
                       </span>
                       <ChevronDown
@@ -592,19 +592,16 @@ export default function AdminSidebar({
                             key={item.key}
                             type="button"
                             title={`${item.label} (${item.sub})`}
+                            aria-current={isActive ? "page" : undefined}
                             onClick={() => handleSelectTab(item.key)}
-                            className={`w-full flex items-center gap-2.5 text-left rounded-r-lg text-[13px] px-2.5 py-2 transition-colors cursor-pointer border-0 border-l-[3px] ${
+                            className={`nav-item w-full flex items-center gap-2.5 text-left rounded-[3px] text-[13px] px-2.5 py-2 transition-colors cursor-pointer border-0 ${
                               isActive
-                                ? "border-l-[var(--accent)] bg-[var(--surface-card)] text-[var(--ink)] font-semibold"
-                                : "border-l-transparent text-[var(--ink-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)] font-medium"
+                                ? "font-semibold"
+                                : "bg-transparent text-[var(--ink)] hover:bg-[var(--surface-card)] font-medium"
                             }`}
                           >
                             <Icon
-                              className={`w-3.5 h-3.5 shrink-0 ${
-                                isActive
-                                  ? "text-[var(--ink)]"
-                                  : "text-[var(--ink-muted)]"
-                              }`}
+                              className={`w-3.5 h-3.5 shrink-0 ${isActive ? "" : "text-[var(--ink-muted)]"}`}
                             />
                             <span className="flex-1 truncate leading-snug">
                               {item.label}

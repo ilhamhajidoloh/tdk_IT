@@ -1063,7 +1063,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                   <button
                     type="button"
                     onClick={() => openNewsForm()}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-bold shadow-sm transition-all border-0 cursor-pointer shrink-0"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold shadow-sm transition-all border-0 cursor-pointer shrink-0"
                   >
                     <Plus className="w-4 h-4" />
                     <span>เพิ่มข่าว</span>
@@ -1189,7 +1189,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                   <button
                     type="button"
                     onClick={() => openTeacherGroupForm()}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-bold shadow-sm transition-all border-0 cursor-pointer shrink-0"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold shadow-sm transition-all border-0 cursor-pointer shrink-0"
                   >
                     <Plus className="w-4 h-4" />
                     <span>เพิ่มกลุ่มเวรครู</span>
@@ -1484,7 +1484,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                       <button
                         type="button"
                         onClick={() => openCookGroupForm()}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-bold shadow-sm border-0 cursor-pointer transition-all"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold shadow-sm border-0 cursor-pointer transition-all"
                       >
                         <Plus className="w-4 h-4" />
                         <span>เพิ่มกลุ่มเวร</span>
@@ -1569,7 +1569,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                   <button
                     type="button"
                     onClick={openDutySettingsForm}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-bold shadow-sm border-0 cursor-pointer shrink-0 transition-all"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold shadow-sm border-0 cursor-pointer shrink-0 transition-all"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                     <span>แก้ไขการตั้งค่าเริ่มต้น</span>

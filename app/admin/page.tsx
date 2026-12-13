@@ -6041,7 +6041,7 @@ function changeFontSize(dir) {
         <PermissionBanner />
         <div className="flex flex-wrap items-start gap-5">
           {/* Sidebar Rail */}
-          <div className="w-full flex-[1_1_240px] lg:max-w-[268px] lg:border-r lg:border-[var(--border-hairline)] lg:pr-4">
+          <div className="w-full flex-[1_1_240px] lg:max-w-[268px] lg:self-stretch">
             <AdminSidebar
               navItems={filteredNavItems}
               activeTab={activeTab}
@@ -6053,7 +6053,7 @@ function changeFontSize(dir) {
           </div>
 
           {/* Main Content Area */}
-          <div className="flex-[999_1_560px] min-w-0 surface-card overflow-hidden min-h-[500px]">
+          <div className="flex-[999_1_560px] min-w-0 overflow-hidden min-h-[500px]">
             {activeTabLoading ? <TabLoadingState /> : <>
             {activeTab === "dashboard" && (
               <DashboardTab
@@ -6073,6 +6073,12 @@ function changeFontSize(dir) {
                 token={token}
                 selectedSettingId={selectedSettingId}
                 selectedSchoolId={selectedSchoolId}
+                onEnterScores={(settingId, studentCode) => {
+                  setScoresSettingId(settingId);
+                  setScoresViewMode("individual");
+                  setScoresSelectedStudentId(studentCode);
+                  setActiveTab("student-scores");
+                }}
               />
             )}
 

@@ -296,7 +296,7 @@ export default function CalendarTab({
         popup: "rounded-3xl border border-border/50 p-6 sm:p-8 shadow-xl bg-card max-w-md w-[92vw] sm:w-full",
         title: "text-xl font-extrabold text-foreground mb-4",
         confirmButton:
-          "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-6 py-2.5 rounded-xl transition-all shadow-md text-sm cursor-pointer mr-3",
+          "bg-primary hover:bg-primary-hover text-white font-bold px-6 py-2.5 rounded-xl transition-all shadow-md text-sm cursor-pointer mr-3",
         cancelButton:
           "bg-muted hover:bg-muted/80 text-muted-foreground font-bold px-6 py-2.5 rounded-xl transition-all text-sm cursor-pointer",
       },
@@ -423,7 +423,7 @@ export default function CalendarTab({
         popup: "rounded-3xl border border-border/50 p-6 sm:p-8 shadow-xl bg-card max-w-md w-[92vw] sm:w-full",
         title: "text-xl font-extrabold text-foreground mb-4",
         confirmButton:
-          "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-6 py-2.5 rounded-xl transition-all shadow-md text-sm cursor-pointer mr-3",
+          "bg-primary hover:bg-primary-hover text-white font-bold px-6 py-2.5 rounded-xl transition-all shadow-md text-sm cursor-pointer mr-3",
         cancelButton:
           "bg-muted hover:bg-muted/80 text-muted-foreground font-bold px-6 py-2.5 rounded-xl transition-all text-sm cursor-pointer",
       },
@@ -527,7 +527,7 @@ export default function CalendarTab({
         <button
           type="button"
           onClick={handleAddEvent}
-          className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition-all flex items-center gap-2 border-0 cursor-pointer"
+          className="bg-primary hover:bg-primary-hover text-white px-4 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition-all flex items-center gap-2 border-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>เพิ่มกำหนดการ</span>

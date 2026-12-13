@@ -93,7 +93,7 @@ export default function HomeroomTeacherModal({ isOpen, classroom, classrooms, te
           </div>
           <div className="flex justify-end gap-2 border-t border-border px-6 py-4">
             <button type="button" onClick={onClose} className="rounded-xl bg-muted px-4 py-2.5 text-sm font-bold text-foreground hover:bg-border">ยกเลิก</button>
-            <button type="button" onClick={() => onSave(selectedIds)} className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-bold text-white shadow-md">บันทึก</button>
+            <button type="button" onClick={() => onSave(selectedIds)} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md">บันทึก</button>
           </div>
         </div>
       </div>

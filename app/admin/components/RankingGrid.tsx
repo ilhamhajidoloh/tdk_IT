@@ -35,7 +35,7 @@ export default function RankingGrid({
         </div>
         {/* Desktop Table */}
         <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="led w-full text-sm">
             <thead className="bg-muted text-muted-foreground text-xs">
               <tr>
                 <th className="px-3 py-2.5 text-center font-bold w-14">อันดับ</th>
@@ -209,7 +209,7 @@ export default function RankingGrid({
         </div>
         {/* Desktop Table */}
         <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="led w-full text-sm">
             <thead className="bg-muted text-muted-foreground text-xs">
               <tr>
                 <th className="px-3 py-2.5 text-center font-bold w-14">อันดับ</th>

@@ -158,6 +158,29 @@ export default function ScheduleTab({
 
   const canExport = schedulePeriods.length > 0 && scheduleEntries.length > 0;
 
+  const teacherOf = (entry: ScheduleEntry) => {
+    if (entry.teacher_id) return String(entry.teacher_id);
+    const ids = subjectsList.find((x) => x.id === entry.subject_id)?.teacher_ids;
+    return ids?.length === 1 ? String(ids[0]) : null;
+  };
+
+  /** ชื่อห้องอื่นที่ครูคนเดียวกันมีสอนในวันและคาบเดียวกัน */
+  const clashRooms = (entry: ScheduleEntry | undefined) => {
+    if (!entry?.subject_id) return "";
+    const teacher = teacherOf(entry);
+    if (!teacher) return "";
+    return scheduleEntries
+      .filter(
+        (o) =>
+          o.classroom_id !== entry.classroom_id &&
+          o.period_id === entry.period_id &&
+          Number(o.day_of_week) === Number(entry.day_of_week) &&
+          teacherOf(o) === teacher
+      )
+      .map((o) => o.classroom_name)
+      .join(", ");
+  };
+
   return (
     <div className="p-6 md:p-8 space-y-5 animate-fade-in-up">
       <SectionHeader
@@ -256,7 +279,7 @@ export default function ScheduleTab({
             <button
               type="button"
               onClick={handleAddPeriod}
-              className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition-all flex items-center gap-2 border-0 cursor-pointer"
+              className="bg-primary hover:bg-primary-hover text-white px-4 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition-all flex items-center gap-2 border-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>เพิ่มคาบเรียน</span>
@@ -378,6 +401,9 @@ export default function ScheduleTab({
                 </div>
               ) : (
                 <>
+                  <p className="text-xs text-muted-foreground">
+                    กดชื่อวิชาในช่องเพื่อเปลี่ยน ช่องกรอบแดงคือครูคนนั้นมีสอนห้องอื่นในคาบเดียวกัน
+                  </p>
                   {/* Desktop Grid Table */}
                   <div className="hidden md:block bg-card rounded-2xl border border-border shadow-sm overflow-x-auto">
                     <table className="w-full text-left border-collapse">
@@ -429,8 +455,19 @@ export default function ScheduleTab({
                                   ? subjectsList.find((s) => s.id === entry.subject_id)
                                   : null;
 
+                                const clash = clashRooms(entry);
+
                                 return (
-                                  <td key={d.value} className="p-2.5 align-top min-w-[148px]">
+                                  <td key={d.value} className="p-1.5 align-top min-w-[148px]">
+                                    <div
+                                      className={`min-h-14 rounded-[3px] border p-1 ${
+                                        clash
+                                          ? "border-2 border-[var(--status-danger)] bg-[var(--status-danger-soft)]"
+                                          : entry?.subject_id
+                                            ? "border-[var(--border-strong)] bg-card"
+                                            : "border-dashed border-[var(--border-strong)]"
+                                      }`}
+                                    >
                                     <select
                                       aria-label={`วิชาวัน${d.label} คาบ ${p.period_no}`}
                                       value={entry?.subject_id ?? ""}
@@ -442,10 +479,8 @@ export default function ScheduleTab({
                                           entry?.id
                                         )
                                       }
-                                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500/30 transition-colors cursor-pointer ${
-                                        entry?.subject_id
-                                          ? "bg-card border-indigo-200 dark:border-indigo-500/30 text-foreground"
-                                          : "bg-muted/30 border-border text-muted-foreground"
+                                      className={`w-full px-1.5 py-1 rounded-[3px] border-0 bg-transparent text-sm font-bold outline-none focus:ring-2 focus:ring-[var(--ring)] cursor-pointer [&>option]:bg-card [&>option]:text-foreground ${
+                                        entry?.subject_id ? "text-foreground" : "text-muted-foreground"
                                       }`}
                                     >
                                       <option value="">— ว่าง —</option>
@@ -476,7 +511,7 @@ export default function ScheduleTab({
                                             entry.id
                                           )
                                         }
-                                        className="w-full mt-1.5 px-2 py-1 rounded-lg border border-blue-200/80 dark:border-blue-500/30 bg-blue-50/50 dark:bg-blue-500/10 text-[11px] font-medium text-blue-700 dark:text-blue-300 outline-none focus:ring-2 focus:ring-blue-400/30 cursor-pointer"
+                                        className="w-full px-1.5 py-0.5 rounded-[3px] border-0 bg-transparent text-xs text-muted-foreground outline-none focus:ring-2 focus:ring-[var(--ring)] cursor-pointer [&>option]:bg-card [&>option]:text-foreground"
                                         title="ระบุครูผู้สอนเฉพาะห้องนี้"
                                       >
                                         {selectedSubj.teacher_ids?.length !== 1 && (
@@ -502,6 +537,12 @@ export default function ScheduleTab({
                                           สอนรวม
                                         </div>
                                       )}
+                                      {clash && (
+                                        <div className="px-1.5 text-[11px] font-bold text-[var(--status-danger)]">
+                                          ครูสอนซ้อน: {clash}
+                                        </div>
+                                      )}
+                                    </div>
                                   </td>
                                 );
                               })
@@ -567,6 +608,11 @@ export default function ScheduleTab({
                               </div>
                             ) : (
                               <div className="space-y-1.5">
+                                {clashRooms(entry) && (
+                                  <div className="rounded-[3px] border-2 border-[var(--status-danger)] bg-[var(--status-danger-soft)] px-2 py-1 text-xs font-bold text-[var(--status-danger)]">
+                                    ครูสอนซ้อน: {clashRooms(entry)}
+                                  </div>
+                                )}
                                 <select
                                   value={entry?.subject_id ?? ""}
                                   onChange={(ev) =>

@@ -370,7 +370,7 @@ export default function SettingsTab({
             <button
               type="button"
               onClick={handleAddSetting}
-              className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition-all flex items-center gap-2 border-0 cursor-pointer"
+              className="bg-primary hover:bg-primary-hover text-white px-4 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition-all flex items-center gap-2 border-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>เพิ่มปีการศึกษา</span>
@@ -876,7 +876,7 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
         popup: "rounded-3xl border border-border/50 p-6 shadow-2xl bg-card max-w-md w-full",
         title: "text-xl font-extrabold text-foreground mb-1",
         confirmButton:
-          "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold px-5 py-2.5 rounded-xl transition-all shadow-md text-xs cursor-pointer mr-2",
+          "bg-primary hover:bg-primary-hover text-white font-bold px-5 py-2.5 rounded-xl transition-all shadow-md text-xs cursor-pointer mr-2",
         cancelButton:
           "bg-muted hover:bg-muted/80 text-muted-foreground font-bold px-5 py-2.5 rounded-xl transition-all text-xs cursor-pointer",
       },
@@ -1028,7 +1028,7 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
             <button
               type="button"
               onClick={handleAddNew}
-              className="flex-1 sm:flex-initial justify-center px-4 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-xl font-semibold text-xs shadow-sm transition-all cursor-pointer border-0 flex items-center gap-1.5"
+              className="flex-1 sm:flex-initial justify-center px-4 py-2 bg-primary hover:bg-primary-hover text-white rounded-xl font-semibold text-xs shadow-sm transition-all cursor-pointer border-0 flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>เพิ่มคำศัพท์</span>

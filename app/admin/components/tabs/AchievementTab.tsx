@@ -843,7 +843,7 @@ export default function AchievementTab({
               type="button"
               onClick={handlePrintReport}
               disabled={!data || loading || filteredMatrixRows.length === 0}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-98"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-primary hover:bg-primary-hover text-white shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-98"
             >
               <Printer className="w-4 h-4" />
               <span>พิมพ์รายงาน A4</span>
@@ -934,7 +934,7 @@ export default function AchievementTab({
                     onClick={() => handleToggleClassroom(row.classroom_id)}
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer select-none ${
                       isSelected
-                        ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-600 shadow-xs"
+                        ? "bg-primary text-white border-indigo-600 shadow-xs"
                         : "bg-muted/30 text-muted-foreground border-border hover:border-indigo-400 hover:text-foreground"
                     }`}
                   >

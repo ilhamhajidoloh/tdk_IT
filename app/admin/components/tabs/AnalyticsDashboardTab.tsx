@@ -177,7 +177,7 @@ interface AnalyticsDashboardTabProps {
   token: string | null;
 }
 
-type ActiveView = "all" | "classrooms" | "subjects" | "histogram" | "evaluation" | "student_progress";
+type ActiveView = "all" | "classrooms" | "subjects" | "histogram" | "evaluation";
 
 const GRADE_COLORS: Record<string, string> = {
   "4.0": "#1d4ed8",
@@ -208,6 +208,7 @@ export default function AnalyticsDashboardTab({
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
 
+  const [mainTab, setMainTab] = useState<"term" | "student">("term");
   const [activeView, setActiveView] = useState<ActiveView>("all");
   const [histogramMode, setHistogramMode] = useState<"classroom" | "subject">("classroom");
   const [histogramClassroomId, setHistogramClassroomId] = useState<string>("all");
@@ -225,6 +226,9 @@ export default function AnalyticsDashboardTab({
 
   const selectedSetting = settingsList.find((setting) => setting.id === selectedSettingId);
   const isAnnualEvaluationTerm = String(selectedSetting?.term ?? data?.term) === "2";
+
+  // พัฒนาการรายบุคคลไม่ขึ้นกับตัวเลือกเทอม ใช้รายชื่อนักเรียนของเทอมปัจจุบันเสมอ
+  const rosterSetting = settingsList.find((setting) => setting.is_active) ?? settingsList[0];
 
   useEffect(() => {
     if (!selectedSettingId && settingsList.length > 0) {
@@ -417,9 +421,6 @@ export default function AnalyticsDashboardTab({
     if (isAnnualEvaluationTerm) {
       items.push({ key: "evaluation", label: "คุณลักษณะ & RWT", icon: Award });
     }
-    if (data?.kpi.total_students) {
-      items.push({ key: "student_progress", label: "พัฒนาการรายบุคคล", icon: TrendingUp });
-    }
     return items;
   }, [data, hasHistogram, isAnnualEvaluationTerm]);
 
@@ -432,6 +433,7 @@ export default function AnalyticsDashboardTab({
         title="สถิติและวิเคราะห์ผลการเรียน"
         subtitle="ภาพรวมผลสัมฤทธิ์ เปรียบเทียบรายห้องเรียน รายวิชา และการกระจายคะแนน"
       >
+        {mainTab === "term" && (
         <button
           type="button"
           onClick={handleRefresh}
@@ -441,7 +443,54 @@ export default function AnalyticsDashboardTab({
           <RefreshCw className={`w-4 h-4 text-muted-foreground ${loading ? "animate-spin" : ""}`} />
           <span>รีเฟรช</span>
         </button>
+        )}
       </SectionHeader>
+
+      {/* แท็บหลัก: สถิติตามเทอม แยกจากพัฒนาการรายบุคคล */}
+      <div role="tablist" aria-label="มุมมองสถิติ" className="flex flex-wrap gap-1 border-b-2 border-[var(--border-strong)]">
+        {(
+          [
+            { key: "term", label: "สถิติรายภาคเรียน", icon: BarChart3 },
+            { key: "student", label: "พัฒนาการรายบุคคล", icon: TrendingUp },
+          ] as const
+        ).map(({ key, label, icon: Icon }) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={mainTab === key}
+            onClick={() => setMainTab(key)}
+            className={`-mb-0.5 min-h-11 px-4 flex items-center gap-2 text-sm font-bold border-0 border-b-4 bg-transparent cursor-pointer ${
+              mainTab === key
+                ? "border-b-[var(--accent)] text-[var(--ink)]"
+                : "border-b-transparent text-muted-foreground hover:text-[var(--ink)]"
+            }`}
+          >
+            <Icon className="w-4 h-4" />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mainTab === "student" &&
+        (rosterSetting ? (
+          <>
+            <p className="text-sm text-muted-foreground">
+              รายชื่อนักเรียนของปีการศึกษา {rosterSetting.academic_year} ภาคเรียนที่ {rosterSetting.term}{" "}
+              คะแนนย้อนหลังแสดงทุกปีที่มีข้อมูล
+            </p>
+            <StudentProgressSection
+              selectedSettingId={rosterSetting.id}
+              currentAcademicYear={String(rosterSetting.academic_year)}
+              token={token}
+            />
+          </>
+        ) : (
+          <p className="py-14 text-center text-sm text-muted-foreground">ยังไม่มีปีการศึกษาในระบบ</p>
+        ))}
+
+      {mainTab === "term" && (
+        <>
 
       {/* Term Selector (in its proper full-width row) */}
       <TermSelector
@@ -1691,16 +1740,6 @@ export default function AnalyticsDashboardTab({
             </div>
           )}
 
-          {/* ===== VIEW 6: INDIVIDUAL STUDENT PROGRESS ===== */}
-          {activeView === "student_progress" && (
-            <StudentProgressSection
-              selectedSettingId={selectedSettingId}
-              currentAcademicYear={String(selectedSetting?.academic_year ?? data.academic_year ?? "")}
-              classrooms={data.classrooms}
-              token={token}
-            />
-          )}
-
           {/* ===== MODAL 1: Subject Detail ===== */}
           {selectedSubject && (
             <ModalPortal>
@@ -1954,6 +1993,8 @@ export default function AnalyticsDashboardTab({
             </ModalPortal>
           )}
         </div>
+      )}
+        </>
       )}
     </div>
   );

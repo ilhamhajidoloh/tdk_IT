@@ -104,7 +104,6 @@ interface ClassroomOption {
 interface StudentProgressSectionProps {
   selectedSettingId: number | null;
   currentAcademicYear: string;
-  classrooms: ClassroomOption[];
   token: string | null;
 }
 
@@ -172,7 +171,6 @@ function avg(nums: Array<number | null | undefined>): number | null {
 export default function StudentProgressSection({
   selectedSettingId,
   currentAcademicYear,
-  classrooms,
   token,
 }: StudentProgressSectionProps) {
   const [roster, setRoster] = useState<RosterStudent[]>([]);
@@ -226,6 +224,15 @@ export default function StudentProgressSection({
       active = false;
     };
   }, [selectedSettingId, token]);
+
+  // ตัวเลือกห้องได้จากรายชื่อเอง ไม่ต้องพึ่งสถิติของเทอมที่เลือก
+  const classrooms = useMemo<ClassroomOption[]>(() => {
+    const byId = new Map<string, ClassroomOption>();
+    for (const st of roster) byId.set(st.classroom_id, st);
+    return Array.from(byId.values()).sort((a, b) =>
+      a.classroom_name.localeCompare(b.classroom_name, "th", { numeric: true })
+    );
+  }, [roster]);
 
   // Filtered roster by classroom + search
   const filteredRoster = useMemo(() => {
