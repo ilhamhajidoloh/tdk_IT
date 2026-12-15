@@ -969,7 +969,7 @@ export default function AchievementTab({
               onChange={(e) => setIncludeActivity(e.target.checked)}
               className="sr-only peer"
             />
-            <div className="relative h-5 w-9 shrink-0 rounded-full bg-muted-foreground/20 peer peer-focus:outline-none peer-checked:bg-indigo-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all" />
+            <div className="relative h-5 w-9 shrink-0 rounded-full bg-muted-foreground/20 peer peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-checked:bg-indigo-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all" />
             <span className="font-semibold text-foreground">รวมวิชากิจกรรมพัฒนาผู้เรียน (ที่มีคะแนน)</span>
           </label>
 
@@ -1364,10 +1364,11 @@ export default function AchievementTab({
           ========================================================================= */}
       {showSubjectModal && data && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-card border border-border rounded-3xl w-full max-w-3xl overflow-hidden shadow-2xl animate-scale-up max-h-[90vh] flex flex-col">
+          <div role="dialog" aria-modal="true" aria-labelledby="achievement-subject-modal-title" tabIndex={-1} className="focus:outline-none bg-card border border-border rounded-3xl w-full max-w-3xl overflow-hidden shadow-2xl animate-scale-up max-h-[90vh] flex flex-col">
+            <DialogBehavior onClose={() => setShowSubjectModal(false)} />
             <div className="p-4 sm:p-6 border-b border-border flex justify-between items-center bg-muted/20">
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                <h3 id="achievement-subject-modal-title" className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
                   <Globe className="w-5 h-5 text-indigo-500" />
                   จัดการภาษาชื่อรายวิชา (Thai / Rumi / Arabic)
                 </h3>
@@ -1378,7 +1379,8 @@ export default function AchievementTab({
               <button
                 type="button"
                 onClick={() => setShowSubjectModal(false)}
-                className="text-muted-foreground hover:text-foreground text-xl font-bold w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted cursor-pointer"
+                aria-label="ปิดหน้าต่าง"
+                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-muted-foreground hover:text-foreground text-xl font-bold w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted cursor-pointer"
               >
                 ✕
               </button>

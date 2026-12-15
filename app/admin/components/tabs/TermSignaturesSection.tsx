@@ -1238,7 +1238,8 @@ function SignaturePadModal({
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[999999] flex flex-col bg-slate-950/85 backdrop-blur-md p-0 sm:p-3 md:p-6 select-none animate-fade-in w-screen h-screen">
-        <div className="flex-1 flex flex-col bg-card border border-border sm:rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden h-full max-h-full">
+        <div role="dialog" aria-modal="true" aria-labelledby="signature-pad-modal-title" tabIndex={-1} className="focus:outline-none flex-1 flex flex-col bg-card border border-border sm:rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden h-full max-h-full">
+        <DialogBehavior onClose={onClose} />
         
         {/* Full-width Top Header Bar */}
         <div className="px-3.5 sm:px-6 py-3 border-b border-border bg-card flex items-center justify-between gap-2.5 shrink-0">
@@ -1247,7 +1248,7 @@ function SignaturePadModal({
               <PenTool className="w-4 h-4 sm:w-5 sm:h-5" />
             </span>
             <div className="min-w-0">
-              <h3 className="font-extrabold text-xs sm:text-base text-foreground truncate flex items-center gap-2">
+              <h3 id="signature-pad-modal-title" className="font-extrabold text-xs sm:text-base text-foreground truncate flex items-center gap-2">
                 วาดลายเซ็นดิจิทัล
                 <span className="text-xs font-normal text-muted-foreground hidden sm:inline">
                   (Apple Pencil / Stylus / Touch)

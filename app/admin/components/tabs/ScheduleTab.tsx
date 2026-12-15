@@ -652,7 +652,7 @@ export default function ScheduleTab({
                                         entry.id
                                       )
                                     }
-                                    className="w-full px-3 py-1.5 rounded-xl border border-blue-200/80 dark:border-blue-500/30 bg-blue-50/50 dark:bg-blue-500/10 text-xs text-blue-700 dark:text-blue-300 outline-none"
+                                    className="w-full px-3 py-1.5 rounded-xl border border-blue-200/80 dark:border-blue-500/30 bg-blue-50/50 dark:bg-blue-500/10 text-xs text-blue-700 dark:text-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                   >
                                     {selectedSubj.teacher_ids?.length !== 1 && (
                                       <option value="">-- กำหนดครู --</option>

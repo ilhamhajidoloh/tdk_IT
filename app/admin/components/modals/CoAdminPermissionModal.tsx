@@ -92,6 +92,8 @@ export default function CoAdminPermissionModal({
   }, [open, mode, targetUser, availableTeachers]);
 
   if (!open) return null;
+  const dialogRef = useDialogA11y<HTMLDivElement>(open, onClose);
+
 
   const handleToggleAction = (category: PermissionCategory, action: PermissionAction) => {
     setActivePresetId(null);
@@ -218,7 +220,7 @@ export default function CoAdminPermissionModal({
   return (
     <ModalPortal>
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
-      <div className="bg-card text-card-foreground border border-border rounded-3xl shadow-2xl max-w-4xl w-full flex flex-col max-h-[90vh] overflow-hidden my-auto animate-scale-in">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="co-admin-permission-modal-title" tabIndex={-1} className="focus:outline-none bg-card text-card-foreground border border-border rounded-3xl shadow-2xl max-w-4xl w-full flex flex-col max-h-[90vh] overflow-hidden my-auto animate-scale-in">
         {/* Header */}
         <div className="p-5 sm:p-6 border-b border-border bg-muted/40 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -226,7 +228,7 @@ export default function CoAdminPermissionModal({
               <Shield className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-lg font-extrabold text-foreground">
+              <h3 id="co-admin-permission-modal-title" className="text-lg font-extrabold text-foreground">
                 {mode === "add" ? "แต่งตั้ง Co-admin ใหม่" : `แก้ไขสิทธิ์ Co-admin: ${targetUser?.username || ""}`}
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -236,7 +238,9 @@ export default function CoAdminPermissionModal({
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+            type="button"
+            aria-label="ปิดหน้าต่าง"
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

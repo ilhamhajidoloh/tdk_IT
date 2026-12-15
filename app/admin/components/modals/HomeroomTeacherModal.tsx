@@ -29,6 +29,8 @@ export default function HomeroomTeacherModal({ isOpen, classroom, classrooms, te
 
   if (!isOpen || !classroom) return null;
 
+  const dialogRef = useDialogA11y<HTMLDivElement>(isOpen && !!classroom, onClose);
+
   const keyword = search.trim().toLowerCase();
   const activeTeachers = teachers
     .filter(t => t.role === "teacher" && t.status !== "resigned")
@@ -44,6 +46,8 @@ export default function HomeroomTeacherModal({ isOpen, classroom, classrooms, te
         <div
           role="dialog"
           aria-modal="true"
+          ref={dialogRef}
+          tabIndex={-1}
           aria-labelledby="homeroom-teacher-modal-title"
           className="flex max-h-[90vh] w-full max-w-md flex-col rounded-3xl border border-border bg-card shadow-2xl"
           onClick={event => event.stopPropagation()}

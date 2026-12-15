@@ -42,6 +42,7 @@ import { getClassroomName } from "@/app/lib/classroom";
 import ModalPortal from "@/app/components/ModalPortal";
 import StudentProgressSection from "./StudentProgressSection";
 
+import { DialogBehavior } from "../ui/DialogBehavior";
 interface AnalyticsData {
   academic_year: string;
   term: string;
@@ -1290,7 +1291,7 @@ export default function AnalyticsDashboardTab({
                     onChange={(e) =>
                       setSubjectSortOrder(e.target.value as "desc" | "asc" | "pass_rate")
                     }
-                    className="pl-3 pr-8 py-2 bg-card border border-border rounded-xl text-xs font-semibold text-foreground focus:outline-none appearance-none cursor-pointer"
+                    className="pl-3 pr-8 py-2 bg-card border border-border rounded-xl text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring appearance-none cursor-pointer"
                   >
                     <option value="desc">เฉลี่ยสูงสุด → ต่ำสุด</option>
                     <option value="asc">เฉลี่ยต่ำสุด → สูงสุด</option>
@@ -1748,12 +1749,17 @@ export default function AnalyticsDashboardTab({
                 onClick={() => setSelectedSubject(null)}
               >
                 <div
-                  className="bg-card border border-border rounded-2xl p-5 sm:p-6 max-w-3xl w-full shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto animate-scale-up"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="analytics-subject-modal-title"
+                  tabIndex={-1}
+                  className="focus:outline-none bg-card border border-border rounded-2xl p-5 sm:p-6 max-w-3xl w-full shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto animate-scale-up"
                   onClick={(e) => e.stopPropagation()}
                 >
+                  <DialogBehavior onClose={() => setSelectedSubject(null)} />
                   <div className="flex justify-between items-start border-b border-border pb-4">
                     <div>
-                      <h3 className="text-lg font-bold text-foreground">
+                      <h3 id="analytics-subject-modal-title" className="text-lg font-bold text-foreground">
                         {selectedSubject.subject_name}
                       </h3>
                       <p className="text-xs text-muted-foreground mt-0.5">
@@ -1894,12 +1900,17 @@ export default function AnalyticsDashboardTab({
                 onClick={() => setInspectClassroom(null)}
               >
                 <div
-                  className="bg-card border border-border rounded-2xl p-5 sm:p-6 max-w-3xl w-full shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto animate-scale-up"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="analytics-classroom-modal-title"
+                  tabIndex={-1}
+                  className="focus:outline-none bg-card border border-border rounded-2xl p-5 sm:p-6 max-w-3xl w-full shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto animate-scale-up"
                   onClick={(e) => e.stopPropagation()}
                 >
+                  <DialogBehavior onClose={() => setInspectClassroom(null)} />
                   <div className="flex justify-between items-start border-b border-border pb-4">
                     <div>
-                      <h3 className="text-lg font-bold text-foreground">
+                      <h3 id="analytics-classroom-modal-title" className="text-lg font-bold text-foreground">
                         {getClassroomName(inspectClassroom)}
                       </h3>
                       <p className="text-xs text-muted-foreground mt-0.5">

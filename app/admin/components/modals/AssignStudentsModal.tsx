@@ -30,6 +30,8 @@ export default function AssignStudentsModal({
 }: AssignStudentsModalProps) {
   if (!isOpen || !targetClassroom) return null;
 
+  const dialogRef = useDialogA11y<HTMLDivElement>(isOpen && !!targetClassroom, onClose);
+
   return (
     <ModalPortal>
     <div
@@ -37,20 +39,27 @@ export default function AssignStudentsModal({
       onClick={onClose}
     >
       <div
-        className="bg-card rounded-3xl shadow-2xl w-full max-w-xl max-h-[85vh] sm:max-h-[90vh] my-auto flex flex-col border border-border animate-slide-up overflow-hidden"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="assign-students-modal-title"
+        tabIndex={-1}
+        className="focus:outline-none bg-card rounded-3xl shadow-2xl w-full max-w-xl max-h-[85vh] sm:max-h-[90vh] my-auto flex flex-col border border-border animate-slide-up overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between px-5 sm:px-6 py-4 border-b border-border bg-card">
           <div>
-            <h3 className="text-xl font-extrabold text-foreground">เพิ่มนักเรียนเข้าชั้นเรียน</h3>
+            <h3 id="assign-students-modal-title" className="text-xl font-extrabold text-foreground">เพิ่มนักเรียนเข้าชั้นเรียน</h3>
             <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
               ชั้น {targetClassroom.name}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="w-10 h-10 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shadow-sm cursor-pointer"
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-10 h-10 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shadow-sm cursor-pointer"
+            type="button"
+            aria-label="ปิดหน้าต่าง"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
