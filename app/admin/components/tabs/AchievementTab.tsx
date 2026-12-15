@@ -35,6 +35,8 @@ import {
 import { type SystemSetting } from "../types";
 import { getClassroomName } from "@/app/lib/classroom";
 
+import { DialogBehavior } from "../ui/DialogBehavior";
+import { Button } from "../ui";
 interface SubjectHeader {
   id: string;
   name: string;
@@ -1551,14 +1553,9 @@ export default function AchievementTab({
               >
                 ยกเลิก
               </button>
-              <button
-                type="button"
-                onClick={handleSaveSubjectNames}
-                className="inline-flex items-center gap-1.5 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer"
-              >
-                <Save className="w-3.5 h-3.5" />
-                <span>บันทึกลงฐานข้อมูล (PostgreSQL)</span>
-              </button>
+              <Button onClick={handleSaveSubjectNames} icon={<Save className="w-4 h-4" />}>
+                บันทึกลงฐานข้อมูล (PostgreSQL)
+              </Button>
             </div>
           </div>
         </div>

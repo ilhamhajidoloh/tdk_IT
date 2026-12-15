@@ -2,11 +2,12 @@
 
 import { useState, useEffect } from "react";
 import ModalPortal from "@/app/components/ModalPortal";
+import { Button } from "../ui";
+import { useDialogA11y } from "../ui/useDialogA11y";
 import {
   X,
   Shield,
   ShieldAlert,
-  Check,
   AlertTriangle,
   Sparkles,
   Users,
@@ -419,24 +420,9 @@ export default function CoAdminPermissionModal({
             >
               ยกเลิก
             </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-md shadow-amber-500/20 disabled:opacity-50 transition-all cursor-pointer"
-            >
-              {saving ? (
-                <>
-                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>กำลังบันทึก...</span>
-                </>
-              ) : (
-                <>
-                  <Check className="w-4 h-4" />
-                  <span>บันทึกสิทธิ์ Co-admin</span>
-                </>
-              )}
-            </button>
+            <Button onClick={handleSave} loading={saving}>
+              {saving ? "กำลังบันทึก..." : "บันทึกสิทธิ์ Co-admin"}
+            </Button>
           </div>
         </div>
       </div>

@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import ModalPortal from "@/app/components/ModalPortal";
+import { Button } from "../ui";
+import { useDialogA11y } from "../ui/useDialogA11y";
 import type { DBClassroom, DBUser } from "../types";
 
 interface Props {
@@ -9,7 +11,7 @@ interface Props {
   classrooms: DBClassroom[];
   teachers: DBUser[];
   onClose: () => void;
-  onSave: (teacherIds: string[]) => void;
+  onSave: (teacherIds: string[]) => void | Promise<unknown>;
 }
 
 export default function HomeroomTeacherModal({ isOpen, classroom, classrooms, teachers, onClose, onSave }: Props) {
@@ -97,7 +99,7 @@ export default function HomeroomTeacherModal({ isOpen, classroom, classrooms, te
           </div>
           <div className="flex justify-end gap-2 border-t border-border px-6 py-4">
             <button type="button" onClick={onClose} className="rounded-xl bg-muted px-4 py-2.5 text-sm font-bold text-foreground hover:bg-border">ยกเลิก</button>
-            <button type="button" onClick={() => onSave(selectedIds)} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md">บันทึก</button>
+            <Button onClick={() => onSave(selectedIds)}>บันทึก</Button>
           </div>
         </div>
       </div>

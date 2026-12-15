@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from "react";
 import Swal from "sweetalert2";
 import { SystemSetting } from "../types";
 import ModalPortal from "@/app/components/ModalPortal";
+import { DialogBehavior } from "../ui/DialogBehavior";
+import { Button } from "../ui";
 import { 
   FileCheck, 
   Upload, 
@@ -1401,19 +1403,9 @@ function SignaturePadModal({
             >
               ยกเลิก
             </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={!hasDrawn || saving}
-              className="flex-1 sm:flex-initial px-5 sm:px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-foreground)] text-xs sm:text-sm font-bold transition-colors cursor-pointer disabled:opacity-40 flex items-center justify-center gap-2 text-center"
-            >
-              {saving ? (
-                <RefreshCw className="w-4 h-4 animate-spin" />
-              ) : (
-                <Check className="w-4 h-4" />
-              )}
+            <Button onClick={handleSave} loading={saving} disabled={!hasDrawn} icon={<Check className="w-4 h-4" />} className="flex-1 sm:flex-initial">
               บันทึกและส่งขึ้น Cloud
-            </button>
+            </Button>
           </div>
         </div>
 

@@ -1,5 +1,7 @@
 import { type SystemSetting, type DBUser } from "../types";
 import ModalPortal from "@/app/components/ModalPortal";
+import { Button } from "../ui";
+import { useDialogA11y } from "../ui/useDialogA11y";
 
 interface SubjectModalProps {
   isOpen: boolean;
@@ -28,7 +30,7 @@ interface SubjectModalProps {
   setSubjectClassroomIds: (ids: string[]) => void;
   scoreDisabledClassroomIds: string[];
   setScoreDisabledClassroomIds: (ids: string[]) => void;
-  onSave: () => void;
+  onSave: () => void | Promise<unknown>;
 }
 
 export default function SubjectModal({
@@ -406,13 +408,9 @@ export default function SubjectModal({
           >
             ยกเลิก
           </button>
-          <button
-            type="button"
-            onClick={onSave}
-            className="bg-primary hover:bg-primary-hover text-white font-bold px-5 py-2.5 rounded-xl transition-all shadow-md shadow-indigo-100 hover:shadow-indigo-200 text-sm cursor-pointer border-0"
-          >
+          <Button onClick={onSave}>
             {subjectModalMode === "add" ? "สร้างวิชา" : "บันทึกการแก้ไข"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -26,6 +26,7 @@ import PaginationBar, { usePagination } from "../PaginationBar";
 import PermissionGate from "@/app/components/PermissionGate";
 import SubjectMissingScores from "./SubjectMissingScores";
 
+import { Button } from "../ui";
 interface SubjectsTabProps {
   settingsList: SystemSetting[];
   selectedSubjectSettingId: number | null;
@@ -663,15 +664,9 @@ function SubjectOrderingSection({
           </div>
         </div>
         <PermissionGate permission="subjects.reorder">
-          <button
-            type="button"
-            onClick={saveOrder}
-            disabled={isSaving}
-            className="px-4 py-2 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white rounded-xl font-semibold text-sm shadow-sm transition-all cursor-pointer border-0 flex items-center gap-2"
-          >
-            <Save className="w-4 h-4" />
-            <span>{isSaving ? "กำลังบันทึก..." : "บันทึกลำดับ"}</span>
-          </button>
+          <Button onClick={saveOrder} loading={isSaving} icon={<Save className="w-4 h-4" />}>
+            {isSaving ? "กำลังบันทึก..." : "บันทึกลำดับ"}
+          </Button>
         </PermissionGate>
       </div>
 

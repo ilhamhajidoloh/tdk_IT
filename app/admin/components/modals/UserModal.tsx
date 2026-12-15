@@ -22,7 +22,7 @@ interface UserModalProps {
   studentId: string;
   setStudentId: (studentId: string) => void;
   students: DBStudent[];
-  onSave: () => void;
+  onSave: () => void | Promise<unknown>;
   isClerical: boolean;
   setIsClerical: (isClerical: boolean) => void;
   color?: string;

@@ -1,5 +1,7 @@
 import { type DBStudent } from "../types";
 import ModalPortal from "@/app/components/ModalPortal";
+import { Button } from "../ui";
+import { useDialogA11y } from "../ui/useDialogA11y";
 
 interface AssignStudentsModalProps {
   isOpen: boolean;
@@ -12,7 +14,7 @@ interface AssignStudentsModalProps {
   setSelectedStudentsForAssign: React.Dispatch<React.SetStateAction<string[]>>;
   handleEditStudent: (student: DBStudent) => void;
   handleRemoveStudentFromClass: (student: DBStudent) => void;
-  onSave: () => void;
+  onSave: () => void | Promise<unknown>;
 }
 
 export default function AssignStudentsModal({
@@ -212,13 +214,9 @@ export default function AssignStudentsModal({
           >
             ยกเลิก
           </button>
-          <button
-            onClick={onSave}
-            disabled={selectedStudentsForAssign.length === 0}
-            className="px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-primary hover:bg-primary-hover disabled:bg-indigo-300 disabled:cursor-not-allowed transition-colors shadow-md cursor-pointer flex items-center gap-2"
-          >
+          <Button onClick={onSave} disabled={selectedStudentsForAssign.length === 0}>
             บันทึก ({selectedStudentsForAssign.length})
-          </button>
+          </Button>
         </div>
       </div>
     </div>

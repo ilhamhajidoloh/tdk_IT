@@ -1,5 +1,7 @@
 import { type DBSubject, type SystemSetting } from "../types";
 import ModalPortal from "@/app/components/ModalPortal";
+import { Button } from "../ui";
+import { useDialogA11y } from "../ui/useDialogA11y";
 
 interface CopySubjectsModalProps {
   isOpen: boolean;
@@ -12,7 +14,7 @@ interface CopySubjectsModalProps {
   sourceSubjects: DBSubject[];
   copySubjectsSelected: Record<string, boolean>;
   setCopySubjectsSelected: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
-  onSave: () => void;
+  onSave: () => void | Promise<unknown>;
 }
 
 function formatLanguages(s: DBSubject) {
@@ -260,13 +262,9 @@ export default function CopySubjectsModal({
           >
             ยกเลิก
           </button>
-          <button
-            onClick={onSave}
-            disabled={!copySubjectsSourceId || !copySubjectsTargetId || selectedCount === 0}
-            className="px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-md cursor-pointer flex items-center gap-2"
-          >
+          <Button onClick={onSave} disabled={!copySubjectsSourceId || !copySubjectsTargetId || selectedCount === 0}>
             คัดลอกวิชา ({selectedCount})
-          </button>
+          </Button>
         </div>
       </div>
     </div>

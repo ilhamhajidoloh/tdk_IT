@@ -26,6 +26,7 @@ import PaginationBar, { usePagination } from "../PaginationBar";
 import PermissionGate from "@/app/components/PermissionGate";
 import TermSignaturesSection from "./TermSignaturesSection";
 
+import { Button } from "../ui";
 interface SettingsTabProps {
   settingsList: SystemSetting[];
   isGradingActive: boolean;
@@ -656,9 +657,7 @@ export default function SettingsTab({
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={async () => {
+              <Button variant="danger" className="w-full sm:w-auto shrink-0" onClick={async () => {
                   const { isConfirmed } = await Swal.fire({
                     title: "ส่งคำขอลบโรงเรียน?",
                     text: "Super Admin จะได้รับแจ้งและสามารถดำเนินการลบข้อมูลโรงเรียนทั้งหมดได้ ต้องการดำเนินการต่อหรือไม่?",
@@ -682,11 +681,9 @@ export default function SettingsTab({
                     const d = await res.json();
                     Swal.fire("ข้อผิดพลาด", d.error || "ไม่สามารถส่งคำขอได้", "error");
                   }
-                }}
-                className="w-full sm:w-auto shrink-0 py-2 px-4 rounded-xl border border-red-300 dark:border-red-500/40 bg-card hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 dark:text-red-400 font-semibold text-xs transition-colors cursor-pointer"
-              >
+                }}>
                 ส่งคำขอลบโรงเรียน
-              </button>
+              </Button>
             </div>
           </PermissionGate>
         </div>

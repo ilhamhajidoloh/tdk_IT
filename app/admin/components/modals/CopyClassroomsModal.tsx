@@ -1,5 +1,7 @@
 import { type SystemSetting } from "../types";
 import ModalPortal from "@/app/components/ModalPortal";
+import { Button } from "../ui";
+import { useDialogA11y } from "../ui/useDialogA11y";
 
 interface CopyClassroomsModalProps {
   isOpen: boolean;
@@ -14,7 +16,7 @@ interface CopyClassroomsModalProps {
   setCopyClassroomsMap: React.Dispatch<
     React.SetStateAction<Record<string, { selected: boolean; newName: string; nameThai: string; nameRumi: string; nameJawi: string; moveStudents: boolean }>>
   >;
-  onSave: () => void;
+  onSave: () => void | Promise<unknown>;
 }
 
 export default function CopyClassroomsModal({
@@ -388,13 +390,9 @@ export default function CopyClassroomsModal({
           >
             ยกเลิก
           </button>
-          <button
-            onClick={onSave}
-            disabled={!copySourceSettingId || !copyTargetSettingId || selectedCount === 0}
-            className="px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-primary hover:bg-primary-hover disabled:bg-indigo-300 disabled:cursor-not-allowed transition-colors shadow-md cursor-pointer flex items-center gap-2"
-          >
+          <Button onClick={onSave} disabled={!copySourceSettingId || !copyTargetSettingId || selectedCount === 0}>
             บันทึกการคัดลอก
-          </button>
+          </Button>
         </div>
       </div>
     </div>

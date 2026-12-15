@@ -1,11 +1,26 @@
 "use client";
 
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { Loader2 } from "lucide-react";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> {
+  /**
+   * If the handler returns a Promise, the button shows a spinner and ignores
+   * further clicks until it settles (no double submit, no extra state needed).
+   */
+  onClick?: (e: MouseEvent<HTMLButtonElement>) => void | null | Promise<unknown>;
   variant?: ButtonVariant;
   loading?: boolean;
   icon?: ReactNode;
@@ -36,17 +51,48 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     className = "",
     type = "button",
     children,
+    onClick,
     ...rest
   },
   ref
 ) {
-  const isDisabled = disabled || loading;
+  const [pending, setPending] = useState(false);
+  const lockRef = useRef(false); // blocks a second click before state re-renders
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const handleClick = useCallback(
+    (e: MouseEvent<HTMLButtonElement>) => {
+      if (lockRef.current) return;
+      const result = onClick?.(e);
+      if (result && typeof (result as Promise<unknown>).then === "function") {
+        lockRef.current = true;
+        setPending(true);
+        const done = () => {
+          lockRef.current = false;
+          if (mountedRef.current) setPending(false);
+        };
+        (result as Promise<unknown>).then(done, done);
+      }
+    },
+    [onClick]
+  );
+
+  const busy = loading || pending;
+  const isDisabled = disabled || busy;
 
   return (
     <button
       ref={ref}
       type={type}
       disabled={isDisabled}
+      aria-busy={busy || undefined}
+      onClick={handleClick}
       className={[
         "inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-1",
@@ -59,7 +105,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         .join(" ")}
       {...rest}
     >
-      {loading ? (
+      {busy ? (
         <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
       ) : icon ? (
         <span className="shrink-0 flex items-center" aria-hidden="true">

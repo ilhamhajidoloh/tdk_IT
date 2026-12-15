@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Swal from "sweetalert2";
 import type { DBGrade, DBStudent, DBSubject, SystemSetting } from "../types";
 
+import { Button } from "../ui";
 type Classroom = { id: string; name: string };
 
 interface Props {
@@ -170,14 +171,9 @@ export default function SubjectMissingScores({ subject, setting, token, onBack }
               <div className="text-sm font-bold text-foreground">บันทึกคะแนนทั้งชั้น</div>
               <div className="text-xs text-muted-foreground">บันทึกเฉพาะนักเรียนที่กรอกคะแนนไว้ในตารางนี้</div>
             </div>
-            <button
-              type="button"
-              onClick={saveAll}
-              disabled={isSavingAll || batchSaveCount === 0}
-              className="min-h-10 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
-            >
+            <Button onClick={saveAll} loading={isSavingAll} disabled={batchSaveCount === 0}>
               {isSavingAll ? "กำลังบันทึก..." : `บันทึกทั้งหมด${batchSaveCount > 0 ? ` (${batchSaveCount} คน)` : ""}`}
-            </button>
+            </Button>
           </div>
 
           {/* Compact student cards make score entry comfortable on narrow screens. */}
