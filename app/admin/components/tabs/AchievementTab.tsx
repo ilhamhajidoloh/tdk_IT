@@ -1389,10 +1389,10 @@ export default function AchievementTab({
             <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
               {/* Global Display Language Selector */}
               <div className="bg-muted/30 border border-border p-4 rounded-2xl space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
+                <div id="achievementtab-group-1" className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
                   เลือกภาษาหลักที่จะให้แสดงในรายงาน ณ ปัจจุบัน:
-                </label>
-                <div className="flex flex-wrap gap-2">
+                </div>
+                <div role="group" aria-labelledby="achievementtab-group-1" className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => setGlobalActiveLang("thai")}
@@ -1479,7 +1479,7 @@ export default function AchievementTab({
                           <label className="text-[11px] font-bold text-muted-foreground block">
                             🇹🇭 ภาษาไทย (thai)
                           </label>
-                          <input
+                          <input id={`mod-subj-thai-${subj.id}`}
                             type="text"
                             placeholder={subj.name}
                             value={entry.thai || ""}
@@ -1499,7 +1499,7 @@ export default function AchievementTab({
                           <label className="text-[11px] font-bold text-muted-foreground block">
                             🔤 Rumi / English (rumi)
                           </label>
-                          <input
+                          <input id="achievementtab-field-3"
                             type="text"
                             placeholder="เช่น Al-Quran / Fiqh"
                             value={entry.rumi || ""}
@@ -1519,7 +1519,7 @@ export default function AchievementTab({
                           <label className="text-[11px] font-bold text-muted-foreground block">
                             🇸🇦 อักษรอาหรับ (arabic)
                           </label>
-                          <input
+                          <input id="achievementtab-field-4"
                             type="text"
                             dir="auto"
                             placeholder="เช่น القرآن الكريم"

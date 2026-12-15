@@ -1413,11 +1413,11 @@ function AdminPortalContent() {
       html: `
         <div class="space-y-4 text-left mt-4">
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ปีการศึกษา <span class="text-red-500 dark:text-red-400">*</span></label>
+            <label for="swal-year" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ปีการศึกษา <span class="text-red-500 dark:text-red-400">*</span></label>
             <input id="swal-year" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" placeholder="เช่น 2569">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">เทอม <span class="text-red-500 dark:text-red-400">*</span></label>
+            <label for="swal-term" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">เทอม <span class="text-red-500 dark:text-red-400">*</span></label>
             <input id="swal-term" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" placeholder="เช่น 1 หรือ 2">
           </div>
           <label class="flex items-start gap-2.5 p-3 rounded-xl border border-border bg-muted/40 cursor-pointer">
@@ -1428,30 +1428,30 @@ function AdminPortalContent() {
             </div>
           </label>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันเริ่มต้นภาคเรียน <span class="text-red-500 dark:text-red-400">*</span></label>
+            <label for="swal-start-date" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันเริ่มต้นภาคเรียน <span class="text-red-500 dark:text-red-400">*</span></label>
             <input id="swal-start-date" type="date" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันสิ้นสุดภาคเรียน <span class="text-red-500 dark:text-red-400">*</span></label>
+            <label for="swal-end-date" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันสิ้นสุดภาคเรียน <span class="text-red-500 dark:text-red-400">*</span></label>
             <input id="swal-end-date" type="date" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">หัวหน้าฝ่ายวิชาการ / Ketua Bahagian Pelajaran</label>
+            <label for="swal-academic-head" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">หัวหน้าฝ่ายวิชาการ / Ketua Bahagian Pelajaran</label>
             <input id="swal-academic-head" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" placeholder="ระบุชื่อหัวหน้าฝ่ายวิชาการ">
           </div>
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">คะแนนเก็บเต็ม <span class="text-red-500 dark:text-red-400">*</span></label>
+              <label for="swal-midterm-max" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">คะแนนเก็บเต็ม <span class="text-red-500 dark:text-red-400">*</span></label>
               <input id="swal-midterm-max" type="number" min="1" value="50" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm">
             </div>
             <div>
-              <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">คะแนนสอบเต็ม <span class="text-red-500 dark:text-red-400">*</span></label>
+              <label for="swal-final-max" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">คะแนนสอบเต็ม <span class="text-red-500 dark:text-red-400">*</span></label>
               <input id="swal-final-max" type="number" min="1" value="50" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm">
             </div>
           </div>
           <div class="mt-2">
-            <label class="block text-xs font-bold text-muted-foreground mb-2 uppercase tracking-wider">วันที่มีการเรียนการสอน</label>
-            <div class="grid grid-cols-3 gap-2">
+            <div id="page-group-1" class="block text-xs font-bold text-muted-foreground mb-2 uppercase tracking-wider">วันที่มีการเรียนการสอน</div>
+            <div role="group" aria-labelledby="page-group-1" class="grid grid-cols-3 gap-2">
               <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer"><input type="checkbox" value="1" class="swal-day-checkbox w-4 h-4 text-indigo-600 dark:text-indigo-400 rounded border-border" checked> จันทร์</label>
               <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer"><input type="checkbox" value="2" class="swal-day-checkbox w-4 h-4 text-indigo-600 dark:text-indigo-400 rounded border-border" checked> อังคาร</label>
               <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer"><input type="checkbox" value="3" class="swal-day-checkbox w-4 h-4 text-indigo-600 dark:text-indigo-400 rounded border-border" checked> พุธ</label>
@@ -1563,11 +1563,11 @@ function AdminPortalContent() {
       html: `
         <div class="space-y-4 text-left mt-4">
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ปีการศึกษา <span class="text-red-500 dark:text-red-400">*</span></label>
+            <label for="swal-year" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ปีการศึกษา <span class="text-red-500 dark:text-red-400">*</span></label>
             <input id="swal-year" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" value="${setting.academic_year}">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">เทอม <span class="text-red-500 dark:text-red-400">*</span></label>
+            <label for="swal-term" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">เทอม <span class="text-red-500 dark:text-red-400">*</span></label>
             <input id="swal-term" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" value="${setting.term}">
           </div>
           <label class="flex items-start gap-2.5 p-3 rounded-xl border border-border bg-muted/40 cursor-pointer">
@@ -1578,30 +1578,30 @@ function AdminPortalContent() {
             </div>
           </label>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันเริ่มต้นภาคเรียน <span class="text-red-500 dark:text-red-400">*</span></label>
+            <label for="swal-start-date" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันเริ่มต้นภาคเรียน <span class="text-red-500 dark:text-red-400">*</span></label>
             <input id="swal-start-date" type="date" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" value="${setting.start_date || ''}">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันสิ้นสุดภาคเรียน <span class="text-red-500 dark:text-red-400">*</span></label>
+            <label for="swal-end-date" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันสิ้นสุดภาคเรียน <span class="text-red-500 dark:text-red-400">*</span></label>
             <input id="swal-end-date" type="date" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" value="${setting.end_date || ''}">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">หัวหน้าฝ่ายวิชาการ / Ketua Bahagian Pelajaran</label>
+            <label for="swal-academic-head" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">หัวหน้าฝ่ายวิชาการ / Ketua Bahagian Pelajaran</label>
             <input id="swal-academic-head" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" value="${setting.academic_head || ''}" placeholder="ระบุชื่อหัวหน้าฝ่ายวิชาการ">
           </div>
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">คะแนนเก็บเต็ม <span class="text-red-500 dark:text-red-400">*</span></label>
+              <label for="swal-midterm-max" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">คะแนนเก็บเต็ม <span class="text-red-500 dark:text-red-400">*</span></label>
               <input id="swal-midterm-max" type="number" min="1" value="${setting.midterm_max_score ?? 50}" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm">
             </div>
             <div>
-              <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">คะแนนสอบเต็ม <span class="text-red-500 dark:text-red-400">*</span></label>
+              <label for="swal-final-max" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">คะแนนสอบเต็ม <span class="text-red-500 dark:text-red-400">*</span></label>
               <input id="swal-final-max" type="number" min="1" value="${setting.final_max_score ?? 50}" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm">
             </div>
           </div>
           <div class="mt-2">
-            <label class="block text-xs font-bold text-muted-foreground mb-2 uppercase tracking-wider">วันที่มีการเรียนการสอน</label>
-            <div class="grid grid-cols-3 gap-2">
+            <div id="page-group-2" class="block text-xs font-bold text-muted-foreground mb-2 uppercase tracking-wider">วันที่มีการเรียนการสอน</div>
+            <div role="group" aria-labelledby="page-group-2" class="grid grid-cols-3 gap-2">
               <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer"><input type="checkbox" value="1" class="swal-day-checkbox w-4 h-4 text-indigo-600 dark:text-indigo-400 rounded border-border" ${isChecked(1)}> จันทร์</label>
               <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer"><input type="checkbox" value="2" class="swal-day-checkbox w-4 h-4 text-indigo-600 dark:text-indigo-400 rounded border-border" ${isChecked(2)}> อังคาร</label>
               <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer"><input type="checkbox" value="3" class="swal-day-checkbox w-4 h-4 text-indigo-600 dark:text-indigo-400 rounded border-border" ${isChecked(3)}> พุธ</label>
@@ -2351,19 +2351,19 @@ function AdminPortalContent() {
       html: `
         <div class="space-y-4 text-left mt-4">
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชื่อชั้นเรียน (หลัก) <span class="text-red-500">*</span></label>
+            <label for="swal-classroom-name" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชื่อชั้นเรียน (หลัก) <span class="text-red-500">*</span></label>
             <input id="swal-classroom-name" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" placeholder="เช่น M.1/3, ม.4/2">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชื่อภาษาไทย (Thai Name)</label>
+            <label for="swal-classroom-name-thai" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชื่อภาษาไทย (Thai Name)</label>
             <input id="swal-classroom-name-thai" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" placeholder="เช่น มัธยมศึกษาปีที่ 1 ห้อง 3">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">Nama Melayu (Rumi)</label>
+            <label for="swal-classroom-name-rumi" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">Nama Melayu (Rumi)</label>
             <input id="swal-classroom-name-rumi" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" placeholder="Contoh: Tingkatan 1 Kelas 3">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">Nama Melayu (جاوي/Jawi)</label>
+            <label for="swal-classroom-name-jawi" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">Nama Melayu (جاوي/Jawi)</label>
             <input id="swal-classroom-name-jawi" dir="rtl" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" placeholder="تيڠكتن ١ كلس ٣">
           </div>
           <label class="flex items-start gap-2.5 p-3 rounded-xl border border-border bg-muted/40 cursor-pointer">
@@ -2435,19 +2435,19 @@ function AdminPortalContent() {
       html: `
         <div class="space-y-4 text-left mt-4">
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชื่อชั้นเรียน (หลัก) <span class="text-red-500">*</span></label>
+            <label for="swal-classroom-name" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชื่อชั้นเรียน (หลัก) <span class="text-red-500">*</span></label>
             <input id="swal-classroom-name" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" value="${classroom.name || ''}" placeholder="เช่น M.1/3, ม.4/2">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชื่อภาษาไทย (Thai Name)</label>
+            <label for="swal-classroom-name-thai" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชื่อภาษาไทย (Thai Name)</label>
             <input id="swal-classroom-name-thai" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" value="${classroom.name_thai || ''}" placeholder="เช่น มัธยมศึกษาปีที่ 1 ห้อง 3">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">Nama Melayu (Rumi)</label>
+            <label for="swal-classroom-name-rumi" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">Nama Melayu (Rumi)</label>
             <input id="swal-classroom-name-rumi" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" value="${classroom.name_rumi || ''}" placeholder="Contoh: Tingkatan 1 Kelas 3">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">Nama Melayu (جاوي/Jawi)</label>
+            <label for="swal-classroom-name-jawi" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">Nama Melayu (جاوي/Jawi)</label>
             <input id="swal-classroom-name-jawi" dir="rtl" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" value="${classroom.name_jawi || ''}" placeholder="تيڠكتن ١ كلس ٣">
           </div>
           <label class="flex items-start gap-2.5 p-3 rounded-xl border border-border bg-muted/40 cursor-pointer">
@@ -2584,15 +2584,15 @@ function AdminPortalContent() {
       html: `
         <div class="space-y-4 text-left mt-4">
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">รหัสนักเรียน (Student ID) <span class="text-red-500 dark:text-red-400">*</span></label>
+            <label for="swal-student-id" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">รหัสนักเรียน (Student ID) <span class="text-red-500 dark:text-red-400">*</span></label>
             <input id="swal-student-id" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" placeholder="เช่น S006">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชื่อ-นามสกุล <span class="text-red-500 dark:text-red-400">*</span></label>
+            <label for="swal-student-name" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชื่อ-นามสกุล <span class="text-red-500 dark:text-red-400">*</span></label>
             <input id="swal-student-name" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground placeholder-gray-400 shadow-sm" placeholder="เช่น นายสมศักดิ์ รักดี">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">เพศ</label>
+            <label for="swal-student-gender" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">เพศ</label>
             <select id="swal-student-gender" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground shadow-sm">
               <option value="">-- ไม่ระบุ --</option>
               <option value="male">ชาย</option>
@@ -2600,7 +2600,7 @@ function AdminPortalContent() {
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชั้นเรียน <span class="text-red-500 dark:text-red-400">*</span></label>
+            <label for="swal-student-classroom" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชั้นเรียน <span class="text-red-500 dark:text-red-400">*</span></label>
             <select id="swal-student-classroom" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground shadow-sm">
               ${classroomOptions}
             </select>
@@ -2729,15 +2729,15 @@ function AdminPortalContent() {
       html: `
         <div class="space-y-4 text-left mt-4">
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">รหัสนักเรียน (Student ID) <span class="text-red-500">*</span></label>
+            <label for="swal-student-id" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">รหัสนักเรียน (Student ID) <span class="text-red-500">*</span></label>
             <input id="swal-student-id" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground shadow-sm" value="${student.student_id || ''}">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชื่อ-นามสกุล <span class="text-red-500">*</span></label>
+            <label for="swal-student-name" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชื่อ-นามสกุล <span class="text-red-500">*</span></label>
             <input id="swal-student-name" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground shadow-sm" value="${student.name || ''}">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">เพศ</label>
+            <label for="swal-student-gender" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">เพศ</label>
             <select id="swal-student-gender" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground shadow-sm">
               <option value="" ${!student.gender ? 'selected' : ''}>-- ไม่ระบุ --</option>
               <option value="male" ${student.gender === 'male' ? 'selected' : ''}>ชาย</option>
@@ -2745,7 +2745,7 @@ function AdminPortalContent() {
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชั้นเรียน</label>
+            <label for="swal-student-classroom" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ชั้นเรียน</label>
             <select id="swal-student-classroom" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground shadow-sm">
               ${classroomOptions}
             </select>
@@ -3430,7 +3430,7 @@ function AdminPortalContent() {
 </style>
 </head><body>
 <div class="font-controls">
-  <label>🔤 ${getLocalizedText("ขนาดตัวอักษร:")}</label>
+  <label for="fontSlider">🔤 ${getLocalizedText("ขนาดตัวอักษร:")}</label>
   <button onclick="changeFontSize(-1)">A-</button>
   <input type="range" id="fontSlider" min="60" max="300" value="100" oninput="applyFontSize(this.value)">
   <button onclick="changeFontSize(1)">A+</button>
@@ -3644,7 +3644,7 @@ window.addEventListener('afterprint', function () {
 </style>
 </head><body>
 <div class="font-controls">
-  <label>🔤 ${getLocalizedText("ขนาดตัวอักษร:")}</label>
+  <label for="fontSlider">🔤 ${getLocalizedText("ขนาดตัวอักษร:")}</label>
   <button onclick="changeFontSize(-1)">A-</button>
   <input type="range" id="fontSlider" min="60" max="160" value="100" oninput="applyFontSize(this.value)">
   <button onclick="changeFontSize(1)">A+</button>
@@ -5913,9 +5913,9 @@ function changeFontSize(dir) {
       title: `ให้ ${teacher.username} ลาออก?`,
       html: `
         <p style="margin:0 0 12px;color:var(--muted-foreground);font-size:14px;text-align:left">บัญชีจะเข้าใช้งานต่อไม่ได้ คุณสามารถโอนวิชาและตารางสอนให้ครูคนอื่นได้ทันที</p>
-        <label style="display:block;text-align:left;font-weight:600;font-size:13px;margin-bottom:6px">เหตุผล (ไม่บังคับ)</label>
+        <label for="resignation-reason" style="display:block;text-align:left;font-weight:600;font-size:13px;margin-bottom:6px">เหตุผล (ไม่บังคับ)</label>
         <textarea id="resignation-reason" class="swal2-textarea" placeholder="เช่น ย้ายงาน / เกษียณ" style="margin:0;width:100%;box-sizing:border-box"></textarea>
-        <label style="display:block;text-align:left;font-weight:600;font-size:13px;margin:14px 0 6px">โอนงานให้ครู</label>
+        <label for="replacement-teacher" style="display:block;text-align:left;font-weight:600;font-size:13px;margin:14px 0 6px">โอนงานให้ครู</label>
         <select id="replacement-teacher" class="swal2-select" style="margin:0;width:100%">
           <option value="">ยังไม่โอนย้าย (ยกเลิกการมอบหมายเดิม)</option>
           ${replacementOptions}

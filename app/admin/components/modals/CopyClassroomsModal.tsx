@@ -74,10 +74,10 @@ export default function CopyClassroomsModal({
           <div className="grid grid-cols-2 gap-6">
             {/* Source Term */}
             <div>
-              <label className="block text-sm font-bold text-foreground mb-2">
+              <label htmlFor="copyclassroomsmodal-field-1" className="block text-sm font-bold text-foreground mb-2">
                 1. เทอมต้นทาง (ที่ต้องการคัดลอก)
               </label>
-              <select
+              <select id="copyclassroomsmodal-field-1"
                 value={copySourceSettingId?.toString() || ""}
                 onChange={(e) => setCopySourceSettingId(e.target.value || null)}
                 className="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none text-sm font-semibold text-foreground"
@@ -101,8 +101,8 @@ export default function CopyClassroomsModal({
             </div>
             {/* Target Term */}
             <div>
-              <label className="block text-sm font-bold text-foreground mb-2">2. เทอมปลายทาง (เป้าหมาย)</label>
-              <select
+              <label htmlFor="copyclassroomsmodal-field-x1" className="block text-sm font-bold text-foreground mb-2">2. เทอมปลายทาง (เป้าหมาย)</label>
+              <select id="copyclassroomsmodal-field-x1"
                 value={copyTargetSettingId?.toString() || ""}
                 onChange={(e) => setCopyTargetSettingId(e.target.value || null)}
                 className="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none text-sm font-semibold text-foreground"
@@ -128,11 +128,11 @@ export default function CopyClassroomsModal({
 
           {copySourceSettingId && sourceClassrooms.length > 0 && (
             <div>
-              <label className="block text-sm font-bold text-foreground mb-2">
+              <div id="copyclassroomsmodal-group-2" className="block text-sm font-bold text-foreground mb-2">
                 3. เลือกชั้นเรียนที่ต้องการคัดลอก
-              </label>
+              </div>
               {/* Desktop Table */}
-              <div className="hidden md:block border border-border rounded-xl overflow-hidden">
+              <div role="group" aria-labelledby="copyclassroomsmodal-group-2" className="hidden md:block border border-border rounded-xl overflow-hidden">
                 <table className="w-full text-left bg-card">
                   <thead className="bg-muted text-foreground border-b border-border">
                     <tr>
@@ -312,7 +312,7 @@ export default function CopyClassroomsModal({
                           <label className="block text-[11px] font-semibold text-subtle-foreground mb-1">
                             ชื่อชั้นเรียนใหม่
                           </label>
-                          <input
+                          <input id="copyclassroomsmodal-field-2"
                             type="text"
                             value={m.newName}
                             onChange={(e) =>

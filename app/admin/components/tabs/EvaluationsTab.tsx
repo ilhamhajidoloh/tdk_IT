@@ -851,10 +851,10 @@ export default function EvaluationsTab({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
               <div className="lg:col-span-4 space-y-1">
-                <label className="text-xs font-bold text-foreground">
+                <label htmlFor="evaluationstab-field-1" className="text-xs font-bold text-foreground">
                   ชื่อหัวข้อ (ภาษาไทย) <span className="text-rose-500">*</span>
                 </label>
-                <input
+                <input id="evaluationstab-field-1"
                   value={evalTopicForm.name_th}
                   onChange={(e) => setEvalTopicForm({ ...evalTopicForm, name_th: e.target.value })}
                   placeholder="เช่น ซื่อสัตย์สุจริต, มีวินัย..."
@@ -863,10 +863,10 @@ export default function EvaluationsTab({
               </div>
 
               <div className="lg:col-span-3 space-y-1">
-                <label className="text-xs font-bold text-muted-foreground">
+                <label htmlFor="evaluationstab-field-2" className="text-xs font-bold text-muted-foreground">
                   ชื่อภาษารูมี (Rumi - ไม่บังคับ)
                 </label>
-                <input
+                <input id="evaluationstab-field-2"
                   value={evalTopicForm.name_rumi}
                   onChange={(e) => setEvalTopicForm({ ...evalTopicForm, name_rumi: e.target.value })}
                   placeholder="เช่น Jujur, Berdisiplin..."
@@ -875,10 +875,10 @@ export default function EvaluationsTab({
               </div>
 
               <div className="lg:col-span-3 space-y-1">
-                <label className="text-xs font-bold text-muted-foreground">
+                <label htmlFor="evaluationstab-field-3" className="text-xs font-bold text-muted-foreground">
                   ชื่อภาษายาวี (Jawi - ไม่บังคับ)
                 </label>
-                <input
+                <input id="evaluationstab-field-3"
                   value={evalTopicForm.name_jawi}
                   onChange={(e) => setEvalTopicForm({ ...evalTopicForm, name_jawi: e.target.value })}
                   placeholder="เช่น جوجور, برديسيڤلين..."

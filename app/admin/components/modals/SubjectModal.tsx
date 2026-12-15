@@ -147,10 +147,10 @@ export default function SubjectModal({
 
           {/* Subject Name Input */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <label htmlFor="subjectmodal-field-1" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
               ชื่อวิชาเรียน <span className="text-red-500 dark:text-red-400">*</span>
             </label>
-            <input
+            <input id="subjectmodal-field-1"
               type="text"
               value={subjectName}
               onChange={(e) => setSubjectName(e.target.value)}
@@ -161,12 +161,12 @@ export default function SubjectModal({
 
           {/* Teacher Multi-Select */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <div id="subjectmodal-group-1" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
               ครูผู้สอน
               <span className="ml-1.5 font-normal normal-case text-muted-foreground">
                 (เลือกได้หลายคน กรณีสอนรวม)
               </span>
-            </label>
+            </div>
             {users.filter((u) => u.role === "teacher").length === 0 ? (
               <div className="text-muted-foreground text-xs py-2 px-3 rounded-xl border border-dashed border-border">
                 ไม่มีครูในระบบ กรุณาเพิ่มผู้ใช้ที่มีบทบาทครูก่อน
@@ -223,10 +223,10 @@ export default function SubjectModal({
 
           {/* Subject Type */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <div id="subjectmodal-group-2" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
               ประเภทวิชา
-            </label>
-            <div className="grid grid-cols-2 gap-2">
+            </div>
+            <div role="group" aria-labelledby="subjectmodal-group-2" className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setSubjectType("main")}
@@ -287,10 +287,10 @@ export default function SubjectModal({
           {/* Credit Hours (main subjects only) */}
           {subjectType === "main" && (
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <label htmlFor="subjectmodal-field-2" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
                 หน่วยกิต <span className="text-red-500 dark:text-red-400">*</span>
               </label>
-              <input
+              <input id="subjectmodal-field-2"
                 type="number"
                 min="0.5"
                 step="0.5"
@@ -305,10 +305,10 @@ export default function SubjectModal({
           {(subjectType !== "activity" || subjectHasScore) && (
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <label htmlFor="subjectmodal-field-3" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
                   คะแนนเก็บเต็ม <span className="text-red-500 dark:text-red-400">*</span>
                 </label>
-                <input
+                <input id="subjectmodal-field-3"
                   type="number"
                   min="1"
                   value={subjectMidtermMax}
@@ -317,10 +317,10 @@ export default function SubjectModal({
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <label htmlFor="subjectmodal-field-4" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
                   คะแนนสอบเต็ม <span className="text-red-500 dark:text-red-400">*</span>
                 </label>
-                <input
+                <input id="subjectmodal-field-4"
                   type="number"
                   min="1"
                   value={subjectFinalMax}
@@ -333,9 +333,9 @@ export default function SubjectModal({
 
           {/* Classroom Multi-Select */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <div id="subjectmodal-group-3" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
               ชั้นเรียน (เลือกได้หลายห้อง)
-            </label>
+            </div>
             {subjectClassrooms.length === 0 ? (
               <div className="text-muted-foreground text-xs py-2">
                 ไม่มีชั้นเรียนในเทอมนี้ กรุณาเพิ่มที่เมนู จัดการชั้นเรียน

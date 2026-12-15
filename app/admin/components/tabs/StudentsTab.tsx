@@ -341,11 +341,11 @@ export default function StudentsTab({
           <p style="margin-bottom:10px; color:var(--muted-foreground);">
             ระบบจะปรับสถานะนักเรียนที่กำลังศึกษาอยู่ในชั้นเรียนที่เลือกเป็น <b>"จบการศึกษา"</b> โดยอัตโนมัติ (เลือกได้ 1 ชั้นเรียน)
           </p>
-          <label style="font-weight:700; display:block; margin-bottom:6px; color:var(--foreground);">🏫 เลือกชั้นสุดท้ายที่จะอนุมัติจบการศึกษา:</label>
+          <div id="studentstab-group-1" style="font-weight:700; display:block; margin-bottom:6px; color:var(--foreground);">🏫 เลือกชั้นสุดท้ายที่จะอนุมัติจบการศึกษา:</div>
           <div style="max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:2px; margin-bottom:12px;">
             ${classroomListHtml}
           </div>
-          <label style="font-weight:700; display:block; margin-top:8px; margin-bottom:4px; color:var(--foreground);">📅 วันที่อนุมัติจบการศึกษา:</label>
+          <label for="swal-grad-date" style="font-weight:700; display:block; margin-top:8px; margin-bottom:4px; color:var(--foreground);">📅 วันที่อนุมัติจบการศึกษา:</label>
           <input id="swal-grad-date" type="date" class="swal2-input" value="${new Date().toISOString().split("T")[0]}" style="margin:0; width:100%; font-size:14px; box-sizing:border-box;" />
         </div>
       `,
@@ -477,7 +477,7 @@ export default function StudentsTab({
           <p style="margin-bottom:10px; color:var(--muted-foreground);">
             ระบบจะคืนสถานะนักเรียนที่จบการศึกษาในชั้นเรียนที่เลือกกลับเป็น <b>"กำลังศึกษา"</b> และล้างวันที่/ปีที่จบการศึกษา (รวมถึงปลดล็อกบัญชีผู้ใช้ของนักเรียน)
           </p>
-          <label style="font-weight:700; display:block; margin-bottom:6px; color:var(--foreground);">🏫 เลือกชั้นเรียนที่ต้องการยกเลิกการอนุมัติจบ:</label>
+          <div id="studentstab-group-2" style="font-weight:700; display:block; margin-bottom:6px; color:var(--foreground);">🏫 เลือกชั้นเรียนที่ต้องการยกเลิกการอนุมัติจบ:</div>
           <div style="max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:2px;">
             ${classroomListHtml}
           </div>

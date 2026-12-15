@@ -258,10 +258,10 @@ export default function CoAdminPermissionModal({
           {/* Teacher Selector (Add Mode) */}
           {mode === "add" && (
             <div className="p-4 rounded-2xl bg-muted/30 border border-border space-y-2">
-              <label className="text-xs font-bold text-foreground uppercase tracking-wider block">
+              <label htmlFor="coadminpermissionmodal-field-1" className="text-xs font-bold text-foreground uppercase tracking-wider block">
                 1. เลือกคุณครูที่ต้องการแต่งตั้งเป็น Co-admin <span className="text-destructive">*</span>
               </label>
-              <select
+              <select id="coadminpermissionmodal-field-1"
                 value={selectedUserId}
                 onChange={(e) => setSelectedUserId(e.target.value)}
                 className="w-full bg-background text-foreground font-bold text-sm px-4 py-2.5 rounded-xl border border-border outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
@@ -279,10 +279,10 @@ export default function CoAdminPermissionModal({
           {/* Presets Quick Selector */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+              <div id="coadminpermissionmodal-group-1" className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 {mode === "add" ? "2. เลือก Preset สิทธิ์สำเร็จรูป (ทางเลือก)" : "เลือก Preset สิทธิ์สำเร็จรูป"}
-              </label>
+              </div>
               <span className="text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20">
                 เปิดแล้ว {countGranted()} สิทธิ์
               </span>
@@ -314,11 +314,11 @@ export default function CoAdminPermissionModal({
 
           {/* Categories & Actions List */}
           <div className="space-y-4">
-            <label className="text-xs font-bold text-foreground uppercase tracking-wider block">
+            <div id="coadminpermissionmodal-group-2" className="text-xs font-bold text-foreground uppercase tracking-wider block">
               {mode === "add" ? "3. กำหนดสิทธิ์รายรายการ" : "ปรับแต่งสิทธิ์รายรายการ"}
-            </label>
+            </div>
 
-            <div className="space-y-3.5">
+            <div role="group" aria-labelledby="coadminpermissionmodal-group-2" className="space-y-3.5">
               {editableCategories.map((catDef) => {
                 const Icon = CATEGORY_ICON_MAP[catDef.icon] || Shield;
                 const catPermissions = permissions[catDef.key] || {};

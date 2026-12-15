@@ -831,7 +831,7 @@ export default function ScheduleTab({
                               <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
                                 เวลาเริ่ม
                               </label>
-                              <input
+                              <input id={`period-start-${originalIdx}`}
                                 type="time"
                                 value={p.start_time}
                                 onChange={(e) =>
@@ -844,7 +844,7 @@ export default function ScheduleTab({
                               <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
                                 เวลาจบ
                               </label>
-                              <input
+                              <input id="scheduletab-field-1"
                                 type="time"
                                 value={p.end_time}
                                 onChange={(e) =>

@@ -153,7 +153,7 @@ export default function SettingsTab({
           </div>
 
           <div class="space-y-2">
-            <label class="block text-xs font-bold text-foreground">1. สวิตช์เปิด/ปิดการเห็นเกรด (Manual Toggle)</label>
+            <div id="settingstab-group-1" class="block text-xs font-bold text-foreground">1. สวิตช์เปิด/ปิดการเห็นเกรด (Manual Toggle)</div>
             <label class="flex items-center gap-3 p-3 rounded-xl border border-border bg-card cursor-pointer hover:bg-muted/40 transition-colors">
               <input id="swal-modal-is-released" type="checkbox" class="w-4 h-4 text-indigo-600 rounded border-border" ${isReleasedChecked}>
               <span class="text-xs font-bold text-foreground">เปิดประกาศผลการเรียนให้นักเรียนเห็นทันที</span>
@@ -161,7 +161,7 @@ export default function SettingsTab({
           </div>
 
           <div class="space-y-1.5">
-            <label class="block text-xs font-bold text-foreground">2. กำหนดวัน-เวลานับถอยหลังเปิดระบบล่วงหน้า (ถ้ามี)</label>
+            <label for="swal-modal-release-date" class="block text-xs font-bold text-foreground">2. กำหนดวัน-เวลานับถอยหลังเปิดระบบล่วงหน้า (ถ้ามี)</label>
             <input id="swal-modal-release-date" type="datetime-local" class="w-full px-3.5 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400" value="${releaseDateVal}">
             <p class="text-[11px] text-muted-foreground font-medium">
               💡 หากระบุวัน-เวลาไว้ เกรดจะถูกล็อกและแสดงตัวนับเวลาถอยหลังให้นักเรียนเห็นจนกว่าจะถึงกำหนด
@@ -169,7 +169,7 @@ export default function SettingsTab({
           </div>
 
           <div class="space-y-2 pt-2 border-t border-border">
-            <label class="block text-xs font-bold text-foreground">3. การแสดงอันดับ (แยกจากผลการเรียน)</label>
+            <div id="settingstab-group-2" class="block text-xs font-bold text-foreground">3. การแสดงอันดับ (แยกจากผลการเรียน)</div>
             <label class="flex items-center gap-3 p-3 rounded-xl border border-border bg-card cursor-pointer hover:bg-muted/40 transition-colors">
               <input id="swal-modal-is-ranking-released" type="checkbox" class="w-4 h-4 text-violet-600 rounded border-border" ${isRankingReleasedChecked}>
               <span class="text-xs font-bold text-foreground">แสดงอันดับในหน้า “ผลการเรียน” ของนักเรียน</span>
@@ -850,19 +850,19 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
       html: `
         <div class="space-y-3 text-left mt-2">
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1">Key (รหัสคำศัพท์ภาษาอังกฤษ) <span class="text-red-500">*</span></label>
+            <label for="key" class="block text-xs font-bold text-muted-foreground mb-1">Key (รหัสคำศัพท์ภาษาอังกฤษ) <span class="text-red-500">*</span></label>
             <input id="key" class="w-full px-3 py-2 border border-border bg-card rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-400" placeholder="เช่น certificate, passed_with_honors">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1">ภาษาไทย <span class="text-red-500">*</span></label>
+            <label for="thai" class="block text-xs font-bold text-muted-foreground mb-1">ภาษาไทย <span class="text-red-500">*</span></label>
             <input id="thai" class="w-full px-3 py-2 border border-border bg-card rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-400" placeholder="เช่น เกียรตินิยม">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1">Bahasa Melayu (Rumi)</label>
+            <label for="rumi" class="block text-xs font-bold text-muted-foreground mb-1">Bahasa Melayu (Rumi)</label>
             <input id="rumi" class="w-full px-3 py-2 border border-border bg-card rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-400" placeholder="เช่น Cemerlang">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1">Bahasa Melayu (Jawi)</label>
+            <label for="jawi" class="block text-xs font-bold text-muted-foreground mb-1">Bahasa Melayu (Jawi)</label>
             <input id="jawi" dir="rtl" class="w-full px-3 py-2 border border-border bg-card rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-400" placeholder="เช่น چمرلڠ">
           </div>
         </div>
@@ -1198,7 +1198,7 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
                       <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
                         ภาษาไทย
                       </label>
-                      <input
+                      <input id="settingstab-field-1"
                         type="text"
                         value={editForm.thai}
                         onChange={(e) => setEditForm({ ...editForm, thai: e.target.value })}
@@ -1209,7 +1209,7 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
                       <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
                         Rumi
                       </label>
-                      <input
+                      <input id="settingstab-field-2"
                         type="text"
                         value={editForm.malay_rumi}
                         onChange={(e) => setEditForm({ ...editForm, malay_rumi: e.target.value })}
@@ -1220,7 +1220,7 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
                       <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
                         Jawi
                       </label>
-                      <input
+                      <input id="settingstab-field-3"
                         type="text"
                         dir="rtl"
                         value={editForm.malay_jawi}

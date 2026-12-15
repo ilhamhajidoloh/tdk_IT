@@ -238,42 +238,42 @@ export default function CalendarTab({
       html: `
         <div class="space-y-4 text-left mt-4">
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">หัวข้อ <span class="text-red-500">*</span></label>
+            <label for="swal-title" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">หัวข้อ <span class="text-red-500">*</span></label>
             <input id="swal-title" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground" placeholder="เช่น วันเปิดเทอม, สอบกลางภาค">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">รายละเอียด</label>
+            <label for="swal-description" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">รายละเอียด</label>
             <textarea id="swal-description" rows="3" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm text-foreground" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea>
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันที่ <span class="text-red-500">*</span></label>
+            <label for="swal-date" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันที่ <span class="text-red-500">*</span></label>
             <input id="swal-date" type="date" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">รูปแบบกำหนดการ</label>
+            <label for="swal-date-mode" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">รูปแบบกำหนดการ</label>
             <select id="swal-date-mode" class="w-full px-4 py-3 rounded-xl border border-border bg-card text-sm font-semibold text-foreground">
               <option value="single">วันเดียว</option><option value="range">หลายวัน</option>
             </select>
           </div>
           <div id="swal-end-date-wrap" style="display:none">
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันสิ้นสุด <span class="text-red-500">*</span></label>
+            <label for="swal-end-date" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันสิ้นสุด <span class="text-red-500">*</span></label>
             <input id="swal-end-date" type="date" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ประเภท</label>
+            <label for="swal-type" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ประเภท</label>
             <select id="swal-type" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground">
               ${EVENT_TYPES.map((t) => `<option value="${t.value}">${t.label}</option>`).join("")}
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">แสดงให้</label>
+            <label for="swal-visibility" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">แสดงให้</label>
             <select id="swal-visibility" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground">
               <option value="all">ทุกคน (ครู, นักเรียน, ผู้ปกครอง)</option>
               <option value="teacher_only">เฉพาะครู</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ปีการศึกษา</label>
+            <label for="swal-year" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ปีการศึกษา</label>
             <select id="swal-year" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground">
               ${years.map((year) => `<option value="${year}" ${year === displayYear ? "selected" : ""}>${yearLabel(year)}</option>`).join("")}
             </select>
@@ -365,42 +365,42 @@ export default function CalendarTab({
       html: `
         <div class="space-y-4 text-left mt-4">
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">หัวข้อ <span class="text-red-500">*</span></label>
+            <label for="swal-title" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">หัวข้อ <span class="text-red-500">*</span></label>
             <input id="swal-title" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground" value="${safeTitle}">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">รายละเอียด</label>
+            <label for="swal-description" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">รายละเอียด</label>
             <textarea id="swal-description" rows="3" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm text-foreground">${safeDesc}</textarea>
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันที่ <span class="text-red-500">*</span></label>
+            <label for="swal-date" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันที่ <span class="text-red-500">*</span></label>
             <input id="swal-date" type="date" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground" value="${event.event_date.slice(0, 10)}">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">รูปแบบกำหนดการ</label>
+            <label for="swal-date-mode" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">รูปแบบกำหนดการ</label>
             <select id="swal-date-mode" class="w-full px-4 py-3 rounded-xl border border-border bg-card text-sm font-semibold text-foreground">
               <option value="single">วันเดียว</option><option value="range">หลายวัน</option>
             </select>
           </div>
           <div id="swal-end-date-wrap" style="display:none">
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันสิ้นสุด <span class="text-red-500">*</span></label>
+            <label for="swal-end-date" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">วันสิ้นสุด <span class="text-red-500">*</span></label>
             <input id="swal-end-date" type="date" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground">
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ประเภท</label>
+            <label for="swal-type" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ประเภท</label>
             <select id="swal-type" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground">
               ${EVENT_TYPES.map((t) => `<option value="${t.value}" ${t.value === event.event_type ? "selected" : ""}>${t.label}</option>`).join("")}
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">แสดงให้</label>
+            <label for="swal-visibility" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">แสดงให้</label>
             <select id="swal-visibility" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground">
               <option value="all" ${event.visibility === "all" ? "selected" : ""}>ทุกคน (ครู, นักเรียน, ผู้ปกครอง)</option>
               <option value="teacher_only" ${event.visibility === "teacher_only" ? "selected" : ""}>เฉพาะครู</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ปีการศึกษา</label>
+            <label for="swal-year" class="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">ปีการศึกษา</label>
             <select id="swal-year" class="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-indigo-400 outline-none transition-all text-sm font-semibold text-foreground">
               ${years.map((year) => `<option value="${year}" ${year === event.academic_year ? "selected" : ""}>${yearLabel(year)}</option>`).join("")}
             </select>

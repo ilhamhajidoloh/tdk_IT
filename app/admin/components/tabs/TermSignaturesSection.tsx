@@ -470,10 +470,10 @@ export default function TermSignaturesSection({
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full md:w-auto">
-            <label className="text-xs font-bold text-foreground whitespace-nowrap">
+            <label htmlFor="termsignaturessection-field-1" className="text-xs font-bold text-foreground whitespace-nowrap">
               เลือกภาคเรียน:
             </label>
-            <select
+            <select id="termsignaturessection-field-1"
               value={selectedSettingId}
               onChange={(e) => setSelectedSettingId(e.target.value)}
               className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl border border-border bg-card text-foreground font-semibold text-xs focus:ring-2 focus:ring-indigo-500 outline-none"

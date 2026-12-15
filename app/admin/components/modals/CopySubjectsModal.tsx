@@ -76,10 +76,10 @@ export default function CopySubjectsModal({
         <div className="p-6 overflow-y-auto flex-1 space-y-6">
           <div className="grid grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-bold text-foreground mb-2">
+              <label htmlFor="copysubjectsmodal-field-1" className="block text-sm font-bold text-foreground mb-2">
                 1. เทอมต้นทาง (ที่ต้องการคัดลอก)
               </label>
-              <select
+              <select id="copysubjectsmodal-field-1"
                 value={copySubjectsSourceId?.toString() || ""}
                 onChange={(e) => setCopySubjectsSourceId(e.target.value || null)}
                 className="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-amber-400 outline-none text-sm font-semibold text-foreground"
@@ -102,8 +102,8 @@ export default function CopySubjectsModal({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-bold text-foreground mb-2">2. เทอมปลายทาง (เป้าหมาย)</label>
-              <select
+              <label htmlFor="copysubjectsmodal-field-x1" className="block text-sm font-bold text-foreground mb-2">2. เทอมปลายทาง (เป้าหมาย)</label>
+              <select id="copysubjectsmodal-field-x1"
                 value={copySubjectsTargetId?.toString() || ""}
                 onChange={(e) => setCopySubjectsTargetId(e.target.value || null)}
                 className="w-full px-4 py-3 rounded-xl border border-border bg-card focus:ring-2 focus:ring-amber-400 outline-none text-sm font-semibold text-foreground"
@@ -130,10 +130,10 @@ export default function CopySubjectsModal({
           {copySubjectsSourceId && sourceSubjects.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-sm font-bold text-foreground">
+                <div id="copysubjectsmodal-group-2" className="block text-sm font-bold text-foreground">
                   3. เลือกวิชาเรียนที่ต้องการคัดลอก
-                </label>
-                <div className="flex gap-2">
+                </div>
+                <div role="group" aria-labelledby="copysubjectsmodal-group-2" className="flex gap-2">
                   <button
                     onClick={() => setCopySubjectsSelected(Object.fromEntries(sourceSubjects.map((s) => [s.id, true])))}
                     className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer border-0 bg-transparent"

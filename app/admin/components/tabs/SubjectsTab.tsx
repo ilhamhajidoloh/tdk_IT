@@ -1078,7 +1078,7 @@ function SubjectLanguageSection({
                         <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
                           ภาษาไทย
                         </label>
-                        <input
+                        <input id={`lang-th-${sub.id}`}
                           type="text"
                           value={editForm.thai}
                           onChange={(e) => setEditForm({ ...editForm, thai: e.target.value })}
@@ -1090,7 +1090,7 @@ function SubjectLanguageSection({
                         <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
                           Rumi
                         </label>
-                        <input
+                        <input id={`lang-rumi-${sub.id}`}
                           type="text"
                           value={editForm.malay_rumi}
                           onChange={(e) =>
@@ -1104,7 +1104,7 @@ function SubjectLanguageSection({
                         <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
                           Jawi
                         </label>
-                        <input
+                        <input id="subjectstab-field-1"
                           type="text"
                           dir="rtl"
                           value={editForm.malay_jawi}

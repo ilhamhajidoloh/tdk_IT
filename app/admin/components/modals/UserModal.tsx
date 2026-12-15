@@ -103,7 +103,7 @@ export default function UserModal({
           {/* Name Input */}
           {(role === "student" || role === "teacher") && modalMode === "add" && (
             <div className="space-y-1.5 animate-fade-in-up">
-              <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <label htmlFor="usermodal-field-1" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
                 ชื่อ-นามสกุล (Name)
               </label>
               <div className="relative">
@@ -117,7 +117,7 @@ export default function UserModal({
                     />
                   </svg>
                 </div>
-                <input
+                <input id="usermodal-field-1"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -130,7 +130,7 @@ export default function UserModal({
 
           {/* Username Input */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <label htmlFor="usermodal-field-2" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
               ชื่อผู้ใช้ (Username) {role === "admin" && <span className="text-red-500 dark:text-red-400">*</span>}
             </label>
             <div className="relative">
@@ -144,7 +144,7 @@ export default function UserModal({
                   />
                 </svg>
               </div>
-              <input
+              <input id="usermodal-field-2"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -160,7 +160,7 @@ export default function UserModal({
 
           {/* Password Input */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <label htmlFor="usermodal-field-3" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
               รหัสผ่าน (Password) {role === "admin" && <span className="text-red-500 dark:text-red-400">*</span>}
             </label>
             <div className="relative">
@@ -174,7 +174,7 @@ export default function UserModal({
                   />
                 </svg>
               </div>
-              <input
+              <input id="usermodal-field-3"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -192,7 +192,7 @@ export default function UserModal({
 
           {/* Email Input */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <label htmlFor="usermodal-field-4" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
               อีเมล (สำหรับเข้าสู่ระบบด้วย Google)
             </label>
             <div className="relative">
@@ -206,7 +206,7 @@ export default function UserModal({
                   />
                 </svg>
               </div>
-              <input
+              <input id="usermodal-field-4"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -219,10 +219,10 @@ export default function UserModal({
           {/* Role Select */}
           {modalMode === "add" ? (
             <div className="space-y-2">
-              <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <div id="usermodal-group-1" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
                 บทบาทหน้าที่ (Role) <span className="text-red-500 dark:text-red-400">*</span>
-              </label>
-              <div className="grid grid-cols-2 gap-2.5">
+              </div>
+              <div role="group" aria-labelledby="usermodal-group-1" className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setRole("student")}
@@ -280,10 +280,10 @@ export default function UserModal({
             </div>
           ) : (
             <div className="space-y-1">
-              <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <div id="usermodal-group-2" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
                 บทบาทหน้าที่ (Role)
-              </label>
-              <div>
+              </div>
+              <div role="group" aria-labelledby="usermodal-group-2">
                 <span
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border ${
                     role === "admin"
@@ -307,7 +307,7 @@ export default function UserModal({
           {/* Student Fields */}
           {role === "student" && (
             <div className="space-y-1.5 animate-fade-in-up">
-              <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <label htmlFor="usermodal-field-5" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
                 รหัสนักเรียน (Student ID)
               </label>
               <div className="relative">
@@ -321,7 +321,7 @@ export default function UserModal({
                     />
                   </svg>
                 </div>
-                <input
+                <input id="usermodal-field-5"
                   list="student-id-options"
                   type="text"
                   value={studentId}
@@ -367,9 +367,9 @@ export default function UserModal({
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <span className="text-sm">🎨</span>
-                    <label className="text-xs font-bold text-foreground">
+                    <div id="usermodal-group-3" className="text-xs font-bold text-foreground">
                       สีประจำตัวครู (สำหรับตารางเรียน)
-                    </label>
+                    </div>
                   </div>
                   {/* Mode Toggle Tabs */}
                   <div className="inline-flex p-0.5 rounded-lg bg-muted border border-border self-start sm:self-auto">

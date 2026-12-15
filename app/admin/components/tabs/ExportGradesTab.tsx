@@ -107,9 +107,9 @@ export default function ExportGradesTab({
         <div className={`lg:col-span-7 surface-card p-5 space-y-5 transition-opacity ${exportDataLoading ? "opacity-50 pointer-events-none" : ""}`}>
           {/* Export Type Switcher */}
           <div>
-            <label className="lbl block mb-1.5">
+            <div id="exportgradestab-group-1" className="lbl block mb-1.5">
               ประเภทการส่งออก (Export Type)
-            </label>
+            </div>
             <SegmentedControl
               ariaLabel="ประเภทการส่งออก"
               value={exportType}
@@ -123,9 +123,9 @@ export default function ExportGradesTab({
 
           {/* Export Mode Switcher */}
           <div>
-            <label className="lbl block mb-1.5">
+            <div id="exportgradestab-group-2" className="lbl block mb-1.5">
               รูปแบบรายงาน (Report Mode)
-            </label>
+            </div>
             <SegmentedControl
               ariaLabel="รูปแบบรายงาน"
               value={exportMode}
@@ -139,9 +139,9 @@ export default function ExportGradesTab({
 
           {/* Language Selector */}
           <div>
-            <label className="lbl block mb-1.5">
+            <div id="exportgradestab-group-3" className="lbl block mb-1.5">
               ภาษาของรายงาน (Report Language)
-            </label>
+            </div>
             <SegmentedControl
               ariaLabel="ภาษาของรายงาน"
               value={exportLanguage}
@@ -157,10 +157,10 @@ export default function ExportGradesTab({
         {/* Select Setting & Classroom */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
+            <label htmlFor="exportgradestab-field-1" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
               ปีการศึกษา / เทอม <span className="text-red-500">*</span>
             </label>
-            <select
+            <select id="exportgradestab-field-1"
               value={exportSettingId ?? ""}
               onChange={(e) => {
                 const val = e.target.value;
@@ -186,10 +186,10 @@ export default function ExportGradesTab({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
+            <label htmlFor="exportgradestab-field-x4" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
               ชั้นเรียน <span className="text-red-500">*</span>
             </label>
-            <select
+            <select id="exportgradestab-field-x4"
               value={exportClassroomId}
               onChange={(e) => setExportClassroomId(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-card text-foreground text-sm font-semibold focus:ring-2 focus:ring-indigo-400 outline-none"
@@ -220,10 +220,10 @@ export default function ExportGradesTab({
         {/* Select Student for Individual Mode */}
         {exportMode === "individual" && (
           <div className="animate-fade-in">
-            <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
+            <label htmlFor="exportgradestab-field-x5" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
               เลือกนักเรียน <span className="text-red-500">*</span>
             </label>
-            <select
+            <select id="exportgradestab-field-x5"
               value={exportStudentId}
               onChange={(e) => setExportStudentId(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-card text-foreground text-sm font-semibold focus:ring-2 focus:ring-indigo-400 outline-none"
@@ -303,7 +303,7 @@ export default function ExportGradesTab({
         <div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
             <div>
-              <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
+              <div id="exportgradestab-group-6" className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                 จัดลำดับวิชาเรียน (อยู่หน้า ➔ อยู่หลัง)
               </label>
               <span className="text-[11px] text-muted-foreground">
