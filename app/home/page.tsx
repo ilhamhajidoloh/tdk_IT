@@ -7,6 +7,7 @@ import { ArrowLeftRight, Check, ChevronRight, Link2, Menu, RefreshCw, X } from "
 import GuestChatWidget from "../components/GuestChatWidget";
 import ThemeToggle from "../components/ThemeToggle";
 import SchoolMonthCalendar from "../components/SchoolMonthCalendar";
+import { useDialogA11y } from "../components/useDialogA11y";
 import { SchoolLogo, updateSchoolDocumentMeta } from "../components/SchoolBrand";
 import { formatThaiDate } from "../lib/format";
 import { addDays, todayStr } from "../lib/duty";
@@ -211,18 +212,21 @@ function PanelTitle({ title, sub }: { title: string; sub?: string }) {
 // ==========================================
 
 function NewsDetailModal({ item, onClose }: { item: NewsItem | null; onClose: () => void }) {
+  const panelRef = useDialogA11y<HTMLDivElement>(!!item, onClose);
   if (!item) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={item.title}
     >
       <div
-        className="bg-white dark:bg-slate-900 text-[#14201B] dark:text-slate-100 rounded-t-2xl sm:rounded-[10px] shadow-2xl border border-[#DCE3DF] dark:border-slate-800 w-full max-w-2xl overflow-hidden max-h-[85vh] flex flex-col animate-in slide-in-from-bottom-6 sm:slide-in-from-bottom-2 duration-200"
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={item.title}
+        tabIndex={-1}
+        className="focus:outline-none bg-white dark:bg-slate-900 text-[#14201B] dark:text-slate-100 rounded-t-2xl sm:rounded-[10px] shadow-2xl border border-[#DCE3DF] dark:border-slate-800 w-full max-w-2xl overflow-hidden max-h-[85vh] flex flex-col motion-sheet-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div className={`relative border-b ${RULE} p-5 sm:p-6`}>
@@ -264,14 +268,7 @@ type ForecastModalState =
   | null;
 
 function ForecastDetailModal({ state, onClose }: { state: ForecastModalState; onClose: () => void }) {
-  useEffect(() => {
-    if (!state) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [state, onClose]);
+  const panelRef = useDialogA11y<HTMLDivElement>(!!state, onClose);
 
   if (!state) return null;
 
@@ -291,12 +288,14 @@ function ForecastDetailModal({ state, onClose }: { state: ForecastModalState; on
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${kicker}: ${title}`}
     >
       <div
-        className="bg-white dark:bg-slate-900 text-[#14201B] dark:text-slate-100 rounded-t-2xl sm:rounded-[10px] shadow-2xl border border-[#DCE3DF] dark:border-slate-800 w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col animate-in slide-in-from-bottom-6 sm:slide-in-from-bottom-2 duration-200"
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${kicker}: ${title}`}
+        tabIndex={-1}
+        className="focus:outline-none bg-white dark:bg-slate-900 text-[#14201B] dark:text-slate-100 rounded-t-2xl sm:rounded-[10px] shadow-2xl border border-[#DCE3DF] dark:border-slate-800 w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col motion-sheet-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div className={`relative border-b ${RULE} p-5 sm:p-6`}>
@@ -553,6 +552,36 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
         : `border-transparent font-medium ${MUTED} hover:text-[#14201B] dark:hover:text-white`
     }`;
 
+  const tabOrder: HomeSubTab[] = [
+    ...(newsEnabled ? (["news"] as const) : []),
+    ...(dutyEnabled ? (["duty"] as const) : []),
+    "info",
+  ];
+  const onTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    const i = tabOrder.indexOf(activeTab);
+    let next = -1;
+    if (e.key === "ArrowRight") next = (i + 1) % tabOrder.length;
+    else if (e.key === "ArrowLeft") next = (i - 1 + tabOrder.length) % tabOrder.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = tabOrder.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    setActiveTab(tabOrder[next]);
+    document.getElementById(`school-home-tab-${tabOrder[next]}`)?.focus();
+  };
+  const tabProps = (tab: HomeSubTab) => ({
+    type: "button" as const,
+    role: "tab" as const,
+    id: `school-home-tab-${tab}`,
+    "aria-selected": activeTab === tab,
+    "aria-controls": "school-home-panel",
+    // If the saved tab is disabled for this school, keep the first tab reachable.
+    tabIndex: (tabOrder.includes(activeTab) ? activeTab : tabOrder[0]) === tab ? 0 : -1,
+    onClick: () => setActiveTab(tab),
+    onKeyDown: onTabKeyDown,
+    className: tabClass(tab),
+  });
+
   const skeleton = (
     <div className="animate-pulse space-y-3" aria-hidden="true">
       {[1, 2, 3, 4].map((i) => (
@@ -690,22 +719,23 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
       <div className={`border-b ${RULE}`}>
         <div role="tablist" aria-label="เมนูหน้าโรงเรียน" className="mx-auto flex w-full max-w-6xl overflow-x-auto px-4 sm:px-8">
           {newsEnabled && (
-            <button type="button" role="tab" aria-selected={activeTab === "news"} onClick={() => setActiveTab("news")} className={tabClass("news")}>
+            <button {...tabProps("news")}>
               ข่าวสารและวันหยุด
             </button>
           )}
           {dutyEnabled && (
-            <button type="button" role="tab" aria-selected={activeTab === "duty"} onClick={() => setActiveTab("duty")} className={tabClass("duty")}>
+            <button {...tabProps("duty")}>
               ตารางเวร
             </button>
           )}
-          <button type="button" role="tab" aria-selected={activeTab === "info"} onClick={() => setActiveTab("info")} className={tabClass("info")}>
+          <button {...tabProps("info")}>
             ข้อมูลโรงเรียน
           </button>
         </div>
       </div>
 
-      <main role="tabpanel" className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-8 pt-8 pb-14">
+      <main id="school-home-main" tabIndex={-1} className="focus:outline-none mx-auto w-full max-w-6xl flex-1 px-4 sm:px-8 pt-8 pb-14">
+        <div key={activeTab} role="tabpanel" id="school-home-panel" aria-labelledby={`school-home-tab-${activeTab}`} tabIndex={0} className="motion-panel-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14201B]/40 dark:focus-visible:ring-slate-300/50 rounded-lg">
         {/* ---------- NEWS ---------- */}
         {activeTab === "news" && (
           loading ? (
@@ -1044,12 +1074,14 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
             </aside>
           </div>
         )}
+        </div>
       </main>
 
       <footer className={`border-t ${RULE}`}>
         <div className={`mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-x-4 gap-y-2 px-4 sm:px-8 py-4 text-sm ${MUTED}`}>
           <span>{schoolInfo.name} · ระบบโดย TDK IT</span>
           <Link href="/privacy-policy" className="hover:underline">นโยบายความเป็นส่วนตัว</Link>
+        </div>
         </div>
       </footer>
 
