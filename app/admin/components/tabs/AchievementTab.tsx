@@ -752,7 +752,7 @@ export default function AchievementTab({
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/30">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/30">
                 <TrendingUp className="w-3.5 h-3.5" />
                 Academic Matrix Report
               </span>
@@ -883,7 +883,7 @@ export default function AchievementTab({
                   ปี {s.academic_year} เทอม {s.term}
                   {s.is_active && (
                     <span
-                      className={`ml-1.5 text-[10px] px-1 py-0.2 rounded-full ${
+                      className={`ml-1.5 text-xs px-1 py-0.2 rounded-full ${
                         selectedSettingId === s.id
                           ? "bg-white/20 text-white"
                           : "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
@@ -905,7 +905,7 @@ export default function AchievementTab({
               <span className="text-xs font-bold text-foreground">
                 🏫 เลือกระดับชั้นที่นำมาคำนวณ ({selectedClassroomIds.length}/{data?.matrix_rows.length || 0} ชั้น):
               </span>
-              <span className="text-[11px] text-muted-foreground hidden sm:inline">
+              <span className="text-xs text-muted-foreground hidden sm:inline">
                 (คลิกเพื่อเปิด/ปิดระดับชั้นที่ต้องการสรุป)
               </span>
             </div>
@@ -939,7 +939,7 @@ export default function AchievementTab({
                     }`}
                   >
                     <span
-                      className={`w-3.5 h-3.5 rounded-md flex items-center justify-center text-[9px] font-bold ${
+                      className={`w-4 h-4 shrink-0 rounded-md flex items-center justify-center text-xs leading-none font-bold ${
                         isSelected ? "bg-white text-indigo-600" : "border border-border text-transparent"
                       }`}
                     >
@@ -947,7 +947,7 @@ export default function AchievementTab({
                     </span>
                     <span>{name}</span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                      className={`text-xs px-1.5 py-0.5 rounded-full ${
                         isSelected ? "bg-white/20 text-white" : "bg-muted text-subtle-foreground"
                       }`}
                     >
@@ -987,8 +987,8 @@ export default function AchievementTab({
         {showReportDetails && (
           <div className="p-3.5 bg-muted/30 rounded-xl border border-border grid grid-cols-1 sm:grid-cols-2 gap-3 animate-fade-in">
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-muted-foreground">หัวข้อรายงาน (Report Title):</label>
-              <input
+              <label htmlFor="achievementtab-field-1" className="text-xs font-bold text-muted-foreground">หัวข้อรายงาน (Report Title):</label>
+              <input id="achievementtab-field-1"
                 type="text"
                 value={reportTitle}
                 onChange={(e) => setReportTitle(e.target.value)}
@@ -997,8 +997,8 @@ export default function AchievementTab({
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-muted-foreground">ชื่อสถานศึกษา / สังกัด (สำหรับหัวกระดาษพิมพ์):</label>
-              <input
+              <label htmlFor="achievementtab-field-2" className="text-xs font-bold text-muted-foreground">ชื่อสถานศึกษา / สังกัด (สำหรับหัวกระดาษพิมพ์):</label>
+              <input id="achievementtab-field-2"
                 type="text"
                 value={agencyName}
                 onChange={(e) => setAgencyName(e.target.value)}
@@ -1020,7 +1020,7 @@ export default function AchievementTab({
               <Users className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-muted-foreground truncate">นักเรียนที่คำนวณ</div>
+              <div className="text-xs font-semibold text-muted-foreground truncate">นักเรียนที่คำนวณ</div>
               <div className="text-base sm:text-lg font-extrabold text-foreground truncate">
                 {filteredSchoolSummary.total_students} <span className="text-xs font-normal text-muted-foreground">คน</span>
               </div>
@@ -1032,7 +1032,7 @@ export default function AchievementTab({
               <School className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-muted-foreground truncate">ระดับชั้นที่เลือก</div>
+              <div className="text-xs font-semibold text-muted-foreground truncate">ระดับชั้นที่เลือก</div>
               <div className="text-base sm:text-lg font-extrabold text-foreground truncate">
                 {filteredMatrixRows.length} <span className="text-xs font-normal text-muted-foreground">/ {data.matrix_rows.length} ชั้น</span>
               </div>
@@ -1044,7 +1044,7 @@ export default function AchievementTab({
               <BookOpen className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-muted-foreground truncate">จำนวนรายวิชา</div>
+              <div className="text-xs font-semibold text-muted-foreground truncate">จำนวนรายวิชา</div>
               <div className="text-base sm:text-lg font-extrabold text-foreground truncate">
                 {data.subjects.length} <span className="text-xs font-normal text-muted-foreground">วิชา</span>
               </div>
@@ -1056,7 +1056,7 @@ export default function AchievementTab({
               <TrendingUp className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-muted-foreground truncate">เฉลี่ยรวมภาพรวม</div>
+              <div className="text-xs font-semibold text-muted-foreground truncate">เฉลี่ยรวมภาพรวม</div>
               <div className="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400 truncate">
                 {filteredSchoolSummary.overall_avg_percentage.toFixed(2)}%
               </div>
@@ -1146,7 +1146,7 @@ export default function AchievementTab({
                     className="min-w-[90px] text-center border-r border-slate-700 py-3 px-2 font-bold text-xs"
                   >
                     จำนวนนักเรียน<br />
-                    <span className="font-normal text-[10px] text-slate-300">(คน)</span>
+                    <span className="font-normal text-xs text-slate-300">(คน)</span>
                   </th>
 
                   {data.subjects.map((subj) => (
@@ -1156,7 +1156,7 @@ export default function AchievementTab({
                       className="px-3 py-2 text-center border-b border-r border-slate-700 font-bold bg-slate-800 text-slate-100 min-w-[150px]"
                     >
                       <div className="truncate font-bold">{getSubjectName(subj)}</div>
-                      <span className="text-[10px] font-normal text-slate-300 block">
+                      <span className="text-xs font-normal text-slate-300 block">
                         (เต็ม {subj.max_score} คะแนน)
                       </span>
                     </th>
@@ -1171,7 +1171,7 @@ export default function AchievementTab({
                 </tr>
 
                 {/* Sub Tier Headers */}
-                <tr className="bg-slate-700 text-slate-200 text-[11px] font-semibold sticky top-[48px] z-20">
+                <tr className="bg-slate-700 text-slate-200 text-xs font-semibold sticky top-[48px] z-20">
                   {data.subjects.map((subj) => (
                     <Fragment key={`head-sub-${subj.id}`}>
                       <th className="px-3 py-1.5 text-right border-r border-slate-600 font-mono min-w-[75px]">
@@ -1307,13 +1307,13 @@ export default function AchievementTab({
                   {/* Totals Strip */}
                   <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-muted/40 border border-border/50 text-center text-xs">
                     <div>
-                      <div className="text-muted-foreground text-[11px]">คะแนนรวมดิบ</div>
+                      <div className="text-muted-foreground text-xs">คะแนนรวมดิบ</div>
                       <div className="font-mono font-bold text-foreground mt-0.5">
                         {row.total_all_subjects.toLocaleString()}
                       </div>
                     </div>
                     <div>
-                      <div className="text-muted-foreground text-[11px]">เฉลี่ยรวมร้อยละ</div>
+                      <div className="text-muted-foreground text-xs">เฉลี่ยรวมร้อยละ</div>
                       <div className="font-mono font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5">
                         {row.overall_avg_percentage.toFixed(2)}%
                       </div>
@@ -1322,7 +1322,7 @@ export default function AchievementTab({
 
                   {/* Subject Breakdown */}
                   <div className="space-y-1.5 pt-1">
-                    <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2">
+                    <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
                       คะแนนแยกตามรายวิชา:
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1335,7 +1335,7 @@ export default function AchievementTab({
                             {getSubjectName(stat)}
                           </span>
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className="font-mono text-foreground text-[11px]">
+                            <span className="font-mono text-foreground text-xs">
                               {stat.total_score.toLocaleString()}
                             </span>
                             <span
@@ -1448,7 +1448,7 @@ export default function AchievementTab({
                     <span>ล้างชื่อทั้งหมด</span>
                   </button>
                 </div>
-                <span className="text-[11px] font-semibold text-muted-foreground">
+                <span className="text-xs font-semibold text-muted-foreground">
                   ดึงจากระบบ ({data.subjects.length} วิชา)
                 </span>
               </div>
@@ -1465,18 +1465,18 @@ export default function AchievementTab({
                       <div className="flex justify-between items-center border-b border-border/60 pb-2">
                         <div>
                           <span className="text-sm font-bold text-foreground">{subj.name}</span>
-                          <span className="text-[10px] text-muted-foreground ml-2">
+                          <span className="text-xs text-muted-foreground ml-2">
                             (เต็ม {subj.max_score} คะแนน)
                           </span>
                         </div>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-muted border border-border text-muted-foreground">
+                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-muted border border-border text-muted-foreground">
                           แสดงปัจจุบัน: {getSubjectName(subj)}
                         </span>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="space-y-1">
-                          <label className="text-[11px] font-bold text-muted-foreground block">
+                          <label htmlFor={`mod-subj-thai-${subj.id}`} className="text-xs font-bold text-muted-foreground block">
                             🇹🇭 ภาษาไทย (thai)
                           </label>
                           <input id={`mod-subj-thai-${subj.id}`}
@@ -1496,7 +1496,7 @@ export default function AchievementTab({
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[11px] font-bold text-muted-foreground block">
+                          <label htmlFor="achievementtab-field-3" className="text-xs font-bold text-muted-foreground block">
                             🔤 Rumi / English (rumi)
                           </label>
                           <input id="achievementtab-field-3"
@@ -1516,7 +1516,7 @@ export default function AchievementTab({
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[11px] font-bold text-muted-foreground block">
+                          <label htmlFor="achievementtab-field-4" className="text-xs font-bold text-muted-foreground block">
                             🇸🇦 อักษรอาหรับ (arabic)
                           </label>
                           <input id="achievementtab-field-4"

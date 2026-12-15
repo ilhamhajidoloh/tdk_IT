@@ -174,7 +174,7 @@ export default function ScoresTable({
                   >
                     <div>{su.name}</div>
                     {showSubjectSubtitles && (su.name_rumi || su.name_jawi) && (
-                      <div className="text-[10px] font-medium text-[var(--ink-muted)]">
+                      <div className="text-xs font-medium text-[var(--ink-muted)]">
                         {[su.name_rumi, su.name_jawi].filter(Boolean).join(" · ")}
                       </div>
                     )}
@@ -218,7 +218,7 @@ export default function ScoresTable({
                       <div className="font-semibold text-[var(--ink)] text-xs">
                         {s.name}
                       </div>
-                      <div className="text-[10px] text-[var(--ink-muted)] font-mono">
+                      <div className="text-xs text-[var(--ink-muted)] font-mono">
                         {s.student_id}
                       </div>
                     </td>

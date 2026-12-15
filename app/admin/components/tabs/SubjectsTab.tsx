@@ -306,11 +306,11 @@ export default function SubjectsTab({
                                     {sub.name}
                                   </span>
                                   {isActivity ? (
-                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25">
+                                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25">
                                       กิจกรรม
                                     </span>
                                   ) : (
-                                    <span className="text-[11px] font-medium text-muted-foreground">
+                                    <span className="text-xs font-medium text-muted-foreground">
                                       {Number(sub.credit_hours) || 1} นก.
                                     </span>
                                   )}
@@ -324,7 +324,7 @@ export default function SubjectsTab({
                                       {teachersText}
                                     </span>
                                     {sub.teacher_names && sub.teacher_names.length > 1 && (
-                                      <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300">
+                                      <span className="text-xs px-1.5 py-0.5 rounded-full font-bold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300">
                                         สอนรวม
                                       </span>
                                     )}
@@ -339,12 +339,12 @@ export default function SubjectsTab({
                                   <div title={rooms.full}>
                                     <span className="text-foreground/90">{rooms.text}</span>
                                     {rooms.extra > 0 && (
-                                      <span className="ml-1.5 px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground text-[11px] font-semibold">
+                                      <span className="ml-1.5 px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground text-xs font-semibold">
                                         +{rooms.extra} ห้อง
                                       </span>
                                     )}
                                     {(sub.score_disabled_classroom_ids?.length ?? 0) > 0 && (
-                                      <div className="text-[11px] text-subtle-foreground mt-0.5">
+                                      <div className="text-xs text-subtle-foreground mt-0.5">
                                         ไม่เก็บคะแนน {sub.score_disabled_classroom_ids?.length} ชั้น
                                       </div>
                                     )}
@@ -435,11 +435,11 @@ export default function SubjectsTab({
                               <div className="font-bold text-sm text-foreground">{sub.name}</div>
                               <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                                 {isActivity ? (
-                                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25">
+                                  <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25">
                                     กิจกรรม
                                   </span>
                                 ) : (
-                                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                                  <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
                                     วิชาหลัก · {Number(sub.credit_hours) || 1} นก.
                                   </span>
                                 )}
@@ -447,7 +447,7 @@ export default function SubjectsTab({
                             </div>
                             <div className="shrink-0 text-right">
                               {isActivity && !hasScore ? (
-                                <span className="text-[11px] text-subtle-foreground">ไม่มีคะแนน</span>
+                                <span className="text-xs text-subtle-foreground">ไม่มีคะแนน</span>
                               ) : (
                                 <span className="inline-block px-2 py-0.5 rounded-md bg-muted text-foreground text-xs font-bold tabular-nums">
                                   {sub.midterm_max_score ?? 50} / {sub.final_max_score ?? 50}
@@ -689,7 +689,7 @@ function SubjectOrderingSection({
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-semibold text-sm text-foreground truncate">{sub.name}</span>
                 {sub.subject_type === "activity" && (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25">
                     กิจกรรม
                   </span>
                 )}
@@ -957,7 +957,7 @@ function SubjectLanguageSection({
                       <td className="py-3 px-4 font-bold text-foreground">
                         {sub.name}
                         {sub.subject_type === "activity" && (
-                          <span className="ml-2 text-[10px] bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded font-semibold">
+                          <span className="ml-2 text-xs bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded font-semibold">
                             กิจกรรม
                           </span>
                         )}
@@ -1075,7 +1075,7 @@ function SubjectLanguageSection({
                   {isEditing ? (
                     <div className="space-y-2">
                       <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                        <label htmlFor={`lang-th-${sub.id}`} className="block text-xs font-semibold text-muted-foreground mb-1">
                           ภาษาไทย
                         </label>
                         <input id={`lang-th-${sub.id}`}
@@ -1087,7 +1087,7 @@ function SubjectLanguageSection({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                        <label htmlFor={`lang-rumi-${sub.id}`} className="block text-xs font-semibold text-muted-foreground mb-1">
                           Rumi
                         </label>
                         <input id={`lang-rumi-${sub.id}`}
@@ -1101,7 +1101,7 @@ function SubjectLanguageSection({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                        <label htmlFor="subjectstab-field-1" className="block text-xs font-semibold text-muted-foreground mb-1">
                           Jawi
                         </label>
                         <input id="subjectstab-field-1"

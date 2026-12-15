@@ -247,7 +247,7 @@ export default function UserModal({
                     </svg>
                   </div>
                   <span className="text-xs font-bold leading-none">นักเรียน</span>
-                  <span className="text-[9px] opacity-75 mt-0.5">Student</span>
+                  <span className="text-xs opacity-75 mt-0.5">Student</span>
                 </button>
 
                 <button
@@ -274,7 +274,7 @@ export default function UserModal({
                     </svg>
                   </div>
                   <span className="text-xs font-bold leading-none">คุณครู</span>
-                  <span className="text-[9px] opacity-75 mt-0.5">Teacher</span>
+                  <span className="text-xs opacity-75 mt-0.5">Teacher</span>
                 </button>
               </div>
             </div>
@@ -356,7 +356,7 @@ export default function UserModal({
                   <label htmlFor="user-is-clerical" className="text-xs font-bold text-foreground cursor-pointer">
                     ปฏิบัติหน้าที่ธุรการ (Clerical Staff)
                   </label>
-                  <span className="text-[10px] text-muted-foreground font-semibold mt-0.5">
+                  <span className="text-xs text-muted-foreground font-semibold mt-0.5">
                     อนุญาตให้เข้าถึงการจัดการหนังสือรับ-ส่งในระบบ
                   </span>
                 </div>
@@ -376,7 +376,7 @@ export default function UserModal({
                     <button
                       type="button"
                       onClick={() => setColorPickerMode("basic")}
-                      className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer ${
                         colorPickerMode === "basic"
                           ? "bg-card text-foreground shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
@@ -387,7 +387,7 @@ export default function UserModal({
                     <button
                       type="button"
                       onClick={() => setColorPickerMode("advance")}
-                      className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 text-xs font-bold rounded-md transition-all cursor-pointer ${
                         colorPickerMode === "advance"
                           ? "bg-card text-foreground shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
@@ -417,7 +417,7 @@ export default function UserModal({
                     </span>
                   </div>
                   <span
-                    className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md shrink-0 ml-2"
+                    className="text-xs font-mono font-bold uppercase px-2 py-0.5 rounded-md shrink-0 ml-2"
                     style={{
                       backgroundColor: resolvedCurrentColor.text === "#ffffff" ? "rgba(0,0,0,0.25)" : "rgba(255,255,255,0.45)",
                     }}
@@ -454,7 +454,7 @@ export default function UserModal({
                         );
                       })}
                     </div>
-                    <p className="text-[10px] text-muted-foreground font-semibold">
+                    <p className="text-xs text-muted-foreground font-semibold">
                       คลิกเพื่อเลือกโทนสีมาตรฐานที่อ่านง่ายและตัดกับข้อความในตารางเรียน
                     </p>
                   </div>
@@ -475,7 +475,7 @@ export default function UserModal({
                         />
                         <div className="flex flex-col text-left">
                           <span className="text-xs font-bold text-foreground leading-tight">เปิด Color Picker</span>
-                          <span className="text-[10px] text-muted-foreground">เลือกเฉดสีอิสระจากวงล้อสี</span>
+                          <span className="text-xs text-muted-foreground">เลือกเฉดสีอิสระจากวงล้อสี</span>
                         </div>
                       </label>
 
@@ -501,7 +501,7 @@ export default function UserModal({
                         </div>
                       </div>
                     </div>
-                    <p className="text-[10px] text-muted-foreground font-semibold">
+                    <p className="text-xs text-muted-foreground font-semibold">
                       เลือกสีจาก Color Picker หรือวางรหัสสี Hex (#RRGGBB) ตามต้องการ
                     </p>
                   </div>

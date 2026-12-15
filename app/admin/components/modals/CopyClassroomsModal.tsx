@@ -168,13 +168,13 @@ export default function CopyClassroomsModal({
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span>{c.name}</span>
                               {c.is_graduating && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
                                   🎓 ชั้นจบ
                                 </span>
                               )}
                             </div>
                             {(c.name_thai || c.name_rumi || c.name_jawi) && (
-                              <div className="text-[11px] font-medium text-muted-foreground mt-0.5">
+                              <div className="text-xs font-medium text-muted-foreground mt-0.5">
                                 {[c.name_thai, c.name_rumi, c.name_jawi].filter(Boolean).join(" · ")}
                               </div>
                             )}
@@ -286,7 +286,7 @@ export default function CopyClassroomsModal({
                           />
                           <span className="font-bold text-foreground text-sm">{c.name}</span>
                           {c.is_graduating && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
                               🎓 ชั้นจบ
                             </span>
                           )}
@@ -309,7 +309,7 @@ export default function CopyClassroomsModal({
                       </div>
                       <div className="space-y-2">
                         <div>
-                          <label className="block text-[11px] font-semibold text-subtle-foreground mb-1">
+                          <label htmlFor="copyclassroomsmodal-field-2" className="block text-xs font-semibold text-subtle-foreground mb-1">
                             ชื่อชั้นเรียนใหม่
                           </label>
                           <input id="copyclassroomsmodal-field-2"

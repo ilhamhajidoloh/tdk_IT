@@ -72,7 +72,7 @@ export default function RankingGrid({
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="font-semibold text-foreground text-xs">{s.student_name}</div>
-                    <div className="text-[10px] text-subtle-foreground">{s.student_id}</div>
+                    <div className="text-xs text-subtle-foreground">{s.student_id}</div>
                   </td>
                   <td className="px-3 py-2.5 text-center text-xs text-muted-foreground font-semibold">
                     {s.classroom_name}
@@ -143,7 +143,7 @@ export default function RankingGrid({
                 </div>
                 <div className="min-w-0">
                   <div className="font-semibold text-foreground text-xs truncate">{s.student_name}</div>
-                  <div className="text-[10px] text-subtle-foreground">
+                  <div className="text-xs text-subtle-foreground">
                     รหัส {s.student_id} • ห้อง {s.classroom_name}
                   </div>
                 </div>
@@ -164,7 +164,7 @@ export default function RankingGrid({
                     {s.percentage.toFixed(1)}%
                   </div>
                   <span
-                    className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                    className={`inline-block px-1.5 py-0.5 rounded text-xs font-bold ${
                       s.gpa >= 3.0
                         ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                         : s.gpa >= 2.0
@@ -246,7 +246,7 @@ export default function RankingGrid({
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="font-semibold text-foreground text-xs">{s.student_name}</div>
-                    <div className="text-[10px] text-subtle-foreground">{s.student_id}</div>
+                    <div className="text-xs text-subtle-foreground">{s.student_id}</div>
                   </td>
                   <td className="px-3 py-2.5 text-center text-xs text-muted-foreground font-semibold">
                     {s.classroom_name}
@@ -317,7 +317,7 @@ export default function RankingGrid({
                 </div>
                 <div className="min-w-0">
                   <div className="font-semibold text-foreground text-xs truncate">{s.student_name}</div>
-                  <div className="text-[10px] text-subtle-foreground">
+                  <div className="text-xs text-subtle-foreground">
                     รหัส {s.student_id} • ห้อง {s.classroom_name}
                   </div>
                 </div>
@@ -338,7 +338,7 @@ export default function RankingGrid({
                     {s.percentage.toFixed(1)}%
                   </div>
                   <span
-                    className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                    className={`inline-block px-1.5 py-0.5 rounded text-xs font-bold ${
                       s.gpa >= 3.0
                         ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                         : s.gpa >= 2.0

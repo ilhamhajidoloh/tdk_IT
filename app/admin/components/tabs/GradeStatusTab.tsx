@@ -595,7 +595,7 @@ export default function GradeStatusTab({
                                   <span className="text-xs font-semibold text-foreground truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                                     {s.name}
                                   </span>
-                                  <div className="flex items-center gap-2 shrink-0 text-[11px] tabular-nums">
+                                  <div className="flex items-center gap-2 shrink-0 text-xs tabular-nums">
                                     {s.requiresFinal ? (
                                       <>
                                         <span
@@ -859,7 +859,7 @@ export default function GradeStatusTab({
                                   }`}
                                 >
                                   <div>
-                                    <div className="flex justify-between text-[11px] mb-1">
+                                    <div className="flex justify-between text-xs mb-1">
                                       <span className="text-muted-foreground">
                                         {isCombined ? "คะแนนรวม" : "คะแนนเก็บ"}
                                       </span>
@@ -883,7 +883,7 @@ export default function GradeStatusTab({
 
                                   {!isCombined && (
                                     <div>
-                                      <div className="flex justify-between text-[11px] mb-1">
+                                      <div className="flex justify-between text-xs mb-1">
                                         <span className="text-muted-foreground">คะแนนสอบ</span>
                                         <span className="font-bold text-foreground tabular-nums">
                                           {fin}/{total}

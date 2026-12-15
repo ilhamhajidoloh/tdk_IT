@@ -663,7 +663,7 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
                                   {c.name}
                                 </span>
                                 {c.is_graduating && (
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
                                     🎓 ชั้นจบ
                                   </span>
                                 )}
@@ -777,7 +777,7 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
                                   {c.name}
                                 </span>
                                 {c.is_graduating && (
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25 shrink-0">
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25 shrink-0">
                                     🎓 ชั้นจบ
                                   </span>
                                 )}
@@ -972,7 +972,7 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
                 <GraduationCap className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                 <span>เป็นชั้นสุดท้าย (ชั้นจบการศึกษา)</span>
               </div>
-              <div className="text-[11px] text-[var(--ink-muted)] mt-0.5">
+              <div className="text-xs text-[var(--ink-muted)] mt-0.5">
                 กำหนดได้เพียง 1 ชั้นเรียนต่อเทอม (หากเลือกห้องนี้ ระบบจะยกเลิกชั้นจบเดิมให้อัตโนมัติ)
               </div>
             </div>

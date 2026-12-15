@@ -34,7 +34,7 @@ export default function TermSelector({
             ปี {s.academic_year} เทอม {s.term}
             {s.is_active && (
               <span
-                className={`ml-1.5 text-[10px] px-1.5 py-0.5 rounded-full ${
+                className={`ml-1.5 text-xs px-1.5 py-0.5 rounded-full ${
                   selectedId === s.id
                     ? "bg-white/20 text-[var(--accent-foreground)]"
                     : "bg-[var(--status-ok-soft)] text-[var(--status-ok)]"

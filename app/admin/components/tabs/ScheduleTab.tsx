@@ -212,7 +212,7 @@ export default function ScheduleTab({
             {exportMenuOpen && (
               <div className="absolute left-0 md:left-auto md:right-0 top-full mt-2 z-30 w-64 max-w-[calc(100vw-2rem)] rounded-xl bg-card border border-border shadow-lg p-3 space-y-2.5 animate-fade-in">
                 <div>
-                  <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5 px-0.5">
+                  <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5 px-0.5">
                     ภาษาเอกสาร
                   </div>
                   <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-muted border border-border">
@@ -342,7 +342,7 @@ export default function ScheduleTab({
                   />
                   <span>{tab.label}</span>
                   {tab.count !== undefined && (
-                    <span className="text-[11px] opacity-65 tabular-nums">{tab.count}</span>
+                    <span className="text-xs opacity-65 tabular-nums">{tab.count}</span>
                   )}
                 </button>
               );
@@ -424,11 +424,11 @@ export default function ScheduleTab({
                               <div className="font-bold text-sm text-foreground">
                                 คาบ {p.period_no}
                               </div>
-                              <div className="text-[11px] text-muted-foreground tabular-nums mt-0.5">
+                              <div className="text-xs text-muted-foreground tabular-nums mt-0.5">
                                 {p.start_time} – {p.end_time}
                               </div>
                               {p.label && (
-                                <div className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">
+                                <div className="text-xs text-amber-600 dark:text-amber-400 font-semibold mt-0.5">
                                   {p.label}
                                 </div>
                               )}
@@ -533,12 +533,12 @@ export default function ScheduleTab({
                                       !entry.teacher_id &&
                                       selectedSubj?.teacher_names &&
                                       selectedSubj.teacher_names.length > 1 && (
-                                        <div className="mt-1 text-[10px] text-blue-600 dark:text-blue-400 font-semibold px-1">
+                                        <div className="mt-1 text-xs text-blue-600 dark:text-blue-400 font-semibold px-1">
                                           สอนรวม
                                         </div>
                                       )}
                                       {clash && (
-                                        <div className="px-1.5 text-[11px] font-bold text-[var(--status-danger)]">
+                                        <div className="px-1.5 text-xs font-bold text-[var(--status-danger)]">
                                           ครูสอนซ้อน: {clash}
                                         </div>
                                       )}
@@ -596,7 +596,7 @@ export default function ScheduleTab({
                                 </span>
                               </div>
                               {p.label && (
-                                <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                                <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">
                                   {p.label}
                                 </span>
                               )}
@@ -673,7 +673,7 @@ export default function ScheduleTab({
                                   !entry.teacher_id &&
                                   selectedSubj?.teacher_names &&
                                   selectedSubj.teacher_names.length > 1 && (
-                                    <div className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold px-1">
+                                    <div className="text-xs text-blue-600 dark:text-blue-400 font-semibold px-1">
                                       สอนรวม
                                     </div>
                                   )}
@@ -828,7 +828,7 @@ export default function ScheduleTab({
 
                           <div className="grid grid-cols-2 gap-2">
                             <div>
-                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                              <label htmlFor={`period-start-${originalIdx}`} className="block text-xs font-semibold text-muted-foreground mb-1">
                                 เวลาเริ่ม
                               </label>
                               <input id={`period-start-${originalIdx}`}
@@ -841,7 +841,7 @@ export default function ScheduleTab({
                               />
                             </div>
                             <div>
-                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                              <label htmlFor="scheduletab-field-1" className="block text-xs font-semibold text-muted-foreground mb-1">
                                 เวลาจบ
                               </label>
                               <input id="scheduletab-field-1"

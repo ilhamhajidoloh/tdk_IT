@@ -61,7 +61,7 @@ function RatingBadge({ rating, size = "md" }: { rating: number | undefined; size
   if (rating === undefined) {
     return (
       <span className={`inline-flex items-center justify-center font-medium text-subtle-foreground/50 ${
-        size === "sm" ? "text-[11px] px-1 py-0.5" : "text-xs px-2 py-0.5"
+        size === "sm" ? "text-xs px-1 py-0.5" : "text-xs px-2 py-0.5"
       }`}>
         —
       </span>
@@ -73,7 +73,7 @@ function RatingBadge({ rating, size = "md" }: { rating: number | undefined; size
     <span
       className={`inline-flex items-center gap-1 font-bold rounded-lg border whitespace-nowrap shadow-xs transition-transform ${
         RATING_BADGE_CLASSES[rating]
-      } ${size === "sm" ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-xs"}`}
+      } ${size === "sm" ? "px-1.5 py-0.5 text-xs" : "px-2 py-0.5 text-xs"}`}
     >
       <span
         className={`w-1.5 h-1.5 rounded-full shrink-0 ${
@@ -270,7 +270,7 @@ export default function EvaluationsTab({
           >
             <SlidersHorizontal className="w-4 h-4 text-violet-500" />
             <span>จัดการหัวข้อคุณลักษณะ</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-extrabold">
+            <span className="px-1.5 py-0.2 rounded-full text-xs bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-extrabold">
               {evalTopics.length}
             </span>
           </button>
@@ -335,7 +335,7 @@ export default function EvaluationsTab({
                   <button
                     type="button"
                     onClick={() => setEvalClassroomId("")}
-                    className="text-[11px] font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+                    className="text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     ล้างการเลือก
                   </button>
@@ -362,7 +362,7 @@ export default function EvaluationsTab({
                       >
                         <span>{c.name}</span>
                         {c.name_thai && c.name_thai !== c.name && (
-                          <span className={`text-[10px] font-normal ${isSelected ? "text-indigo-100" : "text-muted-foreground"}`}>
+                          <span className={`text-xs font-normal ${isSelected ? "text-indigo-100" : "text-muted-foreground"}`}>
                             ({c.name_thai})
                           </span>
                         )}
@@ -419,7 +419,7 @@ export default function EvaluationsTab({
                     <Users className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-bold text-muted-foreground uppercase truncate">นักเรียนทั้งหมด</div>
+                    <div className="text-xs font-bold text-muted-foreground uppercase truncate">นักเรียนทั้งหมด</div>
                     <div className="text-lg sm:text-xl font-extrabold text-foreground">{classStats.total} <span className="text-xs font-normal text-muted-foreground">คน</span></div>
                   </div>
                 </div>
@@ -429,7 +429,7 @@ export default function EvaluationsTab({
                     <CheckCircle2 className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-bold text-muted-foreground uppercase truncate">ประเมินครบถ้วน</div>
+                    <div className="text-xs font-bold text-muted-foreground uppercase truncate">ประเมินครบถ้วน</div>
                     <div className="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400">{classStats.completed} <span className="text-xs font-normal text-muted-foreground">คน ({classStats.percent}%)</span></div>
                   </div>
                 </div>
@@ -439,7 +439,7 @@ export default function EvaluationsTab({
                     <Clock className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-bold text-muted-foreground uppercase truncate">รอประเมิน / ไม่ครบ</div>
+                    <div className="text-xs font-bold text-muted-foreground uppercase truncate">รอประเมิน / ไม่ครบ</div>
                     <div className="text-lg sm:text-xl font-extrabold text-amber-600 dark:text-amber-400">{classStats.pending} <span className="text-xs font-normal text-muted-foreground">คน</span></div>
                   </div>
                 </div>
@@ -450,7 +450,7 @@ export default function EvaluationsTab({
                       <Layers className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[11px] font-bold text-muted-foreground uppercase truncate">เกณฑ์ที่ใช้</div>
+                      <div className="text-xs font-bold text-muted-foreground uppercase truncate">เกณฑ์ที่ใช้</div>
                       <div className="text-sm font-extrabold text-foreground truncate">{totalTopicsCount} หัวข้อ</div>
                     </div>
                   </div>
@@ -578,7 +578,7 @@ export default function EvaluationsTab({
                         {activeTopics.map((t, idx) => (
                           <th
                             key={t.id}
-                            className={`bg-muted/90 px-2.5 py-2 text-center font-bold text-[11px] min-w-[110px] max-w-[140px] border-b-2 border-border truncate ${
+                            className={`bg-muted/90 px-2.5 py-2 text-center font-bold text-xs min-w-[110px] max-w-[140px] border-b-2 border-border truncate ${
                               idx === activeTopics.length - 1 ? "border-r-2 border-border" : "border-r border-border/50"
                             }`}
                             title={t.name_th}
@@ -589,14 +589,14 @@ export default function EvaluationsTab({
                         {RWT_TOPICS.map((rt, idx) => (
                           <th
                             key={rt.key}
-                            className={`bg-muted/90 px-2 py-2 text-center font-bold text-[11px] min-w-[140px] max-w-[170px] border-b-2 border-border ${
+                            className={`bg-muted/90 px-2 py-2 text-center font-bold text-xs min-w-[140px] max-w-[170px] border-b-2 border-border ${
                               idx < RWT_TOPICS.length - 1 ? "border-r border-border/50" : "border-r-2 border-border"
                             }`}
                             title={`${rt.th} / ${rt.rumi} / ${rt.jawi}`}
                           >
                             <div className="flex flex-col items-center justify-center leading-tight">
                               <span className="font-extrabold text-foreground">{rt.th} / {rt.rumi}</span>
-                              <span className="text-[10px] text-muted-foreground font-arabic" dir="rtl">{rt.jawi}</span>
+                              <span className="text-xs text-muted-foreground font-arabic" dir="rtl">{rt.jawi}</span>
                             </div>
                           </th>
                         ))}
@@ -627,7 +627,7 @@ export default function EvaluationsTab({
                                     <div className="font-bold text-foreground text-xs sm:text-sm truncate max-w-[150px]">
                                       {s.name}
                                     </div>
-                                    <div className="text-[10px] text-muted-foreground flex items-center gap-1.5 mt-0.5">
+                                    <div className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
                                       <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold">{s.student_id}</span>
                                       {s.student_number !== null && (
                                         <span className="text-subtle-foreground">· เลขที่ {s.student_number}</span>
@@ -635,7 +635,7 @@ export default function EvaluationsTab({
                                     </div>
                                   </div>
                                   <span
-                                    className={`shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${
+                                    className={`shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-xs font-bold border ${
                                       isComplete
                                         ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30"
                                         : "bg-muted text-muted-foreground border-border"
@@ -677,7 +677,7 @@ export default function EvaluationsTab({
                               {/* Status Column */}
                               <td className="bg-card group-hover:bg-muted/70 border-b border-border text-center py-2.5 px-3">
                                 <span
-                                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap ${
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border whitespace-nowrap ${
                                     isComplete
                                       ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
                                       : "bg-muted text-muted-foreground border-border"
@@ -739,7 +739,7 @@ export default function EvaluationsTab({
                         {/* Character Topics */}
                         {activeTopics.length > 0 && (
                           <div className="space-y-2 pt-2 border-t border-border/70">
-                            <div className="text-[11px] font-extrabold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
+                            <div className="text-xs font-extrabold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
                               คุณลักษณะอันพึงประสงค์
                             </div>
@@ -759,7 +759,7 @@ export default function EvaluationsTab({
 
                         {/* RWT Topics */}
                         <div className="space-y-2 pt-2 border-t border-border/70">
-                          <div className="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                          <div className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                             การอ่าน คิดวิเคราะห์ และเขียน
                           </div>
@@ -979,7 +979,7 @@ export default function EvaluationsTab({
                                 <div className="font-bold text-foreground text-sm flex items-center gap-2 flex-wrap">
                                   <span>{t.name_th}</span>
                                   {!t.is_active && (
-                                    <span className="px-1.5 py-0.5 text-[10px] font-bold bg-muted text-muted-foreground rounded-md border border-border">
+                                    <span className="px-1.5 py-0.5 text-xs font-bold bg-muted text-muted-foreground rounded-md border border-border">
                                       ปิดใช้งาน
                                     </span>
                                   )}
@@ -1077,7 +1077,7 @@ export default function EvaluationsTab({
                           {[rt.rumi, rt.jawi].filter(Boolean).join(" · ")}
                         </div>
                       </div>
-                      <span className="px-2.5 py-1 text-[10px] font-extrabold rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 shrink-0">
+                      <span className="px-2.5 py-1 text-xs font-extrabold rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 shrink-0">
                         Fixed
                       </span>
                     </div>

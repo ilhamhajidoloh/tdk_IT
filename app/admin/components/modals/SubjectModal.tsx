@@ -250,7 +250,7 @@ export default function SubjectModal({
                 วิชากิจกรรม
               </button>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {subjectType === "main"
                 ? "นับหน่วยกิตและคำนวณเกรด A-F เข้า GPA"
                 : "ตัดสินผ่าน/ไม่ผ่าน ไม่นับ GPA"}
@@ -275,7 +275,7 @@ export default function SubjectModal({
               </button>
               <div>
                 <div className="text-xs font-bold text-amber-800 dark:text-amber-300">มีการเก็บคะแนน</div>
-                <div className="text-[11px] text-amber-600 dark:text-amber-400 mt-0.5">
+                <div className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">
                   {subjectHasScore
                     ? "กำหนดคะแนนเต็มด้านล่าง · ใช้คะแนนรวมตัดสิน ผ่าน/ไม่ผ่าน"
                     : "ไม่มีช่องกรอกคะแนน · ผ่าน/ไม่ผ่านโดยไม่ใช้คะแนน"}
@@ -377,7 +377,7 @@ export default function SubjectModal({
                               ? [...scoreDisabledClassroomIds, c.id]
                               : scoreDisabledClassroomIds.filter((id) => id !== c.id)
                           )}
-                          className={`shrink-0 px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer transition-colors ${
+                          className={`shrink-0 px-2 py-1 rounded-lg text-xs font-bold border cursor-pointer transition-colors ${
                             isScoreEnabled
                               ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30"
                               : "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
@@ -391,7 +391,7 @@ export default function SubjectModal({
                   );
                 })}
               </div>
-              <p className="text-[11px] text-muted-foreground mt-2">ชั้นที่เลือกเป็น “ไม่เก็บคะแนน” ยังอยู่ในตารางสอนและเช็กชื่อ แต่จะไม่แสดงในหน้ากรอกคะแนน</p>
+              <p className="text-xs text-muted-foreground mt-2">ชั้นที่เลือกเป็น “ไม่เก็บคะแนน” ยังอยู่ในตารางสอนและเช็กชื่อ แต่จะไม่แสดงในหน้ากรอกคะแนน</p>
               </>
             )}
           </div>

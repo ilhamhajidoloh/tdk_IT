@@ -1424,7 +1424,7 @@ function AdminPortalContent() {
             <input id="swal-is-final-term" type="checkbox" class="w-4 h-4 mt-0.5 text-emerald-600 rounded border-border cursor-pointer">
             <div>
               <div class="text-xs font-bold text-foreground">เป็นเทอมสุดท้ายของปีการศึกษา</div>
-              <div class="text-[11px] text-muted-foreground mt-0.5">ใช้เปิดใช้งานการอนุมัติจบการศึกษา (เช่น เทอม 2 หรือ เทอม 3 สำหรับ รร. ที่มี 3 เทอม)</div>
+              <div class="text-xs text-muted-foreground mt-0.5">ใช้เปิดใช้งานการอนุมัติจบการศึกษา (เช่น เทอม 2 หรือ เทอม 3 สำหรับ รร. ที่มี 3 เทอม)</div>
             </div>
           </label>
           <div>
@@ -1574,7 +1574,7 @@ function AdminPortalContent() {
             <input id="swal-is-final-term" type="checkbox" class="w-4 h-4 mt-0.5 text-emerald-600 rounded border-border cursor-pointer" ${setting.is_final_term ? "checked" : ""}>
             <div>
               <div class="text-xs font-bold text-foreground">เป็นเทอมสุดท้ายของปีการศึกษา</div>
-              <div class="text-[11px] text-muted-foreground mt-0.5">ใช้เปิดใช้งานการอนุมัติจบการศึกษา (เช่น เทอม 2 หรือ เทอม 3 สำหรับ รร. ที่มี 3 เทอม)</div>
+              <div class="text-xs text-muted-foreground mt-0.5">ใช้เปิดใช้งานการอนุมัติจบการศึกษา (เช่น เทอม 2 หรือ เทอม 3 สำหรับ รร. ที่มี 3 เทอม)</div>
             </div>
           </label>
           <div>
@@ -2370,7 +2370,7 @@ function AdminPortalContent() {
             <input id="swal-classroom-is-graduating" type="checkbox" class="w-4 h-4 mt-0.5 text-emerald-600 rounded border-border cursor-pointer">
             <div>
               <div class="text-xs font-bold text-foreground">🎓 เป็นชั้นสุดท้าย (ชั้นจบการศึกษา)</div>
-              <div class="text-[11px] text-muted-foreground mt-0.5">กำหนดได้เพียง 1 ชั้นเรียนต่อเทอม (หากเลือกห้องนี้ ระบบจะยกเลิกชั้นจบเดิมให้อัตโนมัติ)</div>
+              <div class="text-xs text-muted-foreground mt-0.5">กำหนดได้เพียง 1 ชั้นเรียนต่อเทอม (หากเลือกห้องนี้ ระบบจะยกเลิกชั้นจบเดิมให้อัตโนมัติ)</div>
             </div>
           </label>
         </div>
@@ -2454,7 +2454,7 @@ function AdminPortalContent() {
             <input id="swal-classroom-is-graduating" type="checkbox" class="w-4 h-4 mt-0.5 text-emerald-600 rounded border-border cursor-pointer" ${classroom.is_graduating ? "checked" : ""}>
             <div>
               <div class="text-xs font-bold text-foreground">🎓 เป็นชั้นสุดท้าย (ชั้นจบการศึกษา)</div>
-              <div class="text-[11px] text-muted-foreground mt-0.5">กำหนดได้เพียง 1 ชั้นเรียนต่อเทอม (หากเลือกห้องนี้ ระบบจะยกเลิกชั้นจบเดิมให้อัตโนมัติ)</div>
+              <div class="text-xs text-muted-foreground mt-0.5">กำหนดได้เพียง 1 ชั้นเรียนต่อเทอม (หากเลือกห้องนี้ ระบบจะยกเลิกชั้นจบเดิมให้อัตโนมัติ)</div>
             </div>
           </label>
         </div>

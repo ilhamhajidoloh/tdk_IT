@@ -506,11 +506,11 @@ export default function TermSignaturesSection({
                 ลายเซ็นหัวหน้าฝ่ายวิชาการ / ผู้อำนวยการ
               </span>
               {hasAcademicSignature ? (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 border border-emerald-200 dark:border-emerald-500/30">
+                <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 border border-emerald-200 dark:border-emerald-500/30">
                   <CheckCircle2 className="w-3 h-3" /> อัปโหลดแล้ว
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 border border-amber-200 dark:border-amber-500/30">
+                <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 border border-amber-200 dark:border-amber-500/30">
                   <AlertCircle className="w-3 h-3" /> ยังไม่มีลายเซ็น
                 </span>
               )}
@@ -625,7 +625,7 @@ export default function TermSignaturesSection({
               )}
             </div>
 
-            <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+            <p className="text-xs text-muted-foreground flex items-center gap-1.5">
               <Smartphone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>รองรับ iPad/iPhone เต็มรูปแบบ: รูปถ่าย HEIC/HEIF จากกล้อง, คลังภาพ, หรือไฟล์ PNG/JPEG (แปลงไฟล์ให้อัตโนมัติ)</span>
             </p>
@@ -760,7 +760,7 @@ export default function TermSignaturesSection({
                           <div>
                             <div className="font-bold text-foreground">{teacher.name}</div>
                             {teacher.email && (
-                              <div className="text-[11px] text-muted-foreground">{teacher.email}</div>
+                              <div className="text-xs text-muted-foreground">{teacher.email}</div>
                             )}
                           </div>
                         </div>
@@ -768,11 +768,11 @@ export default function TermSignaturesSection({
 
                       <td className="py-3 px-4 text-center">
                         {teacher.has_signature ? (
-                          <span className="inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-200 dark:border-emerald-500/30 text-[11px]">
+                          <span className="inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-200 dark:border-emerald-500/30 text-xs">
                             <CheckCircle2 className="w-3 h-3" /> อัปโหลดแล้ว
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground text-[11px]">
+                          <span className="inline-flex items-center gap-1 font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground text-xs">
                             ยังไม่มีลายเซ็น
                           </span>
                         )}
@@ -796,7 +796,7 @@ export default function TermSignaturesSection({
                             />
                           </div>
                         ) : (
-                          <span className="text-muted-foreground text-[11px]">-</span>
+                          <span className="text-muted-foreground text-xs">-</span>
                         )}
                       </td>
 
@@ -918,17 +918,17 @@ export default function TermSignaturesSection({
                       <div>
                         <div className="font-bold text-foreground text-sm">{teacher.name}</div>
                         {teacher.email && (
-                          <div className="text-[11px] text-muted-foreground">{teacher.email}</div>
+                          <div className="text-xs text-muted-foreground">{teacher.email}</div>
                         )}
                       </div>
                     </div>
 
                     {teacher.has_signature ? (
-                      <span className="inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-200 dark:border-emerald-500/30 text-[10px] shrink-0">
+                      <span className="inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-200 dark:border-emerald-500/30 text-xs shrink-0">
                         <CheckCircle2 className="w-3 h-3" /> มีลายเซ็น
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground text-[10px] shrink-0">
+                      <span className="inline-flex items-center gap-1 font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground text-xs shrink-0">
                         ยังไม่มี
                       </span>
                     )}
@@ -950,12 +950,12 @@ export default function TermSignaturesSection({
                         alt={teacher.name}
                         className="max-h-14 max-w-full object-contain"
                       />
-                      <span className="text-[10px] text-muted-foreground font-semibold mt-0.5 flex items-center gap-1">
+                      <span className="text-xs text-muted-foreground font-semibold mt-0.5 flex items-center gap-1">
                         <Eye className="w-3 h-3" /> แตะเพื่อดูรูปขยาย
                       </span>
                     </div>
                   ) : (
-                    <div className="w-full py-3 rounded-xl border border-dashed border-border bg-muted/20 text-center text-[11px] text-muted-foreground">
+                    <div className="w-full py-3 rounded-xl border border-dashed border-border bg-muted/20 text-center text-xs text-muted-foreground">
                       ยังไม่มีไฟล์ลายเซ็นสำหรับเทอมนี้
                     </div>
                   )}
@@ -1254,7 +1254,7 @@ function SignaturePadModal({
                   (Apple Pencil / Stylus / Touch)
                 </span>
               </h3>
-              <p className="text-[11px] sm:text-xs text-muted-foreground font-medium truncate">
+              <p className="text-xs text-muted-foreground font-medium truncate">
                 ลงนามสำหรับ: <b className="text-foreground">{title}</b>
               </p>
             </div>
@@ -1289,7 +1289,7 @@ function SignaturePadModal({
             </div>
 
             {/* Thickness choices */}
-            <div className="flex items-center gap-0.5 sm:gap-1 p-1 bg-muted rounded-xl border border-border text-[11px] sm:text-xs font-bold">
+            <div className="flex items-center gap-0.5 sm:gap-1 p-1 bg-muted rounded-xl border border-border text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setStrokeWidth(2.5)}
@@ -1350,7 +1350,7 @@ function SignaturePadModal({
         >
           {/* Guide baseline */}
           <div className="absolute left-6 sm:left-12 right-6 sm:right-12 bottom-1/4 border-b-2 border-dashed border-slate-300 dark:border-slate-700 pointer-events-none flex justify-end">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-400 dark:text-slate-500 mb-1 select-none inline-flex items-center gap-1">
+            <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 mb-1 select-none inline-flex items-center gap-1">
               <PenTool className="w-3 h-3 shrink-0" aria-hidden="true" />
               เส้นบอกแนวการเซ็นชื่อ (ระบบตัดขอบให้อัตโนมัติ)
             </span>
@@ -1375,7 +1375,7 @@ function SignaturePadModal({
               <p className="font-bold text-sm sm:text-lg">
                 จรด Apple Pencil หรือนิ้วมือเพื่อวาดลายเซ็นบนพื้นที่นี้ได้อย่างอิสระ
               </p>
-              <p className="text-[11px] sm:text-xs mt-1">
+              <p className="text-xs mt-1">
                 มีพื้นที่กว้างขวางเต็มหน้าจอ เซ็นชื่อได้อย่างสบายมือ
               </p>
             </div>

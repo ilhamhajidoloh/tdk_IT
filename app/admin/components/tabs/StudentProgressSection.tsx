@@ -611,7 +611,7 @@ export default function StudentProgressSection({
         {/* Row 1: Classroom + Search + Student Picker */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-3">
-            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+            <label htmlFor="studentprogresssection-field-1" className="block text-xs font-semibold text-muted-foreground mb-1">
               ห้องเรียน (ภาคเรียนที่เลือก)
             </label>
             <select id="studentprogresssection-field-1"
@@ -629,7 +629,7 @@ export default function StudentProgressSection({
           </div>
 
           <div className="md:col-span-4">
-            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+            <label htmlFor="studentprogresssection-field-x1" className="block text-xs font-semibold text-muted-foreground mb-1">
               ค้นหานักเรียน
             </label>
             <div className="relative">
@@ -645,7 +645,7 @@ export default function StudentProgressSection({
           </div>
 
           <div className="md:col-span-5">
-            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+            <label htmlFor="studentprogresssection-field-x2" className="block text-xs font-semibold text-muted-foreground mb-1">
               เลือกนักเรียน ({filteredRoster.length} คน)
             </label>
             <select id="studentprogresssection-field-x2"
@@ -672,7 +672,7 @@ export default function StudentProgressSection({
         <div className="pt-3 border-t border-border grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
           {/* Comparison Mode */}
           <div className="lg:col-span-5">
-            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+            <div id="studentprogresssection-group-3" className="block text-xs font-semibold text-muted-foreground mb-1">
               รูปแบบการเปรียบเทียบ
             </div>
             <div role="group" aria-labelledby="studentprogresssection-group-3" className="inline-flex w-full gap-1 p-1 bg-muted rounded-xl border border-border">
@@ -702,7 +702,7 @@ export default function StudentProgressSection({
           {/* Academic Year selector (only when within_year) */}
           {comparisonMode === "within_year" && (
             <div className="lg:col-span-2">
-              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+              <label htmlFor="studentprogresssection-field-x4" className="block text-xs font-semibold text-muted-foreground mb-1">
                 ปีการศึกษา
               </label>
               <select id="studentprogresssection-field-x4"
@@ -722,7 +722,7 @@ export default function StudentProgressSection({
 
           {/* Subject Selector */}
           <div className={comparisonMode === "within_year" ? "lg:col-span-3" : "lg:col-span-4"}>
-            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+            <label htmlFor="studentprogresssection-field-x5" className="block text-xs font-semibold text-muted-foreground mb-1">
               รายวิชา
             </label>
             <select id="studentprogresssection-field-x5"
@@ -742,7 +742,7 @@ export default function StudentProgressSection({
 
           {/* Metric Unit */}
           <div className={comparisonMode === "within_year" ? "lg:col-span-2" : "lg:col-span-3"}>
-            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+            <div id="studentprogresssection-group-6" className="block text-xs font-semibold text-muted-foreground mb-1">
               หน่วยแกน Y
             </div>
             <div role="group" aria-labelledby="studentprogresssection-group-6" className="inline-flex w-full gap-1 p-1 bg-muted rounded-xl border border-border">
@@ -980,7 +980,7 @@ export default function StudentProgressSection({
                 </p>
               </div>
               {periodPoints.length === 1 && (
-                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
                   พบข้อมูล 1 ช่วงเวลา (เมื่อมีเทอม/ปีถัดไป เส้นกราฟจะเชื่อมให้อัตโนมัติ)
                 </span>
               )}
@@ -997,7 +997,7 @@ export default function StudentProgressSection({
                       key={subj.subject_key}
                       type="button"
                       onClick={() => toggleSubjectVisibility(subj.subject_key)}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
                         isHidden
                           ? "bg-muted/50 text-muted-foreground border-border opacity-55"
                           : "bg-card text-foreground border-border shadow-xs"
@@ -1182,7 +1182,7 @@ export default function StudentProgressSection({
                       <th key={pt.key} className="px-4 py-3 text-right whitespace-nowrap">
                         <div>{pt.label}</div>
                         {pt.classroomLabel && (
-                          <div className="text-[10px] font-normal opacity-75">
+                          <div className="text-xs font-normal opacity-75">
                             {pt.classroomLabel}
                           </div>
                         )}
@@ -1254,7 +1254,7 @@ export default function StudentProgressSection({
                                 {unitSuffix}
                               </div>
                               {scoreMode === "split" ? (
-                                <div className="text-[11px] text-muted-foreground">
+                                <div className="text-xs text-muted-foreground">
                                   เก็บ{" "}
                                   {metricUnit === "pct"
                                     ? entry.midterm_pct !== null
@@ -1270,7 +1270,7 @@ export default function StudentProgressSection({
                                 </div>
                               ) : (
                                 classVal !== null && (
-                                  <div className="text-[11px] text-muted-foreground">
+                                  <div className="text-xs text-muted-foreground">
                                     ห้อง {classVal}
                                     {unitSuffix}
                                   </div>

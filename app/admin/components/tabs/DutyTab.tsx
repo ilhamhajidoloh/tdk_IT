@@ -676,7 +676,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
               : newRows.map((r) => `
                 <div class="flex items-center justify-between text-sm">
                   <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0 inline-block"></span>${r.name}</span>
-                  ${r.groupName ? `<span class="text-[10px] bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold px-2 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-500/30">กลุ่ม: ${r.groupName}</span>` : ""}
+                  ${r.groupName ? `<span class="text-xs bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold px-2 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-500/30">กลุ่ม: ${r.groupName}</span>` : ""}
                 </div>
               `).join("")}
           </div>
@@ -998,7 +998,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
               <span>{t.label}</span>
               {count !== undefined && (
                 <span
-                  className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${
+                  className={`text-xs font-extrabold px-1.5 py-0.5 rounded-full ${
                     isActive
                       ? "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300"
                       : "bg-muted text-muted-foreground"
@@ -1119,7 +1119,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                             </div>
 
                             {/* Metadata row */}
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-subtle-foreground">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-subtle-foreground">
                               <span className="inline-flex items-center gap-1">
                                 <Calendar className="w-3.5 h-3.5" />
                                 {formatThaiDate(n.created_at)}
@@ -1217,7 +1217,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                             <h4 className="font-extrabold text-sm text-foreground truncate">
                               {g.name}
                             </h4>
-                            <span className="text-[11px] font-semibold text-subtle-foreground shrink-0">
+                            <span className="text-xs font-semibold text-subtle-foreground shrink-0">
                               ({g.members.length} คน)
                             </span>
                           </div>
@@ -1512,7 +1512,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                             <h4 className="font-extrabold text-sm text-foreground truncate">
                               {g.name}
                             </h4>
-                            <span className="text-[11px] font-semibold text-subtle-foreground shrink-0">
+                            <span className="text-xs font-semibold text-subtle-foreground shrink-0">
                               ({g.members.length} คน)
                             </span>
                           </div>
@@ -1587,7 +1587,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                       <h4 className="text-sm font-extrabold text-foreground">
                         เวรครูประจำสัปดาห์
                       </h4>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         เปลี่ยนกลุ่มทุกสัปดาห์การเรียน
                       </p>
                     </div>
@@ -1620,7 +1620,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                       <h4 className="text-sm font-extrabold text-foreground">
                         เวรแม่ครัวประจำวัน
                       </h4>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         เปลี่ยนกลุ่มทุกวันเปิดเรียนจริง
                       </p>
                     </div>
@@ -1815,7 +1815,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                     <label htmlFor="duty-tg-order" className="lbl block mb-1.5">
                       ลำดับการหมุนเวร (เริ่มที่ 0)
                     </label>
-                    <p className="text-[11px] text-[var(--ink-muted)] mb-1.5">
+                    <p className="text-xs text-[var(--ink-muted)] mb-1.5">
                       แต่ละกลุ่มขึ้นเวร 1 สัปดาห์การเรียน (นับเฉพาะวันเปิดเรียนจริง) แล้วหมุนไปกลุ่มถัดไป
                     </p>
                     <input
@@ -1829,7 +1829,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                   </div>
                   <div>
                     <div className="lbl mb-1">สมาชิกครูในกลุ่ม</div>
-                    <p className="text-[11px] text-[var(--ink-muted)] mb-2">
+                    <p className="text-xs text-[var(--ink-muted)] mb-2">
                       ครู 1 คนอยู่ได้เพียง 1 กลุ่ม ครูที่อยู่กลุ่มอื่นแล้วจะเลือกไม่ได้ ต้องนำออกจากกลุ่มเดิมก่อน
                     </p>
                     <div className="max-h-56 overflow-y-auto space-y-1.5 border border-[var(--border-hairline)] rounded-lg p-3 bg-[var(--surface-canvas)]">
@@ -1863,7 +1863,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                               />
                               <span>{t.username}</span>
                               {otherName && (
-                                <span className="text-[10px] text-[var(--status-warn)] font-semibold">
+                                <span className="text-xs text-[var(--status-warn)] font-semibold">
                                   (อยู่ในกลุ่ม {otherName})
                                 </span>
                               )}
@@ -1917,7 +1917,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                     <label htmlFor="duty-cg-order" className="lbl block mb-1.5">
                       ลำดับการหมุนเวร (เริ่มที่ 0)
                     </label>
-                    <p className="text-[11px] text-[var(--ink-muted)] mb-1.5">
+                    <p className="text-xs text-[var(--ink-muted)] mb-1.5">
                       แต่ละกลุ่มขึ้นเวรทั้งกลุ่มพร้อมกัน 1 วันเปิดเรียน แล้วหมุนไปกลุ่มถัดไปในวันเปิดเรียนถัดไป
                     </p>
                     <input
@@ -1931,7 +1931,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                   </div>
                   <div>
                     <div className="lbl mb-1">สมาชิกแม่ครัวในกลุ่ม</div>
-                    <p className="text-[11px] text-[var(--ink-muted)] mb-2">
+                    <p className="text-xs text-[var(--ink-muted)] mb-2">
                       แม่ครัว 1 คนอยู่ได้เพียง 1 กลุ่ม คนที่อยู่กลุ่มอื่นแล้วจะเลือกไม่ได้ ต้องนำออกจากกลุ่มเดิมก่อน
                     </p>
                     <div className="max-h-56 overflow-y-auto space-y-1.5 border border-[var(--border-hairline)] rounded-lg p-3 bg-[var(--surface-canvas)]">
@@ -1965,7 +1965,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                               />
                               <span>{c.name}</span>
                               {otherName && (
-                                <span className="text-[10px] text-[var(--status-warn)] font-semibold">
+                                <span className="text-xs text-[var(--status-warn)] font-semibold">
                                   (อยู่ในกลุ่ม {otherName})
                                 </span>
                               )}

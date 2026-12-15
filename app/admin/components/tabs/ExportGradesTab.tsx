@@ -211,7 +211,7 @@ export default function ExportGradesTab({
                   );
                 })}
             </select>
-            <p className="text-[11px] text-muted-foreground mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               * แสดงเฉพาะชั้นเรียนที่มีนักเรียนและมีการเก็บคะแนนแล้ว
             </p>
           </div>
@@ -305,8 +305,8 @@ export default function ExportGradesTab({
             <div>
               <div id="exportgradestab-group-6" className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                 จัดลำดับวิชาเรียน (อยู่หน้า ➔ อยู่หลัง)
-              </label>
-              <span className="text-[11px] text-muted-foreground">
+              </div>
+              <span className="text-xs text-muted-foreground">
                 * แสดงเฉพาะวิชาที่มีการเก็บคะแนนในชั้นเรียนนี้แล้ว
               </span>
             </div>
@@ -346,11 +346,11 @@ export default function ExportGradesTab({
                       />
                       <span className="font-bold text-foreground text-xs truncate">{subj.name}</span>
                       {subj.subject_type === "activity" ? (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-muted)] font-semibold shrink-0">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-muted)] font-semibold shrink-0">
                           กิจกรรม
                         </span>
                       ) : (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-muted)] font-semibold shrink-0">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--surface-canvas)] border border-[var(--border-hairline)] text-[var(--ink-muted)] font-semibold shrink-0">
                           วิชาหลัก ({subj.credit_hours} นก.)
                         </span>
                       )}

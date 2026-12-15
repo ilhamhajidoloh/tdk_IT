@@ -280,7 +280,7 @@ export default function AdminSidebar({
                 <ActiveIcon className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[var(--ink-muted)]">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-muted)]">
                   <span className="truncate">{activeCategory?.shortTitle || activeItem.sub}</span>
                   <span>•</span>
                   <span className="shrink-0 text-[var(--accent)]">
@@ -357,7 +357,7 @@ export default function AdminSidebar({
                 <div className="text-sm font-bold text-[var(--ink)] truncate leading-tight">
                   {activeItem.label}
                 </div>
-                <div className="text-[11px] text-[var(--ink-muted)] font-medium truncate">
+                <div className="text-xs text-[var(--ink-muted)] font-medium truncate">
                   {activeCategory?.title}
                 </div>
               </div>
@@ -369,7 +369,7 @@ export default function AdminSidebar({
                   ปี {adminYear} / เทอม {adminTerm}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${
                     isGradingActive
                       ? "bg-[var(--status-ok-soft)] text-[var(--status-ok)]"
                       : "bg-[var(--status-danger-soft)] text-[var(--status-danger)]"
@@ -419,7 +419,7 @@ export default function AdminSidebar({
                   <CatIcon className="w-3.5 h-3.5 shrink-0" />
                   <span>{cat.shortTitle}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                    className={`text-xs px-1.5 py-0.5 rounded-full ${
                       isSelectedCat
                         ? "bg-white/20 text-[var(--accent-foreground)]"
                         : "bg-[var(--status-warn-soft)] text-[var(--status-warn)]"
@@ -485,14 +485,14 @@ export default function AdminSidebar({
                 <div className="text-xs font-bold text-[var(--ink)] truncate">
                   ปีการศึกษา {adminYear}
                 </div>
-                <div className="text-[11px] font-semibold text-[var(--ink-muted)]">
+                <div className="text-xs font-semibold text-[var(--ink-muted)]">
                   ภาคเรียนที่ {adminTerm}
                 </div>
               </div>
             </div>
 
             <span
-              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
+              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold shrink-0 ${
                 isGradingActive
                   ? "bg-[var(--status-ok-soft)] text-[var(--status-ok)]"
                   : "bg-[var(--status-danger-soft)] text-[var(--status-danger)]"
@@ -569,7 +569,7 @@ export default function AdminSidebar({
                       {hasActiveInCat && isCollapsed && (
                         <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
                       )}
-                      <span className="text-[11px] font-semibold text-[var(--ink-muted)] tabular-nums">
+                      <span className="text-xs font-semibold text-[var(--ink-muted)] tabular-nums">
                         {cat.items.length}
                       </span>
                       <ChevronDown
@@ -651,7 +651,7 @@ export default function AdminSidebar({
                         ปีการศึกษา {adminYear} • ภาคเรียนที่ {adminTerm}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${
                           isGradingActive
                             ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                             : "bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300"
@@ -759,7 +759,7 @@ export default function AdminSidebar({
                           <h3 className="lbl uppercase">
                             {cat.title}
                           </h3>
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--status-warn-soft)] text-[var(--status-warn)]">
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--status-warn-soft)] text-[var(--status-warn)]">
                             {cat.items.length}
                           </span>
                         </div>

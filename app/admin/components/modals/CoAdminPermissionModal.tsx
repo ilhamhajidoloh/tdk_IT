@@ -339,7 +339,7 @@ export default function CoAdminPermissionModal({
                         <div>
                           <div className="text-sm font-extrabold text-foreground flex items-center gap-2">
                             <span>{catDef.label}</span>
-                            <span className="text-[10px] font-normal text-muted-foreground">({catDef.labelEn})</span>
+                            <span className="text-xs font-normal text-muted-foreground">({catDef.labelEn})</span>
                           </div>
                           <div className="text-xs text-muted-foreground">{catDef.description}</div>
                         </div>
@@ -349,11 +349,11 @@ export default function CoAdminPermissionModal({
                         <button
                           type="button"
                           onClick={() => handleToggleCategoryAll(catDef.key, !allSelected)}
-                          className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer px-2 py-1 rounded-lg hover:bg-muted"
+                          className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer px-2 py-1 rounded-lg hover:bg-muted"
                         >
                           {allSelected ? "ล้างทั้งหมด" : "เลือกทั้งหมด"}
                         </button>
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+                        <span className="text-xs font-extrabold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
                           {grantedInCat}/{catDef.actions.length}
                         </span>
                       </div>
@@ -384,12 +384,12 @@ export default function CoAdminPermissionModal({
                               <div className="font-bold flex items-center gap-1.5 flex-wrap">
                                 <span>{act.label}</span>
                                 {act.dangerous && (
-                                  <span className="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
+                                  <span className="text-xs font-extrabold px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
                                     ความเสี่ยงสูง
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[10px] text-muted-foreground font-mono opacity-80 mt-0.5">
+                              <div className="text-xs text-muted-foreground font-mono opacity-80 mt-0.5">
                                 {act.permission}
                               </div>
                             </div>

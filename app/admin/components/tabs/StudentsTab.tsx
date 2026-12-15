@@ -708,7 +708,7 @@ export default function StudentsTab({
             {exportMenuOpen && (
               <div className="absolute left-0 md:left-auto md:right-0 top-full mt-2 z-30 w-64 max-w-[calc(100vw-2rem)] rounded-xl bg-card border border-border shadow-lg p-3 space-y-2.5 animate-fade-in">
                 <div>
-                  <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5 px-0.5">
+                  <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5 px-0.5">
                     ภาษาเอกสาร
                   </div>
                   <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-muted border border-border">

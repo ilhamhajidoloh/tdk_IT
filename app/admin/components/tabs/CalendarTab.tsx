@@ -763,7 +763,7 @@ export default function CalendarTab({
                             type="button"
                             onClick={() => handleEditEvent(event)}
                             title={`${event.title} (คลิกเพื่อแก้ไข)`}
-                            className={`w-full text-left truncate rounded-md border px-1.5 py-0.5 text-[10px] font-semibold transition-opacity hover:opacity-80 cursor-pointer ${
+                            className={`w-full text-left truncate rounded-md border px-1.5 py-0.5 text-xs font-semibold transition-opacity hover:opacity-80 cursor-pointer ${
                               getEventTypeStyle(event.event_type).badge
                             }`}
                           >
@@ -771,7 +771,7 @@ export default function CalendarTab({
                           </button>
                         ))}
                         {dayEvents.length > 2 && (
-                          <span className="block px-1 text-[10px] font-semibold text-muted-foreground">
+                          <span className="block px-1 text-xs font-semibold text-muted-foreground">
                             +{dayEvents.length - 2} เพิ่มเติม
                           </span>
                         )}
@@ -831,7 +831,7 @@ export default function CalendarTab({
                 }`}
               >
                 <div className="flex w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-border bg-muted/50 py-1.5 tabular-nums">
-                  <span className="text-[10px] font-bold text-muted-foreground">
+                  <span className="text-xs font-bold text-muted-foreground">
                     {date.toLocaleDateString("th-TH", { month: "short" })}
                   </span>
                   <span className="text-lg font-extrabold leading-5 text-foreground">
@@ -845,13 +845,13 @@ export default function CalendarTab({
                       {event.title}
                     </h3>
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${typeStyle.badge}`}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-semibold ${typeStyle.badge}`}
                     >
                       <span className={`h-1.5 w-1.5 rounded-full ${typeStyle.dot}`} />
                       {typeConfig.label}
                     </span>
                     {isTeacherOnly && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
                         <EyeOff className="w-3 h-3" />
                         เฉพาะครู
                       </span>

@@ -187,20 +187,20 @@ export default function UsersTab({
   const renderRoleBadge = (role: DBUser["role"]) => {
     if (role === "admin" || role === "super_admin") {
       return (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
           ผู้ดูแลระบบ
         </span>
       );
     }
     if (role === "teacher") {
       return (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
           ครูผู้สอน
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20">
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20">
         นักเรียน
       </span>
     );
@@ -280,7 +280,7 @@ export default function UsersTab({
                 <span className="sm:hidden">{tab.shortLabel}</span>
                 <span className="hidden sm:inline">{tab.label}</span>
                 <span
-                  className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${
+                  className={`text-xs font-extrabold px-1.5 py-0.5 rounded-full ${
                     isActive
                       ? "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300"
                       : "bg-muted text-muted-foreground"
@@ -395,7 +395,7 @@ export default function UsersTab({
                             {studentInfo?.student.name || u.username}
                           </span>
                           {studentInfo?.classroomName && (
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
+                            <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
                               {studentInfo.classroomName}
                             </span>
                           )}
@@ -429,12 +429,12 @@ export default function UsersTab({
                           )}
                           <span>{u.username}</span>
                           {u.role === "teacher" && u.is_clerical && (
-                            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/25">
+                            <span className="px-1.5 py-0.5 rounded-md text-xs font-bold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/25">
                               ธุรการ
                             </span>
                           )}
                           {u.status === "resigned" && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-muted text-muted-foreground border border-border">
+                            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-muted text-muted-foreground border border-border">
                               พ้นสภาพ / ลาออก
                             </span>
                           )}
@@ -459,7 +459,7 @@ export default function UsersTab({
                           {u.student_id || "-"}
                         </span>
                         {studentInfo?.student.student_number && (
-                          <span className="text-[11px] text-subtle-foreground">
+                          <span className="text-xs text-subtle-foreground">
                             (เลขที่ {studentInfo.student.student_number})
                           </span>
                         )}
@@ -563,7 +563,7 @@ export default function UsersTab({
                       <div className="font-extrabold text-sm text-foreground leading-snug">
                         {studentInfo?.student.name || u.username}
                       </div>
-                      <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-muted-foreground">
+                      <div className="flex items-center gap-1.5 flex-wrap text-xs text-muted-foreground">
                         <span>@{u.username}</span>
                         {studentInfo?.classroomName && (
                           <span className="px-1.5 py-0.5 rounded-md font-bold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
@@ -596,13 +596,13 @@ export default function UsersTab({
                         )}
                         <span className="break-all">{u.username}</span>
                         {u.role === "teacher" && u.is_clerical && (
-                          <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/12 text-amber-700 dark:text-amber-300">
+                          <span className="px-1.5 py-0.5 rounded-md text-xs font-bold bg-amber-500/12 text-amber-700 dark:text-amber-300">
                             ธุรการ
                           </span>
                         )}
                       </div>
                       {u.email && (
-                        <div className="text-[11px] text-subtle-foreground break-all">{u.email}</div>
+                        <div className="text-xs text-subtle-foreground break-all">{u.email}</div>
                       )}
                     </>
                   )}
@@ -610,7 +610,7 @@ export default function UsersTab({
                   <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                     {renderRoleBadge(u.role)}
                     {u.status === "resigned" && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-muted text-muted-foreground">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-muted text-muted-foreground">
                         พ้นสภาพ / ลาออก
                       </span>
                     )}
@@ -668,7 +668,7 @@ export default function UsersTab({
               </div>
 
               {u.role === "teacher" && u.subjects && u.subjects.length > 0 && (
-                <div className="text-[11px] text-muted-foreground pt-2 border-t border-border/60">
+                <div className="text-xs text-muted-foreground pt-2 border-t border-border/60">
                   <span className="font-semibold text-subtle-foreground">วิชาที่สอน: </span>
                   {u.subjects.join(", ")}
                 </div>

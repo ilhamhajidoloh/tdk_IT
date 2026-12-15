@@ -117,7 +117,7 @@ export default function StudentDetailModal({ modalState, onClose }: StudentDetai
                               </td>
                               <td className="px-4 py-2.5">
                                 <div className="text-sm font-semibold text-foreground">{s.student_name}</div>
-                                <div className="text-[10px] text-subtle-foreground">{s.student_id}</div>
+                                <div className="text-xs text-subtle-foreground">{s.student_id}</div>
                               </td>
                               <td className="px-4 py-2.5 text-center">
                                 {hasMid ? (
@@ -135,7 +135,7 @@ export default function StudentDetailModal({ modalState, onClose }: StudentDetai
                               </td>
                               <td className="px-4 py-2.5 text-center">
                                 {isDone ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                                     <svg
                                       className="w-3 h-3"
                                       fill="none"
@@ -152,7 +152,7 @@ export default function StudentDetailModal({ modalState, onClose }: StudentDetai
                                     ครบ
                                   </span>
                                 ) : isPartial ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
                                     <svg
                                       className="w-3 h-3"
                                       fill="none"
@@ -169,7 +169,7 @@ export default function StudentDetailModal({ modalState, onClose }: StudentDetai
                                     บางส่วน
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-muted text-subtle-foreground">
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-muted text-subtle-foreground">
                                     ยังไม่มี
                                   </span>
                                 )}
@@ -206,7 +206,7 @@ export default function StudentDetailModal({ modalState, onClose }: StudentDetai
                                 เลขที่ {s.student_number || idx + 1}
                               </div>
                               <div className="text-sm font-semibold text-foreground">{s.student_name}</div>
-                              <div className="text-[10px] text-subtle-foreground">รหัส {s.student_id}</div>
+                              <div className="text-xs text-subtle-foreground">รหัส {s.student_id}</div>
                             </div>
                             {isDone ? (
                               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">

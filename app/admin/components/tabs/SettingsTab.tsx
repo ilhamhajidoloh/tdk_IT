@@ -80,9 +80,9 @@ export default function SettingsTab({
     const { value } = await Swal.fire({
       title: "กำหนดจำนวนสัปดาห์การมาเรียน",
       html: `<div class="text-left space-y-3 mt-3">
-        <div><label class="block text-xs font-bold mb-1.5">ปีการศึกษา</label><select id="swal-weeks-year" class="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-sm">${options}</select></div>
-        <div><label class="block text-xs font-bold mb-1.5">จำนวนสัปดาห์ทั้งหมดของปีการศึกษา</label><input id="swal-weeks-value" type="number" min="1" value="${settingsList.find((s) => String(s.academic_year) === years[0])?.attendance_total_weeks || 40}" class="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-sm" /></div>
-        <p class="text-[11px] text-muted-foreground">ค่านี้ใช้ร่วมกันทั้งเทอม 1 และเทอม 2 ของปีการศึกษาที่เลือก</p>
+        <div><label for="swal-weeks-year" class="block text-xs font-bold mb-1.5">ปีการศึกษา</label><select id="swal-weeks-year" class="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-sm">${options}</select></div>
+        <div><label for="swal-weeks-value" class="block text-xs font-bold mb-1.5">จำนวนสัปดาห์ทั้งหมดของปีการศึกษา</label><input id="swal-weeks-value" type="number" min="1" value="${settingsList.find((s) => String(s.academic_year) === years[0])?.attendance_total_weeks || 40}" class="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-sm" /></div>
+        <p class="text-xs text-muted-foreground">ค่านี้ใช้ร่วมกันทั้งเทอม 1 และเทอม 2 ของปีการศึกษาที่เลือก</p>
       </div>`,
       showCancelButton: true,
       confirmButtonText: "บันทึก",
@@ -147,7 +147,7 @@ export default function SettingsTab({
             <div class="text-xs font-extrabold text-amber-900 dark:text-amber-200">
               ปีการศึกษา ${setting.academic_year} · ภาคเรียนที่ (เทอม) ${setting.term}
             </div>
-            <div class="text-[11px] text-muted-foreground mt-0.5 font-medium">
+            <div class="text-xs text-muted-foreground mt-0.5 font-medium">
               กำหนดสวิตช์เปิด/ปิด หรือระบุเวลานับถอยหลังให้นักเรียนเห็นเกรดเฉพาะเทอมนี้
             </div>
           </div>
@@ -163,7 +163,7 @@ export default function SettingsTab({
           <div class="space-y-1.5">
             <label for="swal-modal-release-date" class="block text-xs font-bold text-foreground">2. กำหนดวัน-เวลานับถอยหลังเปิดระบบล่วงหน้า (ถ้ามี)</label>
             <input id="swal-modal-release-date" type="datetime-local" class="w-full px-3.5 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground outline-none focus:ring-2 focus:ring-amber-400" value="${releaseDateVal}">
-            <p class="text-[11px] text-muted-foreground font-medium">
+            <p class="text-xs text-muted-foreground font-medium">
               💡 หากระบุวัน-เวลาไว้ เกรดจะถูกล็อกและแสดงตัวนับเวลาถอยหลังให้นักเรียนเห็นจนกว่าจะถึงกำหนด
             </p>
           </div>
@@ -174,7 +174,7 @@ export default function SettingsTab({
               <input id="swal-modal-is-ranking-released" type="checkbox" class="w-4 h-4 text-violet-600 rounded border-border" ${isRankingReleasedChecked}>
               <span class="text-xs font-bold text-foreground">แสดงอันดับในหน้า “ผลการเรียน” ของนักเรียน</span>
             </label>
-            <p class="text-[11px] text-muted-foreground font-medium">เปิดหรือปิดได้โดยไม่กระทบการประกาศเกรด</p>
+            <p class="text-xs text-muted-foreground font-medium">เปิดหรือปิดได้โดยไม่กระทบการประกาศเกรด</p>
           </div>
         </div>
       `,
@@ -288,7 +288,7 @@ export default function SettingsTab({
   const renderTermStatusBadge = (s: SystemSetting, isWaiting: boolean) => {
     if (s.is_active) {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25 shrink-0">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25 shrink-0">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
           กำลังใช้งาน
         </span>
@@ -296,13 +296,13 @@ export default function SettingsTab({
     }
     if (isWaiting) {
       return (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25 shrink-0">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25 shrink-0">
           รอเปิดใช้งาน
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-muted text-muted-foreground shrink-0">
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-muted text-muted-foreground shrink-0">
         สิ้นสุดแล้ว
       </span>
     );
@@ -480,7 +480,7 @@ export default function SettingsTab({
                               </span>
                               {renderTermStatusBadge(s, isWaiting)}
                               {s.is_final_term && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
                                   เทอมสุดท้ายของปี
                                 </span>
                               )}
@@ -490,7 +490,7 @@ export default function SettingsTab({
                             <div className="text-sm font-medium text-foreground">
                               {formatThaiDateRange(s.start_date, s.end_date)}
                             </div>
-                            <div className="text-[11px] mt-0.5 font-semibold">
+                            <div className="text-xs mt-0.5 font-semibold">
                               {isPeriodActive ? (
                                 <span className="text-emerald-600 dark:text-emerald-400">
                                   อยู่ในช่วงกรอกคะแนน
@@ -563,7 +563,7 @@ export default function SettingsTab({
                               ปีการศึกษา {s.academic_year} · เทอม {s.term}
                             </span>
                             {s.is_final_term && (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25">
                                 เทอมสุดท้ายของปี
                               </span>
                             )}
@@ -1195,7 +1195,7 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
                 {isEditing ? (
                   <div className="space-y-2 pt-2 border-t border-border">
                     <div>
-                      <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                      <label htmlFor="settingstab-field-1" className="block text-xs font-semibold text-muted-foreground mb-1">
                         ภาษาไทย
                       </label>
                       <input id="settingstab-field-1"
@@ -1206,7 +1206,7 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                      <label htmlFor="settingstab-field-2" className="block text-xs font-semibold text-muted-foreground mb-1">
                         Rumi
                       </label>
                       <input id="settingstab-field-2"
@@ -1217,7 +1217,7 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                      <label htmlFor="settingstab-field-3" className="block text-xs font-semibold text-muted-foreground mb-1">
                         Jawi
                       </label>
                       <input id="settingstab-field-3"

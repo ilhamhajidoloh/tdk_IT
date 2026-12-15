@@ -547,7 +547,7 @@ export default function AnalyticsDashboardTab({
                   />
                   <span>{tab.label}</span>
                   {tab.count !== undefined && (
-                    <span className="text-[11px] opacity-65 tabular-nums">{tab.count}</span>
+                    <span className="text-xs opacity-65 tabular-nums">{tab.count}</span>
                   )}
                 </button>
               );
@@ -574,7 +574,7 @@ export default function AnalyticsDashboardTab({
                     </span>
                   </div>
                   {data.kpi.gender_summary && (
-                    <div className="text-[11px] font-semibold mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
+                    <div className="text-xs font-semibold mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
                       <span className="text-sky-600 dark:text-sky-400">
                         ชาย {data.kpi.gender_summary.male}
                       </span>
@@ -707,12 +707,12 @@ export default function AnalyticsDashboardTab({
                           <CartesianGrid vertical={false} stroke="var(--border-hairline)" />
                           <XAxis
                             dataKey="name"
-                            tick={{ fill: "currentColor", fontSize: 11 }}
+                            tick={{ fill: "currentColor", fontSize: 12 }}
                             interval={0}
                             angle={-25}
                             textAnchor="end"
                           />
-                          <YAxis domain={[0, 100]} tick={{ fill: "currentColor", fontSize: 11 }} />
+                          <YAxis domain={[0, 100]} tick={{ fill: "currentColor", fontSize: 12 }} />
                           <Tooltip
                             formatter={(value) => [`${value}%`, "คะแนนเฉลี่ย"]}
                             contentStyle={TOOLTIP_STYLE}
@@ -770,8 +770,8 @@ export default function AnalyticsDashboardTab({
                           margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
                         >
                           <CartesianGrid vertical={false} stroke="var(--border-hairline)" />
-                          <XAxis dataKey="grade" tick={{ fill: "currentColor", fontSize: 11 }} />
-                          <YAxis tick={{ fill: "currentColor", fontSize: 11 }} />
+                          <XAxis dataKey="grade" tick={{ fill: "currentColor", fontSize: 12 }} />
+                          <YAxis tick={{ fill: "currentColor", fontSize: 12 }} />
                           <Tooltip
                             formatter={(value) => [`${value} รายการ`, "จำนวน"]}
                             contentStyle={TOOLTIP_STYLE}
@@ -792,7 +792,7 @@ export default function AnalyticsDashboardTab({
                   <div className="grid grid-cols-4 gap-1.5 pt-3 border-t border-border text-center">
                     {data.grade_distribution.slice(0, 4).map((g) => (
                       <div key={g.grade} className="p-1.5 rounded-lg bg-muted/60">
-                        <div className="text-[10px] font-semibold text-muted-foreground">
+                        <div className="text-xs font-semibold text-muted-foreground">
                           เกรด {g.grade}
                         </div>
                         <div className="text-xs font-bold text-foreground tabular-nums">
@@ -949,12 +949,12 @@ export default function AnalyticsDashboardTab({
                         <CartesianGrid vertical={false} stroke="var(--border-hairline)" />
                         <XAxis
                           dataKey="name"
-                          tick={{ fill: "currentColor", fontSize: 11 }}
+                          tick={{ fill: "currentColor", fontSize: 12 }}
                           interval={0}
                           angle={-25}
                           textAnchor="end"
                         />
-                        <YAxis domain={[0, 100]} tick={{ fill: "currentColor", fontSize: 11 }} />
+                        <YAxis domain={[0, 100]} tick={{ fill: "currentColor", fontSize: 12 }} />
                         <Tooltip
                           formatter={(value) => [`${value}%`, "คะแนนเฉลี่ย"]}
                           contentStyle={TOOLTIP_STYLE}
@@ -1012,19 +1012,19 @@ export default function AnalyticsDashboardTab({
 
                       <div className="grid grid-cols-3 gap-2 mt-3 text-center">
                         <div className="p-2.5 rounded-xl bg-muted/60">
-                          <div className="text-[11px] text-muted-foreground">นักเรียน</div>
+                          <div className="text-xs text-muted-foreground">นักเรียน</div>
                           <div className="text-sm font-bold text-foreground tabular-nums">
                             {currentFocusedClassroom.student_count} คน
                           </div>
                         </div>
                         <div className="p-2.5 rounded-xl bg-muted/60">
-                          <div className="text-[11px] text-muted-foreground">คะแนนเฉลี่ย</div>
+                          <div className="text-xs text-muted-foreground">คะแนนเฉลี่ย</div>
                           <div className="text-sm font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
                             {currentFocusedClassroom.overall_avg_percentage}%
                           </div>
                         </div>
                         <div className="p-2.5 rounded-xl bg-muted/60">
-                          <div className="text-[11px] text-muted-foreground">GPA</div>
+                          <div className="text-xs text-muted-foreground">GPA</div>
                           <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                             {currentFocusedClassroom.gpa_avg.toFixed(2)}
                           </div>
@@ -1119,7 +1119,7 @@ export default function AnalyticsDashboardTab({
                             <td className="py-3 px-4 text-center text-muted-foreground tabular-nums">
                               <div>{cls.student_count} คน</div>
                               {(cls.male_count !== undefined || cls.female_count !== undefined) && (
-                                <div className="text-[11px] mt-0.5">
+                                <div className="text-xs mt-0.5">
                                   <span className="text-sky-600 dark:text-sky-400">ช {cls.male_count ?? 0}</span>
                                   {" · "}
                                   <span className="text-pink-600 dark:text-pink-400">ญ {cls.female_count ?? 0}</span>
@@ -1327,12 +1327,12 @@ export default function AnalyticsDashboardTab({
                         <CartesianGrid vertical={false} stroke="var(--border-hairline)" />
                         <XAxis
                           dataKey="name"
-                          tick={{ fill: "currentColor", fontSize: 11 }}
+                          tick={{ fill: "currentColor", fontSize: 12 }}
                           interval={0}
                           angle={-28}
                           textAnchor="end"
                         />
-                        <YAxis domain={[0, 100]} tick={{ fill: "currentColor", fontSize: 11 }} />
+                        <YAxis domain={[0, 100]} tick={{ fill: "currentColor", fontSize: 12 }} />
                         <Tooltip
                           formatter={(value) => [`${value}%`, "คะแนนเฉลี่ย"]}
                           contentStyle={TOOLTIP_STYLE}
@@ -1396,11 +1396,11 @@ export default function AnalyticsDashboardTab({
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-bold text-foreground">{sub.subject_name}</span>
                               {sub.subject_type === "activity" ? (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
                                   กิจกรรม
                                 </span>
                               ) : sub.credit_hours ? (
-                                <span className="text-[11px] text-muted-foreground">
+                                <span className="text-xs text-muted-foreground">
                                   {sub.credit_hours} นก.
                                 </span>
                               ) : null}
@@ -1412,7 +1412,7 @@ export default function AnalyticsDashboardTab({
                           <td className="py-3 px-4 text-right tabular-nums">
                             <div className="font-bold text-foreground">{sub.avg_percentage}%</div>
                             {sub.raw_avg_score !== undefined && (
-                              <div className="text-[11px] text-muted-foreground">
+                              <div className="text-xs text-muted-foreground">
                                 {sub.raw_avg_score}/{sub.max_possible_score || 100}
                               </div>
                             )}
@@ -1630,9 +1630,9 @@ export default function AnalyticsDashboardTab({
                         angle={-35}
                         textAnchor="end"
                         interval={0}
-                        tick={{ fill: "currentColor", fontSize: 11 }}
+                        tick={{ fill: "currentColor", fontSize: 12 }}
                       />
-                      <YAxis allowDecimals={false} tick={{ fill: "currentColor", fontSize: 11 }} />
+                      <YAxis allowDecimals={false} tick={{ fill: "currentColor", fontSize: 12 }} />
                       <Tooltip
                         formatter={(value) => [`${value} คน`, "จำนวนนักเรียน"]}
                         contentStyle={TOOLTIP_STYLE}
@@ -1677,12 +1677,12 @@ export default function AnalyticsDashboardTab({
                         <CartesianGrid vertical={false} stroke="var(--border-hairline)" />
                         <XAxis
                           dataKey="name"
-                          tick={{ fill: "currentColor", fontSize: 11 }}
+                          tick={{ fill: "currentColor", fontSize: 12 }}
                           interval={0}
                           angle={-20}
                           textAnchor="end"
                         />
-                        <YAxis tick={{ fill: "currentColor", fontSize: 11 }} />
+                        <YAxis tick={{ fill: "currentColor", fontSize: 12 }} />
                         <Tooltip contentStyle={TOOLTIP_STYLE} />
                         <Legend />
                         <Bar dataKey="ดีเยี่ยม" stackId="a" fill="#10b981" />
@@ -1721,12 +1721,12 @@ export default function AnalyticsDashboardTab({
                         <CartesianGrid vertical={false} stroke="var(--border-hairline)" />
                         <XAxis
                           dataKey="name"
-                          tick={{ fill: "currentColor", fontSize: 11 }}
+                          tick={{ fill: "currentColor", fontSize: 12 }}
                           interval={0}
                           angle={-20}
                           textAnchor="end"
                         />
-                        <YAxis tick={{ fill: "currentColor", fontSize: 11 }} />
+                        <YAxis tick={{ fill: "currentColor", fontSize: 12 }} />
                         <Tooltip contentStyle={TOOLTIP_STYLE} />
                         <Legend />
                         <Bar dataKey="ดีเยี่ยม" stackId="a" fill="#10b981" />
@@ -1783,40 +1783,40 @@ export default function AnalyticsDashboardTab({
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <div className="p-3 rounded-xl bg-muted/60">
-                      <div className="text-[11px] text-muted-foreground">คะแนนเฉลี่ย</div>
+                      <div className="text-xs text-muted-foreground">คะแนนเฉลี่ย</div>
                       <div className="text-lg font-extrabold text-foreground tabular-nums">
                         {selectedSubject.avg_percentage}%
                       </div>
                       {selectedSubject.raw_avg_score !== undefined && (
-                        <div className="text-[10px] text-muted-foreground">
+                        <div className="text-xs text-muted-foreground">
                           ดิบ {selectedSubject.raw_avg_score} คะแนน
                         </div>
                       )}
                     </div>
                     <div className="p-3 rounded-xl bg-muted/60">
-                      <div className="text-[11px] text-muted-foreground">ผ่านเกณฑ์</div>
+                      <div className="text-xs text-muted-foreground">ผ่านเกณฑ์</div>
                       <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
                         {selectedSubject.pass_rate ?? "—"}%
                       </div>
-                      <div className="text-[10px] text-muted-foreground">
+                      <div className="text-xs text-muted-foreground">
                         ประเมิน {selectedSubject.graded_students} คน
                       </div>
                     </div>
                     <div className="p-3 rounded-xl bg-muted/60">
-                      <div className="text-[11px] text-muted-foreground">คะแนนสูงสุด</div>
+                      <div className="text-xs text-muted-foreground">คะแนนสูงสุด</div>
                       <div className="text-lg font-extrabold text-foreground tabular-nums">
                         {selectedSubject.highest_score}
                       </div>
-                      <div className="text-[10px] text-muted-foreground">
+                      <div className="text-xs text-muted-foreground">
                         เต็ม {selectedSubject.max_possible_score || 100}
                       </div>
                     </div>
                     <div className="p-3 rounded-xl bg-muted/60">
-                      <div className="text-[11px] text-muted-foreground">คะแนนต่ำสุด</div>
+                      <div className="text-xs text-muted-foreground">คะแนนต่ำสุด</div>
                       <div className="text-lg font-extrabold text-foreground tabular-nums">
                         {selectedSubject.lowest_score}
                       </div>
-                      <div className="text-[10px] text-muted-foreground">
+                      <div className="text-xs text-muted-foreground">
                         เต็ม {selectedSubject.max_possible_score || 100}
                       </div>
                     </div>
@@ -1837,11 +1837,11 @@ export default function AnalyticsDashboardTab({
                                 borderTop: `3px solid ${GRADE_COLORS[g.grade] || "#6366f1"}`,
                               }}
                             >
-                              <div className="text-[11px] font-bold text-foreground">{g.grade}</div>
+                              <div className="text-xs font-bold text-foreground">{g.grade}</div>
                               <div className="text-xs font-extrabold text-foreground tabular-nums mt-0.5">
                                 {g.count}
                               </div>
-                              <div className="text-[10px] text-muted-foreground tabular-nums">
+                              <div className="text-xs text-muted-foreground tabular-nums">
                                 {g.percentage}%
                               </div>
                             </div>
@@ -1929,19 +1929,19 @@ export default function AnalyticsDashboardTab({
 
                   <div className="grid grid-cols-3 gap-2.5">
                     <div className="p-3 rounded-xl bg-muted/60">
-                      <div className="text-[11px] text-muted-foreground">นักเรียน</div>
+                      <div className="text-xs text-muted-foreground">นักเรียน</div>
                       <div className="text-lg font-extrabold text-foreground tabular-nums">
                         {inspectClassroom.student_count} คน
                       </div>
                     </div>
                     <div className="p-3 rounded-xl bg-muted/60">
-                      <div className="text-[11px] text-muted-foreground">คะแนนเฉลี่ย</div>
+                      <div className="text-xs text-muted-foreground">คะแนนเฉลี่ย</div>
                       <div className="text-lg font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">
                         {inspectClassroom.overall_avg_percentage}%
                       </div>
                     </div>
                     <div className="p-3 rounded-xl bg-muted/60">
-                      <div className="text-[11px] text-muted-foreground">GPA</div>
+                      <div className="text-xs text-muted-foreground">GPA</div>
                       <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
                         {inspectClassroom.gpa_avg.toFixed(2)}
                       </div>
@@ -1978,7 +1978,7 @@ export default function AnalyticsDashboardTab({
                                 </td>
                                 <td className="px-4 py-2.5 text-center">
                                   <span
-                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${
                                       isAbove
                                         ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                                         : "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300"
