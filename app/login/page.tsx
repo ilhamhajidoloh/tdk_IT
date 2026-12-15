@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useId, Suspense } from "react";
+import { useState, useEffect, useId, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Swal from "sweetalert2";
@@ -263,6 +263,9 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<LoginTab>("student");
   const [isRedirecting, setIsRedirecting] = useState(false);
+  // True from the first submit until the request settles (blocks double submit).
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submittingRef = useRef(false);
 
   // Data states
   const [classrooms, setClassrooms] = useState<Classroom[]>([]);
@@ -414,8 +417,18 @@ function LoginContent() {
     const providerParam = params.get("provider");
     const sigParam = params.get("sig");
 
+    // Clean the callback params but keep ?school= so later reads of the URL
+    // (student list, login, social login) still resolve the same school.
+    const schoolQuery = params.get("school");
+    const cleanUrl = () =>
+      window.history.replaceState(
+        {},
+        "",
+        schoolQuery ? `/login?school=${encodeURIComponent(schoolQuery)}` : "/login"
+      );
+
     if (emailParam && providerParam && sigParam) {
-      window.history.replaceState({}, "", "/login");
+      cleanUrl();
       return;
     }
 
@@ -426,7 +439,7 @@ function LoginContent() {
         text: error,
         confirmButtonColor: "#14201B",
       });
-      window.history.replaceState({}, "", "/login");
+      cleanUrl();
       return;
     }
 
@@ -451,17 +464,17 @@ function LoginContent() {
     };
 
     if (google === "1") {
-      window.history.replaceState({}, "", "/login");
+      cleanUrl();
       redirectAfterLogin();
     }
 
     if (params.get("line") === "1") {
-      window.history.replaceState({}, "", "/login");
+      cleanUrl();
       redirectAfterLogin();
     }
 
     if (params.get("facebook") === "1") {
-      window.history.replaceState({}, "", "/login");
+      cleanUrl();
       redirectAfterLogin();
     }
   }, [router]);
@@ -492,20 +505,37 @@ function LoginContent() {
       (typeof window !== "undefined" ? localStorage.getItem("selectedSchool") : null) ||
       "main";
 
+    // Ignore responses that arrive after the classroom changed again.
+    let ignore = false;
+
     fetch(
       `/api/public/students?classroomId=${studentClassroom}&school=${encodeURIComponent(schoolParam)}`
     )
-      .then((r) => r.json())
-      .then((data: Student[]) => {
-        setStudents(data);
-        setStudentId(data.length > 0 ? data[0].student_id : "");
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data: unknown) => {
+        if (ignore) return;
+        // An error body ({ error }) must never end up in `students`.
+        const list = Array.isArray(data) ? (data as Student[]) : [];
+        setStudents(list);
+        setStudentId(list.length > 0 ? list[0].student_id : "");
       })
-      .catch(() => setStudents([]));
+      .catch(() => {
+        if (ignore) return;
+        setStudents([]);
+        setStudentId("");
+      });
+
+    return () => {
+      ignore = true;
+    };
   }, [studentClassroom]);
 
   // Handle Form Submission
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setIsSubmitting(true);
 
     let username = "";
     let password = "";
@@ -630,6 +660,9 @@ function LoginContent() {
         text: message,
         confirmButtonColor: "#14201B",
       });
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
     }
   };
 
@@ -939,8 +972,8 @@ function LoginContent() {
                   )}
                 </div>
 
-                <button type="submit" disabled={isRedirecting} className={primaryBtn}>
-                  {isRedirecting ? (
+                <button type="submit" disabled={isRedirecting || isSubmitting} aria-busy={isRedirecting || isSubmitting} className={primaryBtn}>
+                  {isRedirecting || isSubmitting ? (
                     <>
                       <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white dark:border-slate-950/30 dark:border-t-slate-950" />
                       <span>กำลังเข้าสู่ระบบ...</span>
