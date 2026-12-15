@@ -62,9 +62,9 @@ export default function SubjectModal({
   setScoreDisabledClassroomIds,
   onSave,
 }: SubjectModalProps) {
-  if (!isOpen) return null;
-
   const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose);
+
+  if (!isOpen) return null;
 
   return (
     <ModalPortal>
@@ -97,10 +97,10 @@ export default function SubjectModal({
             </p>
           </div>
           <button
-            onClick={onClose}
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring absolute top-5 right-5 text-muted-foreground hover:text-foreground p-1.5 hover:bg-muted rounded-full transition-all duration-200 cursor-pointer border-0 bg-transparent"
             type="button"
             aria-label="ปิดหน้าต่าง"
+            onClick={onClose}
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring absolute top-5 right-5 text-muted-foreground hover:text-foreground p-1.5 hover:bg-muted rounded-full transition-all duration-200 cursor-pointer border-0 bg-transparent"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

@@ -29,9 +29,9 @@ export default function HomeroomTeacherModal({ isOpen, classroom, classrooms, te
     return map;
   }, [classrooms, classroom?.id]);
 
-  if (!isOpen || !classroom) return null;
-
   const dialogRef = useDialogA11y<HTMLDivElement>(isOpen && !!classroom, onClose);
+
+  if (!isOpen || !classroom) return null;
 
   const keyword = search.trim().toLowerCase();
   const activeTeachers = teachers
@@ -46,10 +46,10 @@ export default function HomeroomTeacherModal({ isOpen, classroom, classrooms, te
     <ModalPortal>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" onClick={onClose}>
         <div
-          role="dialog"
-          aria-modal="true"
           ref={dialogRef}
           tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
           aria-labelledby="homeroom-teacher-modal-title"
           className="flex max-h-[90vh] w-full max-w-md flex-col rounded-3xl border border-border bg-card shadow-2xl"
           onClick={event => event.stopPropagation()}

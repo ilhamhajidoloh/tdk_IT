@@ -92,9 +92,9 @@ export default function CoAdminPermissionModal({
     }
   }, [open, mode, targetUser, availableTeachers]);
 
-  if (!open) return null;
   const dialogRef = useDialogA11y<HTMLDivElement>(open, onClose);
 
+  if (!open) return null;
 
   const handleToggleAction = (category: PermissionCategory, action: PermissionAction) => {
     setActivePresetId(null);
@@ -238,9 +238,9 @@ export default function CoAdminPermissionModal({
             </div>
           </div>
           <button
-            onClick={onClose}
             type="button"
             aria-label="ปิดหน้าต่าง"
+            onClick={onClose}
             className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />

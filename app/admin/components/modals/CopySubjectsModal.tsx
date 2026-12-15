@@ -35,9 +35,9 @@ export default function CopySubjectsModal({
   setCopySubjectsSelected,
   onSave,
 }: CopySubjectsModalProps) {
-  if (!isOpen) return null;
-
   const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose);
+
+  if (!isOpen) return null;
 
   const selectedCount = sourceSubjects.filter((s) => copySubjectsSelected[s.id]).length;
 
@@ -64,10 +64,10 @@ export default function CopySubjectsModal({
             </p>
           </div>
           <button
-            onClick={onClose}
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-10 h-10 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shadow-sm cursor-pointer"
             type="button"
             aria-label="ปิดหน้าต่าง"
+            onClick={onClose}
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-10 h-10 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shadow-sm cursor-pointer"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
