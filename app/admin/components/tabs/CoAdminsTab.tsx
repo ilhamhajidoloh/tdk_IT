@@ -75,8 +75,8 @@ export default function CoAdminsTab({ token, selectedSchoolId }: CoAdminsTabProp
       html: `คุณต้องการถอดสิทธิ์ Co-admin ของ <strong class="text-foreground">${coAdmin.username}</strong> หรือไม่?<br/><span class="text-xs text-muted-foreground">ผู้ใช้จะกลับเป็นคุณครูปกติและไม่สามารถเข้าถึงหน้า Admin ได้</span>`,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#e11d48",
-      cancelButtonColor: "#6b7280",
+      confirmButtonColor: "var(--destructive)",
+      cancelButtonColor: "var(--muted-foreground)",
       confirmButtonText: "ถอดสิทธิ์",
       cancelButtonText: "ยกเลิก",
     });

@@ -834,7 +834,7 @@ function AdminPortalContent() {
           ? "ไม่พบข้อมูลการเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่อีกครั้ง"
           : "สิทธิ์การใช้งานหรือข้อมูล session ไม่พร้อมใช้งาน ระบบจะพาคุณกลับไปยังหน้าที่เหมาะสม",
         confirmButtonText: "ตกลง",
-        confirmButtonColor: "#4f46e5",
+        confirmButtonColor: "var(--primary)",
         allowOutsideClick: false,
       }).then(() => router.replace(destination));
       return;
@@ -1549,7 +1549,7 @@ function AdminPortalContent() {
         icon: "success",
         title: "สำเร็จ",
         text: "เพิ่มปีการศึกษาใหม่เรียบร้อยแล้ว",
-        confirmButtonColor: "#4f46e5"
+        confirmButtonColor: "var(--primary)"
       });
     }
   };
@@ -1688,7 +1688,7 @@ function AdminPortalContent() {
         icon: "success",
         title: "สำเร็จ",
         text: "แก้ไขปีการศึกษาเรียบร้อยแล้ว",
-        confirmButtonColor: "#4f46e5"
+        confirmButtonColor: "var(--primary)"
       });
     }
   };
@@ -1701,7 +1701,7 @@ function AdminPortalContent() {
       showCancelButton: true,
       confirmButtonText: "ลบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444"
+      confirmButtonColor: "var(--destructive)"
     });
     if (res.isConfirmed) {
       const deleteRes = await fetch(`/api/settings?id=${id}`, {
@@ -1752,7 +1752,7 @@ function AdminPortalContent() {
       showCancelButton: true,
       confirmButtonText: "นำออก",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#f59e0b"
+      confirmButtonColor: "var(--warning)"
     });
     if (res.isConfirmed) {
       const updateRes = await fetch(`/api/students/${student.id}`, {
@@ -1931,8 +1931,8 @@ function AdminPortalContent() {
         showCancelButton: true,
         confirmButtonText: "ยกเลิกการเชื่อมต่อ",
         cancelButtonText: "ปิด",
-        confirmButtonColor: "#ef4444",
-        cancelButtonColor: "#6b7280"
+        confirmButtonColor: "var(--destructive)",
+        cancelButtonColor: "var(--muted-foreground)"
       });
 
       if (result.isConfirmed) {
@@ -1969,7 +1969,7 @@ function AdminPortalContent() {
         showConfirmButton: false,
         showCancelButton: true,
         cancelButtonText: "ยกเลิก",
-        cancelButtonColor: "#6b7280",
+        cancelButtonColor: "var(--muted-foreground)",
         html: `
           <div class="flex flex-col gap-3 mt-4 text-foreground text-left">
             <button id="link-google-btn" class="flex items-center justify-between w-full px-5 py-4 rounded-xl border border-border hover:border-indigo-500 hover:bg-indigo-50/5 dark:hover:bg-indigo-500/10 transition-all font-semibold cursor-pointer group">
@@ -2049,7 +2049,7 @@ function AdminPortalContent() {
       showCancelButton: true,
       confirmButtonText: "บันทึก",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#4f46e5",
+      confirmButtonColor: "var(--primary)",
       inputValidator: (value) => {
         if (!value || value.length < 6) {
           return "รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร!";
@@ -2084,7 +2084,7 @@ function AdminPortalContent() {
       showCancelButton: true,
       confirmButtonText: "ลบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444"
+      confirmButtonColor: "var(--destructive)"
     });
     if (res.isConfirmed) {
       await fetch(`/api/users/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
@@ -2105,7 +2105,7 @@ function AdminPortalContent() {
       showCancelButton: true,
       confirmButtonText: "ลบทั้งหมด",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444"
+      confirmButtonColor: "var(--destructive)"
     });
     if (res.isConfirmed) {
       Swal.fire({
@@ -2238,7 +2238,7 @@ function AdminPortalContent() {
           icon: failCount === 0 ? "success" : "warning",
           title: "นำเข้าเสร็จสิ้น",
           text: `สำเร็จ ${successCount} รายการ, ล้มเหลว ${failCount} รายการ`,
-          confirmButtonColor: "#4f46e5"
+          confirmButtonColor: "var(--primary)"
         });
 
       } catch (err) {
@@ -2327,7 +2327,7 @@ function AdminPortalContent() {
           icon: "success",
           title: "นำเข้าเสร็จสิ้น",
           text: `สร้างห้องเรียนใหม่: ${result.classroomsCreated} ห้อง, จับคู่นักเรียน: ${result.studentsAssigned} คน`,
-          confirmButtonColor: "#4f46e5"
+          confirmButtonColor: "var(--primary)"
         });
       } else {
         Swal.fire("ข้อผิดพลาด", result.error || "เกิดข้อผิดพลาด", "error");
@@ -2420,7 +2420,7 @@ function AdminPortalContent() {
         if (selectedSettingId === selectedSubjectSettingId) {
           await loadSubjectClassrooms(selectedSettingId, token);
         }
-        Swal.fire({ icon: "success", title: "สำเร็จ", text: `เพิ่มชั้นเรียน ${formValues.name.trim()} เรียบร้อยแล้ว`, confirmButtonColor: "#4f46e5" });
+        Swal.fire({ icon: "success", title: "สำเร็จ", text: `เพิ่มชั้นเรียน ${formValues.name.trim()} เรียบร้อยแล้ว`, confirmButtonColor: "var(--primary)" });
       } else {
         Swal.fire("ข้อผิดพลาด", "เพิ่มไม่สำเร็จ กรุณาลองใหม่", "error");
       }
@@ -2503,7 +2503,7 @@ function AdminPortalContent() {
         if (selectedSettingId === selectedSubjectSettingId) {
           await loadSubjectClassrooms(selectedSettingId, token);
         }
-        Swal.fire({ icon: "success", title: "สำเร็จ", text: "แก้ไขชื่อชั้นเรียนเรียบร้อยแล้ว", confirmButtonColor: "#4f46e5" });
+        Swal.fire({ icon: "success", title: "สำเร็จ", text: "แก้ไขชื่อชั้นเรียนเรียบร้อยแล้ว", confirmButtonColor: "var(--primary)" });
       } else {
         Swal.fire("ข้อผิดพลาด", "แก้ไขไม่สำเร็จ กรุณาลองใหม่", "error");
       }
@@ -2520,7 +2520,7 @@ function AdminPortalContent() {
       showCancelButton: true,
       confirmButtonText: "ลบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444",
+      confirmButtonColor: "var(--destructive)",
     });
     if (res.isConfirmed) {
       await fetch(`/api/classrooms/${id}`, {
@@ -2545,7 +2545,7 @@ function AdminPortalContent() {
       showCancelButton: true,
       confirmButtonText: "ลบทั้งหมด",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444"
+      confirmButtonColor: "var(--destructive)"
     });
 
     if (res.isConfirmed) {
@@ -2645,7 +2645,7 @@ function AdminPortalContent() {
         return;
       }
       if (token) loadData(token);
-      Swal.fire({ icon: "success", title: "สำเร็จ", text: "เพิ่มข้อมูลนักเรียนเรียบร้อยแล้ว", confirmButtonColor: "#4f46e5" });
+      Swal.fire({ icon: "success", title: "สำเร็จ", text: "เพิ่มข้อมูลนักเรียนเรียบร้อยแล้ว", confirmButtonColor: "var(--primary)" });
     }
   };
 
@@ -2681,7 +2681,7 @@ function AdminPortalContent() {
       showCancelButton: true,
       confirmButtonText: "🎲 Random เลย!",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#7c3aed",
+      confirmButtonColor: "var(--primary)",
     });
     if (!isConfirmed) return;
 
@@ -2805,7 +2805,7 @@ function AdminPortalContent() {
         return;
       }
       if (token) loadData(token);
-      Swal.fire({ icon: "success", title: "สำเร็จ", text: "แก้ไขข้อมูลนักเรียนเรียบร้อยแล้ว", confirmButtonColor: "#4f46e5" });
+      Swal.fire({ icon: "success", title: "สำเร็จ", text: "แก้ไขข้อมูลนักเรียนเรียบร้อยแล้ว", confirmButtonColor: "var(--primary)" });
     }
   };
 
@@ -2816,7 +2816,7 @@ function AdminPortalContent() {
       showCancelButton: true,
       confirmButtonText: "ลบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444"
+      confirmButtonColor: "var(--destructive)"
     });
     if (res.isConfirmed) {
       await fetch(`/api/students/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
@@ -2912,7 +2912,7 @@ function AdminPortalContent() {
       icon: "success",
       title: subjectModalMode === "add" ? "เพิ่มวิชาสำเร็จ" : "แก้ไขวิชาสำเร็จ",
       text: subjectModalMode === "add" ? "เพิ่มวิชาเรียนในระบบเรียบร้อยแล้ว" : "อัปเดตวิชาเรียนเรียบร้อยแล้ว",
-      confirmButtonColor: "#4f46e5"
+      confirmButtonColor: "var(--primary)"
     });
   };
 
@@ -2924,7 +2924,7 @@ function AdminPortalContent() {
       showCancelButton: true,
       confirmButtonText: "ลบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444"
+      confirmButtonColor: "var(--destructive)"
     });
     if (res.isConfirmed) {
       await fetch(`/api/subjects/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
@@ -2950,7 +2950,7 @@ function AdminPortalContent() {
       body: JSON.stringify({ setting_id: selectedSubjectSettingId, start_time: "08:00", end_time: "08:50" }),
     });
     if (!res.ok) {
-      Swal.fire({ icon: "error", title: "เพิ่มคาบเรียนไม่สำเร็จ", confirmButtonColor: "#4f46e5" });
+      Swal.fire({ icon: "error", title: "เพิ่มคาบเรียนไม่สำเร็จ", confirmButtonColor: "var(--primary)" });
       return;
     }
     const newPeriod = await res.json();
@@ -2965,7 +2965,7 @@ function AdminPortalContent() {
       body: JSON.stringify({ period_no: Number(period.period_no), start_time: period.start_time, end_time: period.end_time, label: period.label || null, is_break: period.is_break || false }),
     });
     if (!res.ok) {
-      Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", confirmButtonColor: "#4f46e5" });
+      Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", confirmButtonColor: "var(--primary)" });
       return;
     }
     Swal.fire({ icon: "success", title: "บันทึกแล้ว", timer: 1200, showConfirmButton: false });
@@ -2980,12 +2980,12 @@ function AdminPortalContent() {
       showCancelButton: true,
       confirmButtonText: "ลบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444"
+      confirmButtonColor: "var(--destructive)"
     });
     if (!result.isConfirmed || !token) return;
     const res = await fetch(`/api/schedule-periods/${periodId}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
     if (!res.ok) {
-      Swal.fire({ icon: "error", title: "ลบไม่สำเร็จ", confirmButtonColor: "#4f46e5" });
+      Swal.fire({ icon: "error", title: "ลบไม่สำเร็จ", confirmButtonColor: "var(--primary)" });
       return;
     }
     setSchedulePeriods(prev => prev.filter(p => p.id !== periodId));
@@ -2999,7 +2999,7 @@ function AdminPortalContent() {
       if (existingEntryId) {
         const res = await fetch(`/api/schedules/${existingEntryId}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
         if (!res.ok) {
-          Swal.fire({ icon: "error", title: "ลบไม่สำเร็จ", confirmButtonColor: "#4f46e5" });
+          Swal.fire({ icon: "error", title: "ลบไม่สำเร็จ", confirmButtonColor: "var(--primary)" });
           return;
         }
         setScheduleEntries(prev => prev.filter(e => e.id !== existingEntryId));
@@ -3023,7 +3023,7 @@ function AdminPortalContent() {
       }),
     });
     if (!res.ok) {
-      Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", confirmButtonColor: "#4f46e5" });
+      Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", confirmButtonColor: "var(--primary)" });
       return;
     }
     const saved = await res.json();
@@ -3068,7 +3068,7 @@ function AdminPortalContent() {
       }),
     });
     if (!res.ok) {
-      Swal.fire({ icon: "error", title: "บันทึกครูไม่สำเร็จ", confirmButtonColor: "#4f46e5" });
+      Swal.fire({ icon: "error", title: "บันทึกครูไม่สำเร็จ", confirmButtonColor: "var(--primary)" });
       return;
     }
     const saved = await res.json();
@@ -5925,7 +5925,7 @@ function changeFontSize(dir) {
       showCancelButton: true,
       confirmButtonText: "ยืนยันการลาออก",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#d97706",
+      confirmButtonColor: "var(--warning)",
       preConfirm: () => {
         const popup = Swal.getPopup();
         const reason = (popup?.querySelector("#resignation-reason") as HTMLTextAreaElement | null)?.value.trim() || "";
@@ -5956,7 +5956,7 @@ function changeFontSize(dir) {
       text: data.replacement_teacher_id
         ? `โอนรายวิชา ${data.transferred_subjects} รายวิชาให้ครูทดแทนแล้ว`
         : `ยกเลิกการมอบหมาย ${data.transferred_subjects} รายวิชาแล้ว`,
-      confirmButtonColor: "#4f46e5",
+      confirmButtonColor: "var(--primary)",
     });
   };
 
@@ -6004,7 +6004,7 @@ function changeFontSize(dir) {
       icon: "success",
       title: modalMode === "add" ? "เพิ่มผู้ใช้สำเร็จ" : "แก้ไขข้อมูลสำเร็จ",
       text: modalMode === "add" ? "เพิ่มบัญชีผู้ใช้งานในระบบเรียบร้อยแล้ว" : "อัปเดตข้อมูลผู้ใช้งานเรียบร้อยแล้ว",
-      confirmButtonColor: "#4f46e5"
+      confirmButtonColor: "var(--primary)"
     });
   };
 
@@ -6466,7 +6466,7 @@ function changeFontSize(dir) {
           );
           setHomeroomTeacherClassroom(null);
           void loadClassrooms(selectedSettingId, token);
-          Swal.fire({ icon: "success", title: "บันทึกครูประจำชั้นแล้ว", confirmButtonColor: "#4f46e5" });
+          Swal.fire({ icon: "success", title: "บันทึกครูประจำชั้นแล้ว", confirmButtonColor: "var(--primary)" });
         }}
       />
 

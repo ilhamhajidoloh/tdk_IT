@@ -432,7 +432,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
       showCancelButton: true,
       confirmButtonText: "ลบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444",
+      confirmButtonColor: "var(--destructive)",
     });
     if (!confirm.isConfirmed) return;
     const res = await fetch(`/api/news/${item.id}`, { method: "DELETE", headers: authHeaders() });
@@ -489,7 +489,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
       showCancelButton: true,
       confirmButtonText: "ลบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444",
+      confirmButtonColor: "var(--destructive)",
     });
     if (!confirm.isConfirmed) return;
     const res = await fetch(`/api/teacher-duty-groups/${group.id}`, { method: "DELETE", headers: authHeaders() });
@@ -540,7 +540,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
       showCancelButton: true,
       confirmButtonText: "ลบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444",
+      confirmButtonColor: "var(--destructive)",
     });
     if (!confirm.isConfirmed) return;
     const res = await fetch(`/api/cooks/${cook.id}`, { method: "DELETE", headers: authHeaders() });
@@ -557,7 +557,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
       showCancelButton: true,
       confirmButtonText: "ลบทั้งหมด",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444",
+      confirmButtonColor: "var(--destructive)",
       customClass: swalPopupClasses,
       buttonsStyling: false,
     });
@@ -872,7 +872,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
       showCancelButton: true,
       confirmButtonText: "ลบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444",
+      confirmButtonColor: "var(--destructive)",
     });
     if (!confirm.isConfirmed) return;
     const res = await fetch(`/api/cook-duty-groups/${group.id}`, { method: "DELETE", headers: authHeaders() });

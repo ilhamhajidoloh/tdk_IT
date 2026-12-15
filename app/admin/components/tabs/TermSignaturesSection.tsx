@@ -182,7 +182,7 @@ export default function TermSignaturesSection({
       showCancelButton: true,
       confirmButtonText: "ลบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444",
+      confirmButtonColor: "var(--destructive)",
     });
 
     if (!confirm.isConfirmed) return;
@@ -222,7 +222,7 @@ export default function TermSignaturesSection({
       showCancelButton: true,
       confirmButtonText: "คัดลอกลายเซ็น",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#059669",
+      confirmButtonColor: "var(--success)",
     });
     if (!confirm.isConfirmed) return;
 
@@ -333,7 +333,7 @@ export default function TermSignaturesSection({
       showCancelButton: true,
       confirmButtonText: "คัดลอกลายเซ็น",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#059669",
+      confirmButtonColor: "var(--success)",
     });
     if (!confirm.isConfirmed) return;
 
@@ -383,7 +383,7 @@ export default function TermSignaturesSection({
       showCancelButton: true,
       confirmButtonText: "ลบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444",
+      confirmButtonColor: "var(--destructive)",
     });
 
     if (!confirm.isConfirmed) return;
@@ -753,7 +753,7 @@ export default function TermSignaturesSection({
                         <div className="flex items-center gap-3">
                           <div
                             className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-sm"
-                            style={{ backgroundColor: teacher.color || "#6366f1" }}
+                            style={{ backgroundColor: teacher.color || "var(--primary)" }}
                           >
                             {teacher.name.charAt(0)}
                           </div>
@@ -911,7 +911,7 @@ export default function TermSignaturesSection({
                     <div className="flex items-center gap-2.5">
                       <div
                         className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-sm"
-                        style={{ backgroundColor: teacher.color || "#6366f1" }}
+                        style={{ backgroundColor: teacher.color || "var(--primary)" }}
                       >
                         {teacher.name.charAt(0)}
                       </div>

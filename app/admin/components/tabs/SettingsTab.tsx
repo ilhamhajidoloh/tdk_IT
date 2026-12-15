@@ -242,7 +242,7 @@ export default function SettingsTab({
             icon: "success",
             title: "บันทึกสำเร็จ!",
             text: "ตั้งเวลาประกาศผลการเรียนเรียบร้อยแล้ว",
-            confirmButtonColor: "#4f46e5",
+            confirmButtonColor: "var(--primary)",
           });
           onSettingsUpdated?.();
         } else {
@@ -666,7 +666,7 @@ export default function SettingsTab({
                     showCancelButton: true,
                     confirmButtonText: "ส่งคำขอลบ",
                     cancelButtonText: "ยกเลิก",
-                    confirmButtonColor: "#dc2626",
+                    confirmButtonColor: "var(--destructive)",
                   });
                   if (!isConfirmed) return;
                   const res = await fetch("/api/admin/request-deletion", { method: "POST" });
@@ -818,7 +818,7 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
       showCancelButton: true,
       confirmButtonText: "ลบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#dc2626",
+      confirmButtonColor: "var(--destructive)",
     });
 
     if (confirmRes.isConfirmed) {
@@ -941,7 +941,7 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
       showCancelButton: true,
       confirmButtonText: "ตกลง นำเข้า",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#4f46e5",
+      confirmButtonColor: "var(--primary)",
     });
 
     if (!confirmRes.isConfirmed) return;

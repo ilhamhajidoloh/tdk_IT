@@ -343,7 +343,7 @@ export default function CalendarTab({
           icon: "success",
           title: "สำเร็จ",
           text: "เพิ่มกำหนดการเรียบร้อยแล้ว",
-          confirmButtonColor: "#4f46e5",
+          confirmButtonColor: "var(--primary)",
         });
         onRefresh();
       } else {
@@ -351,7 +351,7 @@ export default function CalendarTab({
           icon: "error",
           title: "ข้อผิดพลาด",
           text: "ไม่สามารถเพิ่มกำหนดการได้",
-          confirmButtonColor: "#ef4444",
+          confirmButtonColor: "var(--destructive)",
         });
       }
     }
@@ -470,7 +470,7 @@ export default function CalendarTab({
           icon: "success",
           title: "สำเร็จ",
           text: "แก้ไขกำหนดการเรียบร้อยแล้ว",
-          confirmButtonColor: "#4f46e5",
+          confirmButtonColor: "var(--primary)",
         });
         onRefresh();
       } else {
@@ -478,7 +478,7 @@ export default function CalendarTab({
           icon: "error",
           title: "ข้อผิดพลาด",
           text: "ไม่สามารถแก้ไขกำหนดการได้",
-          confirmButtonColor: "#ef4444",
+          confirmButtonColor: "var(--destructive)",
         });
       }
     }
@@ -492,8 +492,8 @@ export default function CalendarTab({
       showCancelButton: true,
       confirmButtonText: "ลบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#ef4444",
-      cancelButtonColor: "#6b7280",
+      confirmButtonColor: "var(--destructive)",
+      cancelButtonColor: "var(--muted-foreground)",
     });
 
     if (result.isConfirmed) {
@@ -509,7 +509,7 @@ export default function CalendarTab({
         Swal.fire({ icon: "success", title: "ลบสำเร็จ", timer: 1200, showConfirmButton: false });
         onRefresh();
       } else {
-        Swal.fire({ icon: "error", title: "ไม่สามารถลบได้", confirmButtonColor: "#ef4444" });
+        Swal.fire({ icon: "error", title: "ไม่สามารถลบได้", confirmButtonColor: "var(--destructive)" });
       }
     }
   };

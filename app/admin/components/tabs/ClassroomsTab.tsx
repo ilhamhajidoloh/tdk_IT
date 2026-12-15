@@ -155,7 +155,7 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
           icon: "success",
           title: "สำเร็จ",
           text: "แก้ไขชื่อชั้นเรียนเรียบร้อยแล้ว",
-          confirmButtonColor: "#4f46e5",
+          confirmButtonColor: "var(--primary)",
         });
       } else {
         setEditError("แก้ไขไม่สำเร็จ กรุณาลองใหม่");

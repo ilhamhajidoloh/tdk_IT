@@ -255,3 +255,14 @@ html[data-theme="dark"][data-role="admin"] {
   --color-fuchsia-600: #23856a;
   --color-fuchsia-700: #1f7a60;
 }
+
+/* =========================================================================
+   SweetAlert2 ปุ่มยืนยัน: ใช้สีที่ส่งผ่าน confirmButtonColor (เช่น var(--destructive))
+   แทนที่จะบังคับเป็นสีหลักทุกปุ่ม เพื่อให้ปุ่มลบ/เตือนต่างจากปุ่มปกติ
+   ไม่ส่งสี = ใช้ --primary
+   ========================================================================= */
+html[data-role="admin"] div:where(.swal2-container) button:where(.swal2-styled).swal2-confirm {
+  background: var(--swal2-confirm-button-background-color, var(--primary)) !important;
+  color: var(--primary-foreground) !important;
+  box-shadow: var(--shadow-md) !important;
+}

@@ -195,7 +195,7 @@ export default function StudentsTab({
         icon: "success",
         title: "สำเร็จ",
         text: "แก้ไขข้อมูลนักเรียนเรียบร้อยแล้ว",
-        confirmButtonColor: "#4f46e5",
+        confirmButtonColor: "var(--primary)",
       });
     } catch {
       setEditError("เกิดข้อผิดพลาดในการเชื่อมต่อ");
@@ -297,7 +297,7 @@ export default function StudentsTab({
           </div>
         `,
         confirmButtonText: "เข้าใจแล้ว",
-        confirmButtonColor: "#4f46e5",
+        confirmButtonColor: "var(--primary)",
       });
       return;
     }
@@ -309,7 +309,7 @@ export default function StudentsTab({
         title: "ยังไม่ได้กำหนดชั้นสุดท้าย",
         html: `<div style="text-align:left; font-size:13px; line-height:1.7;">ไม่พบชั้นเรียนที่ติ๊กเป็น <b>"ชั้นสุดท้าย"</b> ในภาคเรียนนี้<br/><span style="color:var(--muted-foreground);">กรุณาไปที่เมนู <b>จัดการชั้นเรียน</b> แล้วติ๊กชั้นเรียนที่เป็นชั้นสุดท้ายก่อนดำเนินการ</span></div>`,
         confirmButtonText: "เข้าใจแล้ว",
-        confirmButtonColor: "#4f46e5",
+        confirmButtonColor: "var(--primary)",
       });
       return;
     }
@@ -352,7 +352,7 @@ export default function StudentsTab({
       showCancelButton: true,
       confirmButtonText: "ยืนยันอนุมัติจบการศึกษา",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#10b981",
+      confirmButtonColor: "var(--success)",
       preConfirm: () => {
         const gradDate = (document.getElementById("swal-grad-date") as HTMLInputElement).value;
         const selectedRadio = document.querySelector(
@@ -445,7 +445,7 @@ export default function StudentsTab({
         title: "ไม่พบนักเรียนที่จบการศึกษาในภาคเรียนนี้",
         text: "ยังไม่มีนักเรียนที่มีสถานะจบการศึกษาให้ยกเลิกในภาคเรียนที่เลือก",
         confirmButtonText: "เข้าใจแล้ว",
-        confirmButtonColor: "#4f46e5",
+        confirmButtonColor: "var(--primary)",
       });
       return;
     }
@@ -486,7 +486,7 @@ export default function StudentsTab({
       showCancelButton: true,
       confirmButtonText: "ยืนยันยกเลิกอนุมัติจบ",
       cancelButtonText: "ปิด",
-      confirmButtonColor: "#d97706",
+      confirmButtonColor: "var(--warning)",
       preConfirm: () => {
         const selectedRadio = document.querySelector(
           'input[name="swal-cancel-grad-classroom"]:checked'

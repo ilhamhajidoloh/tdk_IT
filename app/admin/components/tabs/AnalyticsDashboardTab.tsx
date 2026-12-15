@@ -1447,7 +1447,7 @@ export default function AnalyticsDashboardTab({
                                     key={g.grade}
                                     style={{
                                       width: `${g.percentage}%`,
-                                      backgroundColor: GRADE_COLORS[g.grade] || "#6366f1",
+                                      backgroundColor: GRADE_COLORS[g.grade] || "var(--primary)",
                                     }}
                                     title={`เกรด ${g.grade}: ${g.count} คน (${g.percentage}%)`}
                                   />
@@ -1834,7 +1834,7 @@ export default function AnalyticsDashboardTab({
                               key={g.grade}
                               className="p-2 rounded-xl border border-border text-center bg-card"
                               style={{
-                                borderTop: `3px solid ${GRADE_COLORS[g.grade] || "#6366f1"}`,
+                                borderTop: `3px solid ${GRADE_COLORS[g.grade] || "var(--primary)"}`,
                               }}
                             >
                               <div className="text-xs font-bold text-foreground">{g.grade}</div>
