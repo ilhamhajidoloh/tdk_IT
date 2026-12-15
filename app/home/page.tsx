@@ -194,7 +194,7 @@ function isWithinWeek(today: string, start?: string | null, end?: string | null)
 
 const MUTED = "text-[#4A5751] dark:text-slate-400";
 const RULE = "border-[#DCE3DF] dark:border-slate-800";
-const LINK_BTN = `${MUTED} font-medium hover:text-[#14201B] dark:hover:text-white`;
+const LINK_BTN = `min-h-11 ${MUTED} font-medium hover:text-[#14201B] dark:hover:text-white`;
 const OUTLINE_BTN =
   "min-h-11 rounded-lg border border-[#7A8A82] dark:border-slate-500 px-4 py-2 text-sm font-semibold hover:bg-[#F3F5F4] dark:hover:bg-slate-800 transition-colors";
 
@@ -233,7 +233,7 @@ function NewsDetailModal({ item, onClose }: { item: NewsItem | null; onClose: ()
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-lg text-[#4A5751] hover:bg-[#F3F5F4] dark:text-slate-400 dark:hover:bg-slate-800"
+            className="absolute top-3 right-3 grid h-11 w-11 place-items-center rounded-lg text-[#4A5751] hover:bg-[#F3F5F4] dark:text-slate-400 dark:hover:bg-slate-800"
             aria-label="ปิดหน้าต่าง"
           >
             <X className="h-5 w-5" />
@@ -302,7 +302,7 @@ function ForecastDetailModal({ state, onClose }: { state: ForecastModalState; on
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-lg text-[#4A5751] hover:bg-[#F3F5F4] dark:text-slate-400 dark:hover:bg-slate-800"
+            className="absolute top-3 right-3 grid h-11 w-11 place-items-center rounded-lg text-[#4A5751] hover:bg-[#F3F5F4] dark:text-slate-400 dark:hover:bg-slate-800"
             aria-label="ปิดหน้าต่าง"
           >
             <X className="h-5 w-5" />
@@ -620,10 +620,10 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
             <button type="button" onClick={changeSchool} className={`hidden md:inline-flex items-center whitespace-nowrap ${LINK_BTN}`}>
               เปลี่ยนโรงเรียน
             </button>
-            <ThemeToggle className="h-9 w-9 sm:h-10 sm:w-10" />
+            <ThemeToggle className="h-11 w-11" />
             <Link
               href={loginHref}
-              className="whitespace-nowrap rounded-lg bg-[#14201B] dark:bg-slate-100 px-3.5 py-1.5 sm:px-5 sm:py-2 font-semibold text-white dark:text-slate-950 hover:opacity-90 transition-opacity"
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-[#14201B] dark:bg-slate-100 px-3.5 py-1.5 sm:px-5 sm:py-2 font-semibold text-white dark:text-slate-950 hover:opacity-90 transition-opacity"
             >
               เข้าสู่ระบบ
             </Link>
@@ -633,7 +633,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
               aria-expanded={mobileMenuOpen}
               aria-controls="school-home-mobile-menu"
               aria-label={mobileMenuOpen ? "ปิดเมนู" : "เปิดเมนูเพิ่มเติม"}
-              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#DCE3DF] dark:border-slate-700 text-[#4A5751] dark:text-slate-300 hover:bg-[#F3F5F4] dark:hover:bg-slate-800 transition-colors"
+              className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#DCE3DF] dark:border-slate-700 text-[#4A5751] dark:text-slate-300 hover:bg-[#F3F5F4] dark:hover:bg-slate-800 transition-colors"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -650,7 +650,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
               <button
                 type="button"
                 onClick={copySchoolUrl}
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px] font-medium text-[#14201B] dark:text-slate-100 hover:bg-[#F3F5F4] dark:hover:bg-slate-900 transition-colors"
+                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px] font-medium text-[#14201B] dark:text-slate-100 hover:bg-[#F3F5F4] dark:hover:bg-slate-900 transition-colors"
               >
                 {copiedLink ? (
                   <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -665,7 +665,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                   setMobileMenuOpen(false);
                   changeSchool();
                 }}
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px] font-medium text-[#14201B] dark:text-slate-100 hover:bg-[#F3F5F4] dark:hover:bg-slate-900 transition-colors"
+                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px] font-medium text-[#14201B] dark:text-slate-100 hover:bg-[#F3F5F4] dark:hover:bg-slate-900 transition-colors"
               >
                 <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#4A5751] dark:text-slate-400" />
                 <span>เปลี่ยนโรงเรียน</span>
@@ -877,7 +877,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                               key={f.id + f.weekStart}
                               type="button"
                               onClick={() => setForecastModal({ type: "teacher", entry: f })}
-                              className={`group flex w-full items-center gap-4 border-t ${RULE} py-2.5 text-left hover:bg-[#F3F5F4] dark:hover:bg-slate-900`}
+                              className={`group flex w-full items-center gap-4 border-t ${RULE} min-h-11 py-2.5 text-left hover:bg-[#F3F5F4] dark:hover:bg-slate-900`}
                             >
                               <span className="flex-1 group-hover:underline underline-offset-4">{f.name}</span>
                               <span className={MUTED}>{formatShortRange(f.weekStart, f.weekEnd)}</span>
@@ -978,7 +978,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                                 key={entry.date}
                                 type="button"
                                 onClick={() => setForecastModal({ type: "cook", entry })}
-                                className={`group flex w-full items-center gap-3 border-t ${RULE} py-2.5 text-left hover:bg-[#F3F5F4] dark:hover:bg-slate-900`}
+                                className={`group flex w-full items-center gap-3 border-t ${RULE} min-h-11 py-2.5 text-left hover:bg-[#F3F5F4] dark:hover:bg-slate-900`}
                               >
                                 {rowInner}
                                 <ChevronRight className={`h-4 w-4 shrink-0 ${MUTED}`} aria-hidden="true" />
@@ -1028,7 +1028,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(schoolInfo.address)}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-0.5 block text-[15px] font-semibold underline underline-offset-[3px]"
+                        className="mt-0.5 block py-2 -my-2 text-[15px] font-semibold underline underline-offset-[3px]"
                       >
                         เปิดใน Google Maps
                       </a>
@@ -1040,7 +1040,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                   <dd className="min-w-0 flex-[1_1_16rem] font-medium">
                     {schoolInfo.phone || <span className={`font-normal ${MUTED}`}>ไม่ได้ระบุ</span>}
                     {schoolInfo.phone && (
-                      <a href={`tel:${schoolInfo.phone}`} className="mt-0.5 block text-[15px] font-semibold underline underline-offset-[3px]">
+                      <a href={`tel:${schoolInfo.phone}`} className="mt-0.5 block py-2 -my-2 text-[15px] font-semibold underline underline-offset-[3px]">
                         โทรเลย
                       </a>
                     )}
@@ -1051,7 +1051,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                   <dd className="min-w-0 flex-[1_1_16rem] break-all font-medium">
                     {schoolInfo.email || <span className={`font-normal ${MUTED}`}>ไม่ได้ระบุ</span>}
                     {schoolInfo.email && (
-                      <a href={`mailto:${schoolInfo.email}`} className="mt-0.5 block text-[15px] font-semibold underline underline-offset-[3px]">
+                      <a href={`mailto:${schoolInfo.email}`} className="mt-0.5 block py-2 -my-2 text-[15px] font-semibold underline underline-offset-[3px]">
                         ส่งอีเมล
                       </a>
                     )}
@@ -1069,7 +1069,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                 <Link href={loginHref} className="block rounded-lg bg-white py-3 text-center font-bold text-[#14201B]">
                   เข้าสู่ระบบ
                 </Link>
-                <button type="button" onClick={changeSchool} className="mt-3 block w-full text-center text-[15px] font-medium text-white hover:underline">
+                <button type="button" onClick={changeSchool} className="mt-3 block min-h-11 w-full text-center text-[15px] font-medium text-white hover:underline">
                   เลือกโรงเรียนอื่น
                 </button>
               </div>
@@ -1086,8 +1086,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
       <footer className={`border-t ${RULE}`}>
         <div className={`mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-x-4 gap-y-2 px-4 sm:px-8 py-4 text-sm ${MUTED}`}>
           <span>{schoolInfo.name} · ระบบโดย TDK IT</span>
-          <Link href="/privacy-policy" className="hover:underline">นโยบายความเป็นส่วนตัว</Link>
-        </div>
+          <Link href="/privacy-policy" className="inline-flex min-h-11 items-center -my-3 hover:underline">นโยบายความเป็นส่วนตัว</Link>
         </div>
       </footer>
 
