@@ -196,7 +196,7 @@ const MUTED = "text-[#4A5751] dark:text-slate-400";
 const RULE = "border-[#DCE3DF] dark:border-slate-800";
 const LINK_BTN = `${MUTED} font-medium hover:text-[#14201B] dark:hover:text-white`;
 const OUTLINE_BTN =
-  "rounded-lg border border-[#A9B5AF] dark:border-slate-600 px-4 py-2 text-sm font-semibold hover:bg-[#F3F5F4] dark:hover:bg-slate-800 transition-colors";
+  "min-h-11 rounded-lg border border-[#7A8A82] dark:border-slate-500 px-4 py-2 text-sm font-semibold hover:bg-[#F3F5F4] dark:hover:bg-slate-800 transition-colors";
 
 function PanelTitle({ title, sub }: { title: string; sub?: string }) {
   return (
@@ -594,6 +594,12 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#14201B] dark:bg-slate-950 dark:text-slate-100 transition-colors">
+      <a
+        href="#school-home-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-[#14201B] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white dark:focus:bg-slate-100 dark:focus:text-slate-950 dark:focus:ring-slate-950"
+      >
+        ข้ามไปยังเนื้อหาหลัก
+      </a>
       {/* Header */}
       <header className={`sticky top-0 z-30 border-b ${RULE} bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm`}>
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-8 py-2.5 sm:py-3">
@@ -755,7 +761,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                         value={newsSearch}
                         onChange={(e) => setNewsSearch(e.target.value)}
                         placeholder="ค้นหาข่าว"
-                        className="h-10 w-full rounded-lg border border-[#A9B5AF] dark:border-slate-600 bg-white dark:bg-slate-900 px-3 text-[15px] placeholder:text-[#6B7A73] dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#14201B]/25 dark:focus:ring-slate-300/30"
+                        className="h-11 w-full rounded-lg border border-[#7A8A82] dark:border-slate-500 bg-white dark:bg-slate-900 px-3 text-[15px] placeholder:text-[#6B7A73] dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#14201B]/25 dark:focus:ring-slate-300/30"
                       />
                     </label>
                   </div>
