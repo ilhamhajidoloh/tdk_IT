@@ -6,5 +6,5 @@ export {
 } from "./SegmentedControl";
 export { Drawer, type DrawerProps } from "./Drawer";
 export { Toolbar, type ToolbarProps } from "./Toolbar";
-export { useDialogA11y } from "./useDialogA11y";
+export { useDialogA11y } from "@/app/components/useDialogA11y";
 export { DialogBehavior } from "./DialogBehavior";

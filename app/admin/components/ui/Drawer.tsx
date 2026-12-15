@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from "react";
 import { X } from "lucide-react";
 import ModalPortal from "@/app/components/ModalPortal";
-import { useDialogA11y } from "./useDialogA11y";
+import { useDialogA11y } from "@/app/components/useDialogA11y";
 
 export interface DrawerProps {
   open: boolean;

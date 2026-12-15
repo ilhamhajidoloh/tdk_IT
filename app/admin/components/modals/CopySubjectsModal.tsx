@@ -1,7 +1,7 @@
 import { type DBSubject, type SystemSetting } from "../types";
 import ModalPortal from "@/app/components/ModalPortal";
 import { Button } from "../ui";
-import { useDialogA11y } from "../ui/useDialogA11y";
+import { useDialogA11y } from "@/app/components/useDialogA11y";
 
 interface CopySubjectsModalProps {
   isOpen: boolean;

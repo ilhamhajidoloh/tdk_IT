@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { useDialogA11y } from "./useDialogA11y";
+import { useDialogA11y } from "@/app/components/useDialogA11y";
 
 /**
  * Drop-in dialog behaviour for hand-written overlays that cannot call a hook
