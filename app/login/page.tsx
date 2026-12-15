@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Swal from "sweetalert2";
 import { signIn } from "next-auth/react";
-import { Eye, EyeOff, ArrowLeft, ArrowRight, AlertTriangle, ChevronDown } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, ArrowRight, AlertTriangle, ChevronDown, Info } from "lucide-react";
 import GuestChatWidget from "../components/GuestChatWidget";
 import ThemeToggle from "../components/ThemeToggle";
 import {
@@ -78,6 +78,24 @@ const THAI_MONTHS_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.",
 
 // Same quiet palette as the public school home page.
 const RULE = "border-[#DCE3DF] dark:border-slate-800";
+const HELP_HINT = "หากยังเข้าไม่ได้ ให้ติดต่อคุณครูประจำชั้นหรือฝ่ายธุรการ";
+const PROVIDER_NAMES: Record<string, string> = { google: "Google", line: "LINE" };
+
+// Turn auth errors into plain Thai. Internal codes such as "CredentialsSignin"
+// or "Failed to fetch" are never shown to the user.
+function toFriendlyError(raw: unknown, linking: boolean): string {
+  const message = raw instanceof Error ? raw.message : typeof raw === "string" ? raw : "";
+  if (/Failed to fetch|NetworkError|Load failed/i.test(message)) {
+    return "เชื่อมต่อระบบไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง";
+  }
+  if (!/[\u0E00-\u0E7F]/.test(message)) {
+    return linking
+      ? `ผูกบัญชีไม่สำเร็จ ตรวจสอบรหัสผ่านแล้วลองอีกครั้ง ${HELP_HINT}`
+      : `ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง ลองอีกครั้ง ${HELP_HINT}`;
+  }
+  return message === "รหัสผ่านไม่ถูกต้อง" ? `รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง ${HELP_HINT}` : message;
+}
+
 const MUTED = "text-[#4A5751] dark:text-slate-400";
 const FIELD =
   "h-12 w-full rounded-lg border border-[#A9B5AF] dark:border-slate-600 bg-white dark:bg-slate-900 px-3.5 text-base font-medium text-[#14201B] dark:text-slate-100 placeholder:text-[#7a8780] dark:placeholder:text-slate-500 outline-none transition-colors focus:border-[#14201B] dark:focus:border-slate-300 focus:ring-2 focus:ring-[#14201B]/15 dark:focus:ring-slate-300/25";
@@ -266,6 +284,12 @@ function LoginContent() {
   // True from the first submit until the request settles (blocks double submit).
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submittingRef = useRef(false);
+  // Inline sign-in error shown above the submit button
+  // (seeded from ?error= when the OAuth callback sends the user back here)
+  const [loginError, setLoginError] = useState(() => {
+    const callbackError = searchParams.get("error");
+    return callbackError ? toFriendlyError(callbackError, false) : "";
+  });
 
   // Data states
   const [classrooms, setClassrooms] = useState<Classroom[]>([]);
@@ -284,7 +308,7 @@ function LoginContent() {
   const [showPassword, setShowPassword] = useState(false);
 
   // Mobile shows a role chooser first; desktop always shows the tabbed form.
-  const [roleChosen, setRoleChosen] = useState(false);
+  const [roleChosen, setRoleChosen] = useState(() => Boolean(searchParams.get("error")));
   const [lastRole, setLastRole] = useState<LoginTab | null>(null);
 
   // Latest news and next holiday shown beside the form on desktop
@@ -324,6 +348,7 @@ function LoginContent() {
   const handleTabChange = (tab: LoginTab) => {
     setActiveTab(tab);
     setShowPassword(false);
+    setLoginError("");
   };
 
   const chooseRole = (tab: LoginTab) => {
@@ -433,12 +458,6 @@ function LoginContent() {
     }
 
     if (error) {
-      Swal.fire({
-        icon: "error",
-        title: "เข้าสู่ระบบไม่สำเร็จ",
-        text: error,
-        confirmButtonColor: "#14201B",
-      });
       cleanUrl();
       return;
     }
@@ -536,6 +555,7 @@ function LoginContent() {
     if (submittingRef.current) return;
     submittingRef.current = true;
     setIsSubmitting(true);
+    setLoginError("");
 
     let username = "";
     let password = "";
@@ -623,7 +643,7 @@ function LoginContent() {
 
       Swal.fire({
         icon: "success",
-        title: linkEmail ? "ผูกบัญชีและเข้าสู่ระบบสำเร็จ" : "เข้าสู่ระบบสำเร็จ",
+        title: linkEmail ? "เชื่อมบัญชีและเข้าสู่ระบบสำเร็จ" : "เข้าสู่ระบบสำเร็จ",
         html: `
           <div class="flex flex-col items-center gap-3 mt-3">
             <div class="w-14 h-14 rounded-2xl bg-[#14201B] flex items-center justify-center text-white shadow-lg ring-4 ring-white/10">
@@ -650,16 +670,8 @@ function LoginContent() {
       else router.push("/student");
     } catch (err: unknown) {
       setIsRedirecting(false);
-      const message =
-        err instanceof Error
-          ? err.message
-          : "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง";
-      Swal.fire({
-        icon: "error",
-        title: linkEmail ? "เชื่อมต่อบัญชีไม่สำเร็จ" : "เข้าสู่ระบบไม่สำเร็จ",
-        text: message,
-        confirmButtonColor: "#14201B",
-      });
+      Swal.close();
+      setLoginError(toFriendlyError(err, Boolean(linkEmail)));
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
@@ -769,14 +781,17 @@ function LoginContent() {
         <section className="flex flex-1 flex-col justify-center px-4 py-8 sm:px-8 lg:py-12 lg:pl-16 lg:pr-8">
           <div className="mx-auto w-full max-w-[460px] space-y-6 lg:mx-0">
             {linkEmail && (
-              <div className="space-y-2.5 rounded-[10px] border border-amber-300 bg-amber-50 p-4 dark:border-amber-700/50 dark:bg-amber-950/35">
-                <div className="flex items-center gap-2 text-sm font-bold text-amber-900 dark:text-amber-300">
-                  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>โหมดเชื่อมโยงบัญชีโซเชียล</span>
+              <div className="space-y-2.5 rounded-[10px] border border-[#A9B5AF] bg-white p-4 dark:border-slate-600 dark:bg-slate-900">
+                <div className="flex items-center gap-2 text-sm font-bold">
+                  <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    เชื่อมบัญชี {PROVIDER_NAMES[linkProvider.toLowerCase()] ?? linkProvider} กับบัญชีโรงเรียน
+                  </span>
                 </div>
-                <p className="text-sm leading-relaxed text-amber-950/85 dark:text-amber-200/90">
-                  ไม่พบบัญชี <strong>{linkEmail}</strong> ({linkProvider}) ในระบบ
-                  กรุณาเลือกบทบาทและกรอกรหัสผ่านเพื่อผูกบัญชี
+                <p className={`text-sm leading-relaxed ${MUTED}`}>
+                  อีเมล <strong className="break-all">{linkEmail}</strong> ยังไม่เคยเชื่อมกับบัญชีในระบบ
+                  เลือกว่าคุณคือใคร แล้วกรอกรหัสผ่านของโรงเรียนหนึ่งครั้ง
+                  ครั้งต่อไปจะเข้าด้วยบัญชีนี้ได้เลย
                 </p>
                 <button
                   type="button"
@@ -787,7 +802,7 @@ function LoginContent() {
                   }}
                   className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-sm font-bold text-amber-900 hover:bg-amber-500/25 dark:text-amber-200"
                 >
-                  ยกเลิกการผูกบัญชี
+                  ไม่เชื่อมตอนนี้
                 </button>
               </div>
             )}
@@ -972,6 +987,16 @@ function LoginContent() {
                   )}
                 </div>
 
+                {loginError && (
+                  <p
+                    role="alert"
+                    className="flex items-start gap-2 rounded-[10px] border border-red-300 bg-red-50 p-3 text-sm leading-relaxed text-red-900 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-200"
+                  >
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{loginError}</span>
+                  </p>
+                )}
+
                 <button type="submit" disabled={isRedirecting || isSubmitting} aria-busy={isRedirecting || isSubmitting} className={primaryBtn}>
                   {isRedirecting || isSubmitting ? (
                     <>
@@ -979,7 +1004,7 @@ function LoginContent() {
                       <span>กำลังเข้าสู่ระบบ...</span>
                     </>
                   ) : (
-                    <span>{linkEmail ? "ผูกบัญชีและเข้าสู่ระบบ" : "เข้าสู่ระบบ"}</span>
+                    <span>{linkEmail ? "เชื่อมบัญชีและเข้าสู่ระบบ" : "เข้าสู่ระบบ"}</span>
                   )}
                 </button>
               </form>
