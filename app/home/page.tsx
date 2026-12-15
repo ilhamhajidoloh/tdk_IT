@@ -217,7 +217,7 @@ function NewsDetailModal({ item, onClose }: { item: NewsItem | null; onClose: ()
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-sm motion-backdrop-in"
       onClick={onClose}
     >
       <div
@@ -286,7 +286,7 @@ function ForecastDetailModal({ state, onClose }: { state: ForecastModalState; on
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-sm motion-backdrop-in"
       onClick={onClose}
     >
       <div
@@ -644,7 +644,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
         {mobileMenuOpen && (
           <div
             id="school-home-mobile-menu"
-            className={`md:hidden border-t ${RULE} bg-white dark:bg-slate-950 px-4 py-2.5`}
+            className={`motion-panel-in md:hidden border-t ${RULE} bg-white dark:bg-slate-950 px-4 py-2.5`}
           >
             <div className="mx-auto flex max-w-6xl flex-col gap-1">
               <button
