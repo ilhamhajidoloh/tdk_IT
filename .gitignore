@@ -53,3 +53,5 @@ push-env.ps1
 
 !/scripts/migrate.mjs
 /performance
+
+.claude
