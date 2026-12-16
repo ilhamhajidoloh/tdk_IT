@@ -49,6 +49,7 @@ export default function TabNav({ activeTab, setActiveTab, gradesCount }: TabNavP
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveTab(tab.key)}
+                  aria-current={isActive ? "page" : undefined}
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold whitespace-nowrap transition-all border shrink-0 ${
                     isActive
                       ? "bg-primary text-primary-foreground border-primary shadow-sm"
@@ -94,6 +95,7 @@ export default function TabNav({ activeTab, setActiveTab, gradesCount }: TabNavP
                 key={`mob-${tab.key}`}
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
+                aria-current={isActive ? "page" : undefined}
                 className={`relative flex min-w-11 flex-1 flex-col items-center justify-center py-1.5 px-0 rounded-xl transition-colors ${
                   isActive
                     ? "text-primary font-semibold bg-primary/8"

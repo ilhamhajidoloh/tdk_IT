@@ -13,8 +13,17 @@ import {
   LogOut,
   Loader2,
 } from "lucide-react";
+import { confirmLogout } from "../components/confirmLogout";
 import ThemeToggle from "../../components/ThemeToggle";
 import { DBUser, DBStudent, DBClassroom } from "../components/types";
+
+// ป้ายชุดเดียวกับหน้าจัดการนักเรียนของแอดมิน
+const STATUS_BADGES = {
+  active: { label: "กำลังศึกษา", color: "bg-status-ok-soft text-status-ok border-status-ok/30" },
+  graduated: { label: "สำเร็จการศึกษา", color: "bg-primary/10 text-primary border-primary/30" },
+  resigned: { label: "ลาออก/จำหน่าย", color: "bg-status-danger-soft text-status-danger border-status-danger/30" },
+  expired: { label: "สิ้นสุดการจัดเก็บ", color: "bg-muted text-muted-foreground border-border" },
+};
 
 export default function StudentProfilePage() {
   const { user, loading, logout, token, update } = useAuth();
@@ -25,7 +34,8 @@ export default function StudentProfilePage() {
   const [email, setEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [isUpdating, setIsUpdating] = useState(false);
+  const [isSavingEmail, setIsSavingEmail] = useState(false);
+  const [isSavingPassword, setIsSavingPassword] = useState(false);
 
   const loadProfile = useCallback(async () => {
     if (!token) return;
@@ -92,7 +102,7 @@ export default function StudentProfilePage() {
       return;
     }
 
-    setIsUpdating(true);
+    setIsSavingEmail(true);
     try {
       const response = await fetch("/api/me", {
         method: "PUT",
@@ -115,7 +125,7 @@ export default function StudentProfilePage() {
     } catch {
       Swal.fire("ข้อผิดพลาด", "เกิดข้อผิดพลาดในการเชื่อมต่อ", "error");
     } finally {
-      setIsUpdating(false);
+      setIsSavingEmail(false);
     }
   };
 
@@ -130,7 +140,7 @@ export default function StudentProfilePage() {
       return;
     }
 
-    setIsUpdating(true);
+    setIsSavingPassword(true);
     try {
       const response = await fetch("/api/me", {
         method: "PUT",
@@ -153,25 +163,14 @@ export default function StudentProfilePage() {
     } catch {
       Swal.fire("ข้อผิดพลาด", "เกิดข้อผิดพลาดในการเชื่อมต่อ", "error");
     } finally {
-      setIsUpdating(false);
+      setIsSavingPassword(false);
     }
   };
 
   const handleLogout = async () => {
-    const result = await Swal.fire({
-      title: "ออกจากระบบ?",
-      text: "คุณแน่ใจหรือไม่ว่าต้องการออกจากระบบ?",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "ออกจากระบบ",
-      cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "var(--destructive)",
-    });
-
-    if (result.isConfirmed) {
-      await logout();
-      router.push("/login");
-    }
+    if (!(await confirmLogout())) return;
+    await logout();
+    router.push("/login");
   };
 
   if (loading || !user) {
@@ -186,12 +185,7 @@ export default function StudentProfilePage() {
   }
 
   const displayName = studentData?.name || user.username || "S";
-  const statusLabel =
-    studentData?.status === "active"
-      ? "กำลังศึกษา"
-      : studentData?.status === "graduated"
-      ? "สำเร็จการศึกษา"
-      : "ใช้งานอยู่";
+  const status = studentData ? STATUS_BADGES[studentData.status || "active"] : null;
 
   return (
     <div className="student-shell min-h-screen bg-background text-foreground">
@@ -239,10 +233,12 @@ export default function StudentProfilePage() {
                   <GraduationCap className="w-3.5 h-3.5" />
                   นักเรียน
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-status-ok-soft text-status-ok border border-status-ok/30 text-xs font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-status-ok" />
-                  {statusLabel}
-                </span>
+                {status && (
+                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-xs font-semibold ${status.color}`}>
+                    <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                    {status.label}
+                  </span>
+                )}
               </div>
 
               <div className="grid grid-cols-3 gap-2 sm:gap-3">
@@ -313,7 +309,7 @@ export default function StudentProfilePage() {
               </div>
             </div>
 
-            <div className="space-y-4">
+            <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); handleUpdateEmail(); }}>
               <div>
                 <label htmlFor="student-email" className="ui-label">
                   ที่อยู่อีเมล
@@ -321,6 +317,7 @@ export default function StudentProfilePage() {
                 <input
                   id="student-email"
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="ui-input"
@@ -328,12 +325,11 @@ export default function StudentProfilePage() {
                 />
               </div>
               <button
-                type="button"
-                onClick={handleUpdateEmail}
-                disabled={isUpdating}
+                type="submit"
+                disabled={isSavingEmail}
                 className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-95 transition-opacity disabled:opacity-50"
               >
-                {isUpdating ? (
+                {isSavingEmail ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
                     กำลังบันทึก...
@@ -342,7 +338,7 @@ export default function StudentProfilePage() {
                   "บันทึกอีเมล"
                 )}
               </button>
-            </div>
+            </form>
           </section>
         </div>
 
@@ -358,6 +354,8 @@ export default function StudentProfilePage() {
             </div>
           </div>
 
+          <form onSubmit={(e) => { e.preventDefault(); handleUpdatePassword(); }}>
+          <input type="text" autoComplete="username" value={user.username || ""} readOnly hidden />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="new-password" className="ui-label">
@@ -366,6 +364,7 @@ export default function StudentProfilePage() {
               <input
                 id="new-password"
                 type="password"
+                autoComplete="new-password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 className="ui-input"
@@ -379,6 +378,7 @@ export default function StudentProfilePage() {
               <input
                 id="confirm-password"
                 type="password"
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className="ui-input"
@@ -388,12 +388,11 @@ export default function StudentProfilePage() {
           </div>
 
           <button
-            type="button"
-            onClick={handleUpdatePassword}
-            disabled={isUpdating}
+            type="submit"
+            disabled={isSavingPassword}
             className="mt-5 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-95 transition-opacity disabled:opacity-50"
           >
-            {isUpdating ? (
+            {isSavingPassword ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
                 กำลังบันทึก...
@@ -402,6 +401,7 @@ export default function StudentProfilePage() {
               "เปลี่ยนรหัสผ่าน"
             )}
           </button>
+          </form>
         </section>
 
         {/* Logout Section */}

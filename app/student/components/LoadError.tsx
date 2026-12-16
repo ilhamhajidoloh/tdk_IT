@@ -11,7 +11,7 @@ export default function LoadError({ title, message = "ตรวจสอบอ�
   return (
     <div role="alert" className="ui-card p-8 sm:p-10 text-center space-y-3">
       <AlertTriangle className="w-7 h-7 mx-auto text-status-warn" aria-hidden="true" />
-      <h3 className="font-bold text-foreground text-base">{title}</h3>
+      <h2 className="font-bold text-foreground text-base">{title}</h2>
       <p className="text-sm text-muted-foreground max-w-sm mx-auto">{message}</p>
       <div className="flex justify-center gap-2 flex-wrap pt-1">
         <button type="button" onClick={onRetry} className="ui-btn ui-btn-outline min-h-11">

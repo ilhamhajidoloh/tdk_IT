@@ -80,6 +80,8 @@ function estimateReadTime(text: string): string {
 }
 
 export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
+  // หน้านักเรียนมี h1 ของแท็บอยู่แล้ว
+  const Title = role === "student" ? "h2" : "h1";
   const [allNews, setAllNews] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -206,10 +208,10 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
       {/* ── PAGE HEADER ── */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold text-foreground flex items-center gap-2">
+          <Title className="text-xl font-semibold text-foreground flex items-center gap-2">
             <Megaphone className="w-5 h-5 shrink-0 text-muted-foreground" />
             {isTeacher ? "ประกาศข่าวสารสำหรับครู" : "ประกาศข่าวสารสำหรับนักเรียน"}
-          </h1>
+          </Title>
           <p className="mt-1 text-sm text-muted-foreground max-w-xl">
             {isTeacher
               ? "ศูนย์รวมข่าวสาร ประกาศนโยบาย หนังสือแจ้งเวียน และกิจกรรมสำคัญสำหรับคณะครูและบุคลากร"

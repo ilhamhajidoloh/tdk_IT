@@ -5,7 +5,7 @@ import { useAuth } from "../lib/useAuth";
 import ChatWidget from "../components/ChatWidget";
 import Swal from "sweetalert2";
 import { useRouter } from "next/navigation";
-import {
+import { NAV_TABS,
   type DBStudent,
   type DBGrade,
   type DBClassroom,
@@ -31,6 +31,7 @@ import Header from "./components/Header";
 import TabNav from "./components/TabNav";
 import OverviewTab from "./components/tabs/OverviewTab";
 import NowNext from "./components/NowNext";
+import { confirmLogout } from "./components/confirmLogout";
 import GradesTab from "./components/tabs/GradesTab";
 import YearlyAverageTab from "./components/tabs/YearlyAverageTab";
 import ScheduleTab from "./components/tabs/ScheduleTab";
@@ -364,6 +365,7 @@ export default function StudentPortal() {
   };
 
   const handleLogout = async () => {
+    if (!(await confirmLogout())) return;
     setIsLoggingOut(true);
     await logout();
     router.push("/login");
@@ -373,6 +375,7 @@ export default function StudentPortal() {
     const { value: newPassword } = await Swal.fire({
       title: "เปลี่ยนรหัสผ่าน",
       input: "password",
+      inputAttributes: { autocomplete: "new-password" },
       inputLabel: "รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)",
       inputPlaceholder: "กรอกรหัสผ่านใหม่",
       showCancelButton: true,
@@ -382,13 +385,17 @@ export default function StudentPortal() {
       inputValidator: (value) => { if (!value || value.length < 6) return "รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร!"; }
     });
     if (newPassword) {
-      const res = await fetch("/api/me", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ newPassword }),
-      });
-      if (res.ok) Swal.fire("สำเร็จ!", "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว", "success");
-      else { const data = await res.json(); Swal.fire("ข้อผิดพลาด", data.error || "ไม่สามารถเปลี่ยนรหัสผ่านได้", "error"); }
+      try {
+        const res = await fetch("/api/me", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ newPassword }),
+        });
+        if (res.ok) Swal.fire("สำเร็จ!", "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว", "success");
+        else { const data = await res.json(); Swal.fire("ข้อผิดพลาด", data.error || "ไม่สามารถเปลี่ยนรหัสผ่านได้", "error"); }
+      } catch {
+        Swal.fire("ข้อผิดพลาด", "เกิดข้อผิดพลาดในการเชื่อมต่อ", "error");
+      }
     }
   };
 
@@ -802,6 +809,7 @@ export default function StudentPortal() {
 
       {/* ── MAIN ── */}
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-8 md:pb-10">
+        <h1 className="sr-only">{NAV_TABS.find(tab => tab.key === activeTab)?.label}</h1>
         {tabLoading ? (
           <div className="min-h-80 flex flex-col items-center justify-center gap-3 text-center">
             <span className="h-9 w-9 rounded-full border-[3px] border-primary/20 border-t-primary animate-spin" />

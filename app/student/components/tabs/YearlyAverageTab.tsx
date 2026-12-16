@@ -40,7 +40,7 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
     return (
       <div className="space-y-5 animate-fade-in-up">
         <div>
-          <h3 className="font-bold text-foreground text-base">เฉลี่ยรวมทั้งปีการศึกษา</h3>
+          <h2 className="font-bold text-foreground text-base">เฉลี่ยรวมทั้งปีการศึกษา</h2>
           <p className="text-xs text-muted-foreground mt-0.5">
             ปีการศึกษา {academicYear} · รวม {yearSettings.length} เทอม
           </p>
@@ -49,9 +49,9 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
           <div className="w-12 h-12 mx-auto rounded-2xl bg-status-warn-soft text-status-warn flex items-center justify-center">
             <Lock className="w-6 h-6" />
           </div>
-          <h3 className="font-bold text-foreground text-base">
+          <h2 className="font-bold text-foreground text-base">
             ผลการเรียนเฉลี่ยรวมทั้งปียังไม่เปิดเผยสำหรับนักเรียน
-          </h3>
+          </h2>
           <p className="text-xs text-muted-foreground max-w-sm mx-auto">
             ผลการเรียนในบางภาคเรียนของปีการศึกษา {academicYear} ยังไม่ถึงเวลากำหนดเปิดประกาศ
           </p>
@@ -64,14 +64,14 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
     return (
       <div className="space-y-5 animate-fade-in-up">
         <div>
-          <h3 className="font-bold text-foreground text-base">เฉลี่ยรวมทั้งปีการศึกษา</h3>
+          <h2 className="font-bold text-foreground text-base">เฉลี่ยรวมทั้งปีการศึกษา</h2>
           <p className="text-xs text-muted-foreground mt-0.5">คำนวณจากคะแนนทั้ง 2 เทอมของปีการศึกษารวมกัน</p>
         </div>
         <div className="ui-card p-10 sm:p-14 text-center">
           <div className="w-14 h-14 mx-auto mb-4 bg-primary/10 text-primary rounded-2xl flex items-center justify-center">
             <Clock className="w-7 h-7" />
           </div>
-          <h3 className="font-bold text-foreground mb-1 text-base">ยังไม่มีข้อมูลเฉลี่ยรวม</h3>
+          <h2 className="font-bold text-foreground mb-1 text-base">ยังไม่มีข้อมูลเฉลี่ยรวม</h2>
           <p className="text-sm text-muted-foreground max-w-sm mx-auto">
             ต้องมีคะแนนครบทั้ง 2 เทอมของปีการศึกษาเดียวกันจึงจะคำนวณได้
           </p>
@@ -97,7 +97,7 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
     <div className="space-y-5 animate-fade-in-up">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h3 className="font-bold text-foreground text-base">เฉลี่ยรวมทั้งปีการศึกษา</h3>
+          <h2 className="font-bold text-foreground text-base">เฉลี่ยรวมทั้งปีการศึกษา</h2>
           <p className="text-xs text-muted-foreground mt-0.5">
             ปีการศึกษา {combinedGpaData.academicYear} · รวม {combinedGpaData.termCount} เทอม
           </p>
@@ -128,7 +128,13 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
             <span>{combinedGpaData.credits} หน่วยกิตรวม</span>
             <span className="text-foreground font-bold">{formatPercent(combinedGpaData.percentage)}</span>
           </div>
-          <div className="h-2.5 rounded-full bg-muted overflow-hidden">
+          <div role="progressbar"
+            aria-label="คะแนนเฉลี่ยรวมทั้งปี"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(Math.min(100, combinedGpaData.percentage ?? 0))}
+            aria-valuetext={formatPercent(combinedGpaData.percentage ?? 0)}
+            className="h-2.5 rounded-full bg-muted overflow-hidden">
             <div
               className="h-full rounded-full bg-primary transition-all duration-500"
               style={{ width: `${Math.min(100, combinedGpaData.percentage ?? 0)}%` }}

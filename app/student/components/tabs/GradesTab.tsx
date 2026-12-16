@@ -175,9 +175,9 @@ function ReleaseCountdownTimer({ targetDateStr, settingName, onReleased }: { tar
             <span className="text-xs font-bold text-status-warn">เทอม {settingName}</span>
           </div>
 
-          <h3 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-foreground px-2">
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-foreground px-2">
             ผลการเรียนยังไม่เปิดเผย
-          </h3>
+          </h2>
 
           <p className="text-sm text-muted-foreground max-w-md mx-auto px-2">
             {formattedTargetDate
@@ -785,7 +785,7 @@ export default function GradesTab({
               <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-muted text-muted-foreground flex items-center justify-center">
                 <BarChart3 className="w-8 h-8" />
               </div>
-              <h3 className="text-lg font-bold text-foreground mb-1">ยังไม่มีผลการเรียน</h3>
+              <h2 className="text-lg font-bold text-foreground mb-1">ยังไม่มีผลการเรียน</h2>
               <p className="text-sm text-muted-foreground max-w-md mx-auto">
                 ระบบยังไม่มีข้อมูลคะแนนสำหรับเทอมนี้ กรุณารอคุณครูบันทึกคะแนนเข้าสู่ระบบ
               </p>
@@ -886,7 +886,13 @@ export default function GradesTab({
 
                     <div>
                       <div className="text-xs font-semibold text-muted-foreground mb-2">คะแนนเฉลี่ยรวม</div>
-                      <div className="h-2.5 rounded-full bg-muted overflow-hidden">
+                      <div role="progressbar"
+                        aria-label="คะแนนเฉลี่ยรวม"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(Math.min(100, scoreSummary.percentage ?? 0))}
+                        aria-valuetext={formatPercent(scoreSummary.percentage ?? 0)}
+                        className="h-2.5 rounded-full bg-muted overflow-hidden">
                         <div
                           className="h-full rounded-full bg-primary transition-all duration-700"
                           style={{ width: `${Math.min(100, scoreSummary.percentage ?? 0)}%` }}
@@ -990,7 +996,13 @@ export default function GradesTab({
                             </span>}
                           </div>
 
-                          <div className="h-2 rounded-full bg-card border border-border overflow-hidden">
+                          <div role="progressbar"
+                            aria-label="คะแนนกิจกรรมรวม"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={Math.round(Math.min(100, combined.percent))}
+                            aria-valuetext={formatPercent(combined.percent)}
+                            className="h-2 rounded-full bg-card border border-border overflow-hidden">
                             <div
                               className={`h-full ${combined.bar} transition-all duration-700`}
                               style={{ width: `${Math.min(100, combined.percent)}%` }}
@@ -1009,7 +1021,7 @@ export default function GradesTab({
               {/* Subjects List */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between px-1">
-                  <h3 className="text-base font-bold text-foreground">รายวิชาทั้งหมด</h3>
+                  <h2 className="text-base font-bold text-foreground">รายวิชาทั้งหมด</h2>
                   <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-bold">
                     {filteredGrades.length} วิชา
                   </span>

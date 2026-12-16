@@ -123,7 +123,7 @@ export default function ScheduleTab({
           <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
             <CalendarDays className="w-8 h-8" />
           </div>
-          <h3 className="text-lg font-bold text-foreground mb-1">ยังไม่มีตารางเรียน</h3>
+          <h2 className="text-lg font-bold text-foreground mb-1">ยังไม่มีตารางเรียน</h2>
           <p className="text-sm text-muted-foreground">แอดมินยังไม่ได้กำหนดตารางเรียนในเทอมนี้</p>
         </div>
       </div>
@@ -198,9 +198,9 @@ export default function ScheduleTab({
                           กำลังเรียน
                         </span>
                       </div>
-                      <h3 className="text-base sm:text-lg font-bold text-foreground truncate">
+                      <h2 className="text-base sm:text-lg font-bold text-foreground truncate">
                         {currentSubject.subject_name}
-                      </h3>
+                      </h2>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground mt-1">
                         {formatTeacher(currentSubject) && (
                           <span className="inline-flex items-center gap-1">
@@ -218,7 +218,13 @@ export default function ScheduleTab({
 
                   {/* Period Progress */}
                   <div className="space-y-1">
-                    <div className="h-1.5 rounded-full bg-card border border-border overflow-hidden">
+                    <div role="progressbar"
+                      aria-label="เวลาที่ผ่านไปของคาบนี้"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(Math.min(100, periodProgressPct))}
+                      aria-valuetext={`${Math.round(periodProgressPct)}%`}
+                      className="h-1.5 rounded-full bg-card border border-border overflow-hidden">
                       <div
                         className="h-full bg-primary rounded-full transition-all duration-500"
                         style={{ width: `${periodProgressPct}%` }}
@@ -450,7 +456,7 @@ export default function ScheduleTab({
         /* ── Full Weekly Timetable View ── */
         <section className="ui-card overflow-hidden">
           <div className="px-5 py-4 border-b border-border flex items-center justify-between">
-            <h3 className="font-bold text-foreground text-sm">ตารางเรียนรายสัปดาห์</h3>
+            <h2 className="font-bold text-foreground text-sm">ตารางเรียนรายสัปดาห์</h2>
             <span className="text-xs text-muted-foreground">เลื่อนแนวนอนเพื่อดูครบทุกวัน</span>
           </div>
           <div className="overflow-x-auto">

@@ -62,7 +62,7 @@ export default function EvaluationTab({
     <div className="space-y-5 animate-fade-in-up">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h3 className="font-bold text-foreground text-base">ผลการประเมินคุณลักษณะ</h3>
+          <h2 className="font-bold text-foreground text-base">ผลการประเมินคุณลักษณะ</h2>
           <p className="text-xs text-muted-foreground mt-0.5">เทอม {activeTermStr}</p>
         </div>
         <select
@@ -87,7 +87,7 @@ export default function EvaluationTab({
           <div className="w-12 h-12 mx-auto rounded-2xl bg-status-warn-soft text-status-warn flex items-center justify-center">
             <Lock className="w-6 h-6" />
           </div>
-          <h3 className="font-bold text-foreground text-base">ผลการประเมินยังไม่เปิดเผยสำหรับนักเรียน</h3>
+          <h2 className="font-bold text-foreground text-base">ผลการประเมินยังไม่เปิดเผยสำหรับนักเรียน</h2>
           <p className="text-xs text-muted-foreground max-w-sm mx-auto">
             ผู้ดูแลระบบได้กำหนดช่วงเวลาเปิดประกาศผลการประเมินและเกรดไว้สำหรับเทอม {activeTermStr}
           </p>
@@ -97,7 +97,7 @@ export default function EvaluationTab({
           <div className="w-14 h-14 mx-auto mb-4 bg-primary/10 text-primary rounded-2xl flex items-center justify-center">
             <Award className="w-7 h-7" />
           </div>
-          <h3 className="font-bold text-foreground mb-1 text-base">ยังไม่เปิดให้ดูผลการประเมิน</h3>
+          <h2 className="font-bold text-foreground mb-1 text-base">ยังไม่เปิดให้ดูผลการประเมิน</h2>
           <p className="text-sm text-muted-foreground max-w-md mx-auto">
             ระบบเปิดให้ดูผลการประเมินคุณลักษณะเฉพาะภาคเรียนที่ 2 ของปีการศึกษานั้นๆ
           </p>
