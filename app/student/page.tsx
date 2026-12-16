@@ -23,6 +23,8 @@ import { assessScore } from "../lib/studentScore";
 import { isEvaluationTermOpen } from "../lib/evaluation";
 import { getClassroomName, formatClassroomOption } from "../lib/classroom";
 import { resolveTeacherColor } from "../lib/teacherColor";
+import { escapeHtml } from "../lib/escapeHtml";
+import { openPrintWindow } from "./components/openPrintWindow";
 import LoadingScreen from "./components/LoadingScreen";
 import LoadError from "./components/LoadError";
 import Header from "./components/Header";
@@ -111,8 +113,8 @@ export default function StudentPortal() {
   const [reloadKey, setReloadKey] = useState(0);
   const loadedKey = useRef<string | null>(null);
   const [myRanking, setMyRanking] = useState<{ school_rank: number; school_total: number; classroom_rank: number; classroom_total: number } | null>(null);
-  // Classrooms are per term, so the term on screen needs its own lookup.
-  const [termClassroom, setTermClassroom] = useState<{ settingId: number; classroomId: string | null } | null>(null);
+  // Classroom, roll number and homeroom teachers are per term, so the term on screen needs its own lookup.
+  const [termRecord, setTermRecord] = useState<{ settingId: number; classroom: DBClassroom | null; studentNumber: number | null } | null>(null);
   const router = useRouter();
   const { user, loading, logout, token, update } = useAuth();
   // Grade reports may intentionally default to the previous term, but the
@@ -233,17 +235,22 @@ export default function StudentPortal() {
       const classroomsRequest = getList<DBClassroom>("/api/public/classrooms")
         .then(data => { if (!cancelled) setClassrooms(data); })
         .catch(console.error);
-      const [grades, subjects, students] = await Promise.all([
+      const [grades, subjects, students, termClassrooms] = await Promise.all([
         getList<DBGrade>(`/api/grades?studentId=${user.student_id}`, token),
         getList<DBSubject>("/api/subjects", token),
         getList<DBStudent>(`/api/students?settingId=${activeSettingId}`, token),
+        getList<DBClassroom>(`/api/public/classrooms?settingId=${activeSettingId}`),
         classroomsRequest,
       ]);
       if (cancelled) return;
       const me = students.find(student => student.student_id === user.student_id);
       setStudentGrades(grades);
       setSubjectsList(subjects);
-      setTermClassroom({ settingId: activeSettingId, classroomId: me?.classroom_id ?? null });
+      setTermRecord({
+        settingId: activeSettingId,
+        classroom: termClassrooms.find(c => c.id === me?.classroom_id) ?? null,
+        studentNumber: me?.student_number ?? null,
+      });
     };
     const loadSchedule = async () => {
       const [periods, entries] = await Promise.all([
@@ -603,7 +610,8 @@ export default function StudentPortal() {
 
   // Only activities this student takes: one with a score row, or one assigned to
   // their classroom. Other classrooms' activities are not missing work.
-  const myClassroomId = termClassroom?.settingId === activeSettingId ? termClassroom?.classroomId : null;
+  const term = termRecord?.settingId === activeSettingId ? termRecord : null;
+  const myClassroomId = term?.classroom?.id;
   const scoredActivitySubjects = subjectsList.filter(s =>
     s.subject_type === "activity" &&
     s.setting_id === activeSettingId &&
@@ -703,6 +711,8 @@ export default function StudentPortal() {
     };
 
     const studentName = currentStudent.name;
+    // The timetable is always the term in progress, not the term picked for grades.
+    const scheduleTermStr = currentScheduleSetting ? `${currentScheduleSetting.term}/${currentScheduleSetting.academic_year}` : "";
     const classroomDisplay = classroom ? getClassroomName(classroom, lang) : "";
     const dateStr = new Date().toLocaleDateString(lang === "th" ? "th-TH" : "ms-MY", {
       year: "numeric",
@@ -715,31 +725,31 @@ export default function StudentPortal() {
     const periodHeaders = schedulePeriods.map(p => {
       if (p.is_break) {
         return `<th style="${thBase}background:#334155;min-width:50px;">
-          <div>${p.label || t("พัก", "Rehat", "ريحت")}</div>
-          <div style="font-size:8px;font-weight:400;opacity:0.85;">${p.start_time}–${p.end_time}</div>
+          <div>${escapeHtml(p.label || t("พัก", "Rehat", "ريحت"))}</div>
+          <div style="font-size:8px;font-weight:400;opacity:0.85;">${escapeHtml(p.start_time)}–${escapeHtml(p.end_time)}</div>
         </th>`;
       }
       return `<th style="${thBase}min-width:85px;">
-        ${p.label ? `<div style="font-size:8px;color:#fbbf24;font-weight:700;">${p.label}</div>` : ""}
-        <div>${t("คาบ", "Masa", "ماس")} ${p.period_no}</div>
-        <div style="font-size:8px;font-weight:400;opacity:0.85;">${p.start_time}–${p.end_time}</div>
+        ${p.label ? `<div style="font-size:8px;color:#fbbf24;font-weight:700;">${escapeHtml(p.label)}</div>` : ""}
+        <div>${t("คาบ", "Masa", "ماس")} ${escapeHtml(p.period_no)}</div>
+        <div style="font-size:8px;font-weight:400;opacity:0.85;">${escapeHtml(p.start_time)}–${escapeHtml(p.end_time)}</div>
       </th>`;
     }).join("");
 
     const rows = scheduleActiveDays.map(d => {
       const dayLabelObj = dayNameMap[d.value];
       const dayLabel = dayLabelObj ? t(dayLabelObj.th, dayLabelObj.rumi, dayLabelObj.jawi) : `${t("วัน", "", "")}${d.label}`;
-      const dayCell = `<td style="padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;font-size:11px;font-weight:700;white-space:nowrap;vertical-align:middle;color:#1e293b;text-align:${isJawi ? "right" : "left"};">${dayLabel}</td>`;
+      const dayCell = `<td style="padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;font-size:11px;font-weight:700;white-space:nowrap;vertical-align:middle;color:#1e293b;text-align:${isJawi ? "right" : "left"};">${escapeHtml(dayLabel)}</td>`;
       const cells = schedulePeriods.map(p => {
         if (p.is_break) {
-          return `<td style="padding:4px;text-align:center;background:#f1f5f9;border:1px solid #e2e8f0;color:#94a3b8;font-size:9px;vertical-align:middle;">${p.label || t("พัก", "Rehat", "ريحت")}</td>`;
+          return `<td style="padding:4px;text-align:center;background:#f1f5f9;border:1px solid #e2e8f0;color:#94a3b8;font-size:9px;vertical-align:middle;">${escapeHtml(p.label || t("พัก", "Rehat", "ريحت"))}</td>`;
         }
         const entry = myEntries.find(e => Number(e.day_of_week) === d.value && e.period_id === p.id);
         if (!entry) return `<td style="border:1px solid #e2e8f0;text-align:center;color:#cbd5e1;vertical-align:middle;">—</td>`;
 
-        const matchedSub = subjectsList.find(
-          s => s.id === entry.subject_id || s.name?.trim().toLowerCase() === entry.subject_name?.trim().toLowerCase()
-        );
+        const matchedSub =
+          subjectsList.find(s => s.id === entry.subject_id) ||
+          subjectsList.find(s => s.setting_id === currentScheduleSettingId && s.name?.trim().toLowerCase() === entry.subject_name?.trim().toLowerCase());
         const subjectDisplay =
           lang === "ms-jawi"
             ? (matchedSub?.name_jawi || entry.subject_name)
@@ -753,9 +763,9 @@ export default function StudentPortal() {
         for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
         const resolved = resolveTeacherColor(entry.teacher_color, hash % 16);
         const teacherLabel = tDisplay ? (lang === "th" ? `อ.${tDisplay}` : tDisplay) : "";
-        return `<td style="padding:6px 5px;border:1px solid ${resolved.border};background:${resolved.bg};color:${resolved.text};text-align:center;vertical-align:middle;">
-          <div style="font-size:11px;font-weight:700;line-height:1.25;">${subjectDisplay}</div>
-          ${teacherLabel ? `<div style="font-size:9px;opacity:0.9;margin-top:2px;">${teacherLabel}</div>` : ""}
+        return `<td style="padding:6px 5px;border:1px solid ${escapeHtml(resolved.border)};background:${escapeHtml(resolved.bg)};color:${resolved.text};text-align:center;vertical-align:middle;">
+          <div style="font-size:11px;font-weight:700;line-height:1.25;">${escapeHtml(subjectDisplay)}</div>
+          ${teacherLabel ? `<div style="font-size:9px;opacity:0.9;margin-top:2px;">${escapeHtml(teacherLabel)}</div>` : ""}
         </td>`;
       }).join("");
       return `<tr>${dayCell}${cells}</tr>`;
@@ -767,7 +777,7 @@ export default function StudentPortal() {
     const issuedPrefix = t("ออกรายงาน ณ", "Dikeluarkan pada", "دكلواركن ڤد");
     const printBtnText = t("พิมพ์ / บันทึก PDF", "Cetak / Simpan PDF", "چيتق / سيمڤن PDF");
 
-    const html = `<!DOCTYPE html><html lang="${isJawi ? "ms-Arab" : lang}" dir="${dir}"><head><meta charset="UTF-8"><title>${titleText} · ${studentName}</title>
+    const html = `<!DOCTYPE html><html lang="${isJawi ? "ms-Arab" : lang}" dir="${dir}"><head><meta charset="UTF-8"><title>${titleText} · ${escapeHtml(studentName)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&family=Sarabun:wght@300;400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -780,14 +790,14 @@ export default function StudentPortal() {
 </style>
 </head><body>
 <button class="print-btn" onclick="window.print()" style="display:inline-flex;align-items:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>${printBtnText}</button>
-<h1>${titleText} · ${studentName} · ${classPrefix} ${classroomDisplay}</h1>
-<div class="meta">${termPrefix} ${activeTermStr} · ${issuedPrefix} ${dateStr}</div>
+<h1>${titleText} · ${escapeHtml(studentName)} · ${classPrefix} ${escapeHtml(classroomDisplay)}</h1>
+<div class="meta">${termPrefix} ${escapeHtml(scheduleTermStr)} · ${issuedPrefix} ${dateStr}</div>
 <table style="width:100%;border-collapse:collapse;font-family:inherit;">
   <thead><tr>${dayColHeader}${periodHeaders}</tr></thead>
   <tbody>${rows}</tbody>
 </table>
 </body></html>`;
-    const win = window.open("", "_blank");
+    const win = openPrintWindow();
     if (win) { win.document.write(html); win.document.close(); }
   };
 
@@ -850,11 +860,11 @@ export default function StudentPortal() {
           <GradesTab
             studentName={currentStudent.name}
             studentCode={currentStudent.student_id}
-            studentNumber={currentStudent.student_number}
-            classroom={classroom}
-            classroomName={formatClassroomOption(classroom)}
-            homeroomTeacherNames={classroom?.homeroom_teacher_names || []}
-            homeroomTeacherIds={classroom?.homeroom_teacher_ids || []}
+            studentNumber={term?.studentNumber}
+            classroom={term?.classroom}
+            classroomName={formatClassroomOption(term?.classroom)}
+            homeroomTeacherNames={term?.classroom?.homeroom_teacher_names || []}
+            homeroomTeacherIds={term?.classroom?.homeroom_teacher_ids || []}
             schoolId={user?.school_id}
             activeTermStr={activeTermStr}
             academicHead={activeSetting?.academic_head || null}

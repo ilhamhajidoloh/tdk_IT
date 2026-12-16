@@ -17,6 +17,8 @@ import { type DBGrade, type DBSubject, type DBClassroom, type CombinedActivityRe
 import { assessScore } from "../../../lib/studentScore";
 import { getSchoolLogoUrl } from "../../../components/SchoolBrand";
 import { getClassroomName } from "../../../lib/classroom";
+import { escapeHtml } from "../../../lib/escapeHtml";
+import { openPrintWindow } from "../openPrintWindow";
 
 interface GradesTabProps {
   studentName: string;
@@ -49,6 +51,68 @@ interface GradesTabProps {
 }
 
 type PdfLanguage = "th" | "ms-rumi" | "ms-jawi";
+
+  const REPORT_TEXT: Record<string, { th: string; rumi: string; jawi: string }> = {
+    "ใบรายงานผลการเรียนรายบุคคล": {
+      th: "ใบรายงานผลการเรียนรายบุคคล",
+      rumi: "Laporan Natijah Peperiksaan Seseorang",
+      jawi: "بورڠ لاڤوران نتيجة ڤڤريقسأن سسؤرڠ",
+    },
+    "ปีการศึกษา": { th: "ปีการศึกษา", rumi: "Tahun Pengajian", jawi: "تاهون ڤڠاجين" },
+    "ภาคเรียนที่": { th: "ภาคเรียนที่", rumi: "Penggal", jawi: "ڤڠگل" },
+    "ชื่อ - นามสกุล": { th: "ชื่อ - นามสกุล", rumi: "Nama Murid", jawi: "نام ڤلاجر" },
+    "รหัสประจำตัว": { th: "รหัสประจำตัว", rumi: "No. ID", jawi: "نمبر اءي-دي" },
+    "ชั้นเรียน": { th: "ชั้นเรียน", rumi: "Kelas", jawi: "كلس" },
+    "ชั้น": { th: "ชั้น", rumi: "Kelas", jawi: "كلس" },
+    "เลขที่": { th: "เลขที่", rumi: "No.", jawi: "نمبر" },
+    "ลำดับ": { th: "ลำดับ", rumi: "Bil.", jawi: "بيلاڠن" },
+    "หน่วยกิต": { th: "หน่วยกิต", rumi: "Jam Kredit", jawi: "جم كريديت" },
+    "คะแนนเก็บ": { th: "คะแนนเก็บ", rumi: "Kerja Kursus", jawi: "مركة كڬياتن" },
+    "คะแนนสอบ": { th: "คะแนนสอบ", rumi: "Peperiksaan", jawi: "مركة ڤڤريقسأن" },
+    "คะแนนรวม": { th: "คะแนนรวม", rumi: "Jumlah Markah", jawi: "مركة سموا" },
+    "เกรด": { th: "เกรด", rumi: "Gred", jawi: "ڬريد" },
+    "ผ่าน": { th: "ผ่าน", rumi: "Lulus", jawi: "لولوس" },
+    "รอคะแนน": { th: "รอคะแนน", rumi: "Belum Lengkap", jawi: "بلوم لڠکڤ" },
+    "ไม่ผ่าน": { th: "ไม่ผ่าน", rumi: "Gagal", jawi: "ڬاڬل" },
+    "คะแนนรวมทั้งหมด": { th: "คะแนนรวมทั้งหมด", rumi: "Jumlah Keseluruhan", jawi: "جومله كسولوروهن" },
+    "คิดเป็นร้อยละ": { th: "คิดเป็นร้อยละ", rumi: "Peratusan", jawi: "ڤراتوسن" },
+    "เกรดเฉลี่ย (GPA)": { th: "เกรดเฉลี่ย (GPA)", rumi: "Purata Gred (GPA)", jawi: "ڤوراتا ڬريد (GPA)" },
+    "อันดับในห้องเรียน": { th: "อันดับในห้องเรียน", rumi: "Kedudukan Dalam Kelas", jawi: "كدودوقن دالم كلس" },
+    "อันดับในโรงเรียน": { th: "อันดับในโรงเรียน", rumi: "Kedudukan Dalam Sekolah", jawi: "كدودوقن دالم سكوله" },
+    "อันดับที่": { th: "อันดับที่", rumi: "Ke-", jawi: "ك-" },
+    "ครูประจำชั้น": { th: "ครูประจำชั้น", rumi: "Guru Kelas", jawi: "ڬورو كلس" },
+    "หัวหน้าฝ่ายวิชาการ / ผู้อำนวยการ": {
+      th: "หัวหน้าฝ่ายวิชาการ / ผู้อำนวยการ",
+      rumi: "Guru Penolong Kanan / Pengetua",
+      jawi: "كتوابهاڬين ڤلاجران",
+    },
+    "รายงานผลการเรียน": { th: "รายงานผลการเรียน", rumi: "Laporan Natijah", jawi: "لاڤوران نتيجة" },
+    "ผลการเรียน": { th: "ผลการเรียน", rumi: "Natijah", jawi: "نتيجة" },
+    "ชื่อวิชาเรียน": { th: "ชื่อวิชาเรียน", rumi: "Nama Subjek", jawi: "نام ڤلاجران" },
+    "ภาคเรียน": { th: "ภาคเรียน", rumi: "Penggal", jawi: "ڤڠگل" },
+    "หน่วยกิตรวม": { th: "หน่วยกิตรวม", rumi: "Jumlah Jam Kredit", jawi: "جومله جم كريديت" },
+    "วิชาที่รอคะแนน (ยังไม่รวมในยอด)": {
+      th: "วิชาที่รอคะแนน (ยังไม่รวมในยอด)",
+      rumi: "Subjek Belum Lengkap (tidak dikira)",
+      jawi: "ڤلاجران بلوم لڠکڤ (تيدق دكيرا)",
+    },
+    "พิมพ์ / บันทึก PDF": { th: "พิมพ์ / บันทึก PDF", rumi: "Cetak / Simpan PDF", jawi: "چيتق / سيمڤن PDF" },
+    "ขนาดตัวอักษร": { th: "ขนาดตัวอักษร", rumi: "Saiz Fon", jawi: "سايز فون" },
+  };
+
+function translate(key: string, language: PdfLanguage) {
+  const entry = REPORT_TEXT[key];
+  if (language === "ms-rumi") return entry?.rumi || key;
+  if (language === "ms-jawi") return entry?.jawi || key;
+  return entry?.th || key;
+}
+
+function getSubjectDisplayName(subject: DBSubject | undefined, fallbackName: string, language: PdfLanguage) {
+  if (!subject) return fallbackName;
+  if (language === "ms-jawi") return subject.name_jawi || subject.name;
+  if (language === "ms-rumi") return subject.name_rumi || subject.name;
+  return subject.name;
+}
 
 function ReleaseCountdownTimer({ targetDateStr, settingName, onReleased }: { targetDateStr: string | null; settingName: string; onReleased: () => void }) {
   const [timeLeft, setTimeLeft] = useState<{ days: number; hours: number; minutes: number; seconds: number; isExpired: boolean }>({
@@ -237,7 +301,10 @@ export default function GradesTab({
   // A rank built on missing scores is not final, so documents leave it out.
   const finalRanking = pendingCount === 0 ? ranking : null;
 
+  const t = (key: string) => translate(key, pdfLanguage);
+
   const handleExportGrades = () => {
+    const header = ["ลำดับ", "ชื่อวิชาเรียน", "หน่วยกิต", "คะแนนเก็บ", "คะแนนสอบ", "คะแนนรวม", "เกรด"].map(t);
     const rows = orderedGrades.map((grade, index) => {
       const subject = subjectsList.find(
         (item) =>
@@ -248,117 +315,59 @@ export default function GradesTab({
       const isActivity = subject?.subject_type === "activity";
       const activityResult = isActivity && useCombinedActivity && result.status !== "unscored" ? getCombinedActivityResult() : null;
       const gradeText = activityResult
-        ? activityResult.label
+        ? t(activityResult.label)
         : result.status === "pending"
-        ? "รอคะแนน"
+        ? t("รอคะแนน")
         : result.status === "unscored"
         ? "—"
         : isActivity
-        ? result.percent >= 50 ? "ผ่าน" : "ไม่ผ่าน"
+        ? t(result.percent >= 50 ? "ผ่าน" : "ไม่ผ่าน")
         : getGradeInfo(result.percent).point;
 
-      return {
-        "بيلاڠن": index + 1,
-        "نام ڤلاجران": grade.subject,
-        "جم كريديت": isActivity ? "-" : Number(subject?.credit_hours) || 1,
-        "مركة كڬياتن": `${result.mid ?? "—"}`,
-        "مركة ڤڤريقسأن": `${result.fin ?? "—"}`,
-        "مركة سموا": result.status === "graded" ? result.total : "—",
-        "ڬريد": gradeText,
-      };
+      return [
+        index + 1,
+        getSubjectDisplayName(subject, grade.subject, pdfLanguage),
+        isActivity ? "-" : Number(subject?.credit_hours) || 1,
+        `${result.mid ?? "—"}`,
+        `${result.fin ?? "—"}`,
+        result.status === "graded" ? result.total : "—",
+        gradeText,
+      ];
     });
 
     const summaryRows = [
-      ["รายงานผลการเรียน"],
-      ["ชื่อนักเรียน", studentName],
-      ["รหัสนักเรียน", studentCode],
-      ["ชั้นเรียน", classroomName],
-      ["เลขที่", studentNumber ?? "-"],
-      ["ภาคเรียน", activeTermStr],
-      ["เกรดเฉลี่ย (GPA)", gpaValue],
-      ["หน่วยกิตรวม", gpaCredits],
-      ["วิชาที่รอคะแนน (ยังไม่รวมในยอด)", pendingCount],
-      ["คะแนนรวม", `${totalEarnedScore}/${totalPossibleScore}`],
-      ["เปอร์เซ็นต์รวม", subjectCount > 0 ? `${overallPercent}%` : "—"],
-      ["อันดับในห้อง", finalRanking ? `${finalRanking.classroom_rank}` : "-"],
-      ["อันดับในโรงเรียน", finalRanking ? `${finalRanking.school_rank}` : "-"],
+      [t("รายงานผลการเรียน")],
+      [t("ชื่อ - นามสกุล"), studentName],
+      [t("รหัสประจำตัว"), studentCode],
+      [t("ชั้นเรียน"), classroom ? getClassroomName(classroom, pdfLanguage) : "-"],
+      [t("เลขที่"), studentNumber ?? "-"],
+      [t("ภาคเรียน"), activeTermStr],
+      [t("เกรดเฉลี่ย (GPA)"), gpaValue],
+      [t("หน่วยกิตรวม"), gpaCredits],
+      [t("วิชาที่รอคะแนน (ยังไม่รวมในยอด)"), pendingCount],
+      [t("คะแนนรวมทั้งหมด"), `${totalEarnedScore}/${totalPossibleScore}`],
+      [t("คิดเป็นร้อยละ"), subjectCount > 0 ? `${overallPercent}%` : "—"],
+      [t("อันดับในห้องเรียน"), finalRanking ? `${finalRanking.classroom_rank}` : "-"],
+      [t("อันดับในโรงเรียน"), finalRanking ? `${finalRanking.school_rank}` : "-"],
       [],
     ];
     const worksheet = XLSX.utils.aoa_to_sheet(summaryRows);
-    XLSX.utils.sheet_add_json(worksheet, rows, { origin: "A15" });
+    XLSX.utils.sheet_add_aoa(worksheet, [header, ...rows], { origin: "A15" });
     worksheet["!cols"] = [
-      { wch: 10 }, { wch: 35 }, { wch: 12 }, { wch: 14 },
-      { wch: 16 }, { wch: 14 }, { wch: 12 },
+      { wch: 30 }, { wch: 35 }, { wch: 14 }, { wch: 16 },
+      { wch: 16 }, { wch: 16 }, { wch: 14 },
     ];
 
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "ผลการเรียน");
+    XLSX.utils.book_append_sheet(workbook, worksheet, t("ผลการเรียน"));
+    if (pdfLanguage === "ms-jawi") workbook.Workbook = { Views: [{ RTL: true }] };
     XLSX.writeFile(workbook, `ผลการเรียน_${studentCode}_${activeTermStr}.xlsx`);
   };
 
   const handlePrintTermReport = () => {
-    const escapeHtml = (value: unknown) =>
-      String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-
-    const dict: Record<string, { th: string; rumi: string; jawi: string }> = {
-      "ใบรายงานผลการเรียนรายบุคคล": {
-        th: "ใบรายงานผลการเรียนรายบุคคล",
-        rumi: "Laporan Natijah Peperiksaan Seseorang",
-        jawi: "بورڠ لاڤوران نتيجة ڤڤريقسأن سسؤرڠ",
-      },
-      "ปีการศึกษา": { th: "ปีการศึกษา", rumi: "Tahun Pengajian", jawi: "تاهون ڤڠاجين" },
-      "ภาคเรียนที่": { th: "ภาคเรียนที่", rumi: "Penggal", jawi: "ڤڠگل" },
-      "ชื่อ - นามสกุล": { th: "ชื่อ - นามสกุล", rumi: "Nama Murid", jawi: "نام ڤلاجر" },
-      "รหัสประจำตัว": { th: "รหัสประจำตัว", rumi: "No. ID", jawi: "نمبر اءي-دي" },
-      "ชั้นเรียน": { th: "ชั้นเรียน", rumi: "Kelas", jawi: "كلس" },
-      "ชั้น": { th: "ชั้น", rumi: "Kelas", jawi: "كلس" },
-      "เลขที่": { th: "เลขที่", rumi: "No.", jawi: "نمبر" },
-      "ลำดับ": { th: "ลำดับ", rumi: "Bil.", jawi: "بيلاڠن" },
-      "หน่วยกิต": { th: "หน่วยกิต", rumi: "Jam Kredit", jawi: "جم كريديت" },
-      "คะแนนเก็บ": { th: "คะแนนเก็บ", rumi: "Kerja Kursus", jawi: "مركة كڬياتن" },
-      "คะแนนสอบ": { th: "คะแนนสอบ", rumi: "Peperiksaan", jawi: "مركة ڤڤريقسأن" },
-      "คะแนนรวม": { th: "คะแนนรวม", rumi: "Jumlah Markah", jawi: "مركة سموا" },
-      "เกรด": { th: "เกรด", rumi: "Gred", jawi: "ڬريد" },
-      "ผ่าน": { th: "ผ่าน", rumi: "Lulus", jawi: "لولوس" },
-      "รอคะแนน": { th: "รอคะแนน", rumi: "Belum Lengkap", jawi: "بلوم لڠکڤ" },
-      "ไม่ผ่าน": { th: "ไม่ผ่าน", rumi: "Gagal", jawi: "ڬاڬل" },
-      "คะแนนรวมทั้งหมด": { th: "คะแนนรวมทั้งหมด", rumi: "Jumlah Keseluruhan", jawi: "جومله كسولوروهن" },
-      "คิดเป็นร้อยละ": { th: "คิดเป็นร้อยละ", rumi: "Peratusan", jawi: "ڤراتوسن" },
-      "เกรดเฉลี่ย (GPA)": { th: "เกรดเฉลี่ย (GPA)", rumi: "Purata Gred (GPA)", jawi: "ڤوراتا ڬريد (GPA)" },
-      "อันดับในห้องเรียน": { th: "อันดับในห้องเรียน", rumi: "Kedudukan Dalam Kelas", jawi: "كدودوقن دالم كلس" },
-      "อันดับในโรงเรียน": { th: "อันดับในโรงเรียน", rumi: "Kedudukan Dalam Sekolah", jawi: "كدودوقن دالم سكوله" },
-      "อันดับที่": { th: "อันดับที่", rumi: "Ke-", jawi: "ك-" },
-      "ครูประจำชั้น": { th: "ครูประจำชั้น", rumi: "Guru Kelas", jawi: "ڬورو كلس" },
-      "หัวหน้าฝ่ายวิชาการ / ผู้อำนวยการ": {
-        th: "หัวหน้าฝ่ายวิชาการ / ผู้อำนวยการ",
-        rumi: "Guru Penolong Kanan / Pengetua",
-        jawi: "كتوابهاڬين ڤلاجران",
-      },
-      "พิมพ์ / บันทึก PDF": { th: "พิมพ์ / บันทึก PDF", rumi: "Cetak / Simpan PDF", jawi: "چيتق / سيمڤن PDF" },
-      "ขนาดตัวอักษร": { th: "ขนาดตัวอักษร", rumi: "Saiz Fon", jawi: "سايز فون" },
-    };
-
-    const t = (key: string) => {
-      if (pdfLanguage === "ms-rumi") return dict[key]?.rumi || key;
-      if (pdfLanguage === "ms-jawi") return dict[key]?.jawi || key;
-      return dict[key]?.th || key;
-    };
-
     const isJawi = pdfLanguage === "ms-jawi";
     const langDir = isJawi ? "rtl" : "ltr";
     const alignLeftOrRight = isJawi ? "right" : "left";
-
-    const getSubjectDisplayName = (sub: DBSubject | undefined, fallbackName: string) => {
-      if (!sub) return fallbackName;
-      if (pdfLanguage === "ms-jawi") return sub.name_jawi || sub.name;
-      if (pdfLanguage === "ms-rumi") return sub.name_rumi || sub.name;
-      return sub.name;
-    };
 
     const classroomDisplayName = classroom ? getClassroomName(classroom, pdfLanguage) : classroomName;
     const [termVal, yearVal] = activeTermStr.split("/");
@@ -407,7 +416,7 @@ export default function GradesTab({
         return `
           <tr>
             <td style="padding:3.5px 5px;text-align:center;border:1px solid #000;font-size:calc(12px * var(--fs));">${idx + 1}</td>
-            <td dir="auto" style="padding:3.5px 8px;border:1px solid #000;font-size:calc(12px * var(--fs));font-weight:600;text-align:${alignLeftOrRight};">${escapeHtml(getSubjectDisplayName(subject, grade.subject))}</td>
+            <td dir="auto" style="padding:3.5px 8px;border:1px solid #000;font-size:calc(12px * var(--fs));font-weight:600;text-align:${alignLeftOrRight};">${escapeHtml(getSubjectDisplayName(subject, grade.subject, pdfLanguage))}</td>
             <td style="padding:3.5px 5px;text-align:center;border:1px solid #000;font-size:calc(12px * var(--fs));">${isActivity ? "-" : Number(subject?.credit_hours) || 1}</td>
             <td style="padding:3.5px 5px;text-align:center;border:1px solid #000;font-size:calc(12px * var(--fs));">${midText}</td>
             <td style="padding:3.5px 5px;text-align:center;border:1px solid #000;font-size:calc(12px * var(--fs));">${finText}</td>
@@ -434,17 +443,12 @@ export default function GradesTab({
       : "";
     const homeroomTeacherSigImg =
       homeroomTeacherIds && homeroomTeacherIds.length === 1 && activeSettingId
-        ? `<img src="/api/signatures/proxy?type=teacher&id=${homeroomTeacherIds[0]}&settingId=${activeSettingId}" style="max-height:44px;max-width:130px;object-fit:contain;" onerror="this.style.visibility='hidden'" />`
+        ? `<img src="/api/signatures/proxy?type=teacher&id=${encodeURIComponent(homeroomTeacherIds[0])}&settingId=${activeSettingId}" style="max-height:44px;max-width:130px;object-fit:contain;" onerror="this.style.visibility='hidden'" />`
         : "";
 
-    const subjectColTitle =
-      pdfLanguage === "th"
-        ? "ชื่อวิชาเรียน"
-        : pdfLanguage === "ms-rumi"
-        ? "Nama Subjek"
-        : "نام ڤلاجران";
+    const subjectColTitle = t("ชื่อวิชาเรียน");
 
-    const win = window.open("", "_blank");
+    const win = openPrintWindow();
     if (!win) return;
 
     win.document.write(`
@@ -506,17 +510,12 @@ export default function GradesTab({
           .fs-val { min-width: 42px; text-align: center; color: #4f46e5; }
           .report-card {
             width: 210mm;
-            height: 297mm;
-            max-height: 297mm;
+            min-height: 297mm;
             margin: 10px auto;
             background: #fff;
             padding: 10mm 15mm;
             transform-origin: top center;
             border: 0;
-            box-sizing: border-box;
-            overflow: hidden;
-            page-break-inside: avoid;
-            break-inside: avoid;
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
           }
           .header {
@@ -570,6 +569,8 @@ export default function GradesTab({
             text-align: center;
           }
           th { font-weight: 600; }
+          thead { display: table-header-group; }
+          tr, .summary, .closing { page-break-inside: avoid; break-inside: avoid; }
           .summary {
             margin-top: 0;
             border: 1px solid #000;
@@ -613,7 +614,7 @@ export default function GradesTab({
           }
           @page {
             size: A4 portrait;
-            margin: 0;
+            margin: 10mm 15mm;
           }
           @media print {
             body {
@@ -625,17 +626,11 @@ export default function GradesTab({
             }
             .toolbar { display: none !important; }
             .report-card {
-              margin: 0 auto !important;
-              padding: 10mm 15mm !important;
-              width: 210mm !important;
-              height: 297mm !important;
-              max-height: 297mm !important;
-              border: 0 !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              width: auto !important;
+              min-height: 0 !important;
               box-shadow: none !important;
-              box-sizing: border-box !important;
-              overflow: hidden !important;
-              page-break-inside: avoid !important;
-              break-inside: avoid !important;
             }
           }
         </style>
@@ -686,6 +681,7 @@ export default function GradesTab({
             </tbody>
           </table>
 
+          <div class="closing">
           <div class="summary">
             <div><strong>${escapeHtml(t("คะแนนรวมทั้งหมด"))}:</strong> ${totalEarnedScore} / ${totalPossibleScore}</div>
             <div><strong>${escapeHtml(t("คิดเป็นร้อยละ"))}:</strong> <span style="color:#2563eb;">${subjectCount > 0 ? `${overallPercent.toFixed(1)}%` : "—"}</span></div>
@@ -708,6 +704,7 @@ export default function GradesTab({
               <div><b>( ${escapeHtml(academicHead || "........................................................")} )</b></div>
               <div class="sig-role">${escapeHtml(t("หัวหน้าฝ่ายวิชาการ / ผู้อำนวยการ"))}</div>
             </div>
+          </div>
           </div>
         </div>
 
@@ -770,14 +767,14 @@ export default function GradesTab({
             {isGradeReleased && filteredGrades.length > 0 && (
               <>
                 <select
-                  aria-label="ภาษาสำหรับรายงาน PDF"
+                  aria-label="ภาษาของเอกสาร"
                   value={pdfLanguage}
                   onChange={(event) => setPdfLanguage(event.target.value as PdfLanguage)}
                   className="ui-input !w-auto !py-2 !text-xs sm:!text-sm font-semibold text-foreground"
                 >
-                  <option value="th">PDF: ไทย</option>
-                  <option value="ms-rumi">PDF: Melayu (Rumi)</option>
-                  <option value="ms-jawi">PDF: Melayu (Jawi)</option>
+                  <option value="th">เอกสาร: ไทย</option>
+                  <option value="ms-rumi">เอกสาร: Melayu (Rumi)</option>
+                  <option value="ms-jawi">เอกสาร: Melayu (Jawi)</option>
                 </select>
 
                 <button
