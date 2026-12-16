@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyUser } from "@/app/lib/verifyUser";
 import pool from "@/app/lib/db";
 import { getSchoolContext } from "@/app/lib/schoolContext";
+import { getGradeReleaseState } from "@/app/lib/gradeReleaseQuery";
 
 const DEFAULT_SCHOOL_ID = "00000000-0000-0000-0000-000000000001";
 
@@ -22,6 +23,8 @@ export async function GET(req: NextRequest) {
   if (user.role === "student") {
     studentId = user.student_id;
     if (!studentId) return NextResponse.json([], { status: 200 });
+    const { releasedSettingIds } = await getGradeReleaseState(schoolId);
+    if (!releasedSettingIds.has(Number(settingId))) return NextResponse.json([]);
   }
 
   const conditions = ["sub.setting_id = $1", "(sub.school_id = $2 OR sub.school_id IS NULL)", "(er.school_id = $2 OR er.school_id IS NULL)"];

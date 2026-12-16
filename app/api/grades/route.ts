@@ -4,6 +4,7 @@ import { verifyUser } from "@/app/lib/verifyUser";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 import { checkGradeAccess } from "@/app/lib/gradeAccess";
 import { checkScores, parseScore } from "@/app/lib/gradeRules";
+import { getGradeReleaseState } from "@/app/lib/gradeReleaseQuery";
 
 const DEFAULT_SCHOOL_ID = "00000000-0000-0000-0000-000000000001";
 
@@ -33,7 +34,7 @@ export async function GET(req: NextRequest) {
   const term = req.nextUrl.searchParams.get("term");
 
   let query = "SELECT * FROM grades WHERE school_id = $1";
-  const params: string[] = [schoolId];
+  const params: (string | string[])[] = [schoolId];
 
   if (studentId) {
     params.push(studentId);
@@ -42,6 +43,13 @@ export async function GET(req: NextRequest) {
   if (term) {
     params.push(term);
     query += ` AND term = $${params.length}`;
+  }
+
+  // Unreleased results must not reach a student's browser at all.
+  if (user.role === "student") {
+    const { releasedTerms } = await getGradeReleaseState(schoolId);
+    params.push(releasedTerms);
+    query += ` AND term = ANY($${params.length})`;
   }
 
   query += " ORDER BY student_id, subject";

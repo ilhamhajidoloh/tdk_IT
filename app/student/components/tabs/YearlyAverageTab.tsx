@@ -1,5 +1,6 @@
 import { Clock, Lock, TrendingUp, Award } from "lucide-react";
 import { type CombinedActivityResult, getGradeInfo } from "../types";
+import { isGradeReleased } from "../../../lib/gradeRelease";
 
 interface YearlySubject {
   name: string;
@@ -25,9 +26,37 @@ interface CombinedGpaData {
 interface YearlyAverageTabProps {
   combinedGpaData: CombinedGpaData | null;
   settingsList?: any[];
+  academicYear?: string | number;
 }
 
-export default function YearlyAverageTab({ combinedGpaData, settingsList = [] }: YearlyAverageTabProps) {
+export default function YearlyAverageTab({ combinedGpaData, settingsList = [], academicYear }: YearlyAverageTabProps) {
+  // Checked first: the API withholds unreleased terms, so there is no combined data then.
+  const yearSettings = settingsList.filter((s) => String(s.academic_year) === String(academicYear));
+
+  if (!yearSettings.every((s) => isGradeReleased(s))) {
+    return (
+      <div className="space-y-5 animate-fade-in-up">
+        <div>
+          <h3 className="font-bold text-foreground text-base">เฉลี่ยรวมทั้งปีการศึกษา</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            ปีการศึกษา {academicYear} · รวม {yearSettings.length} เทอม
+          </p>
+        </div>
+        <div className="ui-card p-10 text-center space-y-3 bg-amber-500/5 border-amber-500/25">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <Lock className="w-6 h-6" />
+          </div>
+          <h3 className="font-bold text-foreground text-base">
+            ผลการเรียนเฉลี่ยรวมทั้งปียังไม่เปิดเผยสำหรับนักเรียน
+          </h3>
+          <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+            ผลการเรียนในบางภาคเรียนของปีการศึกษา {academicYear} ยังไม่ถึงเวลากำหนดเปิดประกาศ
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (!combinedGpaData) {
     return (
       <div className="space-y-5 animate-fade-in-up">
@@ -42,43 +71,6 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [] }:
           <h3 className="font-bold text-foreground mb-1 text-base">ยังไม่มีข้อมูลเฉลี่ยรวม</h3>
           <p className="text-sm text-muted-foreground max-w-sm mx-auto">
             ต้องมีคะแนนครบทั้ง 2 เทอมของปีการศึกษาเดียวกันจึงจะคำนวณได้
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  const yearSettings = settingsList.filter(
-    (s) => String(s.academic_year) === String(combinedGpaData.academicYear)
-  );
-
-  const isYearFullyReleased = yearSettings.every((s) => {
-    const isManual = s.is_grade_released !== false;
-    const releaseDate = s.grade_release_date;
-    if (releaseDate && releaseDate.trim() !== "") {
-      return new Date().getTime() >= new Date(releaseDate).getTime();
-    }
-    return isManual;
-  });
-
-  if (!isYearFullyReleased) {
-    return (
-      <div className="space-y-5 animate-fade-in-up">
-        <div>
-          <h3 className="font-bold text-foreground text-base">เฉลี่ยรวมทั้งปีการศึกษา</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            ปีการศึกษา {combinedGpaData.academicYear} · รวม {combinedGpaData.termCount} เทอม
-          </p>
-        </div>
-        <div className="ui-card p-10 text-center space-y-3 bg-amber-500/5 border-amber-500/25">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-            <Lock className="w-6 h-6" />
-          </div>
-          <h3 className="font-bold text-foreground text-base">
-            ผลการเรียนเฉลี่ยรวมทั้งปียังไม่เปิดเผยสำหรับนักเรียน
-          </h3>
-          <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-            ผลการเรียนในบางภาคเรียนของปีการศึกษา {combinedGpaData.academicYear} ยังไม่ถึงเวลากำหนดเปิดประกาศ
           </p>
         </div>
       </div>

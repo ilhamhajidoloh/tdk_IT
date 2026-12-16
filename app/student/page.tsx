@@ -802,7 +802,7 @@ export default function StudentPortal() {
         )}
 
         {activeTab === "yearly-average" && (
-          <YearlyAverageTab combinedGpaData={combinedGpaData} settingsList={settingsList} />
+          <YearlyAverageTab combinedGpaData={combinedGpaData} settingsList={settingsList} academicYear={activeSetting?.academic_year} />
         )}
 
         {activeTab === "schedule" && (

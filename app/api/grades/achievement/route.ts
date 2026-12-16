@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import { assertSettingInSchool } from "@/app/lib/schoolScope";
 import { verifyUser } from "@/app/lib/verifyUser";
+import { getSchoolContext } from "@/app/lib/schoolContext";
+import { isStaff } from "@/app/lib/staffAccess";
 
 export async function GET(req: NextRequest) {
   try {
     const user = await verifyUser(req);
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!isStaff(await getSchoolContext(req))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     const settingId = req.nextUrl.searchParams.get("settingId");
     if (!settingId) return NextResponse.json({ error: "settingId required" }, { status: 400 });
@@ -315,8 +318,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const token = req.headers.get("Authorization")?.split("Bearer ")[1];
-    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const context = await getSchoolContext(req);
+    if (!context) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!context.canAccessAdmin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
     const body = await req.json();
     const { settingId, subjectDisplayNames } = body;

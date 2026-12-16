@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import { verifyUser } from "@/app/lib/verifyUser";
 import { getSchoolContext } from "@/app/lib/schoolContext";
+import { getGradeReleaseState } from "@/app/lib/gradeReleaseQuery";
 
 export async function GET(req: NextRequest) {
   const user = await verifyUser(req);
@@ -40,6 +41,15 @@ export async function GET(req: NextRequest) {
   const studentId = user.role === "student" ? user.student_id : null;
   if (user.role === "student" && (!studentId || isRankingReleased !== true)) {
     return NextResponse.json({ error: "Rankings are not published" }, { status: 403 });
+  }
+
+  // Ranks (and the combined scores behind them) wait for the grades themselves.
+  if (user.role === "student") {
+    const release = await getGradeReleaseState(settingSchoolId || context?.schoolId || "00000000-0000-0000-0000-000000000001");
+    const released = mode === "combined"
+      ? !release.hiddenTerms.some(term => term.endsWith(`/${academic_year}`))
+      : release.releasedSettingIds.has(Number(settingId));
+    if (!released) return NextResponse.json({ error: "Grades are not released" }, { status: 403 });
   }
 
   if (mode === "combined") {
