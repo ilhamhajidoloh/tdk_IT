@@ -13,7 +13,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import * as XLSX from "xlsx";
-import { type DBGrade, type DBSubject, type DBClassroom, type CombinedActivityResult, getGradeInfo } from "../types";
+import { type DBGrade, type DBSubject, type DBClassroom, type CombinedActivityResult, getGradeInfo, PENDING_STYLE } from "../types";
+import { assessScore } from "../../../lib/studentScore";
 import { getSchoolLogoUrl } from "../../../components/SchoolBrand";
 import { getClassroomName } from "../../../lib/classroom";
 
@@ -34,6 +35,7 @@ interface GradesTabProps {
   filteredGrades: DBGrade[];
   gpaValue: string;
   gpaCredits: number;
+  gpaPending: number;
   gpaNum: number;
   gpaColor: string;
   useCombinedActivity: boolean;
@@ -165,6 +167,7 @@ export default function GradesTab({
   filteredGrades,
   gpaValue,
   gpaCredits,
+  gpaPending,
   gpaNum,
   gpaColor,
   useCombinedActivity,
@@ -213,24 +216,26 @@ export default function GradesTab({
   let subjectCount = 0;
   let totalEarnedScore = 0;
   let totalPossibleScore = 0;
+  let pendingCount = 0;
+  const assess = (grade: DBGrade, subject: DBSubject | undefined) =>
+    assessScore(grade, subject, { midterm: midtermMax, final: finalMax });
   filteredGrades.forEach(g => {
     const subject = subjectsList.find(s => s.name?.trim().toLowerCase() === g.subject?.trim().toLowerCase() && s.setting_id === activeSettingId);
-    const isActivity = subject?.subject_type === "activity";
-    const activityHasScores = (Number(subject?.midterm_max_score) || 0) + (Number(subject?.final_max_score) || 0) > 0;
-    if (isActivity && !activityHasScores) return;
-    const mMax = isActivity ? Number(subject?.midterm_max_score) : Number(subject?.midterm_max_score) || midtermMax;
-    const fMax = isActivity ? Number(subject?.final_max_score) : Number(subject?.final_max_score) || finalMax;
-    const totalScore = (g.midterm_score ?? 0) + (g.final_score ?? 0);
-    const percent = mMax + fMax > 0 ? (totalScore / (mMax + fMax)) * 100 : 0;
-    totalPercent += percent;
-    totalEarnedScore += totalScore;
-    totalPossibleScore += mMax + fMax;
+    const result = assess(g, subject);
+    if (result.status === "pending") pendingCount++;
+    if (result.status !== "graded") return;
+    totalPercent += result.percent;
+    totalEarnedScore += result.total;
+    totalPossibleScore += result.max;
     subjectCount++;
   });
   const avgPercent = subjectCount > 0 ? Math.round(totalPercent / subjectCount) : 0;
   const overallPercent = totalPossibleScore > 0
     ? Number(((totalEarnedScore / totalPossibleScore) * 100).toFixed(2))
     : 0;
+
+  // A rank built on missing scores is not final, so documents leave it out.
+  const finalRanking = pendingCount === 0 ? ranking : null;
 
   const handleExportGrades = () => {
     const rows = orderedGrades.map((grade, index) => {
@@ -239,27 +244,27 @@ export default function GradesTab({
           item.name?.trim().toLowerCase() === grade.subject?.trim().toLowerCase() &&
           item.setting_id === activeSettingId,
       );
-      const midtermMaxScore = Number(subject?.midterm_max_score) || midtermMax;
-      const finalMaxScore = Number(subject?.final_max_score) || finalMax;
-      const totalScore = (grade.midterm_score ?? 0) + (grade.final_score ?? 0);
-      const totalMaxScore = midtermMaxScore + finalMaxScore;
-      const percent = totalMaxScore > 0 ? (totalScore / totalMaxScore) * 100 : 0;
+      const result = assess(grade, subject);
       const isActivity = subject?.subject_type === "activity";
-      const activityResult = isActivity && useCombinedActivity ? getCombinedActivityResult() : null;
-      const gradeInfo = isActivity
-        ? activityResult
-          ? { point: "-", letter: activityResult.label }
-          : { point: "-", letter: percent >= 50 ? "ผ่าน" : "ไม่ผ่าน" }
-        : getGradeInfo(percent);
+      const activityResult = isActivity && useCombinedActivity && result.status !== "unscored" ? getCombinedActivityResult() : null;
+      const gradeText = activityResult
+        ? activityResult.label
+        : result.status === "pending"
+        ? "รอคะแนน"
+        : result.status === "unscored"
+        ? "—"
+        : isActivity
+        ? result.percent >= 50 ? "ผ่าน" : "ไม่ผ่าน"
+        : getGradeInfo(result.percent).point;
 
       return {
         "بيلاڠن": index + 1,
         "نام ڤلاجران": grade.subject,
         "جم كريديت": isActivity ? "-" : Number(subject?.credit_hours) || 1,
-        "مركة كڬياتن": `${grade.midterm_score ?? 0}`,
-        "مركة ڤڤريقسأن": `${grade.final_score ?? 0}`,
-        "مركة سموا": totalScore,
-        "ڬريد": isActivity ? gradeInfo.letter : gradeInfo.point,
+        "مركة كڬياتن": `${result.mid ?? "—"}`,
+        "مركة ڤڤريقسأن": `${result.fin ?? "—"}`,
+        "مركة سموا": result.status === "graded" ? result.total : "—",
+        "ڬريد": gradeText,
       };
     });
 
@@ -272,14 +277,15 @@ export default function GradesTab({
       ["ภาคเรียน", activeTermStr],
       ["เกรดเฉลี่ย (GPA)", gpaValue],
       ["หน่วยกิตรวม", gpaCredits],
+      ["วิชาที่รอคะแนน (ยังไม่รวมในยอด)", pendingCount],
       ["คะแนนรวม", `${totalEarnedScore}/${totalPossibleScore}`],
-      ["เปอร์เซ็นต์รวม", `${overallPercent}%`],
-      ["อันดับในห้อง", ranking ? `${ranking.classroom_rank}` : "-"],
-      ["อันดับในโรงเรียน", ranking ? `${ranking.school_rank}` : "-"],
+      ["เปอร์เซ็นต์รวม", subjectCount > 0 ? `${overallPercent}%` : "—"],
+      ["อันดับในห้อง", finalRanking ? `${finalRanking.classroom_rank}` : "-"],
+      ["อันดับในโรงเรียน", finalRanking ? `${finalRanking.school_rank}` : "-"],
       [],
     ];
     const worksheet = XLSX.utils.aoa_to_sheet(summaryRows);
-    XLSX.utils.sheet_add_json(worksheet, rows, { origin: "A14" });
+    XLSX.utils.sheet_add_json(worksheet, rows, { origin: "A15" });
     worksheet["!cols"] = [
       { wch: 10 }, { wch: 35 }, { wch: 12 }, { wch: 14 },
       { wch: 16 }, { wch: 14 }, { wch: 12 },
@@ -319,6 +325,7 @@ export default function GradesTab({
       "คะแนนรวม": { th: "คะแนนรวม", rumi: "Jumlah Markah", jawi: "مركة سموا" },
       "เกรด": { th: "เกรด", rumi: "Gred", jawi: "ڬريد" },
       "ผ่าน": { th: "ผ่าน", rumi: "Lulus", jawi: "لولوس" },
+      "รอคะแนน": { th: "รอคะแนน", rumi: "Belum Lengkap", jawi: "بلوم لڠکڤ" },
       "ไม่ผ่าน": { th: "ไม่ผ่าน", rumi: "Gagal", jawi: "ڬاڬل" },
       "คะแนนรวมทั้งหมด": { th: "คะแนนรวมทั้งหมด", rumi: "Jumlah Keseluruhan", jawi: "جومله كسولوروهن" },
       "คิดเป็นร้อยละ": { th: "คิดเป็นร้อยละ", rumi: "Peratusan", jawi: "ڤراتوسن" },
@@ -368,13 +375,10 @@ export default function GradesTab({
             item.setting_id === activeSettingId
         );
         const isActivity = subject?.subject_type === "activity";
-        const midMaxScore = Number(subject?.midterm_max_score) || midtermMax;
-        const finalMaxScore = Number(subject?.final_max_score) || finalMax;
-        const mid = grade.midterm_score ?? null;
-        const fin = grade.final_score ?? null;
-        const total = mid !== null || fin !== null ? (mid ?? 0) + (fin ?? 0) : null;
-        const totalMax = midMaxScore + finalMaxScore;
-        const pct = total !== null && totalMax > 0 ? (total / totalMax) * 100 : 0;
+        const result = assess(grade, subject);
+        const { mid, fin, status } = result;
+        const total = status === "graded" ? result.total : null;
+        const pct = result.percent;
 
         let gStr = "0";
         if (pct >= 80) gStr = "4.0";
@@ -388,12 +392,17 @@ export default function GradesTab({
         const midText = mid !== null ? mid : "—";
         const finText = fin !== null ? fin : "—";
         const totalText = total !== null ? total : "—";
+        // Screen and Excel wait for the whole combined activity result, so the PDF does too.
+        const combinedPending =
+          isActivity && useCombinedActivity && status !== "unscored" && getCombinedActivityResult()?.pending;
         const gradeText =
-          isActivity && total !== null
+          status === "pending" || combinedPending
+            ? t("รอคะแนน")
+            : total === null
+            ? "—"
+            : isActivity
             ? t(pct >= 50 ? "ผ่าน" : "ไม่ผ่าน")
-            : total !== null
-            ? gStr
-            : "—";
+            : gStr;
 
         return `
           <tr>
@@ -679,10 +688,11 @@ export default function GradesTab({
 
           <div class="summary">
             <div><strong>${escapeHtml(t("คะแนนรวมทั้งหมด"))}:</strong> ${totalEarnedScore} / ${totalPossibleScore}</div>
-            <div><strong>${escapeHtml(t("คิดเป็นร้อยละ"))}:</strong> <span style="color:#2563eb;">${overallPercent.toFixed(1)}%</span></div>
+            <div><strong>${escapeHtml(t("คิดเป็นร้อยละ"))}:</strong> <span style="color:#2563eb;">${subjectCount > 0 ? `${overallPercent.toFixed(1)}%` : "—"}</span></div>
             <div><strong>${escapeHtml(t("เกรดเฉลี่ย (GPA)"))}:</strong> <span style="color:#059669;">${escapeHtml(gpaValue)}</span></div>
-            <div><strong>${escapeHtml(t("อันดับในห้องเรียน"))}:</strong> ${ranking ? `${escapeHtml(t("อันดับที่"))} ${ranking.classroom_rank}` : "-"}</div>
-            <div><strong>${escapeHtml(t("อันดับในโรงเรียน"))}:</strong> ${ranking ? `${escapeHtml(t("อันดับที่"))} ${ranking.school_rank}` : "-"}</div>
+            <div><strong>${escapeHtml(t("อันดับในห้องเรียน"))}:</strong> ${finalRanking ? `${escapeHtml(t("อันดับที่"))} ${finalRanking.classroom_rank}` : "-"}</div>
+            <div><strong>${escapeHtml(t("อันดับในโรงเรียน"))}:</strong> ${finalRanking ? `${escapeHtml(t("อันดับที่"))} ${finalRanking.school_rank}` : "-"}
+            ${pendingCount > 0 ? `<div><strong>${escapeHtml(t("รอคะแนน"))}:</strong> ${pendingCount}</div>` : ""}</div>
           </div>
 
           <div class="signatures">
@@ -837,7 +847,7 @@ export default function GradesTab({
                       <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                         <TrendingUp className="w-5 h-5" />
                       </div>
-                      <span
+                      {!Number.isNaN(gpaNum) && <span
                         className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
                           gpaNum >= 3.5
                             ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
@@ -865,7 +875,7 @@ export default function GradesTab({
                             <AlertTriangle className="w-3.5 h-3.5" /> ปรับปรุง
                           </>
                         )}
-                      </span>
+                      </span>}
                     </div>
 
                     <div>
@@ -880,6 +890,11 @@ export default function GradesTab({
                       <span className="text-muted-foreground font-medium">หน่วยกิตรวม</span>
                       <span className="font-bold text-foreground">{gpaCredits} หน่วยกิต</span>
                     </div>
+                    {gpaPending > 0 && (
+                      <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                        <Clock className="w-3.5 h-3.5 shrink-0" /> ยังไม่รวม {gpaPending} วิชาที่รอคะแนน
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -892,7 +907,7 @@ export default function GradesTab({
                         <BarChart3 className="w-5 h-5" />
                       </div>
                       <div className="text-3xl sm:text-4xl font-extrabold text-sky-600 dark:text-sky-400">
-                        {avgPercent}%
+                        {subjectCount > 0 ? `${avgPercent}%` : "—"}
                       </div>
                     </div>
 
@@ -947,6 +962,9 @@ export default function GradesTab({
                           </div>
                         </div>
                       </div>
+                      {pendingCount > 0 && (
+                        <p className="text-xs text-muted-foreground">คะแนนยังไม่ครบ {pendingCount} วิชา อันดับอาจเปลี่ยน</p>
+                      )}
                     </div>
                   </div>
                 ) : (
@@ -969,7 +987,9 @@ export default function GradesTab({
                   return (
                     <div
                       className={`rounded-2xl p-4 sm:p-5 border ${
-                        combined.pass
+                        combined.pending
+                          ? "bg-card border-border"
+                          : combined.pass
                           ? "bg-emerald-500/8 border-emerald-500/25"
                           : "bg-rose-500/8 border-rose-500/25"
                       }`}
@@ -984,7 +1004,7 @@ export default function GradesTab({
                         <div className="flex-1 min-w-0 space-y-2">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
                             <h4 className="text-sm sm:text-base font-bold text-foreground">ผลกิจกรรมรวม</h4>
-                            <span
+                            {!combined.pending && <span
                               className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                 combined.pass
                                   ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
@@ -992,7 +1012,7 @@ export default function GradesTab({
                               }`}
                             >
                               {combined.totalScore} / {combined.totalMax} ({Math.round(combined.percent)}%)
-                            </span>
+                            </span>}
                           </div>
 
                           <div className="h-2 rounded-full bg-card border border-border overflow-hidden">
@@ -1027,15 +1047,16 @@ export default function GradesTab({
                         s.name?.trim().toLowerCase() === grade.subject?.trim().toLowerCase() &&
                         s.setting_id === activeSettingId
                     );
-                    const mMax = Number(subject?.midterm_max_score) || midtermMax;
-                    const fMax = Number(subject?.final_max_score) || finalMax;
-                    const totalScore = (grade.midterm_score ?? 0) + (grade.final_score ?? 0);
-                    const percent = mMax + fMax > 0 ? (totalScore / (mMax + fMax)) * 100 : 0;
+                    const { status, mid, fin, midMax: mMax, finMax: fMax, total: totalScore, percent } = assess(grade, subject);
+                    const isGraded = status === "graded";
                     const isActivity = subject?.subject_type === "activity";
                     const isCombined = isActivity && subject?.score_display_mode === "combined";
                     const combinedActResult =
-                      isActivity && useCombinedActivity ? getCombinedActivityResult() : null;
-                    const info = isActivity
+                      isActivity && useCombinedActivity && status !== "unscored" ? getCombinedActivityResult() : null;
+                    const waitingLabel = status === "pending" ? "รอคะแนน" : "—";
+                    const info = !isGraded && !combinedActResult
+                      ? { letter: waitingLabel, point: "—", ...PENDING_STYLE }
+                      : isActivity
                       ? combinedActResult
                         ? {
                             letter: combinedActResult.label,
@@ -1110,20 +1131,22 @@ export default function GradesTab({
 
                             {/* Score Details */}
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-muted-foreground">
-                              {isCombined ? (
+                              {status === "unscored" ? (
+                                <span>วิชานี้ไม่เก็บคะแนน</span>
+                              ) : isCombined ? (
                                 <span className="flex items-center gap-1.5">
                                   <span className="w-2 h-2 rounded-full bg-primary" />
-                                  รวม {totalScore}/{mMax + fMax}
+                                  รวม {isGraded ? totalScore : "—"}/{mMax + fMax}
                                 </span>
                               ) : (
                                 <>
                                   <span className="flex items-center gap-1.5">
                                     <span className="w-2 h-2 rounded-full bg-sky-500" />
-                                    เก็บ {grade.midterm_score ?? 0}/{mMax}
+                                    เก็บ {mid ?? "—"}/{mMax}
                                   </span>
                                   <span className="flex items-center gap-1.5">
                                     <span className="w-2 h-2 rounded-full bg-indigo-500" />
-                                    สอบ {grade.final_score ?? 0}/{fMax}
+                                    สอบ {fin ?? "—"}/{fMax}
                                   </span>
                                 </>
                               )}
@@ -1136,14 +1159,16 @@ export default function GradesTab({
                               รวม
                             </div>
                             <div className="text-2xl sm:text-3xl font-extrabold text-foreground leading-none mt-0.5">
-                              {totalScore}
+                              {isGraded ? totalScore : "—"}
                             </div>
                             <div className="text-[11px] text-subtle-foreground font-medium">
                               /{mMax + fMax}
                             </div>
-                            <div className="mt-1 inline-block px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-bold">
-                              {Math.round(percent)}%
-                            </div>
+                            {isGraded && (
+                              <div className="mt-1 inline-block px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-bold">
+                                {Math.round(percent)}%
+                              </div>
+                            )}
                           </div>
                         </div>
                       </div>

@@ -17,7 +17,9 @@ import {
   type EvaluationTopic,
   type EvaluationSummaryRow,
   ALL_DAYS,
+  PENDING_STYLE,
 } from "./components/types";
+import { assessScore } from "../lib/studentScore";
 import { isEvaluationTermOpen } from "../lib/evaluation";
 import { getClassroomName, formatClassroomOption } from "../lib/classroom";
 import { resolveTeacherColor } from "../lib/teacherColor";
@@ -89,6 +91,8 @@ export default function StudentPortal() {
   const [evalSummary, setEvalSummary] = useState<EvaluationSummaryRow[]>([]);
   const [evalLoading, setEvalLoading] = useState(false);
   const [myRanking, setMyRanking] = useState<{ school_rank: number; school_total: number; classroom_rank: number; classroom_total: number } | null>(null);
+  // Classrooms are per term, so the term on screen needs its own lookup.
+  const [termClassroom, setTermClassroom] = useState<{ settingId: number; classroomId: string | null } | null>(null);
   const router = useRouter();
   const { user, loading, logout, token, update } = useAuth();
   // Grade reports may intentionally default to the previous term, but the
@@ -216,6 +220,19 @@ export default function StudentPortal() {
     void loadActiveTab();
     return () => { cancelled = true; };
   }, [activeSettingId, activeTab, currentScheduleSettingId, initialDataLoading, token, user?.student_id]);
+
+  useEffect(() => {
+    if (!token || !activeSettingId || !user?.student_id) return;
+    let cancelled = false;
+    fetch(`/api/students?settingId=${activeSettingId}`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => r.ok ? r.json() : [])
+      .then((students: DBStudent[]) => {
+        const me = students.find(student => student.student_id === user.student_id);
+        if (!cancelled) setTermClassroom({ settingId: activeSettingId, classroomId: me?.classroom_id ?? null });
+      })
+      .catch(console.error);
+    return () => { cancelled = true; };
+  }, [activeSettingId, token, user?.student_id]);
 
   useEffect(() => {
     if (activeTab !== "evaluation" || settingsList.length === 0) return;
@@ -420,15 +437,14 @@ export default function StudentPortal() {
   };
 
   const calculateGPA = () => {
-    let totalPoints = 0, totalCredits = 0;
+    let totalPoints = 0, totalCredits = 0, pending = 0;
     filteredGrades.forEach(g => {
       const subject = subjectsList.find(s => s.name?.trim().toLowerCase() === g.subject?.trim().toLowerCase() && s.setting_id === activeSettingId);
       if (subject?.subject_type === "activity") return;
-      const mMax = Number(subject?.midterm_max_score) || midtermMax;
-      const fMax = Number(subject?.final_max_score) || finalMax;
+      const { status, percent } = assessScore(g, subject, { midterm: midtermMax, final: finalMax });
+      if (status === "pending") pending++;
+      if (status !== "graded") return;
       const creditHours = Number(subject?.credit_hours) || 1;
-      const totalScore = (g.midterm_score ?? 0) + (g.final_score ?? 0);
-      const percent = mMax + fMax > 0 ? (totalScore / (mMax + fMax)) * 100 : 0;
       let point = 0;
       if (percent >= 80) point = 4;
       else if (percent >= 75) point = 3.5;
@@ -439,8 +455,8 @@ export default function StudentPortal() {
       else if (percent >= 50) point = 1;
       totalPoints += point * creditHours; totalCredits += creditHours;
     });
-    if (totalCredits === 0) return { value: "0.00", credits: 0 };
-    return { value: (totalPoints / totalCredits).toFixed(2), credits: totalCredits };
+    if (totalCredits === 0) return { value: "—", credits: 0, pending };
+    return { value: (totalPoints / totalCredits).toFixed(2), credits: totalCredits, pending };
   };
 
   const calculateCombinedYearGPA = () => {
@@ -448,7 +464,7 @@ export default function StudentPortal() {
     const yearSettings = settingsList.filter(s => s.academic_year === activeSetting.academic_year);
     if (yearSettings.length < 2) return null;
 
-    const bySubject = new Map<string, { name: string; total: number; max: number; credits: number; isActivity: boolean }>();
+    const bySubject = new Map<string, { name: string; total: number; max: number; credits: number; isActivity: boolean; pending: boolean }>();
     const termsWithGrades = new Set<string>();
 
     yearSettings.forEach(setting => {
@@ -459,19 +475,17 @@ export default function StudentPortal() {
         if (!subject) return;
         termsWithGrades.add(termKey);
         const isAct = subject.subject_type === "activity";
-        const activityHasScores = (Number(subject.midterm_max_score) || 0) + (Number(subject.final_max_score) || 0) > 0;
-        if (isAct && !activityHasScores) return;
-        const mMax = isAct
-          ? Number(subject.midterm_max_score)
-          : Number(subject.midterm_max_score) || Number(setting.midterm_max_score) || 50;
-        const fMax = isAct
-          ? Number(subject.final_max_score)
-          : Number(subject.final_max_score) || Number(setting.final_max_score) || 50;
+        const result = assessScore(g, subject, {
+          midterm: Number(setting.midterm_max_score ?? 50),
+          final: Number(setting.final_max_score ?? 50),
+        });
+        if (result.status === "unscored") return;
         const credits = isAct ? 0 : (Number(subject.credit_hours) || 1);
         const key = subject.name.trim().toLowerCase();
-        const entry = bySubject.get(key) || { name: subject.name.trim(), total: 0, max: 0, credits, isActivity: isAct };
-        entry.total += (g.midterm_score ?? 0) + (g.final_score ?? 0);
-        entry.max += mMax + fMax;
+        const entry = bySubject.get(key) || { name: subject.name.trim(), total: 0, max: 0, credits, isActivity: isAct, pending: false };
+        entry.total += result.total;
+        entry.max += result.max;
+        entry.pending ||= result.status === "pending";
         entry.credits = credits;
         bySubject.set(key, entry);
       });
@@ -480,12 +494,16 @@ export default function StudentPortal() {
     if (termsWithGrades.size < yearSettings.length) return null;
 
     let totalPoints = 0, totalCredits = 0, totalScore = 0, totalMax = 0;
-    const subjects: { name: string; totalScore: number; totalMax: number; percent: number; credits: number; point: number; isActivity: boolean }[] = [];
-    const activitySubjects: { name: string; totalScore: number; totalMax: number; percent: number; credits: number; point: number; isActivity: boolean }[] = [];
+    const subjects: { name: string; totalScore: number; totalMax: number; percent: number; credits: number; point: number; isActivity: boolean; pending?: boolean }[] = [];
+    const activitySubjects: typeof subjects = [];
     let actTotalScore = 0;
     let actTotalMax = 0;
 
     bySubject.forEach(e => {
+      if (e.pending) {
+        (e.isActivity ? activitySubjects : subjects).push({ name: e.name, totalScore: e.total, totalMax: e.max, percent: 0, credits: e.credits, point: 0, isActivity: e.isActivity, pending: true });
+        return;
+      }
       const pct = e.max > 0 ? (e.total / e.max) * 100 : 0;
       if (e.isActivity) {
         actTotalScore += e.total;
@@ -512,7 +530,9 @@ export default function StudentPortal() {
 
     const useYearlyCombinedActivity = activitySubjects.length >= 2;
     let yearlyCombinedActivity: CombinedActivityResult | null = null;
-    if (useYearlyCombinedActivity && actTotalMax > 0) {
+    if (useYearlyCombinedActivity && activitySubjects.some(s => s.pending)) {
+      yearlyCombinedActivity = { pending: true, totalScore: 0, totalMax: 0, percent: 0, pass: false, label: "รอคะแนน", ...PENDING_STYLE };
+    } else if (useYearlyCombinedActivity && actTotalMax > 0) {
       const actPercent = (actTotalScore / actTotalMax) * 100;
       yearlyCombinedActivity = {
         totalScore: actTotalScore,
@@ -530,13 +550,13 @@ export default function StudentPortal() {
     const allSubjects = [...subjects, ...activitySubjects];
     allSubjects.sort((a, b) => a.name.localeCompare(b.name, "th"));
 
-    if (totalCredits === 0 && activitySubjects.length === 0) return null;
-    const gpaValue = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : "0.00";
+    if (allSubjects.length === 0) return null;
+    const gpaValue = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : "—";
 
     return {
       value: gpaValue,
       credits: totalCredits,
-      percentage: totalMax > 0 ? Math.round((totalScore / totalMax) * 1000) / 10 : 0,
+      percentage: totalMax > 0 ? Math.round((totalScore / totalMax) * 1000) / 10 : null,
       academicYear: activeSetting.academic_year,
       termCount: yearSettings.length,
       subjects: allSubjects,
@@ -545,10 +565,15 @@ export default function StudentPortal() {
     };
   };
 
+  // Only activities this student takes: one with a score row, or one assigned to
+  // their classroom. Other classrooms' activities are not missing work.
+  const myClassroomId = termClassroom?.settingId === activeSettingId ? termClassroom?.classroomId : null;
   const scoredActivitySubjects = subjectsList.filter(s =>
     s.subject_type === "activity" &&
     s.setting_id === activeSettingId &&
-    (Number(s.midterm_max_score) + Number(s.final_max_score)) > 0
+    (Number(s.midterm_max_score) + Number(s.final_max_score)) > 0 &&
+    (filteredGrades.some(g => g.subject.trim().toLowerCase() === s.name.trim().toLowerCase()) ||
+      (!!myClassroomId && !!s.classroom_ids?.includes(myClassroomId) && !s.score_disabled_classroom_ids?.includes(myClassroomId)))
   );
   const useCombinedActivity = scoredActivitySubjects.length >= 2;
 
@@ -556,15 +581,17 @@ export default function StudentPortal() {
     if (!useCombinedActivity) return null;
     let totalScore = 0;
     let totalMax = 0;
+    let pending = false;
     scoredActivitySubjects.forEach(sub => {
-      const mMax = Number(sub.midterm_max_score) || 0;
-      const fMax = Number(sub.final_max_score) || 0;
-      totalMax += mMax + fMax;
       const g = filteredGrades.find(gr =>
         gr.subject.trim().toLowerCase() === sub.name.trim().toLowerCase()
       );
-      if (g) totalScore += (g.midterm_score ?? 0) + (g.final_score ?? 0);
+      const result = assessScore(g, sub, { midterm: midtermMax, final: finalMax });
+      if (result.status === "pending") pending = true;
+      totalMax += result.max;
+      totalScore += result.total;
     });
+    if (pending) return { pending: true, totalScore, totalMax, percent: 0, pass: false, label: "รอคะแนน", ...PENDING_STYLE };
     if (totalMax === 0) return null;
     const percent = (totalScore / totalMax) * 100;
     return {
@@ -590,8 +617,8 @@ export default function StudentPortal() {
     return scheduleEntries.filter(e => e.classroom_id === currentStudent.classroom_id && Number(e.day_of_week) === today);
   })();
 
-  const gpaColor = gpaNum >= 3.5 ? "text-emerald-600 dark:text-emerald-400" : gpaNum >= 2.5 ? "text-blue-600 dark:text-blue-400" : gpaNum >= 1.5 ? "text-amber-600 dark:text-amber-400" : "text-rose-600 dark:text-rose-400";
-  const gpaRingColor = gpaNum >= 3.5 ? "border-emerald-400 dark:border-emerald-500/60" : gpaNum >= 2.5 ? "border-blue-400 dark:border-blue-500/60" : gpaNum >= 1.5 ? "border-amber-400 dark:border-amber-500/60" : "border-rose-400 dark:border-rose-500/60";
+  const gpaColor = Number.isNaN(gpaNum) ? "text-muted-foreground" : gpaNum >= 3.5 ? "text-emerald-600 dark:text-emerald-400" : gpaNum >= 2.5 ? "text-blue-600 dark:text-blue-400" : gpaNum >= 1.5 ? "text-amber-600 dark:text-amber-400" : "text-rose-600 dark:text-rose-400";
+  const gpaRingColor = Number.isNaN(gpaNum) ? "border-border" : gpaNum >= 3.5 ? "border-emerald-400 dark:border-emerald-500/60" : gpaNum >= 2.5 ? "border-blue-400 dark:border-blue-500/60" : gpaNum >= 1.5 ? "border-amber-400 dark:border-amber-500/60" : "border-rose-400 dark:border-rose-500/60";
 
   const isManualReleased = activeSetting?.is_grade_released !== false;
   const releaseDateStr = activeSetting?.grade_release_date || null;
@@ -758,6 +785,7 @@ export default function StudentPortal() {
               onChangeSetting={handleChangeSetting}
               gpaValue={gpaData.value}
               gpaCredits={gpaData.credits}
+              gpaPending={gpaData.pending}
               gpaColor={gpaColor}
               gpaRingColor={gpaRingColor}
               filteredGrades={filteredGrades}
@@ -788,6 +816,7 @@ export default function StudentPortal() {
             filteredGrades={filteredGrades}
             gpaValue={gpaData.value}
             gpaCredits={gpaData.credits}
+            gpaPending={gpaData.pending}
             gpaNum={gpaNum}
             gpaColor={gpaColor}
             useCombinedActivity={useCombinedActivity}

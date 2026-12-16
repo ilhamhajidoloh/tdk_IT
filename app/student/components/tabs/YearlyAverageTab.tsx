@@ -1,5 +1,5 @@
 import { Clock, Lock, TrendingUp, Award } from "lucide-react";
-import { type CombinedActivityResult, getGradeInfo } from "../types";
+import { type CombinedActivityResult, getGradeInfo, PENDING_STYLE } from "../types";
 import { isGradeReleased } from "../../../lib/gradeRelease";
 
 interface YearlySubject {
@@ -10,12 +10,13 @@ interface YearlySubject {
   credits: number;
   point: number;
   isActivity?: boolean;
+  pending?: boolean;
 }
 
 interface CombinedGpaData {
   value: string;
   credits: number;
-  percentage: number;
+  percentage: number | null;
   academicYear: string;
   termCount: number;
   subjects: YearlySubject[];
@@ -78,8 +79,11 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
   }
 
   const gpaNum = parseFloat(combinedGpaData.value);
+  const pendingCount = combinedGpaData.subjects.filter((s) => s.pending).length;
   const gpaColor =
-    gpaNum >= 3.5
+    Number.isNaN(gpaNum)
+      ? "text-muted-foreground"
+      : gpaNum >= 3.5
       ? "text-emerald-600 dark:text-emerald-400"
       : gpaNum >= 2.5
       ? "text-sky-600 dark:text-sky-400"
@@ -120,16 +124,22 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground mb-2">
             <span>{combinedGpaData.credits} หน่วยกิตรวม</span>
-            <span className="text-foreground font-bold">{combinedGpaData.percentage}%</span>
+            <span className="text-foreground font-bold">{combinedGpaData.percentage === null ? "—" : `${combinedGpaData.percentage}%`}</span>
           </div>
           <div className="h-2.5 rounded-full bg-muted overflow-hidden">
             <div
               className="h-full rounded-full bg-primary transition-all duration-500"
-              style={{ width: `${Math.min(100, (gpaNum / 4) * 100)}%` }}
+              style={{ width: `${Math.min(100, (gpaNum / 4) * 100) || 0}%` }}
             />
           </div>
         </div>
       </div>
+
+      {pendingCount > 0 && (
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+          <Clock className="w-3.5 h-3.5 shrink-0" /> ยังไม่รวม {pendingCount} วิชาที่คะแนนไม่ครบ
+        </p>
+      )}
 
       {/* Per-subject breakdown */}
       <div className="space-y-3 stagger-children">
@@ -140,7 +150,9 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
             return (
               <div
                 className={`rounded-2xl border p-4 sm:p-5 flex items-center gap-4 ${
-                  combined.pass
+                  combined.pending
+                    ? "bg-card border-border"
+                    : combined.pass
                     ? "bg-emerald-500/8 border-emerald-500/25"
                     : "bg-rose-500/8 border-rose-500/25"
                 }`}
@@ -153,7 +165,7 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
                 <div className="flex-1 min-w-0">
                   <div className="font-bold text-foreground text-sm">ผลกิจกรรมรวมทั้งปี</div>
                   <div className="text-xs text-muted-foreground mt-0.5">
-                    คะแนน {combined.totalScore}/{combined.totalMax} · {Math.round(combined.percent)}%
+                    {combined.pending ? "คะแนนยังไม่ครบ" : `คะแนน ${combined.totalScore}/${combined.totalMax} · ${Math.round(combined.percent)}%`}
                   </div>
                   <div className="h-2 rounded-full bg-card mt-2 overflow-hidden border border-border">
                     <div
@@ -176,7 +188,9 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
               ? combinedGpaData.yearlyCombinedActivity
               : null;
 
-          const info = isActivity
+          const info = sub.pending && !combinedActResult
+            ? { letter: "รอคะแนน", ...PENDING_STYLE }
+            : isActivity
             ? combinedActResult
               ? { letter: combinedActResult.label, color: combinedActResult.color, bar: combinedActResult.bar }
               : sub.percent >= 50
@@ -204,7 +218,7 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
                   className={`w-13 h-13 sm:w-14 sm:h-14 rounded-2xl border flex flex-col items-center justify-center shrink-0 ${info.color}`}
                 >
                   <span className="text-base sm:text-lg font-extrabold leading-tight">{info.letter}</span>
-                  {!isActivity && (
+                  {!isActivity && !sub.pending && (
                     <span className="text-[10px] font-semibold opacity-75">{sub.point.toFixed(1)}</span>
                   )}
                 </div>
@@ -231,10 +245,10 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
                 </div>
                 <div className="text-right shrink-0">
                   <div className="text-xl sm:text-2xl font-extrabold text-foreground leading-none">
-                    {sub.totalScore}
+                    {sub.pending ? "—" : sub.totalScore}
                   </div>
                   <div className="text-xs text-subtle-foreground font-medium mt-0.5">/{sub.totalMax}</div>
-                  <div className="text-[11px] font-bold text-primary mt-0.5">{Math.round(sub.percent)}%</div>
+                  {!sub.pending && <div className="text-[11px] font-bold text-primary mt-0.5">{Math.round(sub.percent)}%</div>}
                 </div>
               </div>
             </div>

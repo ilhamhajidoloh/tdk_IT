@@ -123,7 +123,11 @@ export function getGradeInfo(percent: number): GradeInfo {
   return { letter: "F", point: "0.0", color: "bg-red-100 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30", bar: "bg-red-500" };
 }
 
+export const PENDING_STYLE = { color: "bg-muted text-muted-foreground border-border", bar: "bg-muted-foreground/40" };
+
 export interface CombinedActivityResult {
+  /** Some activity is still waiting for a score, so there is no result yet. */
+  pending?: boolean;
   totalScore: number;
   totalMax: number;
   percent: number;

@@ -14,6 +14,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { type DBGrade, type DBSubject, type ScheduleEntry, type Tab } from "../types";
+import { assessScore } from "../../../lib/studentScore";
 
 interface OverviewTabProps {
   studentName: string;
@@ -24,6 +25,7 @@ interface OverviewTabProps {
   onChangeSetting: (setting: any) => void;
   gpaValue: string;
   gpaCredits: number;
+  gpaPending: number;
   gpaColor: string;
   gpaRingColor: string;
   filteredGrades: DBGrade[];
@@ -43,6 +45,7 @@ export default function OverviewTab({
   onChangeSetting,
   gpaValue,
   gpaCredits,
+  gpaPending,
   gpaColor,
   gpaRingColor,
   filteredGrades,
@@ -65,19 +68,18 @@ export default function OverviewTab({
     isGradeReleased = isManualReleased;
   }
 
-  const getSubjectPercent = (g: DBGrade) => {
+  const results = filteredGrades.map((g) => {
     const sub = subjectsList.find(
       (s) => s.name?.trim().toLowerCase() === g.subject?.trim().toLowerCase() && s.setting_id === activeSettingId
     );
-    const mMax = Number(sub?.midterm_max_score) || midtermMax;
-    const fMax = Number(sub?.final_max_score) || finalMax;
-    const total = (g.midterm_score ?? 0) + (g.final_score ?? 0);
-    return mMax + fMax > 0 ? (total / (mMax + fMax)) * 100 : 0;
-  };
+    return assessScore(g, sub, { midterm: midtermMax, final: finalMax });
+  });
+  const graded = results.filter((r) => r.status === "graded");
 
-  const gradeACount = filteredGrades.filter((g) => getSubjectPercent(g) >= 80).length;
-  const passedCount = filteredGrades.filter((g) => getSubjectPercent(g) >= 50).length;
-  const needsImprovementCount = filteredGrades.filter((g) => getSubjectPercent(g) < 50).length;
+  const scoredCount = results.filter((r) => r.mid !== null || r.fin !== null).length;
+  const gradeACount = graded.filter((r) => r.percent >= 80).length;
+  const passedCount = graded.filter((r) => r.percent >= 50).length;
+  const needsImprovementCount = graded.filter((r) => r.percent < 50).length;
   const sortedTodaySchedule = [...myScheduleToday].sort((a, b) => Number(a.period_no) - Number(b.period_no));
 
   return (
@@ -177,6 +179,11 @@ export default function OverviewTab({
               <div className="text-xs text-subtle-foreground mt-1">
                 {gpaCredits} หน่วยกิต
               </div>
+              {gpaPending > 0 && (
+                <div className="text-xs font-semibold text-muted-foreground mt-1">
+                  ยังไม่รวม {gpaPending} วิชาที่รอคะแนน
+                </div>
+              )}
             </div>
 
             {/* 4 Stat Cards */}
@@ -189,7 +196,7 @@ export default function OverviewTab({
                   <span className="text-[11px] font-medium text-subtle-foreground">เทอมนี้</span>
                 </div>
                 <div className="text-2xl sm:text-3xl font-extrabold text-foreground">
-                  {filteredGrades.length}
+                  {scoredCount}
                 </div>
                 <div className="text-xs font-semibold text-muted-foreground mt-1">วิชาที่มีคะแนน</div>
               </div>
