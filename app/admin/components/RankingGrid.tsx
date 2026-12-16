@@ -96,7 +96,9 @@ export default function RankingGrid({
                   <td className="px-3 py-2.5 text-center">
                     <span
                       className={`inline-block px-2 py-0.5 rounded-lg text-xs font-bold ${
-                        s.gpa >= 3.0
+                        s.subject_count === 0
+                          ? "text-[var(--ink-muted)]"
+                          : s.gpa >= 3.0
                           ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                           : s.gpa >= 2.0
                           ? "bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300"
@@ -105,7 +107,7 @@ export default function RankingGrid({
                           : "bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300"
                       }`}
                     >
-                      {s.gpa.toFixed(2)}
+                      {s.subject_count === 0 ? "—" : s.gpa.toFixed(2)}
                     </span>
                   </td>
                 </tr>
@@ -166,7 +168,9 @@ export default function RankingGrid({
                   </div>
                   <span
                     className={`inline-block px-1.5 py-0.5 rounded text-xs font-bold ${
-                      s.gpa >= 3.0
+                      s.subject_count === 0
+                        ? "text-[var(--ink-muted)]"
+                        : s.gpa >= 3.0
                         ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                         : s.gpa >= 2.0
                         ? "bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300"
@@ -175,7 +179,7 @@ export default function RankingGrid({
                         : "bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300"
                     }`}
                   >
-                    GPA {s.gpa.toFixed(2)}
+                    GPA {s.subject_count === 0 ? "—" : s.gpa.toFixed(2)}
                   </span>
                 </div>
               </div>
@@ -270,7 +274,9 @@ export default function RankingGrid({
                   <td className="px-3 py-2.5 text-center">
                     <span
                       className={`inline-block px-2 py-0.5 rounded-lg text-xs font-bold ${
-                        s.gpa >= 3.0
+                        s.subject_count === 0
+                          ? "text-[var(--ink-muted)]"
+                          : s.gpa >= 3.0
                           ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                           : s.gpa >= 2.0
                           ? "bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300"
@@ -279,7 +285,7 @@ export default function RankingGrid({
                           : "bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300"
                       }`}
                     >
-                      {s.gpa.toFixed(2)}
+                      {s.subject_count === 0 ? "—" : s.gpa.toFixed(2)}
                     </span>
                   </td>
                 </tr>
@@ -340,7 +346,9 @@ export default function RankingGrid({
                   </div>
                   <span
                     className={`inline-block px-1.5 py-0.5 rounded text-xs font-bold ${
-                      s.gpa >= 3.0
+                      s.subject_count === 0
+                        ? "text-[var(--ink-muted)]"
+                        : s.gpa >= 3.0
                         ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                         : s.gpa >= 2.0
                         ? "bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300"
@@ -349,7 +357,7 @@ export default function RankingGrid({
                         : "bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300"
                     }`}
                   >
-                    GPA {s.gpa.toFixed(2)}
+                    GPA {s.subject_count === 0 ? "—" : s.gpa.toFixed(2)}
                   </span>
                 </div>
               </div>

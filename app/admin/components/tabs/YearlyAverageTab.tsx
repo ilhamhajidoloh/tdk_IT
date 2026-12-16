@@ -4,7 +4,8 @@ import { type SystemSetting, type RankingRow, type DBSubject, type DBGrade, type
 import { rankOrder } from "../../../lib/studentScore";
 import SectionHeader from "../SectionHeader";
 import RankingGrid from "../RankingGrid";
-import ScoresTable, { gradeInfo } from "../ScoresTable";
+import ScoresTable, { gradeInfo, resultBadge } from "../ScoresTable";
+import { assessScore, formatPercent, summarizeScores } from "@/app/lib/studentScore";
 import { SegmentedControl, Button } from "../ui";
 
 interface YearlyAverageTabProps {
@@ -131,15 +132,25 @@ export default function YearlyAverageTab({
   const classroomSubjects = classroomSubjectsGraded.length > 0 ? classroomSubjectsGraded : classroomSubjectsAll;
 
   const selectedStudent = yearlyAvgData.find((s) => s.student_id === scoresSelectedStudentId);
-  const studentSubjectsAll = selectedStudent
-    ? displaySubjects
-        .filter((su) => !selectedStudent.classroom_id || !su.classroom_ids || su.classroom_ids.length === 0 || su.classroom_ids.includes(selectedStudent.classroom_id))
-        .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999) || a.name.localeCompare(b.name, "th"))
+  // The yearly figures arrive already added up, with each student's own maxima.
+  const defaults = { midterm: 0, final: 0 };
+  const rowsOf = (studentCode: string) =>
+    yearlyAvgGrades
+      .filter((g) => g.student_id === studentCode)
+      .flatMap((grade) => {
+        const su = displaySubjects.find((s) => s.name.trim().toLowerCase() === grade.subject?.trim().toLowerCase());
+        if (!su) return [];
+        const subject = {
+          ...su,
+          midterm_max_score: grade.midterm_max_score ?? su.midterm_max_score,
+          final_max_score: grade.final_max_score ?? su.final_max_score,
+        };
+        return [{ subject, grade }];
+      });
+  const selectedRows = selectedStudent
+    ? rowsOf(selectedStudent.student_id).sort(
+        (a, b) => (a.subject.sort_order ?? 999) - (b.subject.sort_order ?? 999) || a.subject.name.localeCompare(b.subject.name, "th"))
     : [];
-  const studentSubjectsGraded = selectedStudent
-    ? studentSubjectsAll.filter((su) => findGrade(selectedStudent.student_id, su.name))
-    : [];
-  const studentSubjects = studentSubjectsGraded.length > 0 ? studentSubjectsGraded : studentSubjectsAll;
   return (
     <div className="p-8 motion-panel-in">
       <SectionHeader
@@ -442,9 +453,9 @@ export default function YearlyAverageTab({
                       <ScoresTable
                         students={tableStudents}
                         subjects={classroomSubjects}
-                        findGrade={findGrade}
+                        rowsOf={rowsOf}
                         includeActivityInSum={includeActivityInSum}
-                        defaultMaxPerPart={100}
+                        defaults={defaults}
                         totalColumnLabel="รวม (2 เทอม)"
                         showSubjectSubtitles
                       />
@@ -471,41 +482,30 @@ export default function YearlyAverageTab({
                         <div className="text-center py-12 text-subtle-foreground bg-muted rounded-2xl border border-dashed border-border font-semibold">
                           กรุณาเลือกนักเรียนก่อน
                         </div>
-                      ) : studentSubjects.length === 0 ? (
+                      ) : selectedRows.length === 0 ? (
                         <div className="text-center py-12 text-subtle-foreground bg-muted rounded-2xl border border-dashed border-border font-semibold">
                           ไม่มีรายวิชาสำหรับนักเรียนคนนี้
                         </div>
                       ) : (
                         (() => {
-                          let totalScore = 0;
-                          let totalMax = 0;
-                          const rows = studentSubjects.map((su) => {
-                            const g = findGrade(selectedStudent.student_id, su.name);
-                            const mMax = Number(su.midterm_max_score) || 100;
-                            const fMax = Number(su.final_max_score) || 100;
-                            const mid = g?.midterm_score ?? 0;
-                            const fin = g?.final_score ?? 0;
-                            const sum = mid + fin;
-                            const max = mMax + fMax;
-                            const pct = max > 0 ? (sum / max) * 100 : 0;
-                            if (su.subject_type !== "activity" || includeActivityInSum) {
-                              totalScore += sum;
-                              totalMax += max;
-                            }
-                            return { su, mid, fin, sum, max, pct, mMax, fMax };
+                          const summary = summarizeScores(selectedRows, defaults, { includeActivities: includeActivityInSum });
+                          const rows = selectedRows.map(({ subject: su, grade }) => {
+                            const result = assessScore(grade, su, defaults);
+                            const sumText = result.status === "graded" ? `${result.total}/${result.max}` : result.status === "pending" ? "รอคะแนน" : "—";
+                            return { su, result, sumText, mid: result.mid ?? "—", fin: result.fin ?? "—", mMax: result.midMax, fMax: result.finMax };
                           });
-                          const overallPct = totalMax > 0 ? (totalScore / totalMax) * 100 : 0;
 
                           return (
                             <div className="space-y-5">
                               <div className="card-modern px-6 py-5 flex items-center justify-between gap-5 relative overflow-hidden">
                                 <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
                                 <div className="flex items-center gap-5">
-                                  <div className={`text-3xl font-bold ${gradeInfo(overallPct).color}`}>{overallPct.toFixed(1)}%</div>
+                                  <div className={`text-3xl font-bold tabular-nums ${summary.percentage === null ? "text-muted-foreground" : gradeInfo(summary.percentage).color}`}>{formatPercent(summary.percentage)}</div>
                                   <div>
                                     <div className="font-bold text-foreground">{selectedStudent.student_name}</div>
                                     <div className="text-xs text-muted-foreground">
-                                      {selectedStudent.student_id} · {totalScore}/{totalMax} คะแนนรวม (2 เทอม)
+                                      {selectedStudent.student_id} · {summary.total}/{summary.max} คะแนนรวม (2 เทอม)
+                                      {summary.pending > 0 && ` · รอคะแนน ${summary.pending} วิชา ไม่นับในคะแนนรวม`}
                                     </div>
                                   </div>
                                 </div>
@@ -523,8 +523,8 @@ export default function YearlyAverageTab({
                                     </tr>
                                   </thead>
                                   <tbody className="divide-y divide-border">
-                                    {rows.map(({ su, mid, fin, sum, max, pct, mMax, fMax }) => {
-                                      const info = gradeInfo(pct);
+                                    {rows.map(({ su, result, sumText, mid, fin, mMax, fMax }) => {
+                                      const info = resultBadge(result);
                                       return (
                                         <tr key={su.id} className="hover:bg-muted transition-colors">
                                           <td className="px-4 py-2.5">
@@ -542,7 +542,7 @@ export default function YearlyAverageTab({
                                           </td>
                                           <td className="px-4 py-2 text-center text-xs">{mid}/{mMax}</td>
                                           <td className="px-4 py-2 text-center text-xs">{fin}/{fMax}</td>
-                                          <td className="px-4 py-2.5 text-center text-xs font-bold">{sum}/{max}</td>
+                                          <td className="px-4 py-2.5 text-center text-xs font-bold">{sumText}</td>
                                           <td className="px-4 py-2.5 text-center">
                                             <span className={`inline-block px-2 py-0.5 rounded-lg text-xs font-bold border ${info.badge}`}>
                                               {info.letter}
@@ -556,8 +556,8 @@ export default function YearlyAverageTab({
                               </div>
 
                               <div className="space-y-3 md:hidden">
-                                {rows.map(({ su, mid, fin, sum, max, pct, mMax, fMax }) => {
-                                  const info = gradeInfo(pct);
+                                {rows.map(({ su, result, sumText, mid, fin, mMax, fMax }) => {
+                                  const info = resultBadge(result);
                                   return (
                                     <article key={su.id} className="card-modern p-4">
                                       <div className="flex items-start justify-between gap-3">
@@ -582,7 +582,7 @@ export default function YearlyAverageTab({
                                         </div>
                                         <div>
                                           <div className="text-muted-foreground">รวม</div>
-                                          <div className="mt-1 font-bold text-foreground">{sum}/{max}</div>
+                                          <div className="mt-1 font-bold text-foreground">{sumText}</div>
                                         </div>
                                       </div>
                                     </article>

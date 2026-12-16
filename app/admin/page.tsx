@@ -61,6 +61,8 @@ import AdminSidebar from "./components/AdminSidebar";
 import AdminHeader from "./components/AdminHeader";
 import SchoolSelector from "./components/SchoolSelector";
 import SchoolLoadingScreen from "../components/SchoolLoadingScreen";
+import { buildScoreReport, type ReportTerm } from "../lib/scoreReport";
+import { formatPercent, gradePoint, rankByScore } from "../lib/studentScore";
 
 const NAV_ITEMS: { key: Tab; label: string; sub: string; icon: string }[] = [
   { key: "dashboard", label: "แดชบอร์ด", sub: "Dashboard", icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1h3a1 1 0 001-1V10" },
@@ -154,6 +156,8 @@ function getScoreExportText(key: string, lang: "th" | "ms-rumi" | "ms-jawi") {
     "หัวข้อ": { th: "หัวข้อ", rumi: "Topik", jawi: "توڤيق" },
     "ผลการประเมิน": { th: "ผลการประเมิน", rumi: "Keputusan Penilaian", jawi: "کڤوتوسن ڤنيلاين" },
     "ขนาดตัวอักษร": { th: "ขนาดตัวอักษร", rumi: "Saiz Fon", jawi: "سايز فون" },
+    "รอคะแนน": { th: "รอคะแนน", rumi: "Belum Lengkap", jawi: "بلوم لڠکڤ" },
+    "ยังไม่จัดอันดับ": { th: "ยังไม่จัดอันดับ", rumi: "Belum Diberi Kedudukan", jawi: "بلوم دبري كدودوقن" },
   };
 
   if (lang === "ms-rumi") return dict[key]?.rumi || key;
@@ -3806,12 +3810,7 @@ function changeFontSize(dir) {
     }
 
     let allGrades: { student_id: string; subject: string; midterm_score: number | null; final_score: number | null; term?: string }[] = [];
-    const gradeMap = new Map<string, Map<string, { midterm: number | null; final: number | null }>>();
-    const combinedSubjectMap = new Map<string, DBSubject>();
-    let term1Key = "";
-    let term2Key = "";
-    let term1Setting: any = null;
-    let term2Setting: any = null;
+    let yearTerms: ReportTerm[] = [];
     let allYearSubjectsList: DBSubject[] = [];
     const schoolParam = getSchoolParam();
 
@@ -3834,57 +3833,29 @@ function changeFontSize(dir) {
       });
       allGrades = gradesResults.flat();
 
-      term1Setting = yearSettings.find(s => String(s.term) === "1");
-      term2Setting = yearSettings.find(s => String(s.term) === "2");
-      term1Key = term1Setting ? `${term1Setting.term}/${term1Setting.academic_year}` : termKeys[0];
-      term2Key = term2Setting ? `${term2Setting.term}/${term2Setting.academic_year}` : termKeys[1];
-
-      // Aggregate grades (sum midterm & final scores for the same student and subject)
-      allGrades.forEach(g => {
-        const studentId = g.student_id;
-        const subKey = g.subject?.trim().toLowerCase();
-        if (!gradeMap.has(studentId)) gradeMap.set(studentId, new Map());
-        const sMap = gradeMap.get(studentId)!;
-
-        if (!sMap.has(subKey)) {
-          sMap.set(subKey, { midterm: null, final: null });
-        }
-        const existing = sMap.get(subKey)!;
-        if (g.midterm_score !== null) {
-          existing.midterm = (existing.midterm ?? 0) + Number(g.midterm_score);
-        }
-        if (g.final_score !== null) {
-          existing.final = (existing.final ?? 0) + Number(g.final_score);
-        }
-      });
-
-      // Fetch subjects for both terms to calculate combined max scores
-      const subjectsPromises = yearSettings.map(s =>
-        fetch(`/api/subjects?settingId=${s.id}${schoolParam}`, {
+      // Subjects and class lists of each term: both differ from term to term.
+      const loadPerTerm = (path: "subjects" | "students") => Promise.all(yearSettings.map(s =>
+        fetch(`/api/${path}?settingId=${s.id}${schoolParam}`, {
           headers: { Authorization: `Bearer ${token}` }
         }).then(res => res.ok ? res.json() : [])
-      );
-      const subjectsResults = await Promise.all(subjectsPromises);
-      const allYearSubjects = subjectsResults.flat();
-      allYearSubjectsList = allYearSubjects;
+      ));
+      const [subjectsResults, studentsResults] = await Promise.all([loadPerTerm("subjects"), loadPerTerm("students")]);
+      allYearSubjectsList = subjectsResults.flat();
 
-      selectedSubjects.forEach(sub => {
-        const subKey = sub.name?.trim().toLowerCase();
-        const sameSubjects = allYearSubjects.filter(s => s.name?.trim().toLowerCase() === subKey);
-        const totalMidMax = sameSubjects.reduce((sum, s) => {
-          if (sub.subject_type === "activity") return sum + (Number(s.midterm_max_score) || 0);
-          return sum + (Number(s.midterm_max_score) || Number(setting.midterm_max_score) || 50);
-        }, 0);
-        const totalFinMax = sameSubjects.reduce((sum, s) => {
-          if (sub.subject_type === "activity") return sum + (Number(s.final_max_score) || 0);
-          return sum + (Number(s.final_max_score) || Number(setting.final_max_score) || 50);
-        }, 0);
-        combinedSubjectMap.set(sub.id, {
-          ...sub,
-          midterm_max_score: totalMidMax,
-          final_max_score: totalFinMax,
-        });
-      });
+      yearTerms = yearSettings
+        .map((s, i) => {
+          const classrooms = new Map<string, string>(
+            (studentsResults[i] as DBStudent[]).map(st => [st.student_id, st.classroom_id ?? ""]),
+          );
+          return {
+            order: Number(s.term),
+            subjects: subjectsResults[i] as DBSubject[],
+            grades: gradesResults[i] as ReportTerm["grades"],
+            defaults: { midterm: Number(s.midterm_max_score ?? 50), final: Number(s.final_max_score ?? 50) },
+            classroomOf: (code: string) => classrooms.get(code),
+          };
+        })
+        .sort((a, b) => a.order - b.order);
 
     } else {
       const termKey = `${setting.term}/${setting.academic_year}`;
@@ -3892,12 +3863,6 @@ function changeFontSize(dir) {
         headers: { Authorization: `Bearer ${token}` }
       });
       allGrades = gradesRes.ok ? await gradesRes.json() : [];
-
-      allGrades.forEach(g => {
-        if (!gradeMap.has(g.student_id)) gradeMap.set(g.student_id, new Map());
-        const sMap = gradeMap.get(g.student_id)!;
-        sMap.set(g.subject?.trim().toLowerCase(), { midterm: g.midterm_score, final: g.final_score });
-      });
     }
 
     // การประเมินคุณลักษณะอันพึงประสงค์ / อ่าน คิดวิเคราะห์ เขียน — ย้ายมาแสดงเฉพาะรายงานเฉลี่ยทั้งปีการศึกษา
@@ -3980,83 +3945,32 @@ function changeFontSize(dir) {
       `;
     };
 
-    const evaluateActivitySubject = (
-      sub: DBSubject,
-      studentId: string,
-      t1Score: number | null,
-      t2Score: number | null,
-      fallbackScore: number | null
-    ): { passed: boolean; hasScore: boolean } => {
-      const subKey = sub.name?.trim().toLowerCase();
-      const matchSub = (g: any) => {
-        const gSub = g.subject?.trim().toLowerCase();
-        return gSub === subKey;
-      };
+    const termClassrooms = new Map(exportStudents.map(st => [st.student_id, st.classroom_id]));
+    const reportTerms: ReportTerm[] = exportType === "yearly" ? yearTerms : [{
+      subjects: exportSubjects,
+      grades: allGrades,
+      defaults: { midterm: Number(setting.midterm_max_score ?? 50), final: Number(setting.final_max_score ?? 50) },
+      classroomOf: (code: string) => termClassrooms.get(code),
+    }];
+    const reportOf = buildScoreReport(reportTerms, {
+      selectedNames: selectedSubjects.map(s => s.name),
+      includeActivities: exportSumActivityScores,
+    });
 
-      // ตรวจสอบว่าในฐานข้อมูลมีการบันทึกคะแนนของวิชานี้สำหรับนักเรียนในห้องนี้หรือไม่
-      const hasAnyScoreInDB = allGrades.some(g =>
-        matchSub(g) && (g.midterm_score !== null || g.final_score !== null)
-      );
-
-      const sameSubjects = allYearSubjectsList.filter(s => {
-        const sName = s.name?.trim().toLowerCase();
-        return sName === subKey;
-      });
-
-      const t1Sub = sameSubjects.find(s => term1Setting && s.setting_id === term1Setting.id) || sameSubjects[0];
-      const t2Sub = sameSubjects.find(s => term2Setting && s.setting_id === term2Setting.id) || sameSubjects[1] || sameSubjects[0];
-
-      const t1Max = t1Sub
-        ? ((Number(t1Sub.midterm_max_score) || 0) + (Number(t1Sub.final_max_score) || 0))
-        : ((Number(sub.midterm_max_score) || 0) + (Number(sub.final_max_score) || 0));
-      const t2Max = t2Sub
-        ? ((Number(t2Sub.midterm_max_score) || 0) + (Number(t2Sub.final_max_score) || 0))
-        : ((Number(sub.midterm_max_score) || 0) + (Number(sub.final_max_score) || 0));
-
-      const hasScoreConfig = (t1Max > 0 || t2Max > 0 || (((Number(sub.midterm_max_score) || 0) + (Number(sub.final_max_score) || 0)) > 0)) && hasAnyScoreInDB;
-
-      // รายวิชาที่ ไม่มีการเก็บคะแนน (ไม่มีการตั้งคะแนนหรือไม่มีการบันทึกคะแนนในฐานข้อมูลเลย) -> default ผ่านไปเลย
-      if (!hasScoreConfig) {
-        return { passed: true, hasScore: false };
-      }
-
-      // รายวิชากิจกรรมที่มีการเก็บคะแนน -> ให้ขึ้นสถานะตามคะแนนในฐานข้อมูล (คำนวณแบบรวม 2 เทอมเสมอตามที่กำหนด)
-      if (exportType === "yearly") {
-        const combinedMax = (t1Max > 0 ? t1Max : 50) + (t2Max > 0 ? t2Max : 50);
-        const totalYearScore = (t1Score ?? 0) + (t2Score ?? 0);
-        const hasAnyTermScore = t1Score !== null || t2Score !== null;
-        if (hasAnyTermScore) {
-          return { passed: combinedMax > 0 ? (totalYearScore / combinedMax) >= 0.5 : true, hasScore: true };
-        } else {
-          // นักเรียนคนนี้ยังไม่มีคะแนนบันทึกเลย -> default ผ่าน
-          return { passed: true, hasScore: false };
-        }
-      } else {
-        // ภาคเรียนเดียว
-        if (fallbackScore !== null) {
-          const maxS = (Number(sub.midterm_max_score) || 0) + (Number(sub.final_max_score) || 0);
-          const effectiveMax = maxS > 0 ? maxS : 50;
-          return { passed: (fallbackScore / effectiveMax) >= 0.5, hasScore: true };
-        } else {
-          return { passed: true, hasScore: false };
-        }
-      }
+    const getTaqdirForPct = (p: number | null, complete: boolean): string => {
+      if (p === null) return "";
+      if (!complete) return t("รอคะแนน");
+      if (p >= 80) return exportLanguage === "ms-jawi" ? "ممتاز" : exportLanguage === "ms-rumi" ? "Mumtaz" : "ดีเยี่ยม (ممتاز)";
+      if (p >= 70) return exportLanguage === "ms-jawi" ? "جيد جدا" : exportLanguage === "ms-rumi" ? "Jayyid Jiddan" : "ดีมาก (جيد جدا)";
+      if (p >= 60) return exportLanguage === "ms-jawi" ? "جيد" : exportLanguage === "ms-rumi" ? "Jayyid" : "ดี (جيد)";
+      if (p >= 50) return exportLanguage === "ms-jawi" ? "مقبول" : exportLanguage === "ms-rumi" ? "Maqbul" : "ผ่าน (مقبول)";
+      return exportLanguage === "ms-jawi" ? "ݢاݢل" : exportLanguage === "ms-rumi" ? "Gagal" : "ตก (ݢاݢل)";
     };
 
     const allStudentRows = exportStudents.map(st => {
-      const sMap = gradeMap.get(st.student_id) || new Map();
-      let totalMainScore = 0;
-      let maxPossibleMain = 0;
-      let totalGpaPoints = 0;
-      let totalCredits = 0;
-
-      let term1Sum = 0;
-      let term1MaxSum = 0;
-      let hasT1 = false;
-
-      let term2Sum = 0;
-      let term2MaxSum = 0;
-      let hasT2 = false;
+      const report = reportOf(st.student_id);
+      const term1 = exportType === "yearly" ? report.terms[0] : undefined;
+      const term2 = exportType === "yearly" ? report.terms[1] : undefined;
 
       const subjectScores: Record<string, {
         total: number | null;
@@ -4065,253 +3979,85 @@ function changeFontSize(dir) {
         term1Score: number | null;
         term2Score: number | null;
         maxScore: number;
+        percentage: number | null;
         gradeStr: string;
         isActivity: boolean;
+        pending: boolean;
         passed?: boolean;
       }> = {};
 
-      selectedSubjects.forEach(sub => {
-        const subKey = sub.name?.trim().toLowerCase();
-        const scoreData = sMap.get(subKey);
-        const maxSubObj = exportType === "yearly" && combinedSubjectMap.has(sub.id)
-          ? combinedSubjectMap.get(sub.id)!
-          : sub;
-
-        const mMax = Number(maxSubObj.midterm_max_score) || 50;
-        const fMax = Number(maxSubObj.final_max_score) || 50;
-        const subMax = mMax + fMax;
-        const credits = Number(sub.credit_hours) || 1;
-
-        let term1Score: number | null = null;
-        let term2Score: number | null = null;
-        if (exportType === "yearly") {
-          const matchSub = (g: any) => {
-            const gSub = g.subject?.trim().toLowerCase();
-            return gSub === subKey;
-          };
-          const gT1 = allGrades.find(g => g.student_id === st.student_id && g.term === term1Key && matchSub(g));
-          const gT2 = allGrades.find(g => g.student_id === st.student_id && g.term === term2Key && matchSub(g));
-          term1Score = (gT1 && (gT1.midterm_score !== null || gT1.final_score !== null))
-            ? (Number(gT1.midterm_score) || 0) + (Number(gT1.final_score) || 0)
-            : null;
-          term2Score = (gT2 && (gT2.midterm_score !== null || gT2.final_score !== null))
-            ? (Number(gT2.midterm_score) || 0) + (Number(gT2.final_score) || 0)
-            : null;
-        }
-
-        const sameSubs = allYearSubjectsList.filter(s => {
-          const sName = s.name?.trim().toLowerCase();
-          return sName === subKey;
-        });
-        const t1SubObj = sameSubs.find(s => term1Setting && s.setting_id === term1Setting.id) || sameSubs[0];
-        const t2SubObj = sameSubs.find(s => term2Setting && s.setting_id === term2Setting.id) || sameSubs[1] || sameSubs[0];
-
-        const t1SubMaxVal = t1SubObj
-          ? (Number(t1SubObj.midterm_max_score) || Number(term1Setting?.midterm_max_score) || 50) + (Number(t1SubObj.final_max_score) || Number(term1Setting?.final_max_score) || 50)
-          : (Number(sub.midterm_max_score) || 50) + (Number(sub.final_max_score) || 50);
-        const t2SubMaxVal = t2SubObj
-          ? (Number(t2SubObj.midterm_max_score) || Number(term2Setting?.midterm_max_score) || 50) + (Number(t2SubObj.final_max_score) || Number(term2Setting?.final_max_score) || 50)
-          : (Number(sub.midterm_max_score) || 50) + (Number(sub.final_max_score) || 50);
-
-        if (sub.subject_type !== "activity" || exportSumActivityScores) {
-          if (term1Score !== null) {
-            term1Sum += term1Score;
-            term1MaxSum += t1SubMaxVal;
-            hasT1 = true;
-          }
-          if (term2Score !== null) {
-            term2Sum += term2Score;
-            term2MaxSum += t2SubMaxVal;
-            hasT2 = true;
-          }
-        }
-
-        if (scoreData && (scoreData.midterm !== null || scoreData.final !== null)) {
-          const mid = scoreData.midterm ?? 0;
-          const fin = scoreData.final ?? 0;
-          const total = mid + fin;
-
-          if (sub.subject_type === "activity") {
-            const actEval = evaluateActivitySubject(
-              sub,
-              st.student_id,
-              term1Score,
-              term2Score,
-              scoreData && (scoreData.midterm !== null || scoreData.final !== null)
-                ? (scoreData.midterm ?? 0) + (scoreData.final ?? 0)
-                : null
-            );
-            const passed = actEval.passed;
-            subjectScores[sub.id] = {
-              total,
-              midterm: scoreData.midterm,
-              final: scoreData.final,
-              term1Score,
-              term2Score,
-              maxScore: subMax,
-              gradeStr: passed ? t("ผ.") : t("มผ."),
-              isActivity: true,
-              passed
-            };
-            if (exportSumActivityScores) {
-              totalMainScore += total;
-              maxPossibleMain += subMax;
-            }
-          } else {
-            const pct = subMax > 0 ? (total / subMax) * 100 : 0;
-            let point = 0;
-            let gStr = "0";
-            if (pct >= 80) { point = 4.0; gStr = "4.0"; }
-            else if (pct >= 75) { point = 3.5; gStr = "3.5"; }
-            else if (pct >= 70) { point = 3.0; gStr = "3.0"; }
-            else if (pct >= 65) { point = 2.5; gStr = "2.5"; }
-            else if (pct >= 60) { point = 2.0; gStr = "2.0"; }
-            else if (pct >= 55) { point = 1.5; gStr = "1.5"; }
-            else if (pct >= 50) { point = 1.0; gStr = "1.0"; }
-
-            totalMainScore += total;
-            maxPossibleMain += subMax;
-            totalGpaPoints += point * credits;
-            totalCredits += credits;
-
-            subjectScores[sub.id] = {
-              total,
-              midterm: scoreData.midterm,
-              final: scoreData.final,
-              term1Score,
-              term2Score,
-              maxScore: subMax,
-              gradeStr: gStr,
-              isActivity: false
-            };
-          }
-        } else {
-          let actPassed = true;
-          if (sub.subject_type === "activity") {
-            const actEval = evaluateActivitySubject(sub, st.student_id, term1Score, term2Score, null);
-            actPassed = actEval.passed;
-          }
-          subjectScores[sub.id] = {
-            total: null,
-            midterm: null,
-            final: null,
-            term1Score,
-            term2Score,
-            maxScore: subMax,
-            gradeStr: sub.subject_type === "activity" ? (actPassed ? t("ผ.") : t("มผ.")) : "—",
-            isActivity: sub.subject_type === "activity",
-            passed: actPassed
-          };
-        }
-      });
-
-      const pct = maxPossibleMain > 0 ? (totalMainScore / maxPossibleMain) * 100 : 0;
-      const gpa = totalCredits > 0 ? totalGpaPoints / totalCredits : 0;
-
-      const term1Percentage = hasT1 && term1MaxSum > 0 ? Math.round((term1Sum / term1MaxSum) * 10000) / 100 : null;
-      const term2Percentage = hasT2 && term2MaxSum > 0 ? Math.round((term2Sum / term2MaxSum) * 10000) / 100 : null;
-
-      const getTaqdirForPct = (p: number | null): string => {
-        if (p === null || p === undefined) return "";
-        if (p >= 80) return exportLanguage === "ms-jawi" ? "ممتاز" : exportLanguage === "ms-rumi" ? "Mumtaz" : "ดีเยี่ยม (ممتاز)";
-        if (p >= 70) return exportLanguage === "ms-jawi" ? "جيد جدا" : exportLanguage === "ms-rumi" ? "Jayyid Jiddan" : "ดีมาก (جيد جدا)";
-        if (p >= 60) return exportLanguage === "ms-jawi" ? "جيد" : exportLanguage === "ms-rumi" ? "Jayyid" : "ดี (جيد)";
-        if (p >= 50) return exportLanguage === "ms-jawi" ? "مقبول" : exportLanguage === "ms-rumi" ? "Maqbul" : "ผ่าน (مقبول)";
-        return exportLanguage === "ms-jawi" ? "ݢاݢل" : exportLanguage === "ms-rumi" ? "Gagal" : "ตก (ݢاݢل)";
+      const gradedTotal = (figures: typeof term1, name: string) => {
+        const result = figures?.subject(name);
+        return result?.status === "graded" ? result.total : null;
       };
 
-      const term1Taqdir = getTaqdirForPct(term1Percentage);
-      const term2Taqdir = getTaqdirForPct(term2Percentage);
+      selectedSubjects.forEach(sub => {
+        const result = report.overall.subject(sub.name);
+        const graded = result?.status === "graded";
+        const isActivity = sub.subject_type === "activity";
+        const activity = isActivity ? report.activityResult(sub.name) : undefined;
+        const pending = result?.status === "pending" && activity !== "pass";
+        let gradeStr = "—";
+        if (activity) gradeStr = activity === "pending" ? t("รอคะแนน") : activity === "pass" ? t("ผ.") : t("มผ.");
+        else if (pending) gradeStr = t("รอคะแนน");
+        else if (graded) gradeStr = gradePoint(result.percent) === 0 ? "0" : gradePoint(result.percent).toFixed(1);
 
+        subjectScores[sub.id] = {
+          total: graded ? result.total : null,
+          midterm: result?.grade?.midterm_score ?? null,
+          final: result?.grade?.final_score ?? null,
+          term1Score: gradedTotal(term1, sub.name),
+          term2Score: gradedTotal(term2, sub.name),
+          maxScore: result?.max ?? 0,
+          percentage: graded ? result.percent : null,
+          gradeStr,
+          isActivity,
+          pending,
+          passed: activity === "pass",
+        };
+      });
+
+      const { overall } = report;
       return {
         student_id: st.student_id,
         name: st.name,
         student_number: st.student_number,
         classroom_id: st.classroom_id,
         subjectScores,
-        totalMainScore,
-        maxPossibleMain,
-        percentage: Math.round(pct * 100) / 100,
-        gpa: Math.round(gpa * 100) / 100,
+        activityResult: report.activityResult,
+        totalMainScore: overall.total ?? 0,
+        maxPossibleMain: overall.max,
+        percentage: overall.percentage,
+        gpa: overall.gpa,
+        pendingCount: overall.pending,
+        complete: overall.complete,
         rank: 0,
         schoolRank: 0,
-        term1Sum: hasT1 ? term1Sum : null,
-        term1Percentage,
-        term1Taqdir,
+        term1Sum: term1?.total ?? null,
+        term1Percentage: term1?.percentage ?? null,
+        term1Taqdir: getTaqdirForPct(term1?.percentage ?? null, term1?.complete ?? false),
+        term1Complete: term1?.complete ?? false,
         term1Rank: 0,
-        term2Sum: hasT2 ? term2Sum : null,
-        term2Percentage,
-        term2Taqdir,
+        term2Sum: term2?.total ?? null,
+        term2Percentage: term2?.percentage ?? null,
+        term2Taqdir: getTaqdirForPct(term2?.percentage ?? null, term2?.complete ?? false),
+        term2Complete: term2?.complete ?? false,
         term2Rank: 0,
       };
     });
 
-    const sortedForSchoolRank = [...allStudentRows].sort((a, b) => b.percentage - a.percentage || b.totalMainScore - a.totalMainScore);
-    let schoolRank = 0;
-    let previousSchoolPercentage: number | null = null;
-    let sameSchoolPercentageCount = 0;
-    sortedForSchoolRank.forEach((r) => {
-      if (r.percentage !== previousSchoolPercentage) {
-        schoolRank += 1 + sameSchoolPercentageCount;
-        sameSchoolPercentageCount = 0;
-      } else {
-        sameSchoolPercentageCount++;
-      }
-      r.schoolRank = schoolRank;
-      previousSchoolPercentage = r.percentage;
-    });
+    // Students still missing a score are listed but not ranked (rank stays 0).
+    type ReportRow = (typeof allStudentRows)[number];
+    const overallPlaces = (rows: ReportRow[]) =>
+      rankByScore(rows, r => r.complete, r => r.percentage ?? 0, r => r.totalMainScore);
+    overallPlaces(allStudentRows).forEach((place, r) => { r.schoolRank = place; });
 
     const studentRows = allStudentRows.filter(st => st.classroom_id === exportClassroomId);
-    const sortedForClassroomRank = [...studentRows].sort((a, b) => b.percentage - a.percentage || b.totalMainScore - a.totalMainScore);
-    let classroomRank = 0;
-    let previousClassroomPercentage: number | null = null;
-    let sameClassroomPercentageCount = 0;
-    sortedForClassroomRank.forEach((r) => {
-      if (r.percentage !== previousClassroomPercentage) {
-        classroomRank += 1 + sameClassroomPercentageCount;
-        sameClassroomPercentageCount = 0;
-      } else {
-        sameClassroomPercentageCount++;
-      }
-      r.rank = classroomRank;
-      previousClassroomPercentage = r.percentage;
-    });
-
-    // Calculate Term 1 Classroom Rank
-    const sortedForT1Rank = [...studentRows]
-      .filter(r => r.term1Percentage !== null)
-      .sort((a, b) => (b.term1Percentage ?? 0) - (a.term1Percentage ?? 0) || (b.term1Sum ?? 0) - (a.term1Sum ?? 0));
-    let t1RankVal = 0;
-    let prevT1PctVal: number | null = null;
-    let sameT1CountVal = 0;
-    sortedForT1Rank.forEach((r) => {
-      if (r.term1Percentage !== prevT1PctVal) {
-        t1RankVal += 1 + sameT1CountVal;
-        sameT1CountVal = 0;
-      } else {
-        sameT1CountVal++;
-      }
-      r.term1Rank = t1RankVal;
-      prevT1PctVal = r.term1Percentage;
-    });
-
-    // Calculate Term 2 Classroom Rank
-    const sortedForT2Rank = [...studentRows]
-      .filter(r => r.term2Percentage !== null)
-      .sort((a, b) => (b.term2Percentage ?? 0) - (a.term2Percentage ?? 0) || (b.term2Sum ?? 0) - (a.term2Sum ?? 0));
-    let t2RankVal = 0;
-    let prevT2PctVal: number | null = null;
-    let sameT2CountVal = 0;
-    sortedForT2Rank.forEach((r) => {
-      if (r.term2Percentage !== prevT2PctVal) {
-        t2RankVal += 1 + sameT2CountVal;
-        sameT2CountVal = 0;
-      } else {
-        sameT2CountVal++;
-      }
-      r.term2Rank = t2RankVal;
-      prevT2PctVal = r.term2Percentage;
-    });
+    overallPlaces(studentRows).forEach((place, r) => { r.rank = place; });
+    rankByScore(studentRows, r => r.term1Complete, r => r.term1Percentage ?? 0, r => r.term1Sum ?? 0)
+      .forEach((place, r) => { r.term1Rank = place; });
+    rankByScore(studentRows, r => r.term2Complete, r => r.term2Percentage ?? 0, r => r.term2Sum ?? 0)
+      .forEach((place, r) => { r.term2Rank = place; });
 
     const win = window.open("", "_blank");
     if (!win) return;
@@ -4330,7 +4076,7 @@ function changeFontSize(dir) {
         const scoresCellsHTML = selectedSubjects.map(s => {
           const sc = st.subjectScores[s.id];
           if (!sc || sc.total === null) {
-            return `<td style="padding:6px;text-align:center;border:1px solid #e2e8f0;color:#94a3b8;font-size:calc(11px * var(--fs));">—</td>`;
+            return `<td style="padding:6px;text-align:center;border:1px solid #e2e8f0;color:#64748b;font-size:calc(11px * var(--fs));">${sc?.pending ? t("รอคะแนน") : "—"}</td>`;
           }
           if (sc.isActivity) {
             const activityStatus = t(sc.passed ? "ผ่าน" : "ไม่ผ่าน");
@@ -4353,10 +4099,10 @@ function changeFontSize(dir) {
             <td style="padding:6px 10px;border:1px solid #e2e8f0;font-size:calc(12px * var(--fs));font-weight:600;text-align:${alignLeftOrRight};">${st.name}</td>
             ${scoresCellsHTML}
             <td style="padding:6px;text-align:center;border:1px solid #e2e8f0;font-size:calc(12px * var(--fs));font-weight:bold;">${st.totalMainScore}</td>
-            <td style="padding:6px;text-align:center;border:1px solid #e2e8f0;font-size:calc(12px * var(--fs));font-weight:bold;color:#2563eb;">${st.percentage.toFixed(1)}%</td>
-            <td style="padding:6px;text-align:center;border:1px solid #e2e8f0;font-size:calc(12px * var(--fs));font-weight:800;color:#064e3b;">${st.gpa.toFixed(2)}</td>
-            <td style="padding:6px;text-align:center;border:1px solid #e2e8f0;font-size:calc(12px * var(--fs));font-weight:bold;">${st.rank}</td>
-            <td style="padding:6px;text-align:center;border:1px solid #e2e8f0;font-size:calc(12px * var(--fs));font-weight:bold;color:#7c3aed;">${st.schoolRank}</td>
+            <td style="padding:6px;text-align:center;border:1px solid #e2e8f0;font-size:calc(12px * var(--fs));font-weight:bold;color:#2563eb;">${formatPercent(st.percentage)}</td>
+            <td style="padding:6px;text-align:center;border:1px solid #e2e8f0;font-size:calc(12px * var(--fs));font-weight:800;color:#064e3b;">${st.gpa === null ? "—" : st.gpa.toFixed(2)}</td>
+            <td style="padding:6px;text-align:center;border:1px solid #e2e8f0;font-size:calc(12px * var(--fs));font-weight:bold;">${st.rank || t("รอคะแนน")}</td>
+            <td style="padding:6px;text-align:center;border:1px solid #e2e8f0;font-size:calc(12px * var(--fs));font-weight:bold;color:#7c3aed;">${st.schoolRank || t("รอคะแนน")}</td>
           </tr>
         `;
       }).join("");
@@ -4904,9 +4650,7 @@ function changeFontSize(dir) {
               hasT2Core = true;
             }
 
-            const maxSubObj = combinedSubjectMap.get(sub.id) || sub;
-            const subMax = (Number(maxSubObj.midterm_max_score) || 50) + (Number(maxSubObj.final_max_score) || 50);
-            const pct = (tot !== null && tot !== undefined && subMax > 0) ? Math.round((tot / subMax) * 100) : null;
+            const pct = sc?.percentage ?? null;
 
             return `
               <tr>
@@ -4915,7 +4659,7 @@ function changeFontSize(dir) {
                 <td style="padding:4px;text-align:center;border:1px solid #000;font-size:12px;">${t1 !== null && t1 !== undefined ? t1 : ""}</td>
                 <td style="padding:4px;text-align:center;border:1px solid #000;font-size:12px;">${t2 !== null && t2 !== undefined ? t2 : ""}</td>
                 <td style="padding:4px;text-align:center;border:1px solid #000;font-size:12.5px;font-weight:bold;">${tot !== null && tot !== undefined ? tot : ""}</td>
-                <td style="padding:4px;text-align:center;border:1px solid #000;font-size:12px;">${pct !== null ? `${pct}%` : ""}</td>
+                <td style="padding:4px;text-align:center;border:1px solid #000;font-size:12px;">${pct !== null ? formatPercent(pct) : ""}</td>
                 <td style="padding:4px;text-align:center;border:1px solid #000;font-size:12px;font-weight:bold;">${sc?.gradeStr && sc.gradeStr !== "—" ? sc.gradeStr : ""}</td>
                 <td style="padding:4px;text-align:center;border:1px solid #000;font-size:12px;">&nbsp;</td>
               </tr>
@@ -4933,24 +4677,13 @@ function changeFontSize(dir) {
                 <td style="padding:4px;text-align:center;border:1px solid #000;font-size:12px;">${sc?.term2Score !== null && sc?.term2Score !== undefined ? sc.term2Score : ""}</td>
                 <td style="padding:4px;text-align:center;border:1px solid #000;font-size:12.5px;font-weight:bold;">${tot !== null && tot !== undefined ? tot : ""}</td>
                 <td style="padding:4px;text-align:center;border:1px solid #000;font-size:12px;">—</td>
-                <td style="padding:4px;text-align:center;border:1px solid #000;font-size:12px;font-weight:bold;">${sc?.passed ? p6("passText") : p6("failText")}</td>
+                <td style="padding:4px;text-align:center;border:1px solid #000;font-size:12px;font-weight:bold;">${sc?.pending ? t("รอคะแนน") : sc?.passed ? p6("passText") : p6("failText")}</td>
                 <td style="padding:4px;text-align:center;border:1px solid #000;font-size:12px;">&nbsp;</td>
               </tr>
             `;
           }).join("");
 
-          let taqdirText = "";
-          if (st.percentage >= 80) {
-            taqdirText = exportLanguage === "ms-jawi" ? "ممتاز" : exportLanguage === "ms-rumi" ? "Mumtaz" : "ดีเยี่ยม (ممتاز)";
-          } else if (st.percentage >= 70) {
-            taqdirText = exportLanguage === "ms-jawi" ? "جيد جدا" : exportLanguage === "ms-rumi" ? "Jayyid Jiddan" : "ดีมาก (جيد جدا)";
-          } else if (st.percentage >= 60) {
-            taqdirText = exportLanguage === "ms-jawi" ? "جيد" : exportLanguage === "ms-rumi" ? "Jayyid" : "ดี (جيد)";
-          } else if (st.percentage >= 50) {
-            taqdirText = exportLanguage === "ms-jawi" ? "مقبول" : exportLanguage === "ms-rumi" ? "Maqbul" : "ผ่าน (مقبول)";
-          } else {
-            taqdirText = exportLanguage === "ms-jawi" ? "ݢاݢل" : exportLanguage === "ms-rumi" ? "Gagal" : "ตก (ݢاݢل)";
-          }
+          const taqdirText = getTaqdirForPct(st.percentage, st.complete) || t("รอคะแนน");
 
           const totalBodyRows = 1 + coreSubjects.length + (activitySubjects.length > 0 ? 1 + activitySubjects.length : 0) + 4;
 
@@ -4965,26 +4698,12 @@ function changeFontSize(dir) {
           let activitiesListHTML = "";
           if (classActivitySubjects.length > 0) {
             activitiesListHTML = classActivitySubjects.map(sub => {
-              const subKey = sub.name?.trim().toLowerCase();
-              const matchSub = (g: any) => {
-                const gSub = g.subject?.trim().toLowerCase();
-                return gSub === subKey;
-              };
-              const gT1 = allGrades.find(g => g.student_id === st.student_id && g.term === term1Key && matchSub(g));
-              const gT2 = allGrades.find(g => g.student_id === st.student_id && g.term === term2Key && matchSub(g));
-              const t1Score = (gT1 && (gT1.midterm_score !== null || gT1.final_score !== null))
-                ? (Number(gT1.midterm_score) || 0) + (Number(gT1.final_score) || 0)
-                : null;
-              const t2Score = (gT2 && (gT2.midterm_score !== null || gT2.final_score !== null))
-                ? (Number(gT2.midterm_score) || 0) + (Number(gT2.final_score) || 0)
-                : null;
-              const gSingle = allGrades.find(g => g.student_id === st.student_id && matchSub(g));
-              const fallbackScore = (gSingle && (gSingle.midterm_score !== null || gSingle.final_score !== null))
-                ? (Number(gSingle.midterm_score) || 0) + (Number(gSingle.final_score) || 0)
-                : null;
-
-              const actEval = evaluateActivitySubject(sub, st.student_id, t1Score, t2Score, fallbackScore);
-              const isPassed = actEval.passed;
+              const result = st.activityResult(sub.name);
+              const nameCell = `<td style="padding:6px 10px;text-align:${pageTextAlign};border:1px solid #000;font-weight:bold;font-size:13px;">${getSubjectDisplayName(sub, exportLanguage)}</td>`;
+              if (result === "pending") {
+                return `<tr>${nameCell}<td colspan="2" style="text-align:center;border:1px solid #000;font-size:13px;font-weight:bold;">${t("รอคะแนน")}</td></tr>`;
+              }
+              const isPassed = result === "pass";
 
               return `
                 <tr>
@@ -5155,9 +4874,9 @@ function changeFontSize(dir) {
                   </tr>
                   <tr>
                     <td colspan="2" style="font-weight:bold;text-align:center;background:#f8fafc;">${p6("percent")}</td>
-                    <td style="text-align:center;font-weight:bold;color:#2563eb;">${st.term1Percentage !== null && st.term1Percentage !== undefined ? `${st.term1Percentage.toFixed(1)}%` : ""}</td>
-                    <td style="text-align:center;font-weight:bold;color:#2563eb;">${st.term2Percentage !== null && st.term2Percentage !== undefined ? `${st.term2Percentage.toFixed(1)}%` : ""}</td>
-                    <td style="text-align:center;font-weight:bold;color:#2563eb;">${st.percentage.toFixed(1)}%</td>
+                    <td style="text-align:center;font-weight:bold;color:#2563eb;">${st.term1Percentage !== null ? formatPercent(st.term1Percentage) : ""}</td>
+                    <td style="text-align:center;font-weight:bold;color:#2563eb;">${st.term2Percentage !== null ? formatPercent(st.term2Percentage) : ""}</td>
+                    <td style="text-align:center;font-weight:bold;color:#2563eb;">${formatPercent(st.percentage)}</td>
                     <td></td><td></td><td></td>
                   </tr>
                   <tr>
@@ -5518,7 +5237,7 @@ function changeFontSize(dir) {
           const midText = sc && sc.midterm !== null ? sc.midterm : "—";
           const finText = sc && sc.final !== null ? sc.final : "—";
           const totalText = sc && sc.total !== null ? sc.total : "—";
-          const gradeText = sc?.isActivity && sc.total !== null
+          const gradeText = sc?.isActivity && sc.total !== null && !sc.pending
             ? t(sc.passed ? "ผ่าน" : "ไม่ผ่าน")
             : (sc ? sc.gradeStr : "—");
 
@@ -5573,10 +5292,11 @@ function changeFontSize(dir) {
 
             <div class="summary">
               <div><strong>${exportSumActivityScores ? t("คะแนนรวมทั้งหมด") : t("คะแนนรวมวิชาหลัก")}:</strong> ${st.totalMainScore} / ${st.maxPossibleMain}</div>
-              <div><strong>${t("คิดเป็นร้อยละ")}:</strong> <span style="color:#2563eb;">${st.percentage.toFixed(1)}%</span></div>
-              <div><strong>${t("เกรดเฉลี่ย (GPA)")}:</strong> <span style="color:#059669;">${st.gpa.toFixed(2)}</span></div>
-              <div><strong>${t("อันดับในห้องเรียน")}:</strong> ${t("อันดับที่")} ${st.rank}</div>
-              <div><strong>${t("อันดับในโรงเรียน")}:</strong> ${t("อันดับที่")} ${st.schoolRank}</div>
+              <div><strong>${t("คิดเป็นร้อยละ")}:</strong> <span style="color:#2563eb;">${formatPercent(st.percentage)}</span></div>
+              <div><strong>${t("เกรดเฉลี่ย (GPA)")}:</strong> <span style="color:#059669;">${st.gpa === null ? "—" : st.gpa.toFixed(2)}</span></div>
+              ${st.pendingCount > 0 ? `<div><strong>${t("รอคะแนน")}:</strong> ${st.pendingCount} ${t("วิชา")}</div>` : ""}
+              <div><strong>${t("อันดับในห้องเรียน")}:</strong> ${st.rank ? `${t("อันดับที่")} ${st.rank}` : t("ยังไม่จัดอันดับ")}</div>
+              <div><strong>${t("อันดับในโรงเรียน")}:</strong> ${st.schoolRank ? `${t("อันดับที่")} ${st.schoolRank}` : t("ยังไม่จัดอันดับ")}</div>
             </div>
 
             ${buildEvalSectionHTML(st.student_id)}

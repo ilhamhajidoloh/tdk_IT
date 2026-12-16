@@ -76,6 +76,9 @@ export interface DBGrade {
   midterm_score: number | null;
   final_score: number | null;
   term: string;
+  /** Sent with yearly figures: the maxima of the terms this student took. */
+  midterm_max_score?: number;
+  final_max_score?: number;
 }
 
 export interface SchedulePeriod {

@@ -3,7 +3,8 @@ import { ArrowRight } from "lucide-react";
 import { type SystemSetting, type DBStudent, type DBSubject, type DBGrade, type Tab } from "../types";
 import SectionHeader from "../SectionHeader";
 import TermSelector from "../TermSelector";
-import ScoresTable, { gradeInfo } from "../ScoresTable";
+import ScoresTable, { gradeInfo, resultBadge } from "../ScoresTable";
+import { assessScore, formatPercent, studentSubjects as subjectRowsFor, summarizeScores } from "@/app/lib/studentScore";
 import { SegmentedControl, Button } from "../ui";
 import Swal from "sweetalert2";
 
@@ -193,8 +194,14 @@ export default function StudentScoresTab({
     .filter(s => s.classroom_id === scoresClassroomId)
     .sort((a, b) => (a.student_number ?? 9999) - (b.student_number ?? 9999) || a.name.localeCompare(b.name, "th"));
 
+  const scoresSetting = settingsList.find(s => s.id === scoresSettingId);
+  const defaults = {
+    midterm: Number(scoresSetting?.midterm_max_score ?? 50),
+    final: Number(scoresSetting?.final_max_score ?? 50),
+  };
+
   const gradedScoresSubjects = scoresSubjects.filter(
-    su => (Number(su.midterm_max_score) || 0) + (Number(su.final_max_score) || 0) > 0
+    su => assessScore(undefined, su, defaults).status !== "unscored"
   );
 
   const displaySubjects = gradedScoresSubjects.filter(
@@ -202,7 +209,8 @@ export default function StudentScoresTab({
   );
 
   const classroomSubjectsAll = displaySubjects
-    .filter(su => su.classroom_ids?.includes(scoresClassroomId))
+    .filter(su => su.classroom_ids?.includes(scoresClassroomId)
+      && !(su.subject_type === "activity" && su.score_disabled_classroom_ids?.includes(scoresClassroomId)))
     .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999) || a.name.localeCompare(b.name, "th"));
   const classroomSubjectsGraded = classroomSubjectsAll.filter(su =>
     classroomStudents.some(s => findGrade(s.student_id, su.name))
@@ -211,15 +219,17 @@ export default function StudentScoresTab({
   const classroomSubjects = classroomSubjectsGraded.length > 0 ? classroomSubjectsGraded : classroomSubjectsAll;
 
   const selectedStudent = scoresStudents.find(s => s.student_id === scoresSelectedStudentId);
-  const studentSubjectsAll = selectedStudent
-    ? displaySubjects
-        .filter(su => !selectedStudent.classroom_id || su.classroom_ids?.includes(selectedStudent.classroom_id))
-        .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999) || a.name.localeCompare(b.name, "th"))
+  const rowsOf = (studentCode: string) =>
+    subjectRowsFor(
+      displaySubjects,
+      scoresGrades.filter(g => g.student_id === studentCode),
+      scoresStudents.find(s => s.student_id === studentCode)?.classroom_id,
+    );
+  const selectedRows = selectedStudent
+    ? rowsOf(selectedStudent.student_id).sort(
+        (a, b) => (a.subject.sort_order ?? 999) - (b.subject.sort_order ?? 999) || a.subject.name.localeCompare(b.subject.name, "th"))
     : [];
-  const studentSubjectsGraded = selectedStudent
-    ? studentSubjectsAll.filter(su => findGrade(selectedStudent.student_id, su.name))
-    : [];
-  const studentSubjects = studentSubjectsGraded.length > 0 ? studentSubjectsGraded : studentSubjectsAll;
+  const studentSubjects = selectedRows.map(row => row.subject);
 
   return (
     <div className="p-8 motion-panel-in">
@@ -350,9 +360,9 @@ export default function StudentScoresTab({
               <ScoresTable
                 students={classroomStudents}
                 subjects={classroomSubjects}
-                findGrade={findGrade}
+                rowsOf={rowsOf}
                 includeActivityInSum={includeActivityInSum}
-                defaultMaxPerPart={50}
+                defaults={defaults}
                 totalColumnLabel="รวม"
               />
             )
@@ -385,34 +395,24 @@ export default function StudentScoresTab({
                 </div>
               ) : (
                 (() => {
-                  let totalScore = 0, totalMax = 0;
-                  const rows = studentSubjects.map(su => {
-                    const g = findGrade(selectedStudent.student_id, su.name);
-                    const mMax = Number(su.midterm_max_score) || 50;
-                    const fMax = Number(su.final_max_score) || 50;
-                    const mid = g?.midterm_score ?? 0;
-                    const fin = g?.final_score ?? 0;
-                    const sum = mid + fin;
-                    const max = mMax + fMax;
-                    const pct = max > 0 ? (sum / max) * 100 : 0;
-                    if (su.subject_type !== "activity" || includeActivityInSum) {
-                      totalScore += sum;
-                      totalMax += max;
-                    }
-                    return { su, g, mid, fin, sum, max, pct };
+                  const summary = summarizeScores(selectedRows, defaults, { includeActivities: includeActivityInSum });
+                  const rows = selectedRows.map(({ subject: su, grade: g }) => {
+                    const result = assessScore(g, su, defaults);
+                    const sumText = result.status === "graded" ? `${result.total}/${result.max}` : result.status === "pending" ? "รอคะแนน" : "—";
+                    return { su, result, sumText, mid: result.mid ?? "—", fin: result.fin ?? "—", midMax: result.midMax, finalMax: result.finMax };
                   });
-                  const overallPct = totalMax > 0 ? (totalScore / totalMax) * 100 : 0;
 
                   return (
                     <div className="space-y-5">
                       <div className="card-modern px-6 py-5 flex items-center justify-between gap-5 relative overflow-hidden">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
                         <div className="flex items-center gap-5">
-                          <div className={`text-3xl font-bold ${gradeInfo(overallPct).color}`}>{overallPct.toFixed(1)}%</div>
+                          <div className={`text-3xl font-bold tabular-nums ${summary.percentage === null ? "text-muted-foreground" : gradeInfo(summary.percentage).color}`}>{formatPercent(summary.percentage)}</div>
                           <div>
                             <div className="font-bold text-foreground">{selectedStudent.name}</div>
                             <div className="text-xs text-muted-foreground">
-                              {selectedStudent.student_id} · {totalScore}/{totalMax} คะแนนรวม
+                              {selectedStudent.student_id} · {summary.total}/{summary.max} คะแนนรวม
+                              {summary.pending > 0 && ` · รอคะแนน ${summary.pending} วิชา ไม่นับในคะแนนรวม`}
                             </div>
                           </div>
                         </div>
@@ -459,21 +459,19 @@ export default function StudentScoresTab({
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-border">
-                            {rows.map(({ su, mid, fin, sum, max, pct }) => {
+                            {rows.map(({ su, result, sumText, mid, fin, midMax: mMax, finalMax: fMax }) => {
                               const g = findGrade(selectedStudent.student_id, su.name);
                               const isMidReadOnly = g !== undefined && g.midterm_score !== null;
                               const isFinReadOnly = g !== undefined && g.final_score !== null;
-
-                              const mMax = Number(su.midterm_max_score) || 50;
-                              const fMax = Number(su.final_max_score) || 50;
 
                               const draft = editScores[su.id] || { midterm: "", final: "" };
                               const draftMid = isMidReadOnly ? (g?.midterm_score ?? 0) : (Number(draft.midterm) || 0);
                               const draftFin = isFinReadOnly ? (g?.final_score ?? 0) : (Number(draft.final) || 0);
                               const draftSum = draftMid + draftFin;
-                              const draftPct = max > 0 ? (draftSum / max) * 100 : 0;
-                              const displayPct = isEditing ? draftPct : pct;
-                              const info = gradeInfo(displayPct);
+                              const max = result.max;
+                              const info = isEditing
+                                ? gradeInfo(max > 0 ? (draftSum / max) * 100 : 0)
+                                : resultBadge(result);
 
                               return (
                                 <tr key={su.id} className="hover:bg-muted transition-colors">
@@ -550,7 +548,7 @@ export default function StudentScoresTab({
                                   </td>
 
                                   <td className="px-4 py-2.5 text-center text-xs font-bold">
-                                    {isEditing ? `${draftSum}/${max}` : `${sum}/${max}`}
+                                    {isEditing ? `${draftSum}/${max}` : sumText}
                                   </td>
 
                                   <td className="px-4 py-2.5 text-center">
@@ -565,11 +563,9 @@ export default function StudentScoresTab({
                         </table>
                       </div>
                       <div className="space-y-3 md:hidden">
-                        {rows.map(({ su, mid, fin, sum, max, pct }) => {
-                          const info = gradeInfo(pct);
-                          const midMax = Number(su.midterm_max_score) || 50;
-                          const finalMax = Number(su.final_max_score) || 50;
-                          return <article key={su.id} className="card-modern p-4"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><div className="truncate font-bold text-foreground">{su.name}</div>{(su.name_rumi || su.name_jawi) && <div className="truncate text-xs text-muted-foreground">{[su.name_rumi, su.name_jawi].filter(Boolean).join(" / ")}</div>}</div><span className={`shrink-0 rounded-lg border px-2 py-0.5 text-xs font-bold ${info.badge}`}>{info.letter}</span></div><div className="mt-3 grid grid-cols-3 gap-2 border-t border-border pt-3 text-center text-xs"><div><div className="text-muted-foreground">เก็บ</div><div className="mt-1 font-bold text-foreground">{mid}/{midMax}</div></div><div><div className="text-muted-foreground">ปลายภาค</div><div className="mt-1 font-bold text-foreground">{fin}/{finalMax}</div></div><div><div className="text-muted-foreground">รวม</div><div className="mt-1 font-bold text-foreground">{sum}/{max}</div></div></div></article>;
+                        {rows.map(({ su, result, sumText, mid, fin, midMax, finalMax }) => {
+                          const info = resultBadge(result);
+                          return <article key={su.id} className="card-modern p-4"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><div className="truncate font-bold text-foreground">{su.name}</div>{(su.name_rumi || su.name_jawi) && <div className="truncate text-xs text-muted-foreground">{[su.name_rumi, su.name_jawi].filter(Boolean).join(" / ")}</div>}</div><span className={`shrink-0 rounded-lg border px-2 py-0.5 text-xs font-bold ${info.badge}`}>{info.letter}</span></div><div className="mt-3 grid grid-cols-3 gap-2 border-t border-border pt-3 text-center text-xs"><div><div className="text-muted-foreground">เก็บ</div><div className="mt-1 font-bold text-foreground">{mid}/{midMax}</div></div><div><div className="text-muted-foreground">ปลายภาค</div><div className="mt-1 font-bold text-foreground">{fin}/{finalMax}</div></div><div><div className="text-muted-foreground">รวม</div><div className="mt-1 font-bold text-foreground">{sumText}</div></div></div></article>;
                         })}
                       </div>
                       </>

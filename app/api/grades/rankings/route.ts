@@ -320,11 +320,14 @@ async function handleCombined(settingId: string, academicYear: string, schoolId:
   }
 
   // A part still missing in either term is sent as empty, never as a partial sum.
-  const gradesList: { student_id: string; subject: string; midterm_score: number | null; final_score: number | null }[] = [];
+  const gradesList: { student_id: string; subject: string; midterm_score: number | null; final_score: number | null; midterm_max_score: number; final_max_score: number }[] = [];
   rowsByStudent.forEach((rows, sId) => {
     if (studentId && sId !== studentId) return;
     for (const { subject, grade } of rows) {
-      gradesList.push({ student_id: sId, subject: subject.name?.trim().toLowerCase(), ...grade });
+      gradesList.push({
+        student_id: sId, subject: subject.name?.trim().toLowerCase(), ...grade,
+        midterm_max_score: subject.midterm_max_score, final_max_score: subject.final_max_score,
+      });
     }
   });
 

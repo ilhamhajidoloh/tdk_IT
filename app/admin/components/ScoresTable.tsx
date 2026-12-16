@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { type DBSubject, type DBGrade } from "./types";
 import PaginationBar, { usePagination } from "./PaginationBar";
+import { assessScore, formatPercent, summarizeScores, type SubjectScore } from "@/app/lib/studentScore";
 
 export interface ScoresTableStudent {
   id: string;
@@ -75,15 +76,34 @@ export function gradeInfo(percent: number) {
   };
 }
 
+/** Letter and badge for one subject; a subject without a result gets no grade. */
+export function resultBadge(result: ReturnType<typeof assessScore>) {
+  if (result.status === "graded") return gradeInfo(result.percent);
+  return {
+    letter: result.status === "pending" ? "รอคะแนน" : "—",
+    badge: "border-[var(--border-hairline)] text-[var(--ink-muted)] whitespace-nowrap",
+  };
+}
+
+export type ScoreRows = SubjectScore<DBSubject, DBGrade>[];
+
 interface ScoresTableProps {
   students: ScoresTableStudent[];
+  /** Columns. A student's totals come from rowsOf, which may cover more subjects. */
   subjects: DBSubject[];
-  findGrade: (studentCode: string, subjectName: string) => DBGrade | undefined;
+  rowsOf: (studentCode: string) => ScoreRows;
   includeActivityInSum: boolean;
-  defaultMaxPerPart?: number;
+  defaults: { midterm: number; final: number };
   totalColumnLabel?: string;
   showSubjectSubtitles?: boolean;
 }
+
+const toneOf = (percent: number) =>
+  percent >= 80
+    ? "bg-[var(--status-ok-soft)] text-[var(--status-ok)]"
+    : percent < 60
+    ? "bg-[var(--status-danger-soft)] text-[var(--status-danger)]"
+    : "text-[var(--ink)]";
 
 /**
  * Shared classroom scores matrix used by StudentScoresTab and YearlyAverageTab.
@@ -93,52 +113,66 @@ interface ScoresTableProps {
 export default function ScoresTable({
   students,
   subjects,
-  findGrade,
+  rowsOf,
   includeActivityInSum,
-  defaultMaxPerPart = 50,
+  defaults,
   totalColumnLabel = "รวม",
   showSubjectSubtitles = false,
 }: ScoresTableProps) {
   const pagination = usePagination(students, 10);
 
+  const scoresOf = (studentCode: string) => {
+    const rows = rowsOf(studentCode);
+    const bySubject = new Map(rows.map((row) => [row.subject.name.trim().toLowerCase(), row]));
+    return {
+      summary: summarizeScores(rows, defaults, { includeActivities: includeActivityInSum }),
+      /** Undefined when the student does not take the subject. */
+      cell: (subject: DBSubject) => {
+        const row = bySubject.get(subject.name.trim().toLowerCase());
+        return row ? assessScore(row.grade, row.subject, defaults) : undefined;
+      },
+    };
+  };
+
   const summary = useMemo(() => {
+    const all = students.map((s) => rowsOf(s.student_id));
+
     const subjectAverages = subjects.map((su) => {
-      const mMax = Number(su.midterm_max_score) || defaultMaxPerPart;
-      const fMax = Number(su.final_max_score) || defaultMaxPerPart;
-      const max = mMax + fMax;
-      let sum = 0;
-      let count = 0;
-      for (const s of students) {
-        const g = findGrade(s.student_id, su.name);
-        if (g) {
-          sum += (g.midterm_score ?? 0) + (g.final_score ?? 0);
-          count += 1;
-        }
+      const key = su.name.trim().toLowerCase();
+      let sum = 0, sumMax = 0, count = 0;
+      for (const rows of all) {
+        const row = rows.find((r) => r.subject.name.trim().toLowerCase() === key);
+        const result = row && assessScore(row.grade, row.subject, defaults);
+        if (result?.status !== "graded") continue;
+        sum += result.total;
+        sumMax += result.max;
+        count += 1;
       }
-      const avg = count > 0 ? sum / count : null;
-      const avgPct = avg !== null && max > 0 ? (avg / max) * 100 : null;
-      return { subjectId: su.id, avg, max, avgPct };
+      return {
+        subjectId: su.id,
+        avg: count > 0 ? sum / count : null,
+        max: count > 0 ? sumMax / count : 0,
+        avgPct: sumMax > 0 ? (sum / sumMax) * 100 : null,
+      };
     });
 
-    let classTotalScore = 0;
-    let classTotalMax = 0;
-    for (const s of students) {
-      for (const su of subjects) {
-        if (su.subject_type === "activity" && !includeActivityInSum) continue;
-        const g = findGrade(s.student_id, su.name);
-        const mMax = Number(su.midterm_max_score) || defaultMaxPerPart;
-        const fMax = Number(su.final_max_score) || defaultMaxPerPart;
-        classTotalScore += (g?.midterm_score ?? 0) + (g?.final_score ?? 0);
-        classTotalMax += mMax + fMax;
-      }
+    let classTotal = 0, classMax = 0, counted = 0, waiting = 0;
+    for (const rows of all) {
+      const result = summarizeScores(rows, defaults, { includeActivities: includeActivityInSum });
+      classTotal += result.total;
+      classMax += result.max;
+      if (result.max > 0) counted += 1;
+      if (result.pending > 0) waiting += 1;
     }
 
-    const avgTotalScore = students.length > 0 ? classTotalScore / students.length : 0;
-    const avgTotalMax = students.length > 0 ? classTotalMax / students.length : 0;
-    const avgClassPct = classTotalMax > 0 ? (classTotalScore / classTotalMax) * 100 : 0;
-
-    return { subjectAverages, avgTotalScore, avgTotalMax, avgClassPct };
-  }, [students, subjects, findGrade, includeActivityInSum, defaultMaxPerPart]);
+    return {
+      subjectAverages,
+      avgTotalScore: counted > 0 ? classTotal / counted : 0,
+      avgTotalMax: counted > 0 ? classMax / counted : 0,
+      avgClassPct: classMax > 0 ? (classTotal / classMax) * 100 : null,
+      waiting,
+    };
+  }, [students, subjects, rowsOf, includeActivityInSum, defaults]);
 
   return (
     <div className="space-y-3">
@@ -153,8 +187,12 @@ export default function ScoresTable({
             <span className="w-2.5 h-2.5 rounded-sm bg-[var(--status-danger-soft)] border border-[var(--status-danger)]/40" />
             <span>&lt; 60% (ต่ำกว่าเกณฑ์)</span>
           </span>
+          <span>รอคะแนน = ยังกรอกไม่ครบ ไม่นับในคะแนนรวม</span>
         </div>
-        <span className="tabular-nums">ทั้งหมด {students.length} คน · {subjects.length} วิชา</span>
+        <span className="tabular-nums">
+          ทั้งหมด {students.length} คน · {subjects.length} วิชา
+          {summary.waiting > 0 && ` · คะแนนยังไม่ครบ ${summary.waiting} คน`}
+        </span>
       </div>
 
       {/* Desktop Table */}
@@ -193,18 +231,8 @@ export default function ScoresTable({
                   pagination.perPage === 0
                     ? idx + 1
                     : (pagination.currentPage - 1) * pagination.perPage + idx + 1;
-                let totalScore = 0;
-                let totalMax = 0;
-                subjects.forEach((su) => {
-                  if (su.subject_type === "activity" && !includeActivityInSum) return;
-                  const g = findGrade(s.student_id, su.name);
-                  totalScore += (g?.midterm_score ?? 0) + (g?.final_score ?? 0);
-                  totalMax +=
-                    (Number(su.midterm_max_score) || defaultMaxPerPart) +
-                    (Number(su.final_max_score) || defaultMaxPerPart);
-                });
-                const pct = totalMax > 0 ? (totalScore / totalMax) * 100 : 0;
-                const info = gradeInfo(pct);
+                const scores = scoresOf(s.student_id);
+                const { total, max: totalMax, percentage, pending } = scores.summary;
 
                 return (
                   <tr
@@ -223,47 +251,38 @@ export default function ScoresTable({
                       </div>
                     </td>
                     {subjects.map((su) => {
-                      const g = findGrade(s.student_id, su.name);
-                      const mMax = Number(su.midterm_max_score) || defaultMaxPerPart;
-                      const fMax = Number(su.final_max_score) || defaultMaxPerPart;
-                      const max = mMax + fMax;
-                      if (!g) {
+                      const result = scores.cell(su);
+                      if (result?.status !== "graded") {
                         return (
                           <td
                             key={su.id}
-                            className="px-3 py-2 num text-xs text-[var(--ink-muted)]"
+                            className="px-3 py-2 num text-xs text-[var(--ink-muted)] whitespace-nowrap"
                           >
-                            —
+                            {result?.status === "pending" ? "รอคะแนน" : "—"}
                           </td>
                         );
                       }
-                      const sum = (g.midterm_score ?? 0) + (g.final_score ?? 0);
-                      const cellPct = max > 0 ? (sum / max) * 100 : 0;
-                      const cellTone =
-                        cellPct >= 80
-                          ? "bg-[var(--status-ok-soft)] text-[var(--status-ok)]"
-                          : cellPct < 60
-                          ? "bg-[var(--status-danger-soft)] text-[var(--status-danger)]"
-                          : "text-[var(--ink)]";
-
                       return (
                         <td
                           key={su.id}
-                          className={`px-3 py-2 num text-xs font-semibold ${cellTone}`}
+                          className={`px-3 py-2 num text-xs font-semibold ${toneOf(result.percent)}`}
                         >
-                          {sum}/{max}
+                          {result.total}/{result.max}
                         </td>
                       );
                     })}
                     <td className="px-3 py-2 num text-xs font-bold text-[var(--ink)]">
-                      {totalScore}/{totalMax}
+                      {total}/{totalMax}
                     </td>
                     <td className="px-3 py-2 num">
                       <span
-                        className={`inline-block px-2 py-0.5 rounded-md text-xs font-bold border ${info.badge}`}
+                        className={`inline-block px-2 py-0.5 rounded-md text-xs font-bold border ${percentage === null ? "border-transparent text-[var(--ink-muted)]" : gradeInfo(percentage).badge}`}
                       >
-                        {pct.toFixed(1)}%
+                        {formatPercent(percentage)}
                       </span>
+                      {pending > 0 && (
+                        <div className="text-xs text-[var(--ink-muted)] whitespace-nowrap">รอ {pending} วิชา</div>
+                      )}
                     </td>
                   </tr>
                 );
@@ -290,14 +309,14 @@ export default function ScoresTable({
                         : "text-[var(--ink)]"
                     }`}
                   >
-                    {sa.avg !== null ? `${sa.avg.toFixed(1)}/${sa.max}` : "—"}
+                    {sa.avg !== null ? `${sa.avg.toFixed(1)}/${Math.round(sa.max)}` : "—"}
                   </td>
                 ))}
                 <td className="px-3 py-2 num font-bold">
                   {summary.avgTotalScore.toFixed(1)}/{summary.avgTotalMax.toFixed(0)}
                 </td>
                 <td className="px-3 py-2 num font-bold text-[var(--accent)]">
-                  {summary.avgClassPct.toFixed(1)}%
+                  {formatPercent(summary.avgClassPct)}
                 </td>
               </tr>
             </tfoot>
@@ -312,23 +331,8 @@ export default function ScoresTable({
             pagination.perPage === 0
               ? index + 1
               : (pagination.currentPage - 1) * pagination.perPage + index + 1;
-          let totalScore = 0;
-          let totalMax = 0;
-          const subjectScores = subjects.map((subject) => {
-            const grade = findGrade(student.student_id, subject.name);
-            const max =
-              (Number(subject.midterm_max_score) || defaultMaxPerPart) +
-              (Number(subject.final_max_score) || defaultMaxPerPart);
-            const score = grade
-              ? (grade.midterm_score ?? 0) + (grade.final_score ?? 0)
-              : null;
-            if (subject.subject_type !== "activity" || includeActivityInSum) {
-              totalScore += score ?? 0;
-              totalMax += max;
-            }
-            return { subject, score, max };
-          });
-          const percent = totalMax > 0 ? (totalScore / totalMax) * 100 : 0;
+          const scores = scoresOf(student.student_id);
+          const { total, max: totalMax, percentage, pending } = scores.summary;
           return (
             <article
               key={student.id}
@@ -351,21 +355,23 @@ export default function ScoresTable({
                 <div>
                   <div className="lbl">{totalColumnLabel}</div>
                   <div className="font-bold text-[var(--ink)] tabular-nums">
-                    {totalScore}/{totalMax}
+                    {total}/{totalMax}
                   </div>
                 </div>
                 <div>
                   <div className="lbl">เฉลี่ย</div>
                   <span
-                    className={`inline-block rounded-md border px-2 py-0.5 text-xs font-bold tabular-nums ${gradeInfo(percent).badge}`}
+                    className={`inline-block rounded-md border px-2 py-0.5 text-xs font-bold tabular-nums ${percentage === null ? "border-transparent text-[var(--ink-muted)]" : gradeInfo(percentage).badge}`}
                   >
-                    {percent.toFixed(1)}%
+                    {formatPercent(percentage)}
                   </span>
+                  {pending > 0 && <div className="text-xs text-[var(--ink-muted)]">รอ {pending} วิชา</div>}
                 </div>
               </div>
               <div className="space-y-2">
-                {subjectScores.map(({ subject, score, max }) => {
-                  const pct = score !== null && max > 0 ? (score / max) * 100 : null;
+                {subjects.map((subject) => {
+                  const result = scores.cell(subject);
+                  const graded = result?.status === "graded";
                   return (
                     <div
                       key={subject.id}
@@ -376,16 +382,16 @@ export default function ScoresTable({
                       </span>
                       <span
                         className={`shrink-0 font-bold tabular-nums ${
-                          pct === null
+                          !graded
                             ? "text-[var(--ink-muted)]"
-                            : pct >= 80
+                            : result.percent >= 80
                             ? "text-[var(--status-ok)]"
-                            : pct < 60
+                            : result.percent < 60
                             ? "text-[var(--status-danger)]"
                             : "text-[var(--ink)]"
                         }`}
                       >
-                        {score === null ? "—" : `${score}/${max}`}
+                        {graded ? `${result.total}/${result.max}` : result?.status === "pending" ? "รอคะแนน" : "—"}
                       </span>
                     </div>
                   );

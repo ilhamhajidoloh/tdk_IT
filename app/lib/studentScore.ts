@@ -162,8 +162,10 @@ export function combineTerms<S extends AssignedSubject, G extends EnteredScores>
       entry.finMax += result.finMax;
       entry.mid += result.mid ?? 0;
       entry.fin += result.fin ?? 0;
-      entry.midMissing ||= result.midMax > 0 && result.mid === null;
-      entry.finMissing ||= result.finMax > 0 && result.fin === null;
+      // An activity entered as one total may sit in either column from term to term.
+      const singleTotal = subject.subject_type === "activity" && subject.score_display_mode === "combined";
+      entry.midMissing ||= singleTotal ? result.status === "pending" : result.midMax > 0 && result.mid === null;
+      entry.finMissing ||= singleTotal ? result.status === "pending" : result.finMax > 0 && result.fin === null;
       merged.set(key, entry);
     }
   }
@@ -176,4 +178,21 @@ export function combineTerms<S extends AssignedSubject, G extends EnteredScores>
 /** Sort key that puts students without a rank last. */
 export function rankOrder(rank: number | null | undefined): number {
   return rank ?? Number.MAX_SAFE_INTEGER;
+}
+
+/** Places for the eligible items: ties share a place and the next one is skipped. */
+export function rankByScore<T>(
+  items: T[],
+  eligible: (item: T) => boolean,
+  percentage: (item: T) => number,
+  total: (item: T) => number,
+): Map<T, number> {
+  const sorted = items.filter(eligible).sort((a, b) => percentage(b) - percentage(a) || total(b) - total(a));
+  const places = new Map<T, number>();
+  let place = 0;
+  sorted.forEach((item, index) => {
+    if (index === 0 || percentage(item) !== percentage(sorted[index - 1])) place = index + 1;
+    places.set(item, place);
+  });
+  return places;
 }
