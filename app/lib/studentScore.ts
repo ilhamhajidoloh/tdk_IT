@@ -41,3 +41,105 @@ export function assessScore(
 
   return { status, mid, fin, midMax, finMax, max, total, percent: status === "graded" ? (total / max) * 100 : 0 };
 }
+
+/** School grade scale. Takes the exact percentage, so 79.999 is still 3.5. */
+export function gradePoint(percent: number): number {
+  if (percent >= 80) return 4;
+  if (percent >= 75) return 3.5;
+  if (percent >= 70) return 3;
+  if (percent >= 65) return 2.5;
+  if (percent >= 60) return 2;
+  if (percent >= 55) return 1.5;
+  if (percent >= 50) return 1;
+  return 0;
+}
+
+/** Two decimals, cut rather than rounded, so a shown percentage never reaches a grade it has not. */
+export function truncatePercent(percent: number): number {
+  // The epsilon absorbs floating point error such as 56.99999999999999.
+  return Math.floor(percent * 100 + 1e-6) / 100;
+}
+
+export function formatPercent(percent: number | null | undefined): string {
+  return percent === null || percent === undefined || Number.isNaN(percent) ? "—" : `${truncatePercent(percent).toFixed(2)}%`;
+}
+
+export interface AssignedSubject extends ScoredSubject {
+  name: string;
+  credit_hours?: number | string | null;
+  classroom_ids?: string[] | null;
+  score_disabled_classroom_ids?: string[] | null;
+}
+
+export interface SubjectScore<S, G> {
+  subject: S;
+  grade: G | undefined;
+}
+
+const nameKey = (name: string | null | undefined) => name?.trim().toLowerCase() ?? "";
+
+/**
+ * The subjects of one term that count for one student: every subject assigned to
+ * their classroom, plus any they already have a score row for. A subject without
+ * a row is still waiting for scores, so it must not disappear.
+ * `subjects` and `grades` must already be limited to that term and student.
+ */
+export function studentSubjects<S extends AssignedSubject, G extends EnteredScores & { subject: string }>(
+  subjects: S[],
+  grades: G[],
+  classroomId: string | null | undefined,
+): SubjectScore<S, G>[] {
+  const gradeByName = new Map(grades.map(grade => [nameKey(grade.subject), grade]));
+  const rows = new Map<string, SubjectScore<S, G>>();
+  for (const subject of subjects) {
+    const key = nameKey(subject.name);
+    if (rows.has(key)) continue;
+    const disabled = !!classroomId && !!subject.score_disabled_classroom_ids?.includes(classroomId);
+    if (disabled && subject.subject_type === "activity") continue;
+    const grade = gradeByName.get(key);
+    const assigned = !!classroomId && !disabled && !!subject.classroom_ids?.includes(classroomId);
+    if (grade || assigned) rows.set(key, { subject, grade });
+  }
+  return [...rows.values()];
+}
+
+export interface ScoreSummary {
+  total: number;
+  max: number;
+  /** Total over maximum of the finished subjects; null when none is finished. */
+  percentage: number | null;
+  /** Academic subjects only; null when none is finished. */
+  gpa: number | null;
+  credits: number;
+  points: number;
+  graded: number;
+  /** Subjects still missing a score. Such a student is not ranked. */
+  pending: number;
+}
+
+export function summarizeScores<S extends ScoredSubject & { credit_hours?: number | string | null }>(
+  rows: { subject: S | undefined; grade: EnteredScores | undefined }[],
+  defaults: { midterm: number; final: number },
+  { includeActivities = true }: { includeActivities?: boolean } = {},
+): ScoreSummary {
+  let total = 0, max = 0, points = 0, credits = 0, graded = 0, pending = 0;
+  for (const { subject, grade } of rows) {
+    const isActivity = subject?.subject_type === "activity";
+    if (isActivity && !includeActivities) continue;
+    const result = assessScore(grade, subject, defaults);
+    if (result.status === "pending") pending++;
+    if (result.status !== "graded") continue;
+    total += result.total;
+    max += result.max;
+    graded++;
+    if (isActivity) continue;
+    const hours = Number(subject?.credit_hours) || 1;
+    points += gradePoint(result.percent) * hours;
+    credits += hours;
+  }
+  return {
+    total, max, points, credits, graded, pending,
+    percentage: max > 0 ? (total / max) * 100 : null,
+    gpa: credits > 0 ? points / credits : null,
+  };
+}
