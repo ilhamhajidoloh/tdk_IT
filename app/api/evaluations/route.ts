@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyUser } from "@/app/lib/verifyUser";
 import pool from "@/app/lib/db";
 import { getSchoolContext } from "@/app/lib/schoolContext";
+import { checkEvaluationWrite } from "@/app/lib/evaluationAccess";
 
 const DEFAULT_SCHOOL_ID = "00000000-0000-0000-0000-000000000001";
 
@@ -53,6 +54,9 @@ export async function DELETE(req: NextRequest) {
   if (user.role !== "admin" && !(await ownsSubject(user.id, subjectId))) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+
+  const denied = await checkEvaluationWrite({ subjectId, studentId, term, schoolId, isAdmin: user.role === "admin" });
+  if (denied) return NextResponse.json({ error: denied }, { status: 403 });
 
   await pool.query(
     "DELETE FROM evaluation_records WHERE student_id = $1 AND subject_id = $2 AND term = $3 AND (school_id = $4 OR school_id IS NULL)",

@@ -3,6 +3,7 @@ import { verifyUser } from "@/app/lib/verifyUser";
 import pool from "@/app/lib/db";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 import { assertRowInSchool } from "@/app/lib/schoolScope";
+import { checkTeachingRecords } from "@/app/lib/teachingAccess";
 
 const DEFAULT_SCHOOL_ID = "00000000-0000-0000-0000-000000000001";
 
@@ -41,6 +42,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `Invalid record: ${JSON.stringify(r)}` }, { status: 400 });
     }
   }
+
+  const access = await checkTeachingRecords({ subjectId, classroomId, schoolId, studentIds: records.map(r => String(r.studentId)) });
+  if (!access.ok) return NextResponse.json({ error: access.error }, { status: 403 });
+  if (term !== access.term) return NextResponse.json({ error: "ภาคเรียนไม่ตรงกับรายวิชา" }, { status: 400 });
 
   const client = await pool.connect();
   try {

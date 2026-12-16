@@ -4,6 +4,7 @@ import pool from "@/app/lib/db";
 import { RWT_TOPICS } from "@/app/lib/evaluation";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 import { assertRowInSchool } from "@/app/lib/schoolScope";
+import { checkEvaluationWrite } from "@/app/lib/evaluationAccess";
 
 const DEFAULT_SCHOOL_ID = "00000000-0000-0000-0000-000000000001";
 
@@ -48,6 +49,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `Invalid rating: ${r.rating}` }, { status: 400 });
     }
   }
+
+  const denied = await checkEvaluationWrite({ subjectId, studentId, term, schoolId, isAdmin: user.role === "admin" });
+  if (denied) return NextResponse.json({ error: denied }, { status: 403 });
 
   const client = await pool.connect();
   try {
