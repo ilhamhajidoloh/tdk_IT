@@ -41,7 +41,7 @@ export default function CopyClassroomsModal({
   return (
     <ModalPortal>
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-md p-3 sm:p-4 animate-fade-in overflow-y-auto"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-3 sm:p-4 motion-backdrop-in overflow-y-auto"
       onClick={onClose}
     >
       <div
@@ -50,12 +50,12 @@ export default function CopyClassroomsModal({
         aria-modal="true"
         aria-labelledby="copy-classrooms-modal-title"
         tabIndex={-1}
-        className="focus:outline-none bg-card rounded-3xl shadow-2xl w-full max-w-4xl max-h-[85vh] sm:max-h-[90vh] my-auto flex flex-col border border-border animate-slide-up overflow-hidden"
+        className="focus:outline-none bg-card rounded-3xl shadow-lg w-full max-w-4xl max-h-[85vh] sm:max-h-[90vh] my-auto flex flex-col border border-border motion-sheet-in overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="shrink-0 flex items-center justify-between px-5 sm:px-6 py-4 border-b border-border bg-card">
           <div>
-            <h3 id="copy-classrooms-modal-title" className="text-xl font-extrabold text-foreground">คัดลอกชั้นเรียน</h3>
+            <h3 id="copy-classrooms-modal-title" className="text-xl font-bold text-foreground">คัดลอกชั้นเรียน</h3>
             <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
               ดึงข้อมูลชั้นเรียนและนักเรียนจากเทอมอื่นมายังเทอมเป้าหมาย
             </p>
@@ -249,7 +249,7 @@ export default function CopyClassroomsModal({
                                   [c.id]: { ...prev[c.id], moveStudents: e.target.checked },
                                 }))
                               }
-                              className="w-5 h-5 text-emerald-600 dark:text-emerald-400 rounded border-border focus:ring-emerald-500 cursor-pointer disabled:opacity-50"
+                              className="w-5 h-5 text-status-ok rounded border-border focus:ring-emerald-500 cursor-pointer disabled:opacity-50"
                             />
                           </td>
                         </tr>
@@ -304,7 +304,7 @@ export default function CopyClassroomsModal({
                                 [c.id]: { ...prev[c.id], moveStudents: e.target.checked },
                               }))
                             }
-                            className="w-4 h-4 text-emerald-600 dark:text-emerald-400 rounded border-border focus:ring-emerald-500 disabled:opacity-50"
+                            className="w-4 h-4 text-status-ok rounded border-border focus:ring-emerald-500 disabled:opacity-50"
                           />
                           ย้ายนักเรียนมาด้วย
                         </label>

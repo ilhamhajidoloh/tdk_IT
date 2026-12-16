@@ -167,7 +167,7 @@ export default function CoAdminsTab({ token, selectedSchoolId }: CoAdminsTabProp
         </div>
       ) : filteredCoAdmins.length === 0 ? (
         <div className="py-16 text-center border-2 border-dashed border-border rounded-2xl p-8 space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto shadow-sm">
+          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 text-status-warn flex items-center justify-center mx-auto shadow-sm">
             <ShieldCheck className="w-8 h-8" />
           </div>
           <div className="space-y-1">
@@ -216,13 +216,13 @@ export default function CoAdminsTab({ token, selectedSchoolId }: CoAdminsTabProp
                   <tr key={coAdmin.id} className="hover:bg-muted/40 transition-colors">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
                           {coAdmin.username.charAt(0).toUpperCase()}
                         </div>
                         <div>
                           <div className="font-bold text-foreground flex items-center gap-2">
                             <span>{coAdmin.username}</span>
-                            <span className="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-2 py-0.2 rounded-md border border-amber-500/20">
+                            <span className="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-md border border-amber-500/20">
                               Co-admin
                             </span>
                           </div>
@@ -274,7 +274,7 @@ export default function CoAdminsTab({ token, selectedSchoolId }: CoAdminsTabProp
                         </button>
                         <button
                           onClick={() => handleRevokeCoAdmin(coAdmin)}
-                          className="p-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/20 transition-all cursor-pointer"
+                          className="p-2 rounded-xl text-status-danger hover:bg-rose-50 dark:hover:bg-rose-500/20 transition-all cursor-pointer"
                           title="ถอดสิทธิ์ Co-admin"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -303,7 +303,7 @@ export default function CoAdminsTab({ token, selectedSchoolId }: CoAdminsTabProp
               <article key={coAdmin.id} className="card-modern space-y-3 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-500 to-orange-600 text-sm font-extrabold text-white shadow-sm">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-500 to-orange-600 text-sm font-bold text-white shadow-sm">
                       {coAdmin.username.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -322,7 +322,7 @@ export default function CoAdminsTab({ token, selectedSchoolId }: CoAdminsTabProp
                 </div>
                 <div className="flex justify-end gap-2 border-t border-border pt-2">
                   <button onClick={() => handleOpenEditModal(coAdmin)} className="rounded-xl p-2 text-indigo-600 transition-all hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-500/20" title="Edit"><Edit2 className="h-4 w-4" /></button>
-                  <button onClick={() => handleRevokeCoAdmin(coAdmin)} className="rounded-xl p-2 text-rose-600 transition-all hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/20" title="Remove"><Trash2 className="h-4 w-4" /></button>
+                  <button onClick={() => handleRevokeCoAdmin(coAdmin)} className="rounded-xl p-2 text-status-danger transition-all hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/20" title="Remove"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </article>
             );

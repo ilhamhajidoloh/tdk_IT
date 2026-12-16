@@ -200,7 +200,7 @@ export default function SubjectsTab({
               </div>
             </div>
           ) : (
-            <div className="space-y-4 animate-fade-in-up">
+            <div className="space-y-4 motion-panel-in">
               {/* Toolbar: Search & Filter */}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
@@ -377,7 +377,7 @@ export default function SubjectsTab({
                                         title="เติมคะแนนที่ขาด"
                                         className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-foreground bg-muted/80 hover:bg-muted border border-border/60 transition-colors flex items-center gap-1.5 cursor-pointer"
                                       >
-                                        <ClipboardCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                        <ClipboardCheck className="w-3.5 h-3.5 text-status-ok" />
                                         เติมคะแนน
                                       </button>
                                     </PermissionGate>
@@ -398,7 +398,7 @@ export default function SubjectsTab({
                                       onClick={() => handleDeleteSubject(sub.id, sub.name)}
                                       title="ลบวิชาเรียน"
                                       aria-label={`ลบวิชา ${sub.name}`}
-                                      className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors border-0 bg-transparent cursor-pointer"
+                                      className="p-1.5 rounded-lg text-muted-foreground hover:text-status-danger hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors border-0 bg-transparent cursor-pointer"
                                     >
                                       <Trash2 className="w-4 h-4" />
                                     </button>
@@ -500,7 +500,7 @@ export default function SubjectsTab({
                                     onClick={() => setScoreSubject(sub)}
                                     className="flex-1 justify-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-foreground bg-muted/80 hover:bg-muted border border-border/60 transition-colors flex items-center gap-1.5 cursor-pointer"
                                   >
-                                    <ClipboardCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                    <ClipboardCheck className="w-3.5 h-3.5 text-status-ok" />
                                     เติมคะแนน
                                   </button>
                                 </PermissionGate>
@@ -511,7 +511,7 @@ export default function SubjectsTab({
                                 type="button"
                                 onClick={() => handleDeleteSubject(sub.id, sub.name)}
                                 aria-label={`ลบวิชา ${sub.name}`}
-                                className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors border-0 bg-transparent cursor-pointer"
+                                className="p-1.5 rounded-lg text-muted-foreground hover:text-status-danger hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors border-0 bg-transparent cursor-pointer"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -655,7 +655,7 @@ function SubjectOrderingSection({
   }
 
   return (
-    <div className="space-y-4 animate-fade-in-up">
+    <div className="space-y-4 motion-panel-in">
       <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-card rounded-2xl border border-border">
         <div>
           <div className="font-bold text-foreground text-sm">จัดเรียงลำดับการแสดงผลวิชาเรียน</div>
@@ -884,7 +884,7 @@ function SubjectLanguageSection({
   };
 
   return (
-    <div className="space-y-4 animate-fade-in-up">
+    <div className="space-y-4 motion-panel-in">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full sm:w-64">
           <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />

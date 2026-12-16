@@ -96,8 +96,8 @@ const SUB_TABS: {
 ];
 
 const swalPopupClasses = {
-  popup: "rounded-3xl border border-border/50 p-8 shadow-xl bg-card max-w-md w-full",
-  title: "text-2xl font-extrabold text-foreground mb-4",
+  popup: "rounded-3xl border border-border/50 p-8 shadow-lg bg-card max-w-md w-full",
+  title: "text-2xl font-bold text-foreground mb-4",
   confirmButton: "bg-[var(--accent)] hover:opacity-90 text-[var(--accent-foreground)] font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer mr-3",
   cancelButton: "bg-muted hover:bg-muted text-muted-foreground font-bold px-6 py-3 rounded-xl transition-all text-sm cursor-pointer",
 };
@@ -669,7 +669,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
     const previewHtml = `
       <div class="text-left space-y-3 mt-2">
         <div>
-          <p class="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">รายชื่อที่จะเพิ่ม (${newRows.length} คน)</p>
+          <p class="text-xs font-bold text-muted-foreground mb-1.5">รายชื่อที่จะเพิ่ม (${newRows.length} คน)</p>
           <div class="max-h-40 overflow-y-auto border border-border rounded-xl p-2.5 space-y-1.5 bg-card">
             ${newRows.length === 0
               ? '<p class="text-xs text-subtle-foreground">ไม่มีรายชื่อใหม่</p>'
@@ -683,7 +683,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
         </div>
         ${dupRows.length > 0 ? `
         <div>
-          <p class="text-xs font-bold text-amber-600 uppercase tracking-wider mb-1.5">ข้ามเพราะมีอยู่แล้ว (${dupRows.length} คน)</p>
+          <p class="text-xs font-bold text-status-warn mb-1.5">ข้ามเพราะมีอยู่แล้ว (${dupRows.length} คน)</p>
           <div class="max-h-24 overflow-y-auto border border-amber-200 dark:border-amber-500/30 rounded-xl p-2.5 space-y-1 bg-amber-50 dark:bg-amber-500/10">
             ${dupRows.map((r) => `<div class="text-xs text-amber-700 dark:text-amber-400">${r.name}</div>`).join("")}
           </div>
@@ -952,7 +952,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in-up">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 motion-panel-in">
       <SectionHeader
         icon="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2"
         color="indigo"
@@ -998,7 +998,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
               <span>{t.label}</span>
               {count !== undefined && (
                 <span
-                  className={`text-xs font-extrabold px-1.5 py-0.5 rounded-full ${
+                  className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${
                     isActive
                       ? "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300"
                       : "bg-muted text-muted-foreground"
@@ -1096,7 +1096,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                           <div className="min-w-0 flex-1 space-y-2">
                             {/* Title + Badges */}
                             <div className="flex items-center gap-2 flex-wrap">
-                              <h3 className="text-sm sm:text-base font-extrabold text-foreground leading-snug">
+                              <h3 className="text-sm sm:text-base font-bold text-foreground leading-snug">
                                 {n.title}
                               </h3>
                               {n.target_audience === "all" ? (
@@ -1154,7 +1154,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                               <button
                                 type="button"
                                 onClick={() => handleDeleteNews(n)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 border-0 cursor-pointer transition-colors"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-status-danger bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 border-0 cursor-pointer transition-colors"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                                 <span>ลบ</span>
@@ -1177,7 +1177,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm sm:text-base font-extrabold text-foreground">
+                  <h3 className="text-sm sm:text-base font-bold text-foreground">
                     กลุ่มเวรครูประจำสัปดาห์
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -1211,10 +1211,10 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                       <div className="space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="inline-flex items-center justify-center h-7 min-w-7 px-2 rounded-lg bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold shrink-0">
+                            <span className="inline-flex items-center justify-center h-7 min-w-7 px-2 rounded-lg bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 text-xs font-bold shrink-0">
                               #{g.order_no}
                             </span>
-                            <h4 className="font-extrabold text-sm text-foreground truncate">
+                            <h4 className="font-bold text-sm text-foreground truncate">
                               {g.name}
                             </h4>
                             <span className="text-xs font-semibold text-subtle-foreground shrink-0">
@@ -1238,7 +1238,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                                 type="button"
                                 onClick={() => handleDeleteTeacherGroup(g)}
                                 title="ลบกลุ่ม"
-                                className="p-1.5 rounded-lg text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 border-0 bg-transparent cursor-pointer transition-colors"
+                                className="p-1.5 rounded-lg text-status-danger hover:bg-rose-50 dark:hover:bg-rose-500/15 border-0 bg-transparent cursor-pointer transition-colors"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1277,7 +1277,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
               <section className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-sm sm:text-base font-extrabold text-foreground">
+                    <h3 className="text-sm sm:text-base font-bold text-foreground">
                       รายชื่อแม่ครัว ({cooks.length} คน)
                     </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -1317,7 +1317,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                           className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
                             isMultiDeleteMode
                               ? "bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-500/40 text-amber-700 dark:text-amber-300"
-                              : "bg-surface-2 border-border text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                              : "bg-surface-2 border-border text-status-danger hover:bg-rose-50 dark:hover:bg-rose-500/10"
                           }`}
                         >
                           {isMultiDeleteMode ? (
@@ -1432,7 +1432,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                                     e.stopPropagation();
                                     handleDeleteCook(c);
                                   }}
-                                  className="p-1 rounded-md text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 hover:bg-card border-0 bg-transparent cursor-pointer transition-colors"
+                                  className="p-1 rounded-md text-muted-foreground hover:text-status-danger hover:bg-card border-0 bg-transparent cursor-pointer transition-colors"
                                 >
                                   <Trash2 className="w-3 h-3" />
                                 </button>
@@ -1450,7 +1450,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
               <section className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-sm sm:text-base font-extrabold text-foreground">
+                    <h3 className="text-sm sm:text-base font-bold text-foreground">
                       กลุ่มเวรแม่ครัว ({sortedCookGroups.length} กลุ่ม)
                     </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -1506,10 +1506,10 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="inline-flex items-center justify-center h-7 min-w-7 px-2 rounded-lg bg-teal-500/12 text-teal-700 dark:text-teal-300 text-xs font-extrabold shrink-0">
+                            <span className="inline-flex items-center justify-center h-7 min-w-7 px-2 rounded-lg bg-teal-500/12 text-teal-700 dark:text-teal-300 text-xs font-bold shrink-0">
                               #{g.order_no}
                             </span>
-                            <h4 className="font-extrabold text-sm text-foreground truncate">
+                            <h4 className="font-bold text-sm text-foreground truncate">
                               {g.name}
                             </h4>
                             <span className="text-xs font-semibold text-subtle-foreground shrink-0">
@@ -1533,7 +1533,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                                 type="button"
                                 onClick={() => handleDeleteCookGroup(g)}
                                 title="ลบกลุ่ม"
-                                className="p-1.5 rounded-lg text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 border-0 bg-transparent cursor-pointer transition-colors"
+                                className="p-1.5 rounded-lg text-status-danger hover:bg-rose-50 dark:hover:bg-rose-500/15 border-0 bg-transparent cursor-pointer transition-colors"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1557,7 +1557,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm sm:text-base font-extrabold text-foreground">
+                  <h3 className="text-sm sm:text-base font-bold text-foreground">
                     จุดเริ่มต้นการหมุนเวร (Anchor Settings)
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -1584,7 +1584,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                       <Users className="w-4.5 h-4.5" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-extrabold text-foreground">
+                      <h4 className="text-sm font-bold text-foreground">
                         เวรครูประจำสัปดาห์
                       </h4>
                       <p className="text-xs text-muted-foreground">
@@ -1617,7 +1617,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
                       <UtensilsCrossed className="w-4.5 h-4.5" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-extrabold text-foreground">
+                      <h4 className="text-sm font-bold text-foreground">
                         เวรแม่ครัวประจำวัน
                       </h4>
                       <p className="text-xs text-muted-foreground">
@@ -1982,7 +1982,7 @@ export default function DutyTab({ token, enabledNews = true, enabledDuty = true 
             {dutyDrawer.kind === "template" && (
               <div className="space-y-4">
                 <div>
-                  <p className="lbl uppercase mb-2">แบบที่ 1: เฉพาะรายชื่อ</p>
+                  <p className="lbl mb-2">แบบที่ 1: เฉพาะรายชื่อ</p>
                   <div className="grid grid-cols-2 gap-2">
                     <Button
                       variant="secondary"

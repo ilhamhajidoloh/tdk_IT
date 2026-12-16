@@ -423,7 +423,7 @@ export default function TermSignaturesSection({
       `,
       confirmButtonText: "ปิด",
       customClass: {
-        popup: "rounded-3xl border border-border shadow-2xl",
+        popup: "rounded-3xl border border-border shadow-lg",
       },
     });
   };
@@ -491,7 +491,7 @@ export default function TermSignaturesSection({
 
         {/* Oracle Storage Banner Info */}
         <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3 p-3 sm:p-3.5 bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-500/10 dark:to-teal-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-xl text-xs text-emerald-800 dark:text-emerald-300">
-          <Cloud className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <Cloud className="w-5 h-5 shrink-0 text-status-ok" />
           <div className="flex-1">
             <b>ระบบจัดเก็บ Oracle Storage พร้อมใช้งาน:</b> ลายเซ็นที่อัปโหลดจะถูกนำไปแสดงผลบนเอกสารสรุปผลการเรียน (Report Card) และเอกสารออกเกรดประจำเทอมโดยอัตโนมัติ
           </div>
@@ -508,11 +508,11 @@ export default function TermSignaturesSection({
                 ลายเซ็นหัวหน้าฝ่ายวิชาการ / ผู้อำนวยการ
               </span>
               {hasAcademicSignature ? (
-                <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 border border-emerald-200 dark:border-emerald-500/30">
+                <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-status-ok border border-emerald-200 dark:border-emerald-500/30">
                   <CheckCircle2 className="w-3 h-3" /> อัปโหลดแล้ว
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 border border-amber-200 dark:border-amber-500/30">
+                <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md bg-amber-500/10 text-status-warn border border-amber-200 dark:border-amber-500/30">
                   <AlertCircle className="w-3 h-3" /> ยังไม่มีลายเซ็น
                 </span>
               )}
@@ -618,7 +618,7 @@ export default function TermSignaturesSection({
                   <button
                     type="button"
                     onClick={handleDeleteAcademicSignature}
-                    className="p-2.5 rounded-xl bg-red-500/10 text-red-600 hover:bg-red-500/20 border border-red-200 dark:border-red-500/30 transition-all cursor-pointer"
+                    className="p-2.5 rounded-xl bg-red-500/10 text-status-danger hover:bg-red-500/20 border border-red-200 dark:border-red-500/30 transition-all cursor-pointer"
                     title="ลบลายเซ็น"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -770,7 +770,7 @@ export default function TermSignaturesSection({
 
                       <td className="py-3 px-4 text-center">
                         {teacher.has_signature ? (
-                          <span className="inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-200 dark:border-emerald-500/30 text-xs">
+                          <span className="inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-status-ok border border-emerald-200 dark:border-emerald-500/30 text-xs">
                             <CheckCircle2 className="w-3 h-3" /> อัปโหลดแล้ว
                           </span>
                         ) : (
@@ -866,7 +866,7 @@ export default function TermSignaturesSection({
                             <button
                               type="button"
                               onClick={() => handleDeleteTeacherSignature(teacher.id, teacher.name)}
-                              className="p-1.5 rounded-lg bg-red-500/10 text-red-600 hover:bg-red-500/20 border border-red-200 dark:border-red-500/30 transition-all cursor-pointer"
+                              className="p-1.5 rounded-lg bg-red-500/10 text-status-danger hover:bg-red-500/20 border border-red-200 dark:border-red-500/30 transition-all cursor-pointer"
                               title="ลบลายเซ็น"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -926,7 +926,7 @@ export default function TermSignaturesSection({
                     </div>
 
                     {teacher.has_signature ? (
-                      <span className="inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-200 dark:border-emerald-500/30 text-xs shrink-0">
+                      <span className="inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-status-ok border border-emerald-200 dark:border-emerald-500/30 text-xs shrink-0">
                         <CheckCircle2 className="w-3 h-3" /> มีลายเซ็น
                       </span>
                     ) : (
@@ -1023,7 +1023,7 @@ export default function TermSignaturesSection({
                       <button
                         type="button"
                         onClick={() => handleDeleteTeacherSignature(teacher.id, teacher.name)}
-                        className="p-2 rounded-xl bg-red-500/10 text-red-600 hover:bg-red-500/20 border border-red-200 dark:border-red-500/30 transition-all cursor-pointer shrink-0"
+                        className="p-2 rounded-xl bg-red-500/10 text-status-danger hover:bg-red-500/20 border border-red-200 dark:border-red-500/30 transition-all cursor-pointer shrink-0"
                         title="ลบลายเซ็น"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -1239,8 +1239,8 @@ function SignaturePadModal({
 
   return (
     <ModalPortal>
-      <div className="fixed inset-0 z-[999999] flex flex-col bg-slate-950/85 backdrop-blur-md p-0 sm:p-3 md:p-6 select-none animate-fade-in w-screen h-screen">
-        <div role="dialog" aria-modal="true" aria-labelledby="signature-pad-modal-title" tabIndex={-1} className="focus:outline-none flex-1 flex flex-col bg-card border border-border sm:rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden h-full max-h-full">
+      <div className="fixed inset-0 z-[999999] flex flex-col bg-slate-950/85 p-0 sm:p-3 md:p-6 select-none motion-backdrop-in w-screen h-screen">
+        <div role="dialog" aria-modal="true" aria-labelledby="signature-pad-modal-title" tabIndex={-1} className="focus:outline-none flex-1 flex flex-col bg-card border border-border sm:rounded-2xl md:rounded-3xl shadow-lg overflow-hidden h-full max-h-full">
         <DialogBehavior onClose={onClose} />
         
         {/* Full-width Top Header Bar */}
@@ -1250,7 +1250,7 @@ function SignaturePadModal({
               <PenTool className="w-4 h-4 sm:w-5 sm:h-5" />
             </span>
             <div className="min-w-0">
-              <h3 id="signature-pad-modal-title" className="font-extrabold text-xs sm:text-base text-foreground truncate flex items-center gap-2">
+              <h3 id="signature-pad-modal-title" className="font-bold text-xs sm:text-base text-foreground truncate flex items-center gap-2">
                 วาดลายเซ็นดิจิทัล
                 <span className="text-xs font-normal text-muted-foreground hidden sm:inline">
                   (Apple Pencil / Stylus / Touch)

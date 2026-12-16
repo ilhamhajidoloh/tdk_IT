@@ -37,7 +37,7 @@ export default function AssignStudentsModal({
   return (
     <ModalPortal>
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-md p-3 sm:p-4 animate-fade-in overflow-y-auto"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-3 sm:p-4 motion-backdrop-in overflow-y-auto"
       onClick={onClose}
     >
       <div
@@ -46,13 +46,13 @@ export default function AssignStudentsModal({
         aria-modal="true"
         aria-labelledby="assign-students-modal-title"
         tabIndex={-1}
-        className="focus:outline-none bg-card rounded-3xl shadow-2xl w-full max-w-xl max-h-[85vh] sm:max-h-[90vh] my-auto flex flex-col border border-border animate-slide-up overflow-hidden"
+        className="focus:outline-none bg-card rounded-3xl shadow-lg w-full max-w-xl max-h-[85vh] sm:max-h-[90vh] my-auto flex flex-col border border-border motion-sheet-in overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between px-5 sm:px-6 py-4 border-b border-border bg-card">
           <div>
-            <h3 id="assign-students-modal-title" className="text-xl font-extrabold text-foreground">เพิ่มนักเรียนเข้าชั้นเรียน</h3>
+            <h3 id="assign-students-modal-title" className="text-xl font-bold text-foreground">เพิ่มนักเรียนเข้าชั้นเรียน</h3>
             <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
               ชั้น {targetClassroom.name}
             </p>
@@ -135,7 +135,7 @@ export default function AssignStudentsModal({
                                 </button>
                                 <button
                                   onClick={() => handleRemoveStudentFromClass(s)}
-                                  className="text-amber-600 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-200 text-xs font-bold px-3 py-1.5 bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/25 rounded-lg transition-colors"
+                                  className="text-status-warn hover:text-amber-800 dark:hover:text-amber-200 text-xs font-bold px-3 py-1.5 bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/25 rounded-lg transition-colors"
                                 >
                                   นำออก
                                 </button>

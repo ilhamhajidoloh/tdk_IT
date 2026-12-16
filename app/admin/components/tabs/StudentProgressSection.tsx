@@ -876,7 +876,7 @@ export default function StudentProgressSection({
                   </span>
                   <BookOpen className="w-4 h-4 text-indigo-500" />
                 </div>
-                <div className="text-2xl font-extrabold text-foreground mt-1.5 tabular-nums">
+                <div className="text-2xl font-bold text-foreground mt-1.5 tabular-nums">
                   {kpiSummary.latestValue}
                   {unitSuffix}
                 </div>
@@ -891,18 +891,18 @@ export default function StudentProgressSection({
                   {kpiSummary.delta === null || kpiSummary.delta === 0 ? (
                     <Minus className="w-4 h-4 text-muted-foreground" />
                   ) : kpiSummary.delta > 0 ? (
-                    <TrendingUp className="w-4 h-4 text-emerald-500" />
+                    <TrendingUp className="w-4 h-4 text-status-ok" />
                   ) : (
-                    <TrendingDown className="w-4 h-4 text-rose-500" />
+                    <TrendingDown className="w-4 h-4 text-status-danger" />
                   )}
                 </div>
                 <div
-                  className={`text-2xl font-extrabold mt-1.5 tabular-nums ${
+                  className={`text-2xl font-bold mt-1.5 tabular-nums ${
                     kpiSummary.delta === null || kpiSummary.delta === 0
                       ? "text-foreground"
                       : kpiSummary.delta > 0
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-rose-600 dark:text-rose-400"
+                      ? "text-status-ok"
+                      : "text-status-danger"
                   }`}
                 >
                   {kpiSummary.delta === null
@@ -922,12 +922,12 @@ export default function StudentProgressSection({
                   <Users className="w-4 h-4 text-blue-500" />
                 </div>
                 <div
-                  className={`text-2xl font-extrabold mt-1.5 tabular-nums ${
+                  className={`text-2xl font-bold mt-1.5 tabular-nums ${
                     kpiSummary.vsClass === null
                       ? "text-foreground"
                       : kpiSummary.vsClass >= 0
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-amber-600 dark:text-amber-400"
+                      ? "text-status-ok"
+                      : "text-status-warn"
                   }`}
                 >
                   {kpiSummary.vsClass === null
@@ -946,7 +946,7 @@ export default function StudentProgressSection({
                   <span>ประวัติข้อมูลในระบบ</span>
                   <Calendar className="w-4 h-4 text-purple-500" />
                 </div>
-                <div className="text-2xl font-extrabold text-foreground mt-1.5 tabular-nums">
+                <div className="text-2xl font-bold text-foreground mt-1.5 tabular-nums">
                   {progress.terms.length} เทอม
                 </div>
                 <div className="text-xs text-muted-foreground mt-1 truncate">

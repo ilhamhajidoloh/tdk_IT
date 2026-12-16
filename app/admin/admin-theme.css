@@ -29,8 +29,8 @@ html[data-role="admin"] {
   --border: #d3e1e4;
   --border-hairline: #c3d6dc;
   --border-strong: #9fbcc4;
-  --input: #c3d6dc;
-  --ring: rgba(13, 74, 58, 0.35);
+  --input: #758c93;
+  --ring: rgba(13, 74, 58, 0.7);
 
   --primary: #0d4a3a;
   --primary-hover: #093528;
@@ -125,8 +125,8 @@ html[data-theme="dark"][data-role="admin"] {
   --border: #293a3d;
   --border-hairline: #2d3f42;
   --border-strong: #486366;
-  --input: #3a5054;
-  --ring: rgba(143, 209, 184, 0.45);
+  --input: #648084;
+  --ring: rgba(143, 209, 184, 0.7);
 
   --primary: #8fd1b8;
   --primary-hover: #ade0cd;
@@ -173,8 +173,11 @@ html[data-role="admin"] :is(.btn-primary, .btn-primary:hover, .ui-btn-primary, .
 
 /* ตาราง: เส้นหัวตารางหนา */
 html[data-role="admin"] table thead th {
-  color: var(--ink);
   border-bottom: 2px solid var(--border-strong);
+}
+/* หัวตารางพื้นเข้ม (ตัวอักษรสว่าง) ต้องคงสีของตัวเอง ไม่เช่นนั้นจะจมพื้นในโหมดสว่าง */
+html[data-role="admin"] table thead:not(.text-white) > tr:not(.text-white, .text-slate-200) > th:not(.text-white) {
+  color: var(--ink);
 }
 /* ตารางทะเบียน: เส้นแดงคั่นหลังช่องเลขที่ */
 html[data-role="admin"] table.led tr > :nth-child(2) {
@@ -265,4 +268,9 @@ html[data-role="admin"] div:where(.swal2-container) button:where(.swal2-styled).
   background: var(--swal2-confirm-button-background-color, var(--primary)) !important;
   color: var(--primary-foreground) !important;
   box-shadow: var(--shadow-md) !important;
+}
+
+html[data-role="admin"] .btn-primary:disabled {
+  background: var(--muted);
+  color: var(--muted-foreground);
 }

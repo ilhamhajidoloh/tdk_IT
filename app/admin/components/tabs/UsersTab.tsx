@@ -207,7 +207,7 @@ export default function UsersTab({
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-5 animate-fade-in-up">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-5 motion-panel-in">
       <SectionHeader
         icon="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
         color="indigo"
@@ -280,7 +280,7 @@ export default function UsersTab({
                 <span className="sm:hidden">{tab.shortLabel}</span>
                 <span className="hidden sm:inline">{tab.label}</span>
                 <span
-                  className={`text-xs font-extrabold px-1.5 py-0.5 rounded-full ${
+                  className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${
                     isActive
                       ? "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300"
                       : "bg-muted text-muted-foreground"
@@ -508,7 +508,7 @@ export default function UsersTab({
                             type="button"
                             onClick={() => handleResignTeacher(u)}
                             title="บันทึกการลาออก / พ้นสภาพ"
-                            className="p-1.5 rounded-lg text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/15 border-0 bg-transparent cursor-pointer transition-colors"
+                            className="p-1.5 rounded-lg text-status-warn hover:bg-amber-50 dark:hover:bg-amber-500/15 border-0 bg-transparent cursor-pointer transition-colors"
                           >
                             <UserMinus className="w-4 h-4" />
                           </button>
@@ -519,7 +519,7 @@ export default function UsersTab({
                           type="button"
                           onClick={() => handleDeleteUser(u.id)}
                           title="ลบผู้ใช้งาน"
-                          className="p-1.5 rounded-lg text-rose-500 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 border-0 bg-transparent cursor-pointer transition-colors"
+                          className="p-1.5 rounded-lg text-status-danger hover:bg-rose-50 dark:hover:bg-rose-500/15 border-0 bg-transparent cursor-pointer transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -560,7 +560,7 @@ export default function UsersTab({
                 <div className="min-w-0 flex-1 space-y-1">
                   {isStudent ? (
                     <>
-                      <div className="font-extrabold text-sm text-foreground leading-snug">
+                      <div className="font-bold text-sm text-foreground leading-snug">
                         {studentInfo?.student.name || u.username}
                       </div>
                       <div className="flex items-center gap-1.5 flex-wrap text-xs text-muted-foreground">
@@ -579,7 +579,7 @@ export default function UsersTab({
                     </>
                   ) : (
                     <>
-                      <div className="font-extrabold text-sm text-foreground flex items-center gap-1.5 flex-wrap">
+                      <div className="font-bold text-sm text-foreground flex items-center gap-1.5 flex-wrap">
                         {u.role === "teacher" && (
                           <label
                             className="relative w-3.5 h-3.5 rounded-full inline-flex items-center justify-center border border-black/20 shrink-0 cursor-pointer overflow-hidden"
@@ -648,7 +648,7 @@ export default function UsersTab({
                         type="button"
                         onClick={() => handleResignTeacher(u)}
                         aria-label="บันทึกการลาออก"
-                        className="p-1.5 rounded-lg text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 border-0 cursor-pointer"
+                        className="p-1.5 rounded-lg text-status-warn bg-amber-50 dark:bg-amber-500/10 border-0 cursor-pointer"
                       >
                         <UserMinus className="w-3.5 h-3.5" />
                       </button>
@@ -659,7 +659,7 @@ export default function UsersTab({
                       type="button"
                       onClick={() => handleDeleteUser(u.id)}
                       aria-label="ลบผู้ใช้งาน"
-                      className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border-0 cursor-pointer"
+                      className="p-1.5 rounded-lg text-status-danger bg-rose-50 dark:bg-rose-500/10 border-0 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

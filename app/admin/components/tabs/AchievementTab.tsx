@@ -746,7 +746,7 @@ export default function AchievementTab({
   };
 
   return (
-    <div className="p-3 sm:p-5 md:p-6 lg:p-8 space-y-5 max-w-7xl mx-auto animate-fade-in-up pb-16">
+    <div className="p-3 sm:p-5 md:p-6 lg:p-8 space-y-5 max-w-7xl mx-auto motion-panel-in pb-16">
       {/* =========================================================================
           SECTION 1: TOP EXECUTIVE COMMAND BAR (Title, Language, Actions)
           ========================================================================= */}
@@ -764,7 +764,7 @@ export default function AchievementTab({
                 </span>
               )}
             </div>
-            <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
               รายงานสรุปผลสัมฤทธิ์ทางการเรียน
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
@@ -835,7 +835,7 @@ export default function AchievementTab({
                 type="button"
                 onClick={handleExportExcel}
                 disabled={!data || loading || filteredMatrixRows.length === 0}
-                className="px-3 py-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors cursor-pointer disabled:opacity-40"
+                className="px-3 py-2 text-xs font-bold text-status-ok hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors cursor-pointer disabled:opacity-40"
               >
                 Excel
               </button>
@@ -885,7 +885,7 @@ export default function AchievementTab({
                   ปี {s.academic_year} เทอม {s.term}
                   {s.is_active && (
                     <span
-                      className={`ml-1.5 text-xs px-1 py-0.2 rounded-full ${
+                      className={`ml-1.5 text-xs px-1 py-0.5 rounded-full ${
                         selectedSettingId === s.id
                           ? "bg-white/20 text-white"
                           : "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
@@ -987,7 +987,7 @@ export default function AchievementTab({
 
         {/* Collapsible Panel for Report Title & Agency */}
         {showReportDetails && (
-          <div className="p-3.5 bg-muted/30 rounded-xl border border-border grid grid-cols-1 sm:grid-cols-2 gap-3 animate-fade-in">
+          <div className="p-3.5 bg-muted/30 rounded-xl border border-border grid grid-cols-1 sm:grid-cols-2 gap-3 motion-backdrop-in">
             <div className="space-y-1">
               <label htmlFor="achievementtab-field-1" className="text-xs font-bold text-muted-foreground">หัวข้อรายงาน (Report Title):</label>
               <input id="achievementtab-field-1"
@@ -1023,7 +1023,7 @@ export default function AchievementTab({
             </div>
             <div className="min-w-0">
               <div className="text-xs font-semibold text-muted-foreground truncate">นักเรียนที่คำนวณ</div>
-              <div className="text-base sm:text-lg font-extrabold text-foreground truncate">
+              <div className="text-base sm:text-lg font-bold text-foreground truncate">
                 {filteredSchoolSummary.total_students} <span className="text-xs font-normal text-muted-foreground">คน</span>
               </div>
             </div>
@@ -1035,7 +1035,7 @@ export default function AchievementTab({
             </div>
             <div className="min-w-0">
               <div className="text-xs font-semibold text-muted-foreground truncate">ระดับชั้นที่เลือก</div>
-              <div className="text-base sm:text-lg font-extrabold text-foreground truncate">
+              <div className="text-base sm:text-lg font-bold text-foreground truncate">
                 {filteredMatrixRows.length} <span className="text-xs font-normal text-muted-foreground">/ {data.matrix_rows.length} ชั้น</span>
               </div>
             </div>
@@ -1047,19 +1047,19 @@ export default function AchievementTab({
             </div>
             <div className="min-w-0">
               <div className="text-xs font-semibold text-muted-foreground truncate">จำนวนรายวิชา</div>
-              <div className="text-base sm:text-lg font-extrabold text-foreground truncate">
+              <div className="text-base sm:text-lg font-bold text-foreground truncate">
                 {data.subjects.length} <span className="text-xs font-normal text-muted-foreground">วิชา</span>
               </div>
             </div>
           </div>
 
           <div className="card-modern p-3.5 border border-border/80 flex items-center gap-3 shadow-2xs">
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-status-ok flex items-center justify-center shrink-0">
               <TrendingUp className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <div className="text-xs font-semibold text-muted-foreground truncate">เฉลี่ยรวมภาพรวม</div>
-              <div className="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400 truncate">
+              <div className="text-base sm:text-lg font-bold text-status-ok truncate">
                 {filteredSchoolSummary.overall_avg_percentage.toFixed(2)}%
               </div>
             </div>
@@ -1166,7 +1166,7 @@ export default function AchievementTab({
 
                   <th
                     colSpan={2}
-                    className="bg-indigo-700 text-white font-extrabold px-4 py-2 text-center border-b border-indigo-600 min-w-[170px]"
+                    className="bg-indigo-700 text-white font-bold px-4 py-2 text-center border-b border-indigo-600 min-w-[170px]"
                   >
                     คะแนนรวมทุกวิชา
                   </th>
@@ -1220,8 +1220,8 @@ export default function AchievementTab({
                         <td
                           className={`px-3.5 py-3 text-right border-r border-border font-mono font-bold whitespace-nowrap ${
                             st.avg_percentage >= 50
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-rose-600 dark:text-rose-400"
+                              ? "text-status-ok"
+                              : "text-status-danger"
                           }`}
                         >
                           {st.avg_percentage.toFixed(2)}%
@@ -1265,7 +1265,7 @@ export default function AchievementTab({
                   <td className="px-3.5 py-3.5 text-right border-r border-indigo-800 font-mono bg-indigo-900 whitespace-nowrap">
                     {filteredSchoolSummary.total_all_subjects.toLocaleString()}
                   </td>
-                  <td className="px-3.5 py-3.5 text-right font-mono text-amber-300 text-sm font-extrabold bg-indigo-900 whitespace-nowrap">
+                  <td className="px-3.5 py-3.5 text-right font-mono text-amber-300 text-sm font-bold bg-indigo-900 whitespace-nowrap">
                     {filteredSchoolSummary.overall_avg_percentage.toFixed(2)}%
                   </td>
                 </tr>
@@ -1296,7 +1296,7 @@ export default function AchievementTab({
                     </div>
 
                     <span
-                      className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold border ${
+                      className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border ${
                         row.overall_avg_percentage >= 50
                           ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
                           : "bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30"
@@ -1316,7 +1316,7 @@ export default function AchievementTab({
                     </div>
                     <div>
                       <div className="text-muted-foreground text-xs">เฉลี่ยรวมร้อยละ</div>
-                      <div className="font-mono font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5">
+                      <div className="font-mono font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">
                         {row.overall_avg_percentage.toFixed(2)}%
                       </div>
                     </div>
@@ -1343,8 +1343,8 @@ export default function AchievementTab({
                             <span
                               className={`font-mono font-bold ${
                                 stat.avg_percentage >= 50
-                                  ? "text-emerald-600 dark:text-emerald-400"
-                                  : "text-rose-600 dark:text-rose-400"
+                                  ? "text-status-ok"
+                                  : "text-status-danger"
                               }`}
                             >
                               {stat.avg_percentage.toFixed(2)}%
@@ -1365,8 +1365,8 @@ export default function AchievementTab({
           SECTION 5: MULTI-LANGUAGE SUBJECT MODAL (Clean, modern form)
           ========================================================================= */}
       {showSubjectModal && data && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="achievement-subject-modal-title" tabIndex={-1} className="focus:outline-none bg-card border border-border rounded-3xl w-full max-w-3xl overflow-hidden shadow-2xl animate-scale-up max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="achievement-subject-modal-title" tabIndex={-1} className="focus:outline-none bg-card border border-border rounded-3xl w-full max-w-3xl overflow-hidden shadow-lg motion-panel-in max-h-[90vh] flex flex-col">
             <DialogBehavior onClose={() => setShowSubjectModal(false)} />
             <div className="p-4 sm:p-6 border-b border-border flex justify-between items-center bg-muted/20">
               <div>

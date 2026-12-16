@@ -35,7 +35,7 @@ export default function RankingsTab({
   onNavigateTab,
 }: RankingsTabProps) {
   return (
-    <div className="p-8 animate-fade-in-up">
+    <div className="p-8 motion-panel-in">
       <SectionHeader
         icon="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"
         color="purple"
@@ -77,14 +77,14 @@ export default function RankingsTab({
           : "border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50"
       }`}>
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">สถานะการจัดอันดับ</p>
-          <p className={`mt-0.5 text-sm font-extrabold ${rankingsIncludeActivityScores ? "text-emerald-700 dark:text-emerald-300" : "text-slate-700 dark:text-slate-200"}`}>
+          <p className="text-xs font-bold text-muted-foreground">สถานะการจัดอันดับ</p>
+          <p className={`mt-0.5 text-sm font-bold ${rankingsIncludeActivityScores ? "text-emerald-700 dark:text-emerald-300" : "text-slate-700 dark:text-slate-200"}`}>
             {rankingsIncludeActivityScores
               ? "รวมรายวิชากิจกรรมที่มีการเก็บคะแนนแล้ว"
               : "ยังไม่รวมรายวิชากิจกรรมที่มีการเก็บคะแนน"}
           </p>
         </div>
-        <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${rankingsIncludeActivityScores ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-100"}`}>
+        <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${rankingsIncludeActivityScores ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-100"}`}>
           {rankingsIncludeActivityScores ? "รวมแล้ว" : "ยังไม่รวม"}
         </span>
       </div>

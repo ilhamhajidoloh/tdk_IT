@@ -426,7 +426,7 @@ export default function AnalyticsDashboardTab({
   }, [data, hasHistogram, isAnnualEvaluationTerm]);
 
   return (
-    <div className="p-6 md:p-8 space-y-5 animate-fade-in-up">
+    <div className="p-6 md:p-8 space-y-5 motion-panel-in">
       {/* Header */}
       <SectionHeader
         icon="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
@@ -564,7 +564,7 @@ export default function AnalyticsDashboardTab({
                     <span>เฉลี่ยทั้งโรงเรียน</span>
                     <TrendingUp className="w-4 h-4 text-indigo-500" />
                   </div>
-                  <div className="text-2xl font-extrabold text-foreground mt-1.5 tabular-nums">
+                  <div className="text-2xl font-bold text-foreground mt-1.5 tabular-nums">
                     {data.kpi.school_avg_percentage}%
                   </div>
                   <div className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
@@ -602,14 +602,14 @@ export default function AnalyticsDashboardTab({
                 >
                   <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
                     <span>ห้องคะแนนสูงสุด</span>
-                    <GraduationCap className="w-4 h-4 text-emerald-500" />
+                    <GraduationCap className="w-4 h-4 text-status-ok" />
                   </div>
-                  <div className="text-lg font-extrabold text-foreground mt-1.5 truncate">
+                  <div className="text-lg font-bold text-foreground mt-1.5 truncate">
                     {data.kpi.top_classroom
                       ? getClassroomName(data.kpi.top_classroom)
                       : "—"}
                   </div>
-                  <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
+                  <div className="text-xs font-semibold text-status-ok mt-1 tabular-nums">
                     เฉลี่ย {data.kpi.top_classroom?.overall_avg_percentage ?? 0}%
                   </div>
                 </button>
@@ -628,7 +628,7 @@ export default function AnalyticsDashboardTab({
                     <span>วิชาคะแนนสูงสุด</span>
                     <BookOpen className="w-4 h-4 text-blue-500" />
                   </div>
-                  <div className="text-lg font-extrabold text-foreground mt-1.5 truncate">
+                  <div className="text-lg font-bold text-foreground mt-1.5 truncate">
                     {data.kpi.top_subject ? data.kpi.top_subject.subject_name : "—"}
                   </div>
                   <div className="text-xs font-semibold text-blue-600 dark:text-blue-400 mt-1 tabular-nums">
@@ -646,7 +646,7 @@ export default function AnalyticsDashboardTab({
                       <span>ผ่านคุณลักษณะฯ</span>
                       <Award className="w-4 h-4 text-purple-500" />
                     </div>
-                    <div className="text-2xl font-extrabold text-foreground mt-1.5 tabular-nums">
+                    <div className="text-2xl font-bold text-foreground mt-1.5 tabular-nums">
                       {data.kpi.character_pass_rate}%
                     </div>
                     <div className="text-xs text-muted-foreground mt-1 truncate">
@@ -661,9 +661,9 @@ export default function AnalyticsDashboardTab({
                   >
                     <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
                       <span>รายวิชาที่ประเมิน</span>
-                      <BookOpen className="w-4 h-4 text-amber-500" />
+                      <BookOpen className="w-4 h-4 text-status-warn" />
                     </div>
-                    <div className="text-2xl font-extrabold text-foreground mt-1.5 tabular-nums">
+                    <div className="text-2xl font-bold text-foreground mt-1.5 tabular-nums">
                       {data.kpi.total_subjects}
                     </div>
                     <div className="text-xs text-muted-foreground mt-1">คลิกดูรายละเอียดรายวิชา</div>
@@ -809,7 +809,7 @@ export default function AnalyticsDashboardTab({
                 {data.kpi.lowest_classroom && (
                   <div className="bg-card rounded-2xl border border-border p-4 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                      <div className="text-xs font-semibold text-status-warn flex items-center gap-1">
                         <ArrowDownRight className="w-3.5 h-3.5" />
                         ห้องเรียนที่ควรพัฒนาเพิ่มเติม
                       </div>
@@ -839,7 +839,7 @@ export default function AnalyticsDashboardTab({
                 {data.kpi.lowest_subject && (
                   <div className="bg-card rounded-2xl border border-border p-4 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                      <div className="text-xs font-semibold text-status-warn flex items-center gap-1">
                         <ArrowDownRight className="w-3.5 h-3.5" />
                         รายวิชาที่ควรพัฒนาเพิ่มเติม
                       </div>
@@ -1025,7 +1025,7 @@ export default function AnalyticsDashboardTab({
                         </div>
                         <div className="p-2.5 rounded-xl bg-muted/60">
                           <div className="text-xs text-muted-foreground">GPA</div>
-                          <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                          <div className="text-sm font-bold text-status-ok tabular-nums">
                             {currentFocusedClassroom.gpa_avg.toFixed(2)}
                           </div>
                         </div>
@@ -1199,8 +1199,8 @@ export default function AnalyticsDashboardTab({
                           <span
                             className={`text-xs font-bold tabular-nums shrink-0 ${
                               isAbove
-                                ? "text-emerald-600 dark:text-emerald-400"
-                                : "text-amber-600 dark:text-amber-400"
+                                ? "text-status-ok"
+                                : "text-status-warn"
                             }`}
                           >
                             {isAbove ? `+${diff.toFixed(1)}%` : `${diff.toFixed(1)}%`}
@@ -1431,11 +1431,11 @@ export default function AnalyticsDashboardTab({
                             </span>
                           </td>
                           <td className="py-3 px-4 text-center text-xs font-bold tabular-nums">
-                            <span className="text-emerald-600 dark:text-emerald-400">
+                            <span className="text-status-ok">
                               {sub.highest_score}
                             </span>
                             <span className="text-muted-foreground mx-1">/</span>
-                            <span className="text-rose-600 dark:text-rose-400">
+                            <span className="text-status-danger">
                               {sub.lowest_score}
                             </span>
                           </td>
@@ -1466,7 +1466,7 @@ export default function AnalyticsDashboardTab({
                               }}
                               className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-foreground bg-muted/80 hover:bg-muted border border-border/60 inline-flex items-center gap-1 cursor-pointer"
                             >
-                              <Eye className="w-3.5 h-3.5 text-emerald-500" />
+                              <Eye className="w-3.5 h-3.5 text-status-ok" />
                               ดูรายห้อง
                             </button>
                           </td>
@@ -1500,8 +1500,8 @@ export default function AnalyticsDashboardTab({
                       </div>
                       <div className="flex items-center justify-between text-xs text-muted-foreground mt-1.5 tabular-nums">
                         <span>
-                          สูงสุด <strong className="text-emerald-600">{sub.highest_score}</strong> ·
-                          ต่ำสุด <strong className="text-rose-600">{sub.lowest_score}</strong>
+                          สูงสุด <strong className="text-status-ok">{sub.highest_score}</strong> ·
+                          ต่ำสุด <strong className="text-status-danger">{sub.lowest_score}</strong>
                         </span>
                         <span className="text-indigo-600 dark:text-indigo-400 font-semibold">
                           ดูรายห้อง →
@@ -1745,7 +1745,7 @@ export default function AnalyticsDashboardTab({
           {selectedSubject && (
             <ModalPortal>
               <div
-                className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+                className="fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center p-4 motion-backdrop-in"
                 onClick={() => setSelectedSubject(null)}
               >
                 <div
@@ -1753,7 +1753,7 @@ export default function AnalyticsDashboardTab({
                   aria-modal="true"
                   aria-labelledby="analytics-subject-modal-title"
                   tabIndex={-1}
-                  className="focus:outline-none bg-card border border-border rounded-2xl p-5 sm:p-6 max-w-3xl w-full shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto animate-scale-up"
+                  className="focus:outline-none bg-card border border-border rounded-2xl p-5 sm:p-6 max-w-3xl w-full shadow-lg space-y-5 max-h-[90vh] overflow-y-auto motion-panel-in"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <DialogBehavior onClose={() => setSelectedSubject(null)} />
@@ -1784,7 +1784,7 @@ export default function AnalyticsDashboardTab({
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <div className="p-3 rounded-xl bg-muted/60">
                       <div className="text-xs text-muted-foreground">คะแนนเฉลี่ย</div>
-                      <div className="text-lg font-extrabold text-foreground tabular-nums">
+                      <div className="text-lg font-bold text-foreground tabular-nums">
                         {selectedSubject.avg_percentage}%
                       </div>
                       {selectedSubject.raw_avg_score !== undefined && (
@@ -1795,7 +1795,7 @@ export default function AnalyticsDashboardTab({
                     </div>
                     <div className="p-3 rounded-xl bg-muted/60">
                       <div className="text-xs text-muted-foreground">ผ่านเกณฑ์</div>
-                      <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                      <div className="text-lg font-bold text-status-ok tabular-nums">
                         {selectedSubject.pass_rate ?? "—"}%
                       </div>
                       <div className="text-xs text-muted-foreground">
@@ -1804,7 +1804,7 @@ export default function AnalyticsDashboardTab({
                     </div>
                     <div className="p-3 rounded-xl bg-muted/60">
                       <div className="text-xs text-muted-foreground">คะแนนสูงสุด</div>
-                      <div className="text-lg font-extrabold text-foreground tabular-nums">
+                      <div className="text-lg font-bold text-foreground tabular-nums">
                         {selectedSubject.highest_score}
                       </div>
                       <div className="text-xs text-muted-foreground">
@@ -1813,7 +1813,7 @@ export default function AnalyticsDashboardTab({
                     </div>
                     <div className="p-3 rounded-xl bg-muted/60">
                       <div className="text-xs text-muted-foreground">คะแนนต่ำสุด</div>
-                      <div className="text-lg font-extrabold text-foreground tabular-nums">
+                      <div className="text-lg font-bold text-foreground tabular-nums">
                         {selectedSubject.lowest_score}
                       </div>
                       <div className="text-xs text-muted-foreground">
@@ -1838,7 +1838,7 @@ export default function AnalyticsDashboardTab({
                               }}
                             >
                               <div className="text-xs font-bold text-foreground">{g.grade}</div>
-                              <div className="text-xs font-extrabold text-foreground tabular-nums mt-0.5">
+                              <div className="text-xs font-bold text-foreground tabular-nums mt-0.5">
                                 {g.count}
                               </div>
                               <div className="text-xs text-muted-foreground tabular-nums">
@@ -1896,7 +1896,7 @@ export default function AnalyticsDashboardTab({
           {inspectClassroom && (
             <ModalPortal>
               <div
-                className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+                className="fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center p-4 motion-backdrop-in"
                 onClick={() => setInspectClassroom(null)}
               >
                 <div
@@ -1904,7 +1904,7 @@ export default function AnalyticsDashboardTab({
                   aria-modal="true"
                   aria-labelledby="analytics-classroom-modal-title"
                   tabIndex={-1}
-                  className="focus:outline-none bg-card border border-border rounded-2xl p-5 sm:p-6 max-w-3xl w-full shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto animate-scale-up"
+                  className="focus:outline-none bg-card border border-border rounded-2xl p-5 sm:p-6 max-w-3xl w-full shadow-lg space-y-5 max-h-[90vh] overflow-y-auto motion-panel-in"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <DialogBehavior onClose={() => setInspectClassroom(null)} />
@@ -1930,19 +1930,19 @@ export default function AnalyticsDashboardTab({
                   <div className="grid grid-cols-3 gap-2.5">
                     <div className="p-3 rounded-xl bg-muted/60">
                       <div className="text-xs text-muted-foreground">นักเรียน</div>
-                      <div className="text-lg font-extrabold text-foreground tabular-nums">
+                      <div className="text-lg font-bold text-foreground tabular-nums">
                         {inspectClassroom.student_count} คน
                       </div>
                     </div>
                     <div className="p-3 rounded-xl bg-muted/60">
                       <div className="text-xs text-muted-foreground">คะแนนเฉลี่ย</div>
-                      <div className="text-lg font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">
+                      <div className="text-lg font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
                         {inspectClassroom.overall_avg_percentage}%
                       </div>
                     </div>
                     <div className="p-3 rounded-xl bg-muted/60">
                       <div className="text-xs text-muted-foreground">GPA</div>
-                      <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                      <div className="text-lg font-bold text-status-ok tabular-nums">
                         {inspectClassroom.gpa_avg.toFixed(2)}
                       </div>
                     </div>

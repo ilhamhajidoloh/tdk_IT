@@ -237,7 +237,7 @@ export default function EvaluationsTab({
   };
 
   return (
-    <div className="p-3 sm:p-5 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto animate-fade-in-up">
+    <div className="p-3 sm:p-5 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto motion-panel-in">
       {/* Main Section Header */}
       <SectionHeader
         icon="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"
@@ -246,7 +246,7 @@ export default function EvaluationsTab({
         subtitle="จัดการหัวข้อคุณลักษณะฯ และตรวจสอบผลสรุปการประเมินประจำปีการศึกษา (เทอม 2)"
       >
         {/* Navigation Switcher Pills */}
-        <div className="inline-flex p-1 bg-muted/80 backdrop-blur-sm rounded-2xl border border-border/80 shadow-xs">
+        <div className="inline-flex p-1 bg-muted/80 rounded-2xl border border-border/80 shadow-xs">
           <button
             type="button"
             onClick={() => setViewMode("results")}
@@ -270,7 +270,7 @@ export default function EvaluationsTab({
           >
             <SlidersHorizontal className="w-4 h-4 text-violet-500" />
             <span>จัดการหัวข้อคุณลักษณะ</span>
-            <span className="px-1.5 py-0.2 rounded-full text-xs bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-extrabold">
+            <span className="px-1.5 py-0.5 rounded-full text-xs bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold">
               {evalTopics.length}
             </span>
           </button>
@@ -279,11 +279,11 @@ export default function EvaluationsTab({
 
       {/* VIEW 1: RESULTS (ผลการประเมินรายห้อง) */}
       {viewMode === "results" && (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-6 motion-backdrop-in">
           {/* Term Warning Alert */}
           {selectedSetting && !termOpen && (
-            <div className="flex items-start gap-3 bg-rose-50/80 dark:bg-rose-500/10 backdrop-blur-sm border border-rose-200/60 dark:border-rose-500/30 text-rose-800 dark:text-rose-300 p-4 rounded-2xl text-sm font-semibold shadow-xs">
-              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+            <div className="flex items-start gap-3 bg-rose-50/80 dark:bg-rose-500/10 border border-rose-200/60 dark:border-rose-500/30 text-rose-800 dark:text-rose-300 p-4 rounded-2xl text-sm font-semibold shadow-xs">
+              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-status-danger" />
               <div>
                 <p className="font-bold">ระบบเปิดให้ดูผลการประเมินเฉพาะภาคเรียนที่ 2</p>
                 <p className="text-xs text-rose-700/80 dark:text-rose-300/80 mt-0.5">
@@ -419,28 +419,28 @@ export default function EvaluationsTab({
                     <Users className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-muted-foreground uppercase truncate">นักเรียนทั้งหมด</div>
-                    <div className="text-lg sm:text-xl font-extrabold text-foreground">{classStats.total} <span className="text-xs font-normal text-muted-foreground">คน</span></div>
+                    <div className="text-xs font-bold text-muted-foreground truncate">นักเรียนทั้งหมด</div>
+                    <div className="text-lg sm:text-xl font-bold text-foreground">{classStats.total} <span className="text-xs font-normal text-muted-foreground">คน</span></div>
                   </div>
                 </div>
 
                 <div className="card-modern p-3.5 sm:p-4 border border-border/80 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-status-ok flex items-center justify-center shrink-0">
                     <CheckCircle2 className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-muted-foreground uppercase truncate">ประเมินครบถ้วน</div>
-                    <div className="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400">{classStats.completed} <span className="text-xs font-normal text-muted-foreground">คน ({classStats.percent}%)</span></div>
+                    <div className="text-xs font-bold text-muted-foreground truncate">ประเมินครบถ้วน</div>
+                    <div className="text-lg sm:text-xl font-bold text-status-ok">{classStats.completed} <span className="text-xs font-normal text-muted-foreground">คน ({classStats.percent}%)</span></div>
                   </div>
                 </div>
 
                 <div className="card-modern p-3.5 sm:p-4 border border-border/80 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-status-warn flex items-center justify-center shrink-0">
                     <Clock className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-muted-foreground uppercase truncate">รอประเมิน / ไม่ครบ</div>
-                    <div className="text-lg sm:text-xl font-extrabold text-amber-600 dark:text-amber-400">{classStats.pending} <span className="text-xs font-normal text-muted-foreground">คน</span></div>
+                    <div className="text-xs font-bold text-muted-foreground truncate">รอประเมิน / ไม่ครบ</div>
+                    <div className="text-lg sm:text-xl font-bold text-status-warn">{classStats.pending} <span className="text-xs font-normal text-muted-foreground">คน</span></div>
                   </div>
                 </div>
 
@@ -450,8 +450,8 @@ export default function EvaluationsTab({
                       <Layers className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-muted-foreground uppercase truncate">เกณฑ์ที่ใช้</div>
-                      <div className="text-sm font-extrabold text-foreground truncate">{totalTopicsCount} หัวข้อ</div>
+                      <div className="text-xs font-bold text-muted-foreground truncate">เกณฑ์ที่ใช้</div>
+                      <div className="text-sm font-bold text-foreground truncate">{totalTopicsCount} หัวข้อ</div>
                     </div>
                   </div>
                   <button
@@ -502,7 +502,7 @@ export default function EvaluationsTab({
                       type="button"
                       onClick={() => setFilterStatus("completed")}
                       className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
-                        filterStatus === "completed" ? "bg-card text-emerald-600 dark:text-emerald-400 shadow-2xs" : "text-muted-foreground hover:text-foreground"
+                        filterStatus === "completed" ? "bg-card text-status-ok shadow-2xs" : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       ครบถ้วน ({classStats.completed})
@@ -511,7 +511,7 @@ export default function EvaluationsTab({
                       type="button"
                       onClick={() => setFilterStatus("pending")}
                       className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
-                        filterStatus === "pending" ? "bg-card text-amber-600 dark:text-amber-400 shadow-2xs" : "text-muted-foreground hover:text-foreground"
+                        filterStatus === "pending" ? "bg-card text-status-warn shadow-2xs" : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       ยังไม่ครบ ({classStats.pending})
@@ -546,7 +546,7 @@ export default function EvaluationsTab({
                         {activeTopics.length > 0 && (
                           <th
                             colSpan={activeTopics.length}
-                            className="bg-indigo-50/90 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-extrabold border-b border-r-2 border-border py-2 px-3 text-left text-xs tracking-wide"
+                            className="bg-indigo-50/90 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold border-b border-r-2 border-border py-2 px-3 text-left text-xs tracking-wide"
                           >
                             <div className="flex items-center gap-2">
                               <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
@@ -557,7 +557,7 @@ export default function EvaluationsTab({
 
                         <th
                           colSpan={RWT_TOPICS.length}
-                          className="bg-emerald-50/90 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-extrabold border-b border-r-2 border-border py-2 px-3 text-left text-xs tracking-wide"
+                          className="bg-emerald-50/90 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold border-b border-r-2 border-border py-2 px-3 text-left text-xs tracking-wide"
                         >
                           <div className="flex items-center gap-2">
                             <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
@@ -567,7 +567,7 @@ export default function EvaluationsTab({
 
                         <th
                           rowSpan={2}
-                          className="border-b-2 border-border text-center font-bold text-xs text-muted-foreground min-w-[110px] py-3 px-3 bg-muted/95 backdrop-blur-md"
+                          className="border-b-2 border-border text-center font-bold text-xs text-muted-foreground min-w-[110px] py-3 px-3 bg-muted/95"
                         >
                           สถานะ
                         </th>
@@ -595,7 +595,7 @@ export default function EvaluationsTab({
                             title={`${rt.th} / ${rt.rumi} / ${rt.jawi}`}
                           >
                             <div className="flex flex-col items-center justify-center leading-tight">
-                              <span className="font-extrabold text-foreground">{rt.th} / {rt.rumi}</span>
+                              <span className="font-bold text-foreground">{rt.th} / {rt.rumi}</span>
                               <span className="text-xs text-muted-foreground font-arabic" dir="rtl">{rt.jawi}</span>
                             </div>
                           </th>
@@ -637,7 +637,7 @@ export default function EvaluationsTab({
                                   <span
                                     className={`shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-xs font-bold border ${
                                       isComplete
-                                        ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30"
+                                        ? "bg-emerald-50 dark:bg-emerald-500/10 text-status-ok border-emerald-200 dark:border-emerald-500/30"
                                         : "bg-muted text-muted-foreground border-border"
                                     }`}
                                     title={`ประเมินแล้ว ${done} จาก ${total} หัวข้อ`}
@@ -739,7 +739,7 @@ export default function EvaluationsTab({
                         {/* Character Topics */}
                         {activeTopics.length > 0 && (
                           <div className="space-y-2 pt-2 border-t border-border/70">
-                            <div className="text-xs font-extrabold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
+                            <div className="text-xs font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
                               คุณลักษณะอันพึงประสงค์
                             </div>
@@ -759,7 +759,7 @@ export default function EvaluationsTab({
 
                         {/* RWT Topics */}
                         <div className="space-y-2 pt-2 border-t border-border/70">
-                          <div className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                          <div className="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                             การอ่าน คิดวิเคราะห์ และเขียน
                           </div>
@@ -787,7 +787,7 @@ export default function EvaluationsTab({
 
       {/* VIEW 2: TOPIC MANAGEMENT (จัดการหัวข้อคุณลักษณะ) */}
       {viewMode === "topics" && (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-6 motion-backdrop-in">
           {/* Header Action Toolbar Banner */}
           <div className="card-modern p-4 sm:p-5 border border-border/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
@@ -852,7 +852,7 @@ export default function EvaluationsTab({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
               <div className="lg:col-span-4 space-y-1">
                 <label htmlFor="evaluationstab-field-1" className="text-xs font-bold text-foreground">
-                  ชื่อหัวข้อ (ภาษาไทย) <span className="text-rose-500">*</span>
+                  ชื่อหัวข้อ (ภาษาไทย) <span className="text-status-danger">*</span>
                 </label>
                 <input id="evaluationstab-field-1"
                   value={evalTopicForm.name_th}
@@ -1034,7 +1034,7 @@ export default function EvaluationsTab({
                               <button
                                 type="button"
                                 onClick={() => onDeleteTopic(t.id)}
-                                className="p-1 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg border border-rose-200 dark:border-rose-500/30 cursor-pointer"
+                                className="p-1 text-status-danger hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg border border-rose-200 dark:border-rose-500/30 cursor-pointer"
                                 title="ลบหัวข้อ"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1077,7 +1077,7 @@ export default function EvaluationsTab({
                           {[rt.rumi, rt.jawi].filter(Boolean).join(" · ")}
                         </div>
                       </div>
-                      <span className="px-2.5 py-1 text-xs font-extrabold rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 shrink-0">
+                      <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-status-ok border border-emerald-200 dark:border-emerald-500/30 shrink-0">
                         Fixed
                       </span>
                     </div>
@@ -1086,7 +1086,7 @@ export default function EvaluationsTab({
               </div>
 
               <div className="p-4 bg-muted/20 border-t border-border flex items-start gap-2.5 text-xs text-muted-foreground">
-                <Info className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <Info className="w-4 h-4 text-status-ok shrink-0 mt-0.5" />
                 <p>
                   หัวข้อในส่วนนี้คือเกณฑ์ประเมิน &ldquo;การอ่าน คิดวิเคราะห์ และเขียน&rdquo; ซึ่งเป็นหัวข้อมาตรฐานตายตัว ไม่สามารถลบหรือแก้ไขได้
                 </p>

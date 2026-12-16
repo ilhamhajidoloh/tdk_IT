@@ -46,7 +46,7 @@ export default function SchoolSelector({ selectedSchoolId, onSchoolChange }: Sch
       <select
         value={selectedSchoolId || ""}
         onChange={(e) => onSchoolChange(e.target.value)}
-        className="bg-transparent text-xs font-extrabold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded cursor-pointer pr-2"
+        className="bg-transparent text-xs font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded cursor-pointer pr-2"
       >
         {schools.map((s) => (
           <option key={s.id} value={s.id} className="bg-card text-foreground">

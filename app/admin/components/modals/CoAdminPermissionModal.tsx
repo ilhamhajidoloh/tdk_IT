@@ -220,8 +220,8 @@ export default function CoAdminPermissionModal({
 
   return (
     <ModalPortal>
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="co-admin-permission-modal-title" tabIndex={-1} className="focus:outline-none bg-card text-card-foreground border border-border rounded-3xl shadow-2xl max-w-4xl w-full flex flex-col max-h-[90vh] overflow-hidden my-auto animate-scale-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 motion-backdrop-in overflow-y-auto">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="co-admin-permission-modal-title" tabIndex={-1} className="focus:outline-none bg-card text-card-foreground border border-border rounded-3xl shadow-lg max-w-4xl w-full flex flex-col max-h-[90vh] overflow-hidden my-auto motion-panel-in">
         {/* Header */}
         <div className="p-5 sm:p-6 border-b border-border bg-muted/40 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -229,7 +229,7 @@ export default function CoAdminPermissionModal({
               <Shield className="w-6 h-6" />
             </div>
             <div>
-              <h3 id="co-admin-permission-modal-title" className="text-lg font-extrabold text-foreground">
+              <h3 id="co-admin-permission-modal-title" className="text-lg font-bold text-foreground">
                 {mode === "add" ? "แต่งตั้ง Co-admin ใหม่" : `แก้ไขสิทธิ์ Co-admin: ${targetUser?.username || ""}`}
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -281,10 +281,10 @@ export default function CoAdminPermissionModal({
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <div id="coadminpermissionmodal-group-1" className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <Sparkles className="w-3.5 h-3.5 text-status-warn" />
                 {mode === "add" ? "2. เลือก Preset สิทธิ์สำเร็จรูป (ทางเลือก)" : "เลือก Preset สิทธิ์สำเร็จรูป"}
               </div>
-              <span className="text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20">
+              <span className="text-xs font-bold text-status-warn bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20">
                 เปิดแล้ว {countGranted()} สิทธิ์
               </span>
             </div>
@@ -303,7 +303,7 @@ export default function CoAdminPermissionModal({
                         : "bg-background hover:bg-muted text-foreground border-border"
                     }`}
                   >
-                    <Icon className={`w-4 h-4 shrink-0 ${isSelected ? "text-white" : "text-amber-500"}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${isSelected ? "text-white" : "text-status-warn"}`} />
                     <div className="min-w-0 flex-1">
                       <div className="truncate">{preset.name}</div>
                     </div>
@@ -334,11 +334,11 @@ export default function CoAdminPermissionModal({
                     {/* Category Header */}
                     <div className="flex items-center justify-between gap-3 border-b border-border/40 pb-2.5">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-status-warn flex items-center justify-center shrink-0">
                           <Icon className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="text-sm font-extrabold text-foreground flex items-center gap-2">
+                          <div className="text-sm font-bold text-foreground flex items-center gap-2">
                             <span>{catDef.label}</span>
                             <span className="text-xs font-normal text-muted-foreground">({catDef.labelEn})</span>
                           </div>
@@ -354,7 +354,7 @@ export default function CoAdminPermissionModal({
                         >
                           {allSelected ? "ล้างทั้งหมด" : "เลือกทั้งหมด"}
                         </button>
-                        <span className="text-xs font-extrabold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
                           {grantedInCat}/{catDef.actions.length}
                         </span>
                       </div>
@@ -379,13 +379,13 @@ export default function CoAdminPermissionModal({
                               type="checkbox"
                               checked={isGranted}
                               onChange={() => handleToggleAction(catDef.key, act.action)}
-                              className="mt-0.5 rounded text-amber-600 focus:ring-amber-500 shrink-0 cursor-pointer"
+                              className="mt-0.5 rounded text-status-warn focus:ring-amber-500 shrink-0 cursor-pointer"
                             />
                             <div className="min-w-0 flex-1">
                               <div className="font-bold flex items-center gap-1.5 flex-wrap">
                                 <span>{act.label}</span>
                                 {act.dangerous && (
-                                  <span className="text-xs font-extrabold px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
+                                  <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
                                     ความเสี่ยงสูง
                                   </span>
                                 )}

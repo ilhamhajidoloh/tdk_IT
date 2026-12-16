@@ -44,23 +44,23 @@ export default function HomeroomTeacherModal({ isOpen, classroom, classrooms, te
 
   return (
     <ModalPortal>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" onClick={onClose}>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" onClick={onClose}>
         <div
           ref={dialogRef}
           tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby="homeroom-teacher-modal-title"
-          className="flex max-h-[90vh] w-full max-w-md flex-col rounded-3xl border border-border bg-card shadow-2xl"
+          className="flex max-h-[90vh] w-full max-w-md flex-col rounded-3xl border border-border bg-card shadow-lg"
           onClick={event => event.stopPropagation()}
         >
           <div className="border-b border-border px-6 py-5">
-            <h3 id="homeroom-teacher-modal-title" className="text-lg font-extrabold text-foreground">กำหนดครูประจำชั้น</h3>
+            <h3 id="homeroom-teacher-modal-title" className="text-lg font-bold text-foreground">กำหนดครูประจำชั้น</h3>
             <p className="mt-1 text-sm text-muted-foreground">ชั้นเรียน: <span className="font-bold text-foreground">{classroom.name}</span></p>
           </div>
           <div className="flex min-h-0 flex-1 flex-col gap-3 px-6 py-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">ครูประจำชั้น (เลือกได้หลายคน)</span>
+              <span className="text-xs font-bold text-muted-foreground">ครูประจำชั้น (เลือกได้หลายคน)</span>
               <span className="text-xs font-bold text-indigo-600 dark:text-indigo-300">เลือกแล้ว {selectedIds.length} คน</span>
             </div>
             <input

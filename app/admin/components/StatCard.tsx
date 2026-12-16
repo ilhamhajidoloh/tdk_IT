@@ -25,7 +25,7 @@ export default function StatCard({ label, value, sub, icon, color }: StatCardPro
           </svg>
         )}
       </div>
-      <div className="text-2xl font-extrabold text-foreground leading-tight">{value}</div>
+      <div className="text-2xl font-bold text-foreground leading-tight">{value}</div>
       <div className="text-sm text-muted-foreground font-medium mt-0.5">{label}</div>
       {sub && <div className="text-xs text-subtle-foreground mt-1">{sub}</div>}
     </div>

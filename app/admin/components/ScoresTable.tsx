@@ -21,7 +21,7 @@ export function gradeInfo(percent: number) {
   if (percent >= 80)
     return {
       letter: "A",
-      color: "text-emerald-600 dark:text-emerald-400",
+      color: "text-status-ok",
       badge:
         "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30",
     };
@@ -69,7 +69,7 @@ export function gradeInfo(percent: number) {
     };
   return {
     letter: "F",
-    color: "text-rose-600 dark:text-rose-400",
+    color: "text-status-danger",
     badge:
       "bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30",
   };

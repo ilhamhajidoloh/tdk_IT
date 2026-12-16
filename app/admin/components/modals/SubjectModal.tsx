@@ -69,7 +69,7 @@ export default function SubjectModal({
   return (
     <ModalPortal>
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-md animate-fade-in overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 motion-backdrop-in overflow-y-auto"
       onClick={onClose}
     >
       <div
@@ -78,13 +78,13 @@ export default function SubjectModal({
         aria-modal="true"
         aria-labelledby="subject-modal-title"
         tabIndex={-1}
-        className="focus:outline-none bg-card rounded-3xl shadow-2xl w-full max-w-md max-h-[85vh] sm:max-h-[90vh] my-auto overflow-hidden transform transition-all animate-slide-up-fade flex flex-col border border-border"
+        className="focus:outline-none bg-card rounded-3xl shadow-lg w-full max-w-md max-h-[85vh] sm:max-h-[90vh] my-auto overflow-hidden transform transition-all motion-sheet-in flex flex-col border border-border"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div className="shrink-0 px-5 sm:px-6 py-4 border-b border-border bg-card flex items-center justify-between relative">
           <div>
-            <h3 id="subject-modal-title" className="text-xl font-extrabold text-foreground">
+            <h3 id="subject-modal-title" className="text-xl font-bold text-foreground">
               {subjectModalMode === "add" ? "เพิ่มวิชาเรียนใหม่" : "แก้ไขวิชาเรียน"}
             </h3>
             <p className="text-xs text-muted-foreground font-medium mt-1">
@@ -150,7 +150,7 @@ export default function SubjectModal({
           {/* Subject Name Input */}
           <div className="space-y-1.5">
             <label htmlFor="subjectmodal-field-1" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
-              ชื่อวิชาเรียน <span className="text-red-500 dark:text-red-400">*</span>
+              ชื่อวิชาเรียน <span className="text-status-danger">*</span>
             </label>
             <input id="subjectmodal-field-1"
               type="text"
@@ -277,7 +277,7 @@ export default function SubjectModal({
               </button>
               <div>
                 <div className="text-xs font-bold text-amber-800 dark:text-amber-300">มีการเก็บคะแนน</div>
-                <div className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">
+                <div className="text-xs text-status-warn mt-0.5">
                   {subjectHasScore
                     ? "กำหนดคะแนนเต็มด้านล่าง · ใช้คะแนนรวมตัดสิน ผ่าน/ไม่ผ่าน"
                     : "ไม่มีช่องกรอกคะแนน · ผ่าน/ไม่ผ่านโดยไม่ใช้คะแนน"}
@@ -290,7 +290,7 @@ export default function SubjectModal({
           {subjectType === "main" && (
             <div className="space-y-1.5">
               <label htmlFor="subjectmodal-field-2" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                หน่วยกิต <span className="text-red-500 dark:text-red-400">*</span>
+                หน่วยกิต <span className="text-status-danger">*</span>
               </label>
               <input id="subjectmodal-field-2"
                 type="number"
@@ -308,7 +308,7 @@ export default function SubjectModal({
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label htmlFor="subjectmodal-field-3" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                  คะแนนเก็บเต็ม <span className="text-red-500 dark:text-red-400">*</span>
+                  คะแนนเก็บเต็ม <span className="text-status-danger">*</span>
                 </label>
                 <input id="subjectmodal-field-3"
                   type="number"
@@ -320,7 +320,7 @@ export default function SubjectModal({
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="subjectmodal-field-4" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                  คะแนนสอบเต็ม <span className="text-red-500 dark:text-red-400">*</span>
+                  คะแนนสอบเต็ม <span className="text-status-danger">*</span>
                 </label>
                 <input id="subjectmodal-field-4"
                   type="number"

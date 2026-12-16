@@ -84,7 +84,7 @@ export default function UserModal({
           {validationError && (
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2">
               <svg
-                className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0"
+                className="w-4 h-4 text-status-danger shrink-0"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -102,7 +102,7 @@ export default function UserModal({
 
           {/* Name Input */}
           {(role === "student" || role === "teacher") && modalMode === "add" && (
-            <div className="space-y-1.5 animate-fade-in-up">
+            <div className="space-y-1.5 motion-panel-in">
               <label htmlFor="usermodal-field-1" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
                 ชื่อ-นามสกุล (Name)
               </label>
@@ -131,7 +131,7 @@ export default function UserModal({
           {/* Username Input */}
           <div className="space-y-1.5">
             <label htmlFor="usermodal-field-2" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
-              ชื่อผู้ใช้ (Username) {role === "admin" && <span className="text-red-500 dark:text-red-400">*</span>}
+              ชื่อผู้ใช้ (Username) {role === "admin" && <span className="text-status-danger">*</span>}
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground">
@@ -161,7 +161,7 @@ export default function UserModal({
           {/* Password Input */}
           <div className="space-y-1.5">
             <label htmlFor="usermodal-field-3" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
-              รหัสผ่าน (Password) {role === "admin" && <span className="text-red-500 dark:text-red-400">*</span>}
+              รหัสผ่าน (Password) {role === "admin" && <span className="text-status-danger">*</span>}
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground">
@@ -220,7 +220,7 @@ export default function UserModal({
           {modalMode === "add" ? (
             <div className="space-y-2">
               <div id="usermodal-group-1" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                บทบาทหน้าที่ (Role) <span className="text-red-500 dark:text-red-400">*</span>
+                บทบาทหน้าที่ (Role) <span className="text-status-danger">*</span>
               </div>
               <div role="group" aria-labelledby="usermodal-group-1" className="grid grid-cols-2 gap-2.5">
                 <button
@@ -306,7 +306,7 @@ export default function UserModal({
 
           {/* Student Fields */}
           {role === "student" && (
-            <div className="space-y-1.5 animate-fade-in-up">
+            <div className="space-y-1.5 motion-panel-in">
               <label htmlFor="usermodal-field-5" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">
                 รหัสนักเรียน (Student ID)
               </label>
@@ -342,9 +342,9 @@ export default function UserModal({
 
           {/* Teacher Fields */}
           {role === "teacher" && (
-            <div className="space-y-4 animate-fade-in-up">
+            <div className="space-y-4 motion-panel-in">
               {/* Clerical Duty checkbox */}
-              <div className="flex items-center gap-3 p-3 bg-muted/40 rounded-2xl border border-border animate-fade-in-up">
+              <div className="flex items-center gap-3 p-3 bg-muted/40 rounded-2xl border border-border motion-panel-in">
                 <input
                   type="checkbox"
                   id="user-is-clerical"

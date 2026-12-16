@@ -624,14 +624,14 @@ export default function AdminSidebar({
       {isDrawerOpen && (
         <ModalPortal>
           <div
-            className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-xs md:p-6 animate-fade-in"
+            className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 md:p-6 motion-backdrop-in"
             onClick={() => setIsDrawerOpen(false)}
             role="dialog"
             aria-modal="true"
             aria-label="เลือกเมนูระบบแอดมิน"
           >
             <div
-              className="w-full md:max-w-2xl max-h-[88vh] md:max-h-[82vh] bg-card text-card-foreground rounded-t-3xl md:rounded-3xl border border-border shadow-2xl flex flex-col overflow-hidden"
+              className="w-full md:max-w-2xl max-h-[88vh] md:max-h-[82vh] bg-card text-card-foreground rounded-t-3xl md:rounded-3xl border border-border shadow-lg flex flex-col overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Drag indicator for mobile */}
@@ -643,7 +643,7 @@ export default function AdminSidebar({
               <div className="px-4 sm:px-5 pt-2 md:pt-4 pb-3 border-b border-border space-y-3 shrink-0">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <h2 className="text-base font-extrabold text-foreground leading-tight">
+                    <h2 className="text-base font-bold text-foreground leading-tight">
                       เมนูระบบแอดมิน
                     </h2>
                     <div className="flex flex-wrap items-center gap-2 mt-1">

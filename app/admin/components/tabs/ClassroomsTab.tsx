@@ -276,7 +276,7 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
 
           {isOpen && (
             <div
-              className={`absolute right-0 z-30 w-44 rounded-xl bg-card border border-border shadow-lg py-1.5 animate-fade-in ${
+              className={`absolute right-0 z-30 w-44 rounded-xl bg-card border border-border shadow-lg py-1.5 motion-backdrop-in ${
                 openUpward ? "bottom-full mb-1.5" : "top-full mt-1.5"
               }`}
             >
@@ -316,7 +316,7 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
                     setOpenMenuId(null);
                     handleDeleteClassroom(c.id, c.name);
                   }}
-                  className="w-full px-3 py-2 text-left text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 flex items-center gap-2.5 transition-colors cursor-pointer border-0 bg-transparent"
+                  className="w-full px-3 py-2 text-left text-xs font-semibold text-status-danger hover:bg-red-50 dark:hover:bg-red-500/10 flex items-center gap-2.5 transition-colors cursor-pointer border-0 bg-transparent"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   ลบชั้นเรียน
@@ -368,7 +368,7 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
             </button>
 
             {toolsMenuOpen && (
-              <div className="absolute left-0 md:left-auto md:right-0 top-full mt-2 z-30 w-56 max-w-[calc(100vw-2rem)] rounded-xl bg-card border border-border shadow-lg py-1.5 animate-fade-in">
+              <div className="absolute left-0 md:left-auto md:right-0 top-full mt-2 z-30 w-56 max-w-[calc(100vw-2rem)] rounded-xl bg-card border border-border shadow-lg py-1.5 motion-backdrop-in">
                 <PermissionGate permission="classrooms.create">
                   <button
                     type="button"
@@ -378,7 +378,7 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
                     }}
                     className="w-full px-3.5 py-2.5 text-left text-sm font-medium text-foreground hover:bg-muted flex items-center gap-2.5 transition-colors cursor-pointer border-0 bg-transparent"
                   >
-                    <Copy className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <Copy className="w-4 h-4 text-status-ok" />
                     คัดลอกชั้นเรียนจากเทอมอื่น
                   </button>
                 </PermissionGate>
@@ -466,7 +466,7 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
           </div>
         </div>
       ) : (
-        <div className="space-y-4 animate-fade-in-up">
+        <div className="space-y-4 motion-panel-in">
           {/* Toolbar: Search, Filter, Summary & View Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
@@ -714,7 +714,7 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
                                     onClick={() => handleOpenAssignModal(c)}
                                     className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-foreground bg-muted/80 hover:bg-muted transition-colors flex items-center gap-1.5 border border-border/60 cursor-pointer"
                                   >
-                                    <UserPlus className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                    <UserPlus className="w-3.5 h-3.5 text-status-ok" />
                                     นักเรียน
                                   </button>
                                 </PermissionGate>
@@ -834,7 +834,7 @@ export default function ClassroomsTab<T extends ClassroomItem = ClassroomItem>({
                               onClick={() => handleOpenAssignModal(c)}
                               className="flex-1 justify-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-foreground bg-muted/80 hover:bg-muted transition-colors flex items-center gap-1.5 border border-border/60 cursor-pointer"
                             >
-                              <UserPlus className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                              <UserPlus className="w-3.5 h-3.5 text-status-ok" />
                               นักเรียน
                             </button>
                           </PermissionGate>

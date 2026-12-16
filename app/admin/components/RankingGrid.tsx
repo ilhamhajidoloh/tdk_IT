@@ -56,7 +56,7 @@ export default function RankingGrid({
                   <td className="px-3 py-2.5 text-center">
                     {s.classroom_rank <= 3 ? (
                       <span
-                        className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-extrabold ${
+                        className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${
                           s.classroom_rank === 1
                             ? "bg-amber-400 text-white"
                             : s.classroom_rank === 2
@@ -79,14 +79,14 @@ export default function RankingGrid({
                   </td>
                   <td className="px-3 py-2.5 text-center">
                     <span
-                      className={`text-xs font-extrabold ${
+                      className={`text-xs font-bold ${
                         s.percentage >= 80
-                          ? "text-emerald-600 dark:text-emerald-400"
+                          ? "text-status-ok"
                           : s.percentage >= 60
-                          ? "text-amber-600 dark:text-amber-400"
+                          ? "text-status-warn"
                           : s.percentage >= 50
                           ? "text-orange-600 dark:text-orange-400"
-                          : "text-rose-600 dark:text-rose-400"
+                          : "text-status-danger"
                       }`}
                     >
                       {s.percentage.toFixed(1)}%
@@ -125,7 +125,7 @@ export default function RankingGrid({
                 <div className="shrink-0">
                   {s.classroom_rank <= 3 ? (
                     <span
-                      className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-extrabold ${
+                      className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${
                         s.classroom_rank === 1
                           ? "bg-amber-400 text-white"
                           : s.classroom_rank === 2
@@ -151,14 +151,14 @@ export default function RankingGrid({
               <div className="flex items-center gap-2 shrink-0 text-right">
                 <div>
                   <div
-                    className={`text-xs font-extrabold ${
+                    className={`text-xs font-bold ${
                       s.percentage >= 80
-                        ? "text-emerald-600 dark:text-emerald-400"
+                        ? "text-status-ok"
                         : s.percentage >= 60
-                        ? "text-amber-600 dark:text-amber-400"
+                        ? "text-status-warn"
                         : s.percentage >= 50
                         ? "text-orange-600 dark:text-orange-400"
-                        : "text-rose-600 dark:text-rose-400"
+                        : "text-status-danger"
                     }`}
                   >
                     {s.percentage.toFixed(1)}%
@@ -230,7 +230,7 @@ export default function RankingGrid({
                   <td className="px-3 py-2.5 text-center">
                     {s.school_rank <= 3 ? (
                       <span
-                        className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-extrabold ${
+                        className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${
                           s.school_rank === 1
                             ? "bg-amber-400 text-white"
                             : s.school_rank === 2
@@ -253,14 +253,14 @@ export default function RankingGrid({
                   </td>
                   <td className="px-3 py-2.5 text-center">
                     <span
-                      className={`text-xs font-extrabold ${
+                      className={`text-xs font-bold ${
                         s.percentage >= 80
-                          ? "text-emerald-600 dark:text-emerald-400"
+                          ? "text-status-ok"
                           : s.percentage >= 60
-                          ? "text-amber-600 dark:text-amber-400"
+                          ? "text-status-warn"
                           : s.percentage >= 50
                           ? "text-orange-600 dark:text-orange-400"
-                          : "text-rose-600 dark:text-rose-400"
+                          : "text-status-danger"
                       }`}
                     >
                       {s.percentage.toFixed(1)}%
@@ -299,7 +299,7 @@ export default function RankingGrid({
                 <div className="shrink-0">
                   {s.school_rank <= 3 ? (
                     <span
-                      className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-extrabold ${
+                      className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${
                         s.school_rank === 1
                           ? "bg-amber-400 text-white"
                           : s.school_rank === 2
@@ -325,14 +325,14 @@ export default function RankingGrid({
               <div className="flex items-center gap-2 shrink-0 text-right">
                 <div>
                   <div
-                    className={`text-xs font-extrabold ${
+                    className={`text-xs font-bold ${
                       s.percentage >= 80
-                        ? "text-emerald-600 dark:text-emerald-400"
+                        ? "text-status-ok"
                         : s.percentage >= 60
-                        ? "text-amber-600 dark:text-amber-400"
+                        ? "text-status-warn"
                         : s.percentage >= 50
                         ? "text-orange-600 dark:text-orange-400"
-                        : "text-rose-600 dark:text-rose-400"
+                        : "text-status-danger"
                     }`}
                   >
                     {s.percentage.toFixed(1)}%

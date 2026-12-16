@@ -222,7 +222,7 @@ export default function StudentScoresTab({
   const studentSubjects = studentSubjectsGraded.length > 0 ? studentSubjectsGraded : studentSubjectsAll;
 
   return (
-    <div className="p-8 animate-fade-in-up">
+    <div className="p-8 motion-panel-in">
       <SectionHeader
         icon="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
         color="blue"
@@ -314,7 +314,7 @@ export default function StudentScoresTab({
 
           {/* Classroom Picker (both modes need one) */}
           <div className="mb-6 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-subtle-foreground uppercase tracking-wider">ห้องเรียน:</span>
+            <span className="text-xs font-bold text-subtle-foreground">ห้องเรียน:</span>
             {scoresClassrooms.length === 0 ? (
               <span className="text-xs text-subtle-foreground">ไม่มีห้องเรียนในเทอมนี้</span>
             ) : (
@@ -360,7 +360,7 @@ export default function StudentScoresTab({
             <div>
               {/* Individual: student picker */}
               <div className="mb-6 flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-subtle-foreground uppercase tracking-wider">นักเรียน:</span>
+                <span className="text-xs font-bold text-subtle-foreground">นักเรียน:</span>
                 <select
                   value={scoresSelectedStudentId}
                   onChange={e => setScoresSelectedStudentId(e.target.value)}
@@ -408,7 +408,7 @@ export default function StudentScoresTab({
                       <div className="card-modern px-6 py-5 flex items-center justify-between gap-5 relative overflow-hidden">
                         <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
                         <div className="flex items-center gap-5">
-                          <div className={`text-3xl font-extrabold ${gradeInfo(overallPct).color}`}>{overallPct.toFixed(1)}%</div>
+                          <div className={`text-3xl font-bold ${gradeInfo(overallPct).color}`}>{overallPct.toFixed(1)}%</div>
                           <div>
                             <div className="font-bold text-foreground">{selectedStudent.name}</div>
                             <div className="text-xs text-muted-foreground">

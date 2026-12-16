@@ -706,7 +706,7 @@ export default function StudentsTab({
             </button>
 
             {exportMenuOpen && (
-              <div className="absolute left-0 md:left-auto md:right-0 top-full mt-2 z-30 w-64 max-w-[calc(100vw-2rem)] rounded-xl bg-card border border-border shadow-lg p-3 space-y-2.5 animate-fade-in">
+              <div className="absolute left-0 md:left-auto md:right-0 top-full mt-2 z-30 w-64 max-w-[calc(100vw-2rem)] rounded-xl bg-card border border-border shadow-lg p-3 space-y-2.5 motion-backdrop-in">
                 <div>
                   <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5 px-0.5">
                     ภาษาเอกสาร
@@ -738,7 +738,7 @@ export default function StudentsTab({
                     }}
                     className="w-full px-3 py-2 text-left text-sm font-medium text-foreground hover:bg-muted rounded-lg flex items-center gap-2.5 transition-colors cursor-pointer border-0 bg-transparent"
                   >
-                    <FileText className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    <FileText className="w-4 h-4 text-status-warn" />
                     ส่งออกรายชื่อ (เอกสาร)
                   </button>
                   <button
@@ -749,7 +749,7 @@ export default function StudentsTab({
                     }}
                     className="w-full px-3 py-2 text-left text-sm font-medium text-foreground hover:bg-muted rounded-lg flex items-center gap-2.5 transition-colors cursor-pointer border-0 bg-transparent"
                   >
-                    <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <FileSpreadsheet className="w-4 h-4 text-status-ok" />
                     ส่งออกไฟล์ Excel
                   </button>
                 </div>
@@ -995,7 +995,7 @@ export default function StudentsTab({
           </div>
 
           {/* Mobile Cards */}
-          <div className="md:hidden space-y-2.5 animate-fade-in-up">
+          <div className="md:hidden space-y-2.5 motion-panel-in">
             {paginatedStudents.map((s) => {
               const roomName = s.classroom_id ? classroomMap.get(s.classroom_id) : undefined;
               return (

@@ -140,7 +140,7 @@ export default function YearlyAverageTab({
     : [];
   const studentSubjects = studentSubjectsGraded.length > 0 ? studentSubjectsGraded : studentSubjectsAll;
   return (
-    <div className="p-8 animate-fade-in-up">
+    <div className="p-8 motion-panel-in">
       <SectionHeader
         icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
         color="purple"
@@ -405,7 +405,7 @@ export default function YearlyAverageTab({
 
                   {/* Classroom Picker */}
                   <div className="mb-6 flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-subtle-foreground uppercase tracking-wider">ห้องเรียน:</span>
+                    <span className="text-xs font-bold text-subtle-foreground">ห้องเรียน:</span>
                     {classrooms.length === 0 ? (
                       <span className="text-xs text-subtle-foreground">ไม่มีห้องเรียนในปีการศึกษานี้</span>
                     ) : (
@@ -451,7 +451,7 @@ export default function YearlyAverageTab({
                   ) : (
                     <div>
                       <div className="mb-6 flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-bold text-subtle-foreground uppercase tracking-wider">นักเรียน:</span>
+                        <span className="text-xs font-bold text-subtle-foreground">นักเรียน:</span>
                         <select
                           value={scoresSelectedStudentId}
                           onChange={(e) => setScoresSelectedStudentId(e.target.value)}
@@ -500,7 +500,7 @@ export default function YearlyAverageTab({
                               <div className="card-modern px-6 py-5 flex items-center justify-between gap-5 relative overflow-hidden">
                                 <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
                                 <div className="flex items-center gap-5">
-                                  <div className={`text-3xl font-extrabold ${gradeInfo(overallPct).color}`}>{overallPct.toFixed(1)}%</div>
+                                  <div className={`text-3xl font-bold ${gradeInfo(overallPct).color}`}>{overallPct.toFixed(1)}%</div>
                                   <div>
                                     <div className="font-bold text-foreground">{selectedStudent.student_name}</div>
                                     <div className="text-xs text-muted-foreground">

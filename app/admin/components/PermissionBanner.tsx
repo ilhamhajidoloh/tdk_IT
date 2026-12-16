@@ -18,7 +18,7 @@ export default function PermissionBanner() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-500/30">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-500/30">
                 Co-Admin Portal
               </span>
               <span className="text-xs font-semibold text-muted-foreground">
@@ -26,7 +26,7 @@ export default function PermissionBanner() {
               </span>
             </div>
             <h4 className="text-sm font-bold text-foreground mt-0.5">
-              คุณกำลังใช้งานในฐานะ <span className="text-amber-600 dark:text-amber-400 font-extrabold">ผู้ช่วยผู้ดูแลระบบ (Co-admin)</span>
+              คุณกำลังใช้งานในฐานะ <span className="text-status-warn font-bold">ผู้ช่วยผู้ดูแลระบบ (Co-admin)</span>
             </h4>
             <p className="text-xs text-muted-foreground mt-0.5">
               ระบบแสดงเฉพาะเมนูและข้อมูลที่คุณได้รับอนุญาตจาก Admin

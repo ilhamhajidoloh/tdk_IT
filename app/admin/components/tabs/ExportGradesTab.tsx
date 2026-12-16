@@ -158,7 +158,7 @@ export default function ExportGradesTab({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="exportgradestab-field-1" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
-              ปีการศึกษา / เทอม <span className="text-red-500">*</span>
+              ปีการศึกษา / เทอม <span className="text-status-danger">*</span>
             </label>
             <select id="exportgradestab-field-1"
               value={exportSettingId ?? ""}
@@ -187,7 +187,7 @@ export default function ExportGradesTab({
 
           <div>
             <label htmlFor="exportgradestab-field-x4" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
-              ชั้นเรียน <span className="text-red-500">*</span>
+              ชั้นเรียน <span className="text-status-danger">*</span>
             </label>
             <select id="exportgradestab-field-x4"
               value={exportClassroomId}
@@ -219,9 +219,9 @@ export default function ExportGradesTab({
 
         {/* Select Student for Individual Mode */}
         {exportMode === "individual" && (
-          <div className="animate-fade-in">
+          <div className="motion-backdrop-in">
             <label htmlFor="exportgradestab-field-x5" className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
-              เลือกนักเรียน <span className="text-red-500">*</span>
+              เลือกนักเรียน <span className="text-status-danger">*</span>
             </label>
             <select id="exportgradestab-field-x5"
               value={exportStudentId}
@@ -287,14 +287,14 @@ export default function ExportGradesTab({
             : "border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50"
         }`}>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">สถานะอันดับในไฟล์ Export</p>
-            <p className={`mt-0.5 text-sm font-extrabold ${includeActivitySubjects && exportSumActivityScores ? "text-emerald-700 dark:text-emerald-300" : "text-slate-700 dark:text-slate-200"}`}>
+            <p className="text-xs font-bold text-muted-foreground">สถานะอันดับในไฟล์ Export</p>
+            <p className={`mt-0.5 text-sm font-bold ${includeActivitySubjects && exportSumActivityScores ? "text-emerald-700 dark:text-emerald-300" : "text-slate-700 dark:text-slate-200"}`}>
               {includeActivitySubjects && exportSumActivityScores
                 ? "รวมรายวิชากิจกรรมที่มีการเก็บคะแนนแล้ว"
                 : "ยังไม่รวมรายวิชากิจกรรมที่มีการเก็บคะแนน"}
             </p>
           </div>
-          <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${includeActivitySubjects && exportSumActivityScores ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-100"}`}>
+          <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${includeActivitySubjects && exportSumActivityScores ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-100"}`}>
             {includeActivitySubjects && exportSumActivityScores ? "รวมแล้ว" : "ยังไม่รวม"}
           </span>
         </div>
@@ -389,7 +389,7 @@ export default function ExportGradesTab({
         {/* Right: Summary Box */}
         <aside className="lg:col-span-5 surface-card p-5 space-y-4 lg:sticky lg:top-[5.25rem]">
           <div className="pb-3 border-b border-[var(--border-hairline)]">
-            <div className="lbl uppercase">ตรวจสอบข้อมูล</div>
+            <div className="lbl">ตรวจสอบข้อมูล</div>
             <h3 className="text-base font-bold text-[var(--ink)] mt-0.5">
               สรุปก่อนส่งออก
             </h3>

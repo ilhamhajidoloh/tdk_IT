@@ -44,7 +44,7 @@ export default function CopySubjectsModal({
   return (
     <ModalPortal>
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-md p-3 sm:p-4 animate-fade-in overflow-y-auto"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-3 sm:p-4 motion-backdrop-in overflow-y-auto"
       onClick={onClose}
     >
       <div
@@ -53,13 +53,13 @@ export default function CopySubjectsModal({
         aria-modal="true"
         aria-labelledby="copy-subjects-modal-title"
         tabIndex={-1}
-        className="focus:outline-none bg-card rounded-3xl shadow-2xl w-full max-w-4xl max-h-[85vh] sm:max-h-[90vh] my-auto flex flex-col border border-border animate-slide-up overflow-hidden"
+        className="focus:outline-none bg-card rounded-3xl shadow-lg w-full max-w-4xl max-h-[85vh] sm:max-h-[90vh] my-auto flex flex-col border border-border motion-sheet-in overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="shrink-0 flex items-center justify-between px-5 sm:px-6 py-4 border-b border-border bg-card">
           <div>
-            <h3 id="copy-subjects-modal-title" className="text-xl font-extrabold text-foreground">คัดลอกวิชาเรียนไปยังเทอมอื่น</h3>
-            <p className="text-sm font-semibold text-amber-600 dark:text-amber-400 mt-0.5">
+            <h3 id="copy-subjects-modal-title" className="text-xl font-bold text-foreground">คัดลอกวิชาเรียนไปยังเทอมอื่น</h3>
+            <p className="text-sm font-semibold text-status-warn mt-0.5">
               คัดลอกชื่อวิชา ภาษา (คำแปล) หน่วยกิต และคะแนนเต็มเก็บ/สอบ ไปยังเทอมหรือปีการศึกษาอื่น
             </p>
           </div>
@@ -179,7 +179,7 @@ export default function CopySubjectsModal({
                             onChange={(e) =>
                               setCopySubjectsSelected((prev) => ({ ...prev, [s.id]: e.target.checked }))
                             }
-                            className="w-5 h-5 text-amber-600 rounded border-border focus:ring-amber-500 cursor-pointer"
+                            className="w-5 h-5 text-status-warn rounded border-border focus:ring-amber-500 cursor-pointer"
                           />
                         </td>
                         <td className="px-4 py-3 font-bold text-foreground">{s.name}</td>
@@ -214,7 +214,7 @@ export default function CopySubjectsModal({
                         onChange={(e) =>
                           setCopySubjectsSelected((prev) => ({ ...prev, [s.id]: e.target.checked }))
                         }
-                        className="mt-0.5 w-5 h-5 text-amber-600 rounded border-border focus:ring-amber-500"
+                        className="mt-0.5 w-5 h-5 text-status-warn rounded border-border focus:ring-amber-500"
                       />
                       <div className="flex-1 min-w-0">
                         <div className="font-bold text-foreground text-sm">{s.name}</div>

@@ -54,7 +54,7 @@ export function Drawer({
           tabIndex={-1}
           className={[
             "relative z-10 w-full h-full flex flex-col",
-            "bg-[var(--surface-card)] text-[var(--ink)] border-l border-[var(--border-hairline)] shadow-xl",
+            "bg-[var(--surface-card)] text-[var(--ink)] border-l border-[var(--border-hairline)] shadow-lg",
             "focus:outline-none",
             widthClassName,
           ].join(" ")}

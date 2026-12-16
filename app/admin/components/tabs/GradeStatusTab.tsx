@@ -71,9 +71,9 @@ function ProgressCell({ entered, total }: { entered: number; total: number }) {
     pct >= 100 ? "bg-emerald-500" : pct > 0 ? "bg-amber-500" : "bg-border";
   const textColor =
     pct >= 100
-      ? "text-emerald-600 dark:text-emerald-400"
+      ? "text-status-ok"
       : pct > 0
-      ? "text-amber-600 dark:text-amber-400"
+      ? "text-status-warn"
       : "text-subtle-foreground";
 
   return (
@@ -291,7 +291,7 @@ export default function GradeStatusTab({
   const matrixTermKey = matrixSetting ? `${matrixSetting.term}/${matrixSetting.academic_year}` : "";
 
   return (
-    <div className="p-6 md:p-8 animate-fade-in-up">
+    <div className="p-6 md:p-8 motion-panel-in">
       <SectionHeader
         icon="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
         color="amber"
@@ -408,7 +408,7 @@ export default function GradeStatusTab({
                           : "0%",
                       icon: CheckCircle2,
                       iconClass:
-                        "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+                        "bg-emerald-50 dark:bg-emerald-500/15 text-status-ok",
                     },
                     {
                       key: "in_progress" as const,
@@ -417,7 +417,7 @@ export default function GradeStatusTab({
                       sub: undefined,
                       icon: Clock,
                       iconClass:
-                        "bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400",
+                        "bg-amber-50 dark:bg-amber-500/15 text-status-warn",
                     },
                     {
                       key: "not_started" as const,
@@ -425,7 +425,7 @@ export default function GradeStatusTab({
                       value: summaryCounts.notStarted,
                       sub: undefined,
                       icon: AlertCircle,
-                      iconClass: "bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400",
+                      iconClass: "bg-rose-50 dark:bg-rose-500/15 text-status-danger",
                     },
                   ]
                 ).map((item) => {
@@ -456,11 +456,11 @@ export default function GradeStatusTab({
                           {item.label}
                         </div>
                         <div className="flex items-baseline gap-1.5 mt-0.5">
-                          <span className="text-xl font-extrabold text-foreground tabular-nums">
+                          <span className="text-xl font-bold text-foreground tabular-nums">
                             {item.value}
                           </span>
                           {item.sub && (
-                            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                            <span className="text-xs font-semibold text-status-ok">
                               {item.sub}
                             </span>
                           )}
@@ -601,9 +601,9 @@ export default function GradeStatusTab({
                                         <span
                                           className={`font-semibold ${
                                             midDone
-                                              ? "text-emerald-600 dark:text-emerald-400"
+                                              ? "text-status-ok"
                                               : s.midterm > 0
-                                              ? "text-amber-600 dark:text-amber-400"
+                                              ? "text-status-warn"
                                               : "text-subtle-foreground"
                                           }`}
                                         >
@@ -613,9 +613,9 @@ export default function GradeStatusTab({
                                         <span
                                           className={`font-semibold ${
                                             finDone
-                                              ? "text-emerald-600 dark:text-emerald-400"
+                                              ? "text-status-ok"
                                               : s.final > 0
-                                              ? "text-amber-600 dark:text-amber-400"
+                                              ? "text-status-warn"
                                               : "text-subtle-foreground"
                                           }`}
                                         >
@@ -626,9 +626,9 @@ export default function GradeStatusTab({
                                       <span
                                         className={`font-semibold ${
                                           midDone
-                                            ? "text-emerald-600 dark:text-emerald-400"
+                                            ? "text-status-ok"
                                             : s.midterm > 0
-                                            ? "text-amber-600 dark:text-amber-400"
+                                            ? "text-status-warn"
                                             : "text-subtle-foreground"
                                         }`}
                                       >

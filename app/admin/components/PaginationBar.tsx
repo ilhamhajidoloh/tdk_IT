@@ -114,7 +114,7 @@ export default function PaginationBar({
                     onClick={() => onPageChange(pageNum)}
                     className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-colors cursor-pointer border tabular-nums ${
                       currentPage === pageNum
-                        ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                        ? "bg-primary text-primary-foreground border-primary"
                         : "bg-card text-muted-foreground border-transparent hover:border-border hover:bg-muted"
                     }`}
                   >

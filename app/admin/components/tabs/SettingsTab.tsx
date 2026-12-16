@@ -145,7 +145,7 @@ export default function SettingsTab({
       html: `
         <div class="space-y-4 text-left mt-3">
           <div class="p-3 bg-amber-50/70 dark:bg-amber-500/10 rounded-2xl border border-amber-200/80 dark:border-amber-500/30">
-            <div class="text-xs font-extrabold text-amber-900 dark:text-amber-200">
+            <div class="text-xs font-bold text-amber-900 dark:text-amber-200">
               ปีการศึกษา ${setting.academic_year} · ภาคเรียนที่ (เทอม) ${setting.term}
             </div>
             <div class="text-xs text-muted-foreground mt-0.5 font-medium">
@@ -186,8 +186,8 @@ export default function SettingsTab({
       buttonsStyling: false,
       customClass: {
         popup:
-          "rounded-3xl border border-border/50 p-4 sm:p-6 shadow-2xl bg-card max-w-md w-[92vw] sm:w-full",
-        title: "text-lg sm:text-xl font-extrabold text-foreground mb-1",
+          "rounded-3xl border border-border/50 p-4 sm:p-6 shadow-lg bg-card max-w-md w-[92vw] sm:w-full",
+        title: "text-lg sm:text-xl font-bold text-foreground mb-1",
         confirmButton:
           "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold px-5 py-2.5 rounded-xl transition-all shadow-md text-xs cursor-pointer mr-2",
         cancelButton:
@@ -411,7 +411,7 @@ export default function SettingsTab({
 
       {/* General Settings Sub-Tab */}
       {subTab === "general" && (
-        <div className="space-y-4 animate-fade-in-up">
+        <div className="space-y-4 motion-panel-in">
           {/* Active Term Summary Card */}
           <div className="p-4 sm:p-5 bg-card rounded-2xl border border-border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
@@ -419,7 +419,7 @@ export default function SettingsTab({
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span>ภาคเรียนที่ใช้งานปัจจุบัน</span>
               </div>
-              <div className="text-lg font-extrabold text-foreground">
+              <div className="text-lg font-bold text-foreground">
                 ปีการศึกษา {adminYear || "-"} · เทอม {adminTerm || "-"}
               </div>
               <div className="text-xs text-muted-foreground">
@@ -493,7 +493,7 @@ export default function SettingsTab({
                             </div>
                             <div className="text-xs mt-0.5 font-semibold">
                               {isPeriodActive ? (
-                                <span className="text-emerald-600 dark:text-emerald-400">
+                                <span className="text-status-ok">
                                   อยู่ในช่วงกรอกคะแนน
                                 </span>
                               ) : (
@@ -529,7 +529,7 @@ export default function SettingsTab({
                                     }
                                     title="ลบปีการศึกษา"
                                     aria-label={`ลบปี ${s.academic_year} เทอม ${s.term}`}
-                                    className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors border-0 bg-transparent cursor-pointer"
+                                    className="p-1.5 rounded-lg text-muted-foreground hover:text-status-danger hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors border-0 bg-transparent cursor-pointer"
                                   >
                                     <Trash2 className="w-4 h-4" />
                                   </button>
@@ -580,7 +580,7 @@ export default function SettingsTab({
                         <span
                           className={`font-semibold ${
                             isPeriodActive
-                              ? "text-emerald-600 dark:text-emerald-400"
+                              ? "text-status-ok"
                               : "text-subtle-foreground"
                           }`}
                         >
@@ -616,7 +616,7 @@ export default function SettingsTab({
                                   )
                                 }
                                 aria-label={`ลบปี ${s.academic_year} เทอม ${s.term}`}
-                                className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors border-0 bg-transparent cursor-pointer"
+                                className="p-1.5 rounded-lg text-muted-foreground hover:text-status-danger hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors border-0 bg-transparent cursor-pointer"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -645,7 +645,7 @@ export default function SettingsTab({
           <PermissionGate requireFullAdmin>
             <div className="mt-6 p-4 rounded-2xl border border-red-200/80 dark:border-red-500/25 bg-red-50/40 dark:bg-red-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-red-100 dark:bg-red-500/15 text-status-danger flex items-center justify-center shrink-0">
                   <AlertTriangle className="w-4 h-4" />
                 </div>
                 <div>
@@ -847,11 +847,11 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
       html: `
         <div class="space-y-3 text-left mt-2">
           <div>
-            <label for="key" class="block text-xs font-bold text-muted-foreground mb-1">Key (รหัสคำศัพท์ภาษาอังกฤษ) <span class="text-red-500">*</span></label>
+            <label for="key" class="block text-xs font-bold text-muted-foreground mb-1">Key (รหัสคำศัพท์ภาษาอังกฤษ) <span class="text-status-danger">*</span></label>
             <input id="key" class="w-full px-3 py-2 border border-border bg-card rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-400" placeholder="เช่น certificate, passed_with_honors">
           </div>
           <div>
-            <label for="thai" class="block text-xs font-bold text-muted-foreground mb-1">ภาษาไทย <span class="text-red-500">*</span></label>
+            <label for="thai" class="block text-xs font-bold text-muted-foreground mb-1">ภาษาไทย <span class="text-status-danger">*</span></label>
             <input id="thai" class="w-full px-3 py-2 border border-border bg-card rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-400" placeholder="เช่น เกียรตินิยม">
           </div>
           <div>
@@ -870,8 +870,8 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
       cancelButtonText: "ยกเลิก",
       buttonsStyling: false,
       customClass: {
-        popup: "rounded-3xl border border-border/50 p-6 shadow-2xl bg-card max-w-md w-full",
-        title: "text-xl font-extrabold text-foreground mb-1",
+        popup: "rounded-3xl border border-border/50 p-6 shadow-lg bg-card max-w-md w-full",
+        title: "text-xl font-bold text-foreground mb-1",
         confirmButton:
           "bg-primary hover:bg-primary-hover text-white font-bold px-5 py-2.5 rounded-xl transition-all shadow-md text-xs cursor-pointer mr-2",
         cancelButton:
@@ -983,7 +983,7 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
   }
 
   return (
-    <div className="space-y-4 animate-fade-in-up">
+    <div className="space-y-4 motion-panel-in">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -1132,7 +1132,7 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
                             type="button"
                             onClick={() => handleDelete(entry.id, entry.key)}
                             aria-label={`ลบคำศัพท์ ${entry.key}`}
-                            className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors border-0 bg-transparent cursor-pointer"
+                            className="p-1.5 rounded-lg text-muted-foreground hover:text-status-danger hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors border-0 bg-transparent cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -1180,7 +1180,7 @@ function SystemTranslationsSection({ token }: { token?: string | null }) {
                           type="button"
                           onClick={() => handleDelete(entry.id, entry.key)}
                           aria-label={`ลบคำศัพท์ ${entry.key}`}
-                          className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors border-0 bg-transparent cursor-pointer"
+                          className="p-1.5 rounded-lg text-muted-foreground hover:text-status-danger hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors border-0 bg-transparent cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
