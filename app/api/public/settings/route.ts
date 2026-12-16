@@ -79,6 +79,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(formatRow(result.rows[0]), { headers: cacheHeaders });
   } catch (error) {
     console.error("Error fetching public settings:", error);
-    return NextResponse.json({ academic_year: "2569", term: "1", midterm_max_score: 50, final_max_score: 50, is_active: false, is_grade_released: true, grade_release_date: null, is_ranking_released: false }, { headers: PRIVATE_CACHE_HEADERS });
+    // load_failed lets a client tell this placeholder apart from real settings.
+    return NextResponse.json({ load_failed: true, academic_year: "2569", term: "1", midterm_max_score: 50, final_max_score: 50, is_active: false, is_grade_released: true, grade_release_date: null, is_ranking_released: false }, { headers: PRIVATE_CACHE_HEADERS });
   }
 }

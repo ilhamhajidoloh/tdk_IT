@@ -86,6 +86,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(result.rows, { headers: cacheHeaders });
   } catch (error) {
     console.error("Error fetching public classrooms:", error);
-    return NextResponse.json([]);
+    return NextResponse.json([], { status: 500 });
   }
 }

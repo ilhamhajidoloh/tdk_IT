@@ -25,7 +25,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   }
   const subject = subjectResult.rows[0];
 
-  if (role !== "admin" && subject.teacher_id !== userId) {
+  let teaches = subject.teacher_id === userId;
+  if (!teaches && role !== "admin") {
+    const coTeacher = await pool.query(
+      "SELECT 1 FROM subject_teachers WHERE subject_id = $1 AND user_id = $2 LIMIT 1",
+      [id, userId]
+    );
+    teaches = coTeacher.rows.length > 0;
+  }
+
+  if (role !== "admin" && !teaches) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
