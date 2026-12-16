@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import { verifyUser } from "@/app/lib/verifyUser";
 import { getSchoolContext } from "@/app/lib/schoolContext";
+import { checkGradeAccess } from "@/app/lib/gradeAccess";
+import { checkScores, parseScore } from "@/app/lib/gradeRules";
 
 const DEFAULT_SCHOOL_ID = "00000000-0000-0000-0000-000000000001";
 
@@ -61,40 +63,39 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
   }
 
-  // Upsert — ถ้ามีอยู่แล้ว (student+subject+term) ให้ update แทน insert
-  // The subject may be taught to a classroom without collecting grades there.
-  // Enforce this at the API boundary so it cannot be bypassed by a direct call.
-  const scoreEnabled = await pool.query(
-    `SELECT 1
-       FROM subjects s
-       JOIN system_settings ss ON ss.id = s.setting_id
-       JOIN students st ON st.student_id = $1
-         AND (st.school_id = $4 OR st.school_id IS NULL)
-       JOIN classroom_students cs ON cs.student_id = st.id
-         AND cs.setting_id = s.setting_id
-       JOIN subject_classrooms sc ON sc.subject_id = s.id
-         AND sc.classroom_id = cs.classroom_id
-      WHERE s.name = $2
-        AND CONCAT(ss.term, '/', ss.academic_year) = $3
-        AND (s.school_id = $4 OR s.school_id IS NULL)
-        AND COALESCE(sc.score_enabled, TRUE) = TRUE
-      LIMIT 1`,
-    [student_id, subject, term, schoolId]
-  );
-  if (scoreEnabled.rows.length === 0) {
-    return NextResponse.json(
-      { error: "This subject is not configured to collect scores for the student's classroom" },
-      { status: 403 }
-    );
+  if (!schoolContext) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const midterm = parseScore(midterm_score);
+  const final = parseScore(final_score);
+  if (midterm === undefined || final === undefined) {
+    return NextResponse.json({ error: "คะแนนต้องเป็นตัวเลข" }, { status: 400 });
   }
 
+  // Checked here so ownership, the entry window and score limits cannot be
+  // bypassed by calling the API directly.
+  const access = await checkGradeAccess(schoolContext, { studentId: student_id, subject, term, schoolId });
+  if (!access.ok) return NextResponse.json({ error: access.error }, { status: 403 });
+
+  const existing = await pool.query(
+    "SELECT midterm_score, final_score FROM grades WHERE student_id = $1 AND subject = $2 AND term = $3 AND school_id = $4",
+    [student_id, subject, term, schoolId]
+  );
+  const stored = formatRow(existing.rows[0]);
+  const scoreError = checkScores(
+    { midterm, final },
+    access.limits,
+    stored ? { midterm: stored.midterm_score, final: stored.final_score } : undefined
+  );
+  if (scoreError) return NextResponse.json({ error: scoreError }, { status: 400 });
+
+  // Upsert — ถ้ามีอยู่แล้ว (student+subject+term) ให้ update แทน insert
   const result = await pool.query(
     `INSERT INTO grades (student_id, subject, midterm_score, final_score, term, school_id)
      VALUES ($1, $2, $3, $4, $5, $6)
      ON CONFLICT ON CONSTRAINT unique_student_subject_term
      DO UPDATE SET midterm_score = EXCLUDED.midterm_score, final_score = EXCLUDED.final_score
      RETURNING *`,
-    [student_id, subject, midterm_score ?? null, final_score ?? null, term, schoolId]
+    [student_id, subject, midterm, final, term, schoolId]
   );
 
   return NextResponse.json(formatRow(result.rows[0]), { status: 201 });
