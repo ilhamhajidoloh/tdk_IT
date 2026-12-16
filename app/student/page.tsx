@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../lib/useAuth";
 import ChatWidget from "../components/ChatWidget";
 import Swal from "sweetalert2";
@@ -24,6 +24,7 @@ import { isEvaluationTermOpen } from "../lib/evaluation";
 import { getClassroomName, formatClassroomOption } from "../lib/classroom";
 import { resolveTeacherColor } from "../lib/teacherColor";
 import LoadingScreen from "./components/LoadingScreen";
+import LoadError from "./components/LoadError";
 import Header from "./components/Header";
 import TabNav from "./components/TabNav";
 import OverviewTab from "./components/tabs/OverviewTab";
@@ -70,6 +71,18 @@ function getDefaultStudentTerm<T extends TermSetting>(settings: T[]): T | undefi
   return previousTerm || current;
 }
 
+// Throws on network, timeout and HTTP failures so they never read as "no data".
+async function getList<T = any>(url: string, token?: string): Promise<T[]> {
+  const response = await fetch(url, {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  const data = await response.json();
+  if (!Array.isArray(data)) throw new Error(`${url}: unexpected response`);
+  return data;
+}
+
 export default function StudentPortal() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [currentStudent, setCurrentStudent] = useState<DBStudent | null>(null);
@@ -89,7 +102,14 @@ export default function StudentPortal() {
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [evalTopics, setEvalTopics] = useState<EvaluationTopic[]>([]);
   const [evalSummary, setEvalSummary] = useState<EvaluationSummaryRow[]>([]);
-  const [evalLoading, setEvalLoading] = useState(false);
+  // The evaluation tab keeps its own term so it never moves the other tabs.
+  const [evalSettingId, setEvalSettingId] = useState<number | null>(null);
+  const [evalResult, setEvalResult] = useState<{ settingId: number; failed: boolean } | null>(null);
+  const [initialError, setInitialError] = useState<string | null>(null);
+  const [gradesError, setGradesError] = useState(false);
+  const [scheduleError, setScheduleError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const loadedKey = useRef<string | null>(null);
   const [myRanking, setMyRanking] = useState<{ school_rank: number; school_total: number; classroom_rank: number; classroom_total: number } | null>(null);
   // Classrooms are per term, so the term on screen needs its own lookup.
   const [termClassroom, setTermClassroom] = useState<{ settingId: number; classroomId: string | null } | null>(null);
@@ -146,48 +166,57 @@ export default function StudentPortal() {
 
   useEffect(() => {
     if (loading) return;
-    if (!user || user.role !== "student" || !user.student_id) { router.push("/login"); return; }
+    if (!user || user.role !== "student" || !user.student_id) {
+      // A failed session check while offline is not a logout.
+      if (!user && loadedKey.current && !navigator.onLine) return;
+      router.push("/login");
+      return;
+    }
     if (!token) return;
+
+    // The session object is replaced whenever the app regains focus; only load
+    // again for another student or an explicit retry.
+    const key = `${user.student_id}:${reloadKey}`;
+    if (loadedKey.current === key) return;
 
     let cancelled = false;
     const loadInitialData = async () => {
       setInitialDataLoading(true);
-      const settingsRequest = fetch("/api/public/settings?all=true")
-      .then(r => r.json())
-      .then(async list => {
-        if (!Array.isArray(list)) return;
-        setSettingsList(list);
+      setInitialError(null);
+      try {
+        const list = await getList("/api/public/settings?all=true");
         const initialSetting = getDefaultStudentTerm(list);
         const currentTermSetting = list.find((setting: TermSetting) => setting.is_active) || list[0];
-        if (initialSetting) {
-          setActiveSettingId(initialSetting.id);
-          setMidtermMax(initialSetting.midterm_max_score ?? 50);
-          setFinalMax(initialSetting.final_max_score ?? 50);
-          if (Array.isArray(initialSetting.schedule_days)) setScheduleDaysConfig(initialSetting.schedule_days);
+        if (!initialSetting || !currentTermSetting) {
+          if (!cancelled) setInitialError("โรงเรียนยังไม่ได้ตั้งค่าภาคเรียน กรุณาติดต่อฝ่ายทะเบียน");
+          return;
         }
         // The grade tab can initially show a previous term, but a student's
         // classroom must always be resolved for the current timetable term.
-        if (currentTermSetting?.id) {
-          const studentsResponse = await fetch(`/api/students?settingId=${currentTermSetting.id}`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          if (studentsResponse.ok) {
-            const students = await studentsResponse.json() as DBStudent[];
-            const student = students.find(item => item.student_id === user.student_id);
-            if (student && !cancelled) setCurrentStudent(student);
-          }
+        const students = await getList<DBStudent>(`/api/students?settingId=${currentTermSetting.id}`, token);
+        const student = students.find(item => item.student_id === user.student_id);
+        if (cancelled) return;
+        if (!student) {
+          setInitialError("ไม่พบข้อมูลนักเรียนของบัญชีนี้ กรุณาติดต่อฝ่ายทะเบียน");
+          return;
         }
-        return initialSetting;
-      });
-
-      // Render the portal after identity and term are known. Each tab fetches
-      // only its own data below instead of blocking login on every report.
-      await Promise.allSettled([settingsRequest]);
-      if (!cancelled) setInitialDataLoading(false);
+        setSettingsList(list);
+        setActiveSettingId(initialSetting.id);
+        setMidtermMax(initialSetting.midterm_max_score ?? 50);
+        setFinalMax(initialSetting.final_max_score ?? 50);
+        if (Array.isArray(initialSetting.schedule_days)) setScheduleDaysConfig(initialSetting.schedule_days);
+        setCurrentStudent(student);
+        loadedKey.current = key;
+      } catch (error) {
+        console.error(error);
+        if (!cancelled) setInitialError("ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง");
+      } finally {
+        if (!cancelled) setInitialDataLoading(false);
+      }
     };
     void loadInitialData();
     return () => { cancelled = true; };
-  }, [loading, user, token, router]);
+  }, [loading, user?.role, user?.student_id, token, router, reloadKey]);
 
   // Close the non-dismissible login dialog once the student's initial data is ready.
   useEffect(() => {
@@ -197,69 +226,76 @@ export default function StudentPortal() {
   useEffect(() => {
     if (!token || !user?.student_id || !activeSettingId || initialDataLoading) return;
     let cancelled = false;
+    const needsGrades = ["overview", "grades", "yearly-average", "schedule"].includes(activeTab);
+    const needsSchedule = ["overview", "schedule"].includes(activeTab) && !!currentScheduleSettingId;
+    const loadGrades = async () => {
+      // Class names are cosmetic, so their failure does not block scores.
+      const classroomsRequest = getList<DBClassroom>("/api/public/classrooms")
+        .then(data => { if (!cancelled) setClassrooms(data); })
+        .catch(console.error);
+      const [grades, subjects, students] = await Promise.all([
+        getList<DBGrade>(`/api/grades?studentId=${user.student_id}`, token),
+        getList<DBSubject>("/api/subjects", token),
+        getList<DBStudent>(`/api/students?settingId=${activeSettingId}`, token),
+        classroomsRequest,
+      ]);
+      if (cancelled) return;
+      const me = students.find(student => student.student_id === user.student_id);
+      setStudentGrades(grades);
+      setSubjectsList(subjects);
+      setTermClassroom({ settingId: activeSettingId, classroomId: me?.classroom_id ?? null });
+    };
+    const loadSchedule = async () => {
+      const [periods, entries] = await Promise.all([
+        getList<SchedulePeriod>(`/api/schedule-periods?settingId=${currentScheduleSettingId}`, token),
+        getList<ScheduleEntry>(`/api/schedules?settingId=${currentScheduleSettingId}`, token),
+      ]);
+      if (cancelled) return;
+      setSchedulePeriods(periods);
+      setScheduleEntries(entries);
+    };
     const loadActiveTab = async () => {
       setTabLoading(true);
-      try {
-        if (["overview", "grades", "yearly-average", "schedule"].includes(activeTab)) {
-          await Promise.all([
-            fetch(`/api/grades?studentId=${user.student_id}`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).then(setStudentGrades),
-            fetch("/api/subjects", { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).then(data => { if (Array.isArray(data)) setSubjectsList(data); }),
-            fetch("/api/public/classrooms").then(r => r.ok ? r.json() : []).then(data => { if (Array.isArray(data)) setClassrooms(data); }),
-          ]);
-        }
-        if (["overview", "schedule"].includes(activeTab) && currentScheduleSettingId) {
-          await Promise.all([
-            fetch(`/api/schedule-periods?settingId=${currentScheduleSettingId}`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).then(data => { if (Array.isArray(data)) setSchedulePeriods(data); }),
-            fetch(`/api/schedules?settingId=${currentScheduleSettingId}`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).then(data => { if (Array.isArray(data)) setScheduleEntries(data); }),
-          ]);
-        }
-      } finally {
-        if (!cancelled) setTabLoading(false);
-      }
+      setGradesError(false);
+      setScheduleError(false);
+      await Promise.all([
+        needsGrades && loadGrades().catch(error => { console.error(error); if (!cancelled) setGradesError(true); }),
+        needsSchedule && loadSchedule().catch(error => { console.error(error); if (!cancelled) setScheduleError(true); }),
+      ]);
+      if (!cancelled) setTabLoading(false);
     };
     void loadActiveTab();
     return () => { cancelled = true; };
-  }, [activeSettingId, activeTab, currentScheduleSettingId, initialDataLoading, token, user?.student_id]);
+  }, [activeSettingId, activeTab, currentScheduleSettingId, initialDataLoading, token, user?.student_id, reloadKey]);
+
+  const defaultEvalYear = getDefaultStudentTerm(settingsList as TermSetting[])?.academic_year;
+  const evalSetting =
+    settingsList.find(setting => setting.id === evalSettingId) ||
+    settingsList.find(setting => String(setting.academic_year) === String(defaultEvalYear) && String(setting.term) === "2") ||
+    settingsList.find(setting => String(setting.term) === "2") ||
+    settingsList.find(setting => setting.is_active) || settingsList[0];
+  const evalId: number | undefined = evalSetting?.id;
+  const evalOpen = isEvaluationTermOpen(evalSetting?.term);
 
   useEffect(() => {
-    if (!token || !activeSettingId || !user?.student_id) return;
+    if (!token || !evalId || !evalOpen || activeTab !== "evaluation") return;
     let cancelled = false;
-    fetch(`/api/students?settingId=${activeSettingId}`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.ok ? r.json() : [])
-      .then((students: DBStudent[]) => {
-        const me = students.find(student => student.student_id === user.student_id);
-        if (!cancelled) setTermClassroom({ settingId: activeSettingId, classroomId: me?.classroom_id ?? null });
-      })
-      .catch(console.error);
-    return () => { cancelled = true; };
-  }, [activeSettingId, token, user?.student_id]);
-
-  useEffect(() => {
-    if (activeTab !== "evaluation" || settingsList.length === 0) return;
-    const selected = settingsList.find(setting => setting.id === activeSettingId);
-    if (String(selected?.term) === "2") return;
-    const base = selected || settingsList.find(setting => setting.is_active) || settingsList[0];
-    const termTwo = settingsList.find(setting =>
-      String(setting.academic_year) === String(base?.academic_year) && String(setting.term) === "2"
-    ) || settingsList.find(setting => String(setting.term) === "2");
-    if (termTwo) setActiveSettingId(termTwo.id);
-  }, [activeSettingId, activeTab, settingsList]);
-
-  useEffect(() => {
-    if (!token || !activeSettingId || activeTab !== "evaluation") return;
-    const setting = settingsList.find(s => s.id === activeSettingId);
-    if (!isEvaluationTermOpen(setting?.term)) {
-      setEvalSummary([]);
-      return;
-    }
-    setEvalLoading(true);
     Promise.all([
-      fetch("/api/evaluations/topics", { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).then(setEvalTopics),
-      fetch(`/api/evaluations/summary?settingId=${activeSettingId}`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).then(setEvalSummary),
+      getList<EvaluationTopic>("/api/evaluations/topics", token),
+      getList<EvaluationSummaryRow>(`/api/evaluations/summary?settingId=${evalId}`, token),
     ])
-      .catch(console.error)
-      .finally(() => setEvalLoading(false));
-  }, [token, activeSettingId, settingsList, activeTab]);
+      .then(([topics, summary]) => {
+        if (cancelled) return;
+        setEvalTopics(topics);
+        setEvalSummary(summary);
+        setEvalResult({ settingId: evalId, failed: false });
+      })
+      .catch(error => {
+        console.error(error);
+        if (!cancelled) setEvalResult({ settingId: evalId, failed: true });
+      });
+    return () => { cancelled = true; };
+  }, [token, evalId, evalOpen, activeTab, reloadKey]);
 
   useEffect(() => {
     if (!token || !activeSettingId || activeTab !== "grades") return;
@@ -606,6 +642,15 @@ export default function StudentPortal() {
   };
 
   if (isLoggingOut) return <LoadingScreen title="กำลังออกจากระบบ..." subtitle="ขอบคุณที่ใช้งานระบบ" />;
+  if (isClient && !loading && !initialDataLoading && !currentStudent && initialError) {
+    return (
+      <main className="min-h-screen flex items-center justify-center p-4 bg-background text-foreground">
+        <div className="w-full max-w-md">
+          <LoadError title="โหลดข้อมูลนักเรียนไม่สำเร็จ" message={initialError} onRetry={() => setReloadKey(k => k + 1)} onLogout={handleLogout} />
+        </div>
+      </main>
+    );
+  }
   if (!isClient || loading || !currentStudent || initialDataLoading) return <LoadingScreen title="กำลังโหลดข้อมูล..." subtitle="โปรดรอสักครู่ ระบบกำลังดึงข้อมูลส่วนตัวของคุณ" />;
 
   const gpaData = calculateGPA();
@@ -633,7 +678,9 @@ export default function StudentPortal() {
     isGradeReleased = isManualReleased;
   }
 
-  const gradesCount = isGradeReleased ? filteredGrades.length : 0;
+  const gradesCount = isGradeReleased && !gradesError ? filteredGrades.length : 0;
+  const retry = () => { setEvalResult(null); setReloadKey(k => k + 1); };
+  const gradesFailed = <LoadError title="โหลดคะแนนและรายวิชาไม่สำเร็จ" onRetry={retry} />;
 
   const handleExportStudentSchedule = (lang: "th" | "ms-rumi" | "ms-jawi" = "th") => {
     if (!schedulePeriods.length || !currentStudent) return;
@@ -776,7 +823,8 @@ export default function StudentPortal() {
               academicYear={activeSetting?.academic_year}
               userRole="student"
             />
-            <OverviewTab
+            {scheduleError && <div className="mb-5"><LoadError title="โหลดตารางเรียนไม่สำเร็จ" onRetry={retry} /></div>}
+            {gradesError ? gradesFailed : <OverviewTab
               studentName={currentStudent.name}
               studentCode={currentStudent.student_id}
               classroomName={formatClassroomOption(classroom)}
@@ -794,11 +842,11 @@ export default function StudentPortal() {
               finalMax={finalMax}
               myScheduleToday={myScheduleToday}
               setActiveTab={setActiveTab}
-            />
+            />}
           </>
         )}
 
-        {activeTab === "grades" && (
+        {activeTab === "grades" && (gradesError ? gradesFailed :
           <GradesTab
             studentName={currentStudent.name}
             studentCode={currentStudent.student_id}
@@ -830,11 +878,12 @@ export default function StudentPortal() {
           />
         )}
 
-        {activeTab === "yearly-average" && (
+        {activeTab === "yearly-average" && (gradesError ? gradesFailed :
           <YearlyAverageTab combinedGpaData={combinedGpaData} settingsList={settingsList} academicYear={activeSetting?.academic_year} />
         )}
 
-        {activeTab === "schedule" && (
+        {activeTab === "schedule" && (scheduleError || gradesError ?
+          <LoadError title="โหลดตารางเรียนไม่สำเร็จ" onRetry={retry} /> :
           <ScheduleTab
             schedulePeriods={schedulePeriods}
             scheduleEntries={scheduleEntries}
@@ -844,15 +893,16 @@ export default function StudentPortal() {
           />
         )}
 
-        {activeTab === "evaluation" && (
+        {activeTab === "evaluation" && (evalOpen && evalResult?.settingId === evalId && evalResult?.failed ?
+          <LoadError title="โหลดผลการประเมินไม่สำเร็จ" onRetry={retry} /> :
           <EvaluationTab
-            activeTermStr={activeTermStr}
+            activeTermStr={evalSetting ? `${evalSetting.term}/${evalSetting.academic_year}` : ""}
             settingsList={settingsList}
-            activeSettingId={activeSettingId}
-            onChangeSetting={handleChangeSetting}
+            activeSettingId={evalId ?? null}
+            onChangeSetting={setting => setEvalSettingId(setting.id)}
             evalTopics={evalTopics}
             evalSummary={evalSummary}
-            evalLoading={evalLoading}
+            evalLoading={evalOpen && evalResult?.settingId !== evalId}
           />
         )}
 
