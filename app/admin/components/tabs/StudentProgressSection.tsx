@@ -63,15 +63,15 @@ interface ProgressRecord {
   subject_name: string;
   midterm_score: number | null;
   final_score: number | null;
-  total_score: number;
+  total_score: number | null;
   midterm_max: number;
   final_max: number;
   total_max: number;
   midterm_pct: number | null;
   final_pct: number | null;
-  total_pct: number;
+  total_pct: number | null;
   grade: string;
-  grade_point: number;
+  grade_point: number | null;
   class_avg_total: number | null;
   class_avg_midterm: number | null;
   class_avg_final: number | null;
@@ -119,10 +119,10 @@ interface PeriodPoint {
   bySubject: Map<
     string,
     {
-      total: number;
+      total: number | null;
       midterm: number | null;
       final: number | null;
-      total_pct: number;
+      total_pct: number | null;
       midterm_pct: number | null;
       final_pct: number | null;
       total_max: number;
@@ -381,8 +381,8 @@ export default function StudentProgressSection({
       });
 
       grouped.forEach((recs, subjKey) => {
-        const totalAvg = avg(recs.map((r) => r.total_score)) ?? 0;
-        const totalPctAvg = avg(recs.map((r) => r.total_pct)) ?? 0;
+        const totalAvg = avg(recs.map((r) => r.total_score));
+        const totalPctAvg = avg(recs.map((r) => r.total_pct));
         bySubject.set(subjKey, {
           total: totalAvg,
           midterm: avg(recs.map((r) => r.midterm_score)),
@@ -1250,8 +1250,7 @@ export default function StudentProgressSection({
                           return (
                             <td key={pt.key} className="px-4 py-3 text-right tabular-nums">
                               <div className="font-bold text-foreground">
-                                {mainVal}
-                                {unitSuffix}
+                                {mainVal === null ? "รอคะแนน" : `${mainVal}${unitSuffix}`}
                               </div>
                               {scoreMode === "split" ? (
                                 <div className="text-xs text-muted-foreground">

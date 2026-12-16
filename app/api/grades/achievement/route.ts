@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import pool from "@/app/lib/db";
 import { assertSettingInSchool } from "@/app/lib/schoolScope";
 import { verifyUser } from "@/app/lib/verifyUser";
+import { assessScore, truncatePercent } from "@/app/lib/studentScore";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 import { isStaff } from "@/app/lib/staffAccess";
 
@@ -47,16 +48,15 @@ export async function GET(req: NextRequest) {
         [settingId]
       ),
       pool.query(
-        `SELECT id, name, subject_type, midterm_max_score, final_max_score, credit_hours, sort_order 
+        `SELECT id, name, subject_type, midterm_max_score, final_max_score, credit_hours, sort_order, score_display_mode
          FROM subjects WHERE setting_id = $1 ORDER BY COALESCE(sort_order, 999) ASC, name ASC`,
         [settingId]
       ),
       pool.query(
-        `SELECT sc.subject_id, sc.classroom_id
+        `SELECT sc.subject_id, sc.classroom_id, COALESCE(sc.score_enabled, TRUE) AS score_enabled
          FROM subject_classrooms sc
          JOIN subjects s ON s.id = sc.subject_id
-         WHERE s.setting_id = $1
-           AND COALESCE(sc.score_enabled, TRUE) = TRUE`,
+         WHERE s.setting_id = $1`,
         [settingId]
       ),
       pool.query(
@@ -76,7 +76,10 @@ export async function GET(req: NextRequest) {
     // Include only subjects with configured scores. Scoreless activities and
     // scoreless subjects must not appear in the achievement report.
     const scoreEnabledClassroomsBySubject = new Map<string, Set<string>>();
+    const assignedClassrooms = new Set<string>();
     subjectClassroomsRes.rows.forEach((row: any) => {
+      assignedClassrooms.add(`${row.subject_id}_${row.classroom_id}`);
+      if (!row.score_enabled) return;
       if (!scoreEnabledClassroomsBySubject.has(row.subject_id)) {
         scoreEnabledClassroomsBySubject.set(row.subject_id, new Set());
       }
@@ -158,73 +161,67 @@ export async function GET(req: NextRequest) {
       classroomStudentsMap.get(s.classroom_id)!.push(s.student_id);
     });
 
-    // Map (student_id + '_' + subject_name_normalized) -> totalScore
-    const gradeScoreMap = new Map<string, number>();
+    const gradeMap = new Map<string, { midterm_score: number | null; final_score: number | null }>();
     grades.forEach((g: any) => {
       const subjKey = g.subject ? g.subject.trim().toLowerCase() : "";
-      const key = `${g.student_id}_${subjKey}`;
-      const mid = g.midterm_score !== null ? Number(g.midterm_score) : 0;
-      const fin = g.final_score !== null ? Number(g.final_score) : 0;
-      gradeScoreMap.set(key, mid + fin);
+      gradeMap.set(`${g.student_id}_${subjKey}`, {
+        midterm_score: g.midterm_score !== null ? Number(g.midterm_score) : null,
+        final_score: g.final_score !== null ? Number(g.final_score) : null,
+      });
     });
 
-    // Calculate maximum score per subject
+    const defaults = { midterm: Number(defaultMidMax ?? 50), final: Number(defaultFinMax ?? 50) };
+
+    // Maximum score per subject, as shown in the column headings
     const subjectMaxMap = new Map<string, number>();
     subjects.forEach((s: any) => {
-      const midMax = s.midterm_max_score !== null ? Number(s.midterm_max_score) : defaultMidMax || 50;
-      const finMax = s.final_max_score !== null ? Number(s.final_max_score) : defaultFinMax || 50;
-      const totalMax = midMax + finMax;
-      subjectMaxMap.set(s.name.trim().toLowerCase(), totalMax > 0 ? totalMax : 100);
+      subjectMaxMap.set(s.name.trim().toLowerCase(), assessScore(undefined, s, defaults).max);
     });
+
+    // Sums one subject over the given students. A score still missing is left out
+    // of both the total and the maximum, so it does not read as a zero.
+    const sumSubject = (subj: any, studentCodes: string[]) => {
+      const subjKey = subj.name.trim().toLowerCase();
+      let total = 0;
+      let max = 0;
+      let pending = 0;
+      for (const code of studentCodes) {
+        const classroomId = studentClassroomMap.get(code)!;
+        const enabled = scoreEnabledClassroomsBySubject.get(subj.id)?.has(classroomId) === true;
+        if (subj.subject_type === "activity" && !enabled) continue;
+        const grade = gradeMap.get(`${code}_${subjKey}`);
+        if (!grade && !assignedClassrooms.has(`${subj.id}_${classroomId}`)) continue;
+        const result = assessScore(grade, subj, defaults);
+        if (result.status === "pending") pending++;
+        if (result.status !== "graded") continue;
+        total += result.total;
+        max += result.max;
+      }
+      return { total, max, pending };
+    };
+
+    const percentOf = (total: number, max: number) => (max > 0 ? truncatePercent((total * 100) / max) : 0);
+    const statsFor = (studentCodes: string[]) => {
+      const subjectStats = subjects.map((subj: any) => {
+        const { total, max, pending } = sumSubject(subj, studentCodes);
+        return {
+          subject_id: subj.id,
+          subject_name: subj.name,
+          total_score: total,
+          max_possible_score: max,
+          avg_percentage: percentOf(total, max),
+          pending_count: pending,
+        };
+      });
+      const total = subjectStats.reduce((sum, stat) => sum + stat.total_score, 0);
+      const max = subjectStats.reduce((sum, stat) => sum + stat.max_possible_score, 0);
+      return { subjectStats, total, max, average: percentOf(total, max) };
+    };
 
     // Calculate matrix rows per classroom
     const matrixRows = classrooms.map((cls: any) => {
       const clsStudentIds = classroomStudentsMap.get(cls.id) || [];
-      const studentCount = clsStudentIds.length;
-
-      let rowAllSubjectsTotal = 0;
-      let rowAllSubjectsMaxTotal = 0;
-
-      const subjectStats = subjects.map((subj: any) => {
-        const subjKey = subj.name.trim().toLowerCase();
-        const isScoreEnabledForClassroom =
-          subj.subject_type !== "activity" ||
-          scoreEnabledClassroomsBySubject.get(subj.id)?.has(cls.id) === true;
-        const maxScorePerStudent = isScoreEnabledForClassroom
-          ? subjectMaxMap.get(subjKey) || 100
-          : 0;
-
-        let totalClassroomScore = 0;
-        if (isScoreEnabledForClassroom) {
-          clsStudentIds.forEach((stdId) => {
-            const key = `${stdId}_${subjKey}`;
-            const score = gradeScoreMap.get(key) || 0;
-            totalClassroomScore += score;
-          });
-        }
-
-        const totalMaxClassroomScore = studentCount * maxScorePerStudent;
-        const avgPercentage =
-          totalMaxClassroomScore > 0
-            ? (totalClassroomScore * 100) / totalMaxClassroomScore
-            : 0;
-
-        rowAllSubjectsTotal += totalClassroomScore;
-        rowAllSubjectsMaxTotal += totalMaxClassroomScore;
-
-        return {
-          subject_id: subj.id,
-          subject_name: subj.name,
-          total_score: totalClassroomScore,
-          max_possible_score: totalMaxClassroomScore,
-          avg_percentage: parseFloat(avgPercentage.toFixed(2)),
-        };
-      });
-
-      const overallAvgPercentage =
-        rowAllSubjectsMaxTotal > 0
-          ? (rowAllSubjectsTotal * 100) / rowAllSubjectsMaxTotal
-          : 0;
+      const stats = statsFor(clsStudentIds);
 
       return {
         classroom_id: cls.id,
@@ -232,64 +229,22 @@ export async function GET(req: NextRequest) {
         classroom_name_thai: cls.name_thai || null,
         classroom_name_rumi: cls.name_rumi || null,
         classroom_name_jawi: cls.name_jawi || null,
-        student_count: studentCount,
-        subject_stats: subjectStats,
-        total_all_subjects: rowAllSubjectsTotal,
-        max_possible_all_subjects: rowAllSubjectsMaxTotal,
-        overall_avg_percentage: parseFloat(overallAvgPercentage.toFixed(2)),
+        student_count: clsStudentIds.length,
+        subject_stats: stats.subjectStats,
+        total_all_subjects: stats.total,
+        max_possible_all_subjects: stats.max,
+        overall_avg_percentage: stats.average,
       };
     }).filter((classroom) => classroom.student_count > 0 && subjects.length > 0);
 
     // Calculate School-wide totals (รวมทุกระดับชั้น)
-    const schoolTotalStudents = matrixRows.reduce((total, classroom) => total + classroom.student_count, 0);
-    let schoolAllSubjectsTotal = 0;
-    let schoolAllSubjectsMaxTotal = 0;
-
-    const schoolSubjectStats = subjects.map((subj: any) => {
-      const subjKey = subj.name.trim().toLowerCase();
-
-      let totalSchoolSubjectScore = 0;
-      let totalMaxSchoolScore = 0;
-      students.forEach((std: any) => {
-        const classroomId = studentClassroomMap.get(std.student_id);
-        const isScoreEnabledForClassroom =
-          subj.subject_type !== "activity" ||
-          (classroomId !== undefined && scoreEnabledClassroomsBySubject.get(subj.id)?.has(classroomId) === true);
-        if (!isScoreEnabledForClassroom) return;
-        const key = `${std.student_id}_${subjKey}`;
-        const score = gradeScoreMap.get(key) || 0;
-        totalSchoolSubjectScore += score;
-        totalMaxSchoolScore += subjectMaxMap.get(subjKey) || 100;
-      });
-
-      const avgPercentage =
-        totalMaxSchoolScore > 0
-          ? (totalSchoolSubjectScore * 100) / totalMaxSchoolScore
-          : 0;
-
-      schoolAllSubjectsTotal += totalSchoolSubjectScore;
-      schoolAllSubjectsMaxTotal += totalMaxSchoolScore;
-
-      return {
-        subject_id: subj.id,
-        subject_name: subj.name,
-        total_score: totalSchoolSubjectScore,
-        max_possible_score: totalMaxSchoolScore,
-        avg_percentage: parseFloat(avgPercentage.toFixed(2)),
-      };
-    });
-
-    const schoolOverallAvgPercentage =
-      schoolAllSubjectsMaxTotal > 0
-        ? (schoolAllSubjectsTotal * 100) / schoolAllSubjectsMaxTotal
-        : 0;
-
+    const school = statsFor(students.map((s: any) => s.student_id));
     const schoolSummary = {
-      total_students: schoolTotalStudents,
-      subject_stats: schoolSubjectStats,
-      total_all_subjects: schoolAllSubjectsTotal,
-      max_possible_all_subjects: schoolAllSubjectsMaxTotal,
-      overall_avg_percentage: parseFloat(schoolOverallAvgPercentage.toFixed(2)),
+      total_students: matrixRows.reduce((total, classroom) => total + classroom.student_count, 0),
+      subject_stats: school.subjectStats,
+      total_all_subjects: school.total,
+      max_possible_all_subjects: school.max,
+      overall_avg_percentage: school.average,
     };
 
     return NextResponse.json({

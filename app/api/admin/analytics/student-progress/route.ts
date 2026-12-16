@@ -3,6 +3,7 @@ import { verifyUser } from "@/app/lib/verifyUser";
 import pool from "@/app/lib/db";
 import { assertSettingInSchool } from "@/app/lib/schoolScope";
 import { requirePermission } from "@/app/lib/permissions/middleware";
+import { assessScore } from "@/app/lib/studentScore";
 
 interface SettingRow {
   id: string | number;
@@ -32,16 +33,9 @@ interface GradeRow {
   term: string;
 }
 
-interface ClassAvgRow {
-  term: string;
-  subject_key: string;
-  avg_total: string | number;
-  avg_midterm: string | number | null;
-  avg_final: string | number | null;
-  graded_count: string | number;
-}
-
 interface SubjectConfigRow {
+  subject_type: string | null;
+  score_display_mode: string | null;
   setting_id: string | number;
   name: string;
   midterm_max_score: string | number | null;
@@ -194,10 +188,8 @@ export async function GET(req: NextRequest) {
       pool.query(
         `SELECT g.term,
                 LOWER(TRIM(g.subject)) AS subject_key,
-                AVG(COALESCE(g.midterm_score, 0) + COALESCE(g.final_score, 0)) AS avg_total,
-                AVG(g.midterm_score) AS avg_midterm,
-                AVG(g.final_score) AS avg_final,
-                COUNT(*) AS graded_count
+                g.midterm_score,
+                g.final_score
          FROM classroom_students my_cs
          JOIN classroom_students cs
            ON cs.classroom_id = my_cs.classroom_id
@@ -209,8 +201,7 @@ export async function GET(req: NextRequest) {
           AND g.term = CONCAT(ss.term, '/', ss.academic_year)
           AND ($2::uuid IS NULL OR g.school_id = $2 OR g.school_id IS NULL)
          WHERE my_cs.student_id = $1
-           AND (g.midterm_score IS NOT NULL OR g.final_score IS NOT NULL)
-         GROUP BY g.term, LOWER(TRIM(g.subject))`,
+           AND (g.midterm_score IS NOT NULL OR g.final_score IS NOT NULL)`,
         [student.id, schoolId]
       ),
     ]);
@@ -226,13 +217,13 @@ export async function GET(req: NextRequest) {
     // Fetch subjects config across those settings for accurate per-term max scores & sort order
     const subjectConfigMap = new Map<
       string,
-      { name: string; midterm_max: number; final_max: number; sort_order: number }
+      { name: string; midterm_max: number; final_max: number; sort_order: number; subject_type: string | null; score_display_mode: string | null }
     >();
     const subjectDisplayMap = new Map<string, { name: string; sort_order: number }>();
 
     if (settingIds.length > 0) {
       const subjectsRes = await pool.query(
-        `SELECT s.setting_id, s.name, s.midterm_max_score, s.final_max_score, s.sort_order,
+        `SELECT s.setting_id, s.name, s.midterm_max_score, s.final_max_score, s.sort_order, s.subject_type, s.score_display_mode,
                 ss.academic_year, ss.term,
                 ss.midterm_max_score AS default_mid_max,
                 ss.final_max_score AS default_fin_max
@@ -263,6 +254,8 @@ export async function GET(req: NextRequest) {
           midterm_max: midMax,
           final_max: finMax,
           sort_order: sortOrder,
+          subject_type: s.subject_type,
+          score_display_mode: s.score_display_mode,
         });
         // Later terms overwrite earlier ones so display name reflects the most recent naming
         subjectDisplayMap.set(subjKey, { name: s.name.trim(), sort_order: sortOrder });
@@ -274,18 +267,40 @@ export async function GET(req: NextRequest) {
       enrollmentByTermKey.set(`${e.term}/${e.academic_year}`, e);
     });
 
-    const classAvgMap = new Map<
-      string,
-      { avg_total: number; avg_midterm: number | null; avg_final: number | null; graded_count: number }
-    >();
-    (classAvgRes.rows as ClassAvgRow[]).forEach((row) => {
+    const maximaFor = (termKey: string, subjKey: string) => {
+      const setting = settingByTermKey.get(termKey);
+      const subjCfg = subjectConfigMap.get(`${termKey}::${subjKey}`);
+      return {
+        subjCfg,
+        midtermMax: subjCfg ? subjCfg.midterm_max : (setting ? Number(setting.midterm_max_score) || 50 : 50),
+        finalMax: subjCfg ? subjCfg.final_max : (setting ? Number(setting.final_max_score) || 50 : 50),
+      };
+    };
+    // Whether both required parts are in; a missing one must not read as zero.
+    const isComplete = (termKey: string, subjKey: string, midterm_score: number | null, final_score: number | null) => {
+      const { subjCfg, midtermMax, finalMax } = maximaFor(termKey, subjKey);
+      return assessScore(
+        { midterm_score, final_score },
+        { subject_type: subjCfg?.subject_type, score_display_mode: subjCfg?.score_display_mode, midterm_max_score: midtermMax, final_max_score: finalMax },
+        { midterm: midtermMax, final: finalMax },
+      ).status === "graded";
+    };
+
+    const average = (values: number[]) => (values.length > 0 ? values.reduce((sum, v) => sum + v, 0) / values.length : null);
+    const classScores = new Map<string, { total: number[]; midterm: number[]; final: number[] }>();
+    for (const row of classAvgRes.rows as { term: string; subject_key: string; midterm_score: number | string | null; final_score: number | string | null }[]) {
       const key = `${row.term}::${row.subject_key}`;
-      classAvgMap.set(key, {
-        avg_total: Number(row.avg_total),
-        avg_midterm: row.avg_midterm !== null ? Number(row.avg_midterm) : null,
-        avg_final: row.avg_final !== null ? Number(row.avg_final) : null,
-        graded_count: Number(row.graded_count),
-      });
+      const entry = classScores.get(key) ?? { total: [], midterm: [], final: [] };
+      const mid = row.midterm_score === null ? null : Number(row.midterm_score);
+      const fin = row.final_score === null ? null : Number(row.final_score);
+      if (mid !== null) entry.midterm.push(mid);
+      if (fin !== null) entry.final.push(fin);
+      if (isComplete(String(row.term).trim(), row.subject_key, mid, fin)) entry.total.push((mid ?? 0) + (fin ?? 0));
+      classScores.set(key, entry);
+    }
+    const classAvgMap = new Map<string, { avg_total: number | null; avg_midterm: number | null; avg_final: number | null }>();
+    classScores.forEach((entry, key) => {
+      classAvgMap.set(key, { avg_total: average(entry.total), avg_midterm: average(entry.midterm), avg_final: average(entry.final) });
     });
 
     const termSet = new Set<string>();
@@ -299,14 +314,7 @@ export async function GET(req: NextRequest) {
         if (!termKey || !subjKey) return null;
 
         const { term, academicYear } = parseTermKey(termKey);
-        const setting = settingByTermKey.get(termKey);
-        const subjCfg = subjectConfigMap.get(`${termKey}::${subjKey}`);
-
-        const defaultMidMax = setting ? Number(setting.midterm_max_score) || 50 : 50;
-        const defaultFinMax = setting ? Number(setting.final_max_score) || 50 : 50;
-
-        const midtermMax = subjCfg ? subjCfg.midterm_max : defaultMidMax;
-        const finalMax = subjCfg ? subjCfg.final_max : defaultFinMax;
+        const { subjCfg, midtermMax, finalMax } = maximaFor(termKey, subjKey);
         const totalMax = midtermMax + finalMax > 0 ? midtermMax + finalMax : 100;
 
         // Exclude scoreless activities if explicitly configured to 0
@@ -316,18 +324,21 @@ export async function GET(req: NextRequest) {
 
         const midtermScore = g.midterm_score !== null ? Number(g.midterm_score) : null;
         const finalScore = g.final_score !== null ? Number(g.final_score) : null;
-        const totalScore = (midtermScore ?? 0) + (finalScore ?? 0);
+        const complete = isComplete(termKey, subjKey, midtermScore, finalScore);
+        const totalScore = complete ? (midtermScore ?? 0) + (finalScore ?? 0) : null;
 
-        const totalPct = totalMax > 0 ? round2((totalScore * 100) / totalMax) : 0;
+        const totalPct = totalScore !== null && totalMax > 0 ? round2((totalScore * 100) / totalMax) : null;
         const midtermPct =
           midtermScore !== null && midtermMax > 0 ? round2((midtermScore * 100) / midtermMax) : null;
         const finalPct =
           finalScore !== null && finalMax > 0 ? round2((finalScore * 100) / finalMax) : null;
 
-        const { grade, point } = getGradePoint(totalPct);
+        const { grade, point } = totalScore !== null
+          ? getGradePoint((totalScore * 100) / totalMax)
+          : { grade: "รอคะแนน", point: null };
 
         const classAvg = classAvgMap.get(`${termKey}::${subjKey}`);
-        const classAvgTotal = classAvg ? round2(classAvg.avg_total) : null;
+        const classAvgTotal = classAvg && classAvg.avg_total !== null ? round2(classAvg.avg_total) : null;
         const classAvgMidterm =
           classAvg && classAvg.avg_midterm !== null ? round2(classAvg.avg_midterm) : null;
         const classAvgFinal =
@@ -362,7 +373,7 @@ export async function GET(req: NextRequest) {
           subject_name: subjectDisplayMap.get(subjKey)?.name || subjRaw,
           midterm_score: midtermScore !== null ? round2(midtermScore) : null,
           final_score: finalScore !== null ? round2(finalScore) : null,
-          total_score: round2(totalScore),
+          total_score: totalScore !== null ? round2(totalScore) : null,
           midterm_max: midtermMax,
           final_max: finalMax,
           total_max: totalMax,

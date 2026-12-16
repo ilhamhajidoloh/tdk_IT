@@ -3,6 +3,7 @@ import { verifyUser } from "@/app/lib/verifyUser";
 import pool from "@/app/lib/db";
 import { assertSettingInSchool } from "@/app/lib/schoolScope";
 import { RWT_TOPICS } from "@/app/lib/evaluation";
+import { assessScore, truncatePercent } from "@/app/lib/studentScore";
 import { requirePermission } from "@/app/lib/permissions/middleware";
 
 export async function GET(req: NextRequest) {
@@ -49,7 +50,7 @@ export async function GET(req: NextRequest) {
         [settingId]
       ),
       pool.query(
-        `SELECT id, name, subject_type, midterm_max_score, final_max_score, credit_hours, sort_order 
+        `SELECT id, name, subject_type, midterm_max_score, final_max_score, credit_hours, sort_order, score_display_mode
          FROM subjects WHERE setting_id = $1 ORDER BY COALESCE(sort_order, 999) ASC, name ASC`,
         [settingId]
       ),
@@ -156,16 +157,20 @@ export async function GET(req: NextRequest) {
 
     // Calculate Grades per student per subject
     const studentSubjectScores = new Map<string, Map<string, any>>();
+    const defaults = { midterm: Number(defaultMidMax ?? 50), final: Number(defaultFinMax ?? 50) };
+    const subjectByName = new Map<string, any>(subjects.map((s: any) => [s.name.trim().toLowerCase(), s]));
     grades.forEach((g: any) => {
       const stdId = g.student_id;
       const subjKey = g.subject ? g.subject.trim().toLowerCase() : "";
-      if (!subjKey || (g.midterm_score === null && g.final_score === null)) return;
+      if (!subjKey) return;
 
-      const mid = g.midterm_score !== null ? Number(g.midterm_score) : 0;
-      const fin = g.final_score !== null ? Number(g.final_score) : 0;
-      const total = mid + fin;
-      const maxScore = subjectMaxMap.get(subjKey) || 100;
-      const percentage = maxScore > 0 ? (total * 100) / maxScore : 0;
+      // A score still missing is left out altogether: it is not a zero.
+      const result = assessScore({
+        midterm_score: g.midterm_score !== null ? Number(g.midterm_score) : null,
+        final_score: g.final_score !== null ? Number(g.final_score) : null,
+      }, subjectByName.get(subjKey), defaults);
+      if (result.status !== "graded") return;
+      const { total, max: maxScore, percent: percentage } = result;
       const { grade, point } = getGradePoint(percentage);
 
       if (!studentSubjectScores.has(stdId)) {
@@ -232,7 +237,7 @@ export async function GET(req: NextRequest) {
         if (max <= 0 || gradedSubjectCount === 0) return [];
 
         return [{
-          percentage: Number(((total * 100) / max).toFixed(2)),
+          percentage: truncatePercent((total * 100) / max),
           gpa: Number((points / gradedSubjectCount).toFixed(2)),
         }];
       });
@@ -261,20 +266,19 @@ export async function GET(req: NextRequest) {
 
       const subjectBreakdown = gradedScoreSubjects.map((subj: any) => {
         const subjKey = subj.name.trim().toLowerCase();
-        const maxScorePerStudent = subjectMaxMap.get(subjKey) || 100;
-
         let totalSubjScore = 0;
+        let totalMaxSubjScore = 0;
         let gradedCount = 0;
 
         clsStudents.forEach((std: any) => {
           const scoreInfo = studentSubjectScores.get(std.student_id)?.get(subjKey);
           if (scoreInfo) {
             totalSubjScore += scoreInfo.total;
+            totalMaxSubjScore += scoreInfo.maxScore;
             gradedCount++;
           }
         });
 
-        const totalMaxSubjScore = studentCount * maxScorePerStudent;
         const avgPercentage = totalMaxSubjScore > 0 ? (totalSubjScore * 100) / totalMaxSubjScore : 0;
 
         clsTotalScore += totalSubjScore;
@@ -284,12 +288,12 @@ export async function GET(req: NextRequest) {
           subject_id: subj.id,
           subject_name: subj.name,
           subject_type: subj.subject_type,
-          avg_percentage: parseFloat(avgPercentage.toFixed(2)),
+          avg_percentage: truncatePercent(avgPercentage),
           total_score: totalSubjScore,
           max_score: totalMaxSubjScore,
           graded_count: gradedCount,
         };
-      });
+      }).filter((subject) => subject.graded_count > 0);
 
       // Calculate GPA for each student in classroom
       clsStudents.forEach((std: any) => {
@@ -324,7 +328,8 @@ export async function GET(req: NextRequest) {
         male_count: maleCount,
         female_count: femaleCount,
         unspecified_gender_count: unspecifiedGenderCount,
-        overall_avg_percentage: parseFloat(overallAvgPercentage.toFixed(2)),
+        overall_avg_percentage: truncatePercent(overallAvgPercentage),
+        graded_max: clsMaxPossible,
         gpa_avg: parseFloat(gpaAvg.toFixed(2)),
         subjects: subjectBreakdown,
       };
@@ -350,12 +355,14 @@ export async function GET(req: NextRequest) {
         .map((cls: any) => {
         const clsStudents = classroomStudentsMap.get(cls.id) || [];
         let clsSubjScore = 0;
+        let clsMaxScore = 0;
         let clsGradedCount = 0;
 
         clsStudents.forEach((std: any) => {
           const scoreInfo = studentSubjectScores.get(std.student_id)?.get(subjKey);
           if (scoreInfo) {
             clsSubjScore += scoreInfo.total;
+            clsMaxScore += scoreInfo.maxScore;
             gradedCount++;
             clsGradedCount++;
             if (scoreInfo.total > highestScore) highestScore = scoreInfo.total;
@@ -367,7 +374,6 @@ export async function GET(req: NextRequest) {
           }
         });
 
-        const clsMaxScore = clsStudents.length * maxScorePerStudent;
         const clsAvgPercentage = clsMaxScore > 0 ? (clsSubjScore * 100) / clsMaxScore : 0;
         const clsRawAvg = clsGradedCount > 0 ? (clsSubjScore / clsGradedCount) : 0;
 
@@ -379,7 +385,7 @@ export async function GET(req: NextRequest) {
           classroom_name: cls.name,
           student_count: clsStudents.length,
           graded_count: clsGradedCount,
-          avg_percentage: parseFloat(clsAvgPercentage.toFixed(2)),
+          avg_percentage: truncatePercent(clsAvgPercentage),
           raw_avg_score: parseFloat(clsRawAvg.toFixed(2)),
         };
         })
@@ -400,7 +406,7 @@ export async function GET(req: NextRequest) {
         subject_name: subj.name,
         subject_type: subj.subject_type,
         credit_hours: subj.credit_hours,
-        avg_percentage: parseFloat(avgPercentage.toFixed(2)),
+        avg_percentage: truncatePercent(avgPercentage),
         raw_avg_score: parseFloat(rawAvgScore.toFixed(2)),
         max_possible_score: maxScorePerStudent,
         highest_score: highestScore,
@@ -492,13 +498,14 @@ export async function GET(req: NextRequest) {
     // School KPI Calculations
     let totalAllScores = 0;
     let totalMaxAllScores = 0;
-    classroomStats.forEach((c) => {
+    const scoredClassrooms = classroomStats.filter((c) => c.graded_max > 0);
+    scoredClassrooms.forEach((c) => {
       totalAllScores += c.overall_avg_percentage * c.student_count;
       totalMaxAllScores += 100 * c.student_count;
     });
-    const schoolAvgPercentage = totalMaxAllScores > 0 ? parseFloat(((totalAllScores * 100) / totalMaxAllScores).toFixed(2)) : 0;
+    const schoolAvgPercentage = totalMaxAllScores > 0 ? truncatePercent((totalAllScores * 100) / totalMaxAllScores) : 0;
 
-    const sortedClassrooms = [...classroomStats].sort((a, b) => b.overall_avg_percentage - a.overall_avg_percentage);
+    const sortedClassrooms = [...scoredClassrooms].sort((a, b) => b.overall_avg_percentage - a.overall_avg_percentage);
     const sortedSubjects = [...subjectStats].filter((s) => s.graded_students > 0).sort((a, b) => b.avg_percentage - a.avg_percentage);
 
     const totalMale = students.filter((s: any) => s.gender === "male").length;

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPercent, truncatePercent } from "@/app/lib/studentScore";
 import { useState, useEffect, useMemo, Fragment } from "react";
 import Swal from "sweetalert2";
 import {
@@ -45,12 +46,17 @@ interface SubjectHeader {
   score_enabled_classroom_ids?: string[];
 }
 
+const percentText = (percent: number, max: number) => formatPercent(max > 0 ? percent : null);
+const percentValue = (percent: number, max: number) => (max > 0 ? truncatePercent(percent) : "—");
+
 interface SubjectStat {
   subject_id: string;
   subject_name: string;
   total_score: number;
   max_possible_score: number;
   avg_percentage: number;
+  /** Scores not fully entered yet; left out of the totals. */
+  pending_count?: number;
 }
 
 interface MatrixRow {
@@ -376,12 +382,8 @@ export default function AchievementTab({
       const subjectStats = data.subjects.map((subject) => {
         const sourceStat = row.subject_stats.find((stat) => stat.subject_id === subject.id);
         const totalScore = Number(sourceStat?.total_score) || 0;
-        const isActivityScoreEnabled =
-          subject.subject_type !== "activity" ||
-          subject.score_enabled_classroom_ids?.includes(row.classroom_id) === true;
-        const maxPossibleScore = isActivityScoreEnabled
-          ? row.student_count * Math.max(0, Number(subject.max_score) || 0)
-          : 0;
+        // Only fully entered scores count, so the maximum comes with the total.
+        const maxPossibleScore = Number(sourceStat?.max_possible_score) || 0;
         const avgPercentage = maxPossibleScore > 0
           ? (totalScore * 100) / maxPossibleScore
           : 0;
@@ -395,6 +397,7 @@ export default function AchievementTab({
           total_score: totalScore,
           max_possible_score: maxPossibleScore,
           avg_percentage: avgPercentage,
+          pending_count: sourceStat?.pending_count || 0,
         };
       });
 
@@ -440,7 +443,7 @@ export default function AchievementTab({
 
       filteredMatrixRows.forEach((r) => {
         const st = r.subject_stats.find((s) => s.subject_id === subj.id);
-        if (st) {
+        if (st && st.max_possible_score > 0) {
           totalSubjectScore += st.total_score;
           classroomPercentageTotal += st.avg_percentage;
           classroomPercentageCount += 1;
@@ -463,12 +466,13 @@ export default function AchievementTab({
         subject_name: subj.name,
         total_score: totalSubjectScore,
         max_possible_score: maxPossibleScore,
-        avg_percentage: parseFloat(avgPercentage.toFixed(2)),
+        avg_percentage: truncatePercent(avgPercentage),
       };
     });
 
-    const overallAvgPercentage = filteredMatrixRows.length > 0
-      ? filteredMatrixRows.reduce((sum, row) => sum + row.overall_avg_percentage, 0) / filteredMatrixRows.length
+    const scoredRows = filteredMatrixRows.filter((row) => row.max_possible_all_subjects > 0);
+    const overallAvgPercentage = scoredRows.length > 0
+      ? scoredRows.reduce((sum, row) => sum + row.overall_avg_percentage, 0) / scoredRows.length
       : 0;
 
     return {
@@ -476,9 +480,16 @@ export default function AchievementTab({
       subject_stats: subjectStats,
       total_all_subjects: schoolAllSubjectsTotal,
       max_possible_all_subjects: schoolAllSubjectsMaxTotal,
-      overall_avg_percentage: parseFloat(overallAvgPercentage.toFixed(2)),
+      overall_avg_percentage: truncatePercent(overallAvgPercentage),
     };
   }, [data, filteredMatrixRows]);
+
+  const pendingScores = filteredSchoolSummary.subject_stats.reduce(
+    (sum, stat) => sum + filteredMatrixRows.reduce(
+      (rowSum, row) => rowSum + (row.subject_stats.find((s) => s.subject_id === stat.subject_id)?.pending_count || 0), 0), 0);
+  const pendingNote = pendingScores > 0
+    ? `คิดจากคะแนนที่กรอกครบเท่านั้น ยังกรอกไม่ครบ ${pendingScores.toLocaleString()} รายการ (นักเรียน × วิชา) ซึ่งไม่นับทั้งคะแนนได้และคะแนนเต็ม`
+    : "";
 
   // Print PDF Export (A4 Landscape - รายงานสรุปผลสัมฤทธิ์)
   const handlePrintReport = () => {
@@ -520,7 +531,7 @@ export default function AchievementTab({
               <td style="border: 1px solid #cbd5e1; padding: 5px 4px; text-align: right; font-family: monospace; font-size: 11px; font-weight: bold; color: ${
                 st.avg_percentage >= 50 ? "#047857" : "#be123c"
               }">
-                ${st.avg_percentage.toFixed(2)}%
+                ${percentText(st.avg_percentage, st.max_possible_score)}
               </td>`
           )
           .join("");
@@ -534,7 +545,7 @@ export default function AchievementTab({
             ${row.total_all_subjects.toLocaleString()}
           </td>
           <td style="border: 1px solid #cbd5e1; padding: 5px 4px; text-align: right; font-family: monospace; font-size: 11px; font-weight: bold; color: #4338ca; background: #f5f3ff;">
-            ${row.overall_avg_percentage.toFixed(2)}%
+            ${percentText(row.overall_avg_percentage, row.max_possible_all_subjects)}
           </td>
         </tr>`;
       })
@@ -547,7 +558,7 @@ export default function AchievementTab({
             ${st.total_score.toLocaleString()}
           </td>
           <td style="border: 1px solid #1e293b; padding: 6px 4px; text-align: right; font-family: monospace; font-size: 11px; font-weight: bold; color: #f59e0b;">
-            ${st.avg_percentage.toFixed(2)}%
+            ${percentText(st.avg_percentage, st.max_possible_score)}
           </td>`
       )
       .join("");
@@ -564,7 +575,7 @@ export default function AchievementTab({
         ${filteredSchoolSummary.total_all_subjects.toLocaleString()}
       </td>
       <td style="border: 1px solid #1e293b; padding: 6px 4px; text-align: right; font-family: monospace; font-size: 11px; color: #facc15;">
-        ${filteredSchoolSummary.overall_avg_percentage.toFixed(2)}%
+        ${percentText(filteredSchoolSummary.overall_avg_percentage, filteredSchoolSummary.max_possible_all_subjects)}
       </td>
     </tr>`;
 
@@ -613,6 +624,7 @@ export default function AchievementTab({
           ${summaryRowHtml}
         </tfoot>
       </table>
+      ${pendingNote ? `<div style="font-size: 11px; margin-top: 6px;">หมายเหตุ: ${pendingNote}</div>` : ""}
       <div class="signature-section">
         <div class="signature-box">
           <div>ลงชื่อ..........................................................</div>
@@ -666,9 +678,9 @@ export default function AchievementTab({
       const dataRows: (string | number)[][] = filteredMatrixRows.map((row, idx) => {
         const r: (string | number)[] = [idx + 1, getClassroomName(row, globalActiveLang), row.student_count];
         row.subject_stats.forEach((st) => {
-          r.push(st.total_score, Number(st.avg_percentage.toFixed(2)));
+          r.push(st.total_score, percentValue(st.avg_percentage, st.max_possible_score));
         });
-        r.push(row.total_all_subjects, Number(row.overall_avg_percentage.toFixed(2)));
+        r.push(row.total_all_subjects, percentValue(row.overall_avg_percentage, row.max_possible_all_subjects));
         return r;
       });
 
@@ -678,11 +690,11 @@ export default function AchievementTab({
         filteredSchoolSummary.total_students,
       ];
       filteredSchoolSummary.subject_stats.forEach((st) => {
-        summaryRow.push(st.total_score, Number(st.avg_percentage.toFixed(2)));
+        summaryRow.push(st.total_score, percentValue(st.avg_percentage, st.max_possible_score));
       });
       summaryRow.push(
         filteredSchoolSummary.total_all_subjects,
-        Number(filteredSchoolSummary.overall_avg_percentage.toFixed(2))
+        percentValue(filteredSchoolSummary.overall_avg_percentage, filteredSchoolSummary.max_possible_all_subjects)
       );
 
       const aoa = [
@@ -721,17 +733,17 @@ export default function AchievementTab({
     const rows = filteredMatrixRows.map((row, idx) => {
       const r = [idx + 1, `"${getClassroomName(row, globalActiveLang)}"`, row.student_count];
       row.subject_stats.forEach((st) => {
-        r.push(st.total_score, st.avg_percentage.toFixed(2));
+        r.push(st.total_score, percentValue(st.avg_percentage, st.max_possible_score));
       });
-      r.push(row.total_all_subjects, row.overall_avg_percentage.toFixed(2));
+      r.push(row.total_all_subjects, percentValue(row.overall_avg_percentage, row.max_possible_all_subjects));
       return r.join(",");
     });
 
     const sumRow = ["", `"รวมทั้งหมด (${filteredMatrixRows.length} ชั้น)"`, filteredSchoolSummary.total_students];
     filteredSchoolSummary.subject_stats.forEach((st) => {
-      sumRow.push(st.total_score, st.avg_percentage.toFixed(2));
+      sumRow.push(st.total_score, percentValue(st.avg_percentage, st.max_possible_score));
     });
-    sumRow.push(filteredSchoolSummary.total_all_subjects, filteredSchoolSummary.overall_avg_percentage.toFixed(2));
+    sumRow.push(filteredSchoolSummary.total_all_subjects, percentValue(filteredSchoolSummary.overall_avg_percentage, filteredSchoolSummary.max_possible_all_subjects));
 
     const csvContent = "\uFEFF" + [header1.join(","), ...rows, sumRow.join(",")].join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -1060,7 +1072,7 @@ export default function AchievementTab({
             <div className="min-w-0">
               <div className="text-xs font-semibold text-muted-foreground truncate">เฉลี่ยรวมภาพรวม</div>
               <div className="text-base sm:text-lg font-bold text-status-ok truncate">
-                {filteredSchoolSummary.overall_avg_percentage.toFixed(2)}%
+                {percentText(filteredSchoolSummary.overall_avg_percentage, filteredSchoolSummary.max_possible_all_subjects)}
               </div>
             </div>
           </div>
@@ -1070,6 +1082,10 @@ export default function AchievementTab({
       {/* =========================================================================
           SECTION 4: ACADEMIC ACHIEVEMENT MATRIX (Main Report Table)
           ========================================================================= */}
+      {!loading && pendingNote && filteredMatrixRows.length > 0 && (
+        <p className="text-xs text-muted-foreground">หมายเหตุ: {pendingNote}</p>
+      )}
+
       {loading ? (
         <div className="card-modern p-16 text-center border border-border shadow-sm">
           <div className="inline-block w-9 h-9 border-4 border-indigo-200 dark:border-indigo-500/30 border-t-indigo-600 rounded-full animate-spin mb-3" />
@@ -1224,7 +1240,7 @@ export default function AchievementTab({
                               : "text-status-danger"
                           }`}
                         >
-                          {st.avg_percentage.toFixed(2)}%
+                          {percentText(st.avg_percentage, st.max_possible_score)}
                         </td>
                       </Fragment>
                     ))}
@@ -1234,7 +1250,7 @@ export default function AchievementTab({
                       {row.total_all_subjects.toLocaleString()}
                     </td>
                     <td className="px-3.5 py-3 text-right font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50/30 dark:bg-indigo-950/20 whitespace-nowrap">
-                      {row.overall_avg_percentage.toFixed(2)}%
+                      {percentText(row.overall_avg_percentage, row.max_possible_all_subjects)}
                     </td>
                   </tr>
                 ))}
@@ -1258,7 +1274,7 @@ export default function AchievementTab({
                         {st.total_score.toLocaleString()}
                       </td>
                       <td className="px-3.5 py-3.5 text-right border-r border-indigo-800 font-mono text-amber-300 font-bold whitespace-nowrap">
-                        {st.avg_percentage.toFixed(2)}%
+                        {percentText(st.avg_percentage, st.max_possible_score)}
                       </td>
                     </Fragment>
                   ))}
@@ -1266,7 +1282,7 @@ export default function AchievementTab({
                     {filteredSchoolSummary.total_all_subjects.toLocaleString()}
                   </td>
                   <td className="px-3.5 py-3.5 text-right font-mono text-amber-300 text-sm font-bold bg-indigo-900 whitespace-nowrap">
-                    {filteredSchoolSummary.overall_avg_percentage.toFixed(2)}%
+                    {percentText(filteredSchoolSummary.overall_avg_percentage, filteredSchoolSummary.max_possible_all_subjects)}
                   </td>
                 </tr>
               </tfoot>
@@ -1302,7 +1318,7 @@ export default function AchievementTab({
                           : "bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30"
                       }`}
                     >
-                      เฉลี่ย {row.overall_avg_percentage.toFixed(2)}%
+                      เฉลี่ย {percentText(row.overall_avg_percentage, row.max_possible_all_subjects)}
                     </span>
                   </div>
 
@@ -1317,7 +1333,7 @@ export default function AchievementTab({
                     <div>
                       <div className="text-muted-foreground text-xs">เฉลี่ยรวมร้อยละ</div>
                       <div className="font-mono font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">
-                        {row.overall_avg_percentage.toFixed(2)}%
+                        {percentText(row.overall_avg_percentage, row.max_possible_all_subjects)}
                       </div>
                     </div>
                   </div>
@@ -1347,7 +1363,7 @@ export default function AchievementTab({
                                   : "text-status-danger"
                               }`}
                             >
-                              {stat.avg_percentage.toFixed(2)}%
+                              {percentText(stat.avg_percentage, stat.max_possible_score)}
                             </span>
                           </div>
                         </div>
