@@ -171,7 +171,7 @@ export default function TeacherProfilePage() {
       showCancelButton: true,
       confirmButtonText: "ออกจากระบบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#dc2626",
+      confirmButtonColor: "var(--destructive)",
     });
 
     if (result.isConfirmed) {
@@ -195,10 +195,10 @@ export default function TeacherProfilePage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="pointer-events-none fixed inset-0 grid-backdrop opacity-50 -z-10" />
 
       {/* Sticky Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-card/85 backdrop-blur-xl">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:border focus:border-primary focus:px-4 focus:py-3 focus:text-sm focus:font-semibold">ข้ามไปเนื้อหาหลัก</a>
+      <header className="sticky top-0 z-30 border-b border-border bg-card">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -210,8 +210,8 @@ export default function TeacherProfilePage() {
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-bold text-foreground truncate">โปรไฟล์ของฉัน</h1>
-              <p className="text-xs text-muted-foreground truncate">จัดการข้อมูลส่วนตัวและการตั้งค่าบัญชี</p>
+              <h1 className="text-base sm:text-lg font-semibold text-foreground truncate">โปรไฟล์ของฉัน</h1>
+              <p className="text-sm text-muted-foreground truncate">จัดการข้อมูลส่วนตัวและการตั้งค่าบัญชี</p>
             </div>
           </div>
 
@@ -219,21 +219,19 @@ export default function TeacherProfilePage() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-20 space-y-6 animate-fade-in-up">
+      <main id="main-content" tabIndex={-1} className="scroll-mt-20 outline-none max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-20 space-y-6 motion-panel-in">
         {/* Hero Profile Card */}
-        <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
-          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-primary/8 blur-2xl" />
-          <div className="pointer-events-none absolute -left-12 -bottom-12 h-40 w-40 rounded-full bg-sky-500/8 blur-2xl" />
+        <section className="relative overflow-hidden rounded-xl border border-border bg-card p-6 sm:p-8">
 
           <div className="relative z-10 flex flex-col md:flex-row items-center md:items-start gap-6">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary/12 border border-primary/20 text-primary flex items-center justify-center shrink-0">
-              <span className="text-3xl sm:text-4xl font-extrabold">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-muted border border-border text-foreground flex items-center justify-center shrink-0">
+              <span className="text-3xl sm:text-4xl font-semibold">
                 {displayName.charAt(0).toUpperCase()}
               </span>
             </div>
 
             <div className="flex-1 w-full text-center md:text-left">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-2.5">
+              <h2 className="text-2xl sm:text-3xl font-semibold text-foreground mb-2.5">
                 {displayName}
               </h2>
 
@@ -242,39 +240,39 @@ export default function TeacherProfilePage() {
                   <GraduationCap className="w-3.5 h-3.5" />
                   ครูผู้สอน
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-xs font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-status-ok-soft text-status-ok border border-status-ok/30 text-xs font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-status-ok" />
                   ใช้งานอยู่
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-xl bg-muted/50 border border-border p-3.5 text-left">
-                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground mb-1">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-1">
                     <BookOpen className="w-3.5 h-3.5 text-primary" />
                     วิชาที่สอน
                   </div>
-                  <div className="text-sm sm:text-base font-bold text-foreground">
+                  <div className="text-sm sm:text-base font-semibold text-foreground">
                     {subjects.length} วิชา
                   </div>
                 </div>
 
                 <div className="rounded-xl bg-muted/50 border border-border p-3.5 text-left">
-                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground mb-1">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-1">
                     <Home className="w-3.5 h-3.5 text-primary" />
                     ห้องประจำชั้น
                   </div>
-                  <div className="text-sm sm:text-base font-bold text-foreground truncate">
+                  <div className="text-sm sm:text-base font-semibold text-foreground truncate">
                     {homeroomClass?.name_thai || homeroomClass?.name || "ไม่มี"}
                   </div>
                 </div>
 
                 <div className="rounded-xl bg-muted/50 border border-border p-3.5 text-left">
-                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground mb-1">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-primary" />
                     บทบาท
                   </div>
-                  <div className="text-sm sm:text-base font-bold text-primary">Teacher</div>
+                  <div className="text-sm sm:text-base font-semibold text-primary">ครูผู้สอน</div>
                 </div>
               </div>
             </div>
@@ -286,12 +284,12 @@ export default function TeacherProfilePage() {
           {/* Account Information */}
           <section className="ui-card p-5 sm:p-6">
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+              <div className="shrink-0 text-muted-foreground">
                 <User className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-foreground">ข้อมูลบัญชี</h3>
-                <p className="text-xs text-muted-foreground">รายละเอียดสำหรับเข้าสู่ระบบ</p>
+                <h3 className="text-base font-semibold text-foreground">ข้อมูลบัญชี</h3>
+                <p className="text-sm text-muted-foreground">รายละเอียดสำหรับเข้าสู่ระบบ</p>
               </div>
             </div>
 
@@ -302,24 +300,18 @@ export default function TeacherProfilePage() {
                   {user.username}
                 </div>
               </div>
-              <div>
-                <label className="ui-label">รหัสผู้ใช้</label>
-                <div className="px-3.5 py-2.5 rounded-xl bg-muted/60 border border-border text-xs font-mono text-muted-foreground break-all">
-                  {user.id}
-                </div>
-              </div>
             </div>
           </section>
 
           {/* Email Settings */}
           <section className="ui-card p-5 sm:p-6">
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <div className="shrink-0 text-muted-foreground">
                 <Mail className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-foreground">อีเมล</h3>
-                <p className="text-xs text-muted-foreground">อัปเดตอีเมลสำหรับการติดต่อและการแจ้งเตือน</p>
+                <h3 className="text-base font-semibold text-foreground">อีเมล</h3>
+                <p className="text-sm text-muted-foreground">อัปเดตอีเมลสำหรับการติดต่อและการแจ้งเตือน</p>
               </div>
             </div>
 
@@ -359,12 +351,12 @@ export default function TeacherProfilePage() {
         {/* Password Section */}
         <section className="ui-card p-5 sm:p-6">
           <div className="flex items-center gap-3 mb-5">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <div className="shrink-0 text-muted-foreground">
               <KeyRound className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-foreground">ความปลอดภัย</h3>
-              <p className="text-xs text-muted-foreground">เปลี่ยนรหัสผ่านใหม่สำหรับบัญชีของคุณ</p>
+              <h3 className="text-base font-semibold text-foreground">ความปลอดภัย</h3>
+              <p className="text-sm text-muted-foreground">เปลี่ยนรหัสผ่านใหม่สำหรับบัญชีของคุณ</p>
             </div>
           </div>
 
@@ -418,15 +410,15 @@ export default function TeacherProfilePage() {
         </section>
 
         {/* Logout Section */}
-        <section className="rounded-2xl border border-rose-500/25 bg-rose-500/5 p-5 sm:p-6">
+        <section className="rounded-xl border border-status-danger/30 bg-status-danger-soft p-5 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <div className="shrink-0 text-status-danger">
                 <LogOut className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-foreground">ออกจากระบบ</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
+                <h3 className="text-base font-semibold text-foreground">ออกจากระบบ</h3>
+                <p className="text-sm text-muted-foreground mt-0.5">
                   เมื่อคุณออกจากระบบ คุณจะต้องเข้าสู่ระบบอีกครั้งเพื่อใช้งานต่อ
                 </p>
               </div>
@@ -435,7 +427,7 @@ export default function TeacherProfilePage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition-colors shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-status-danger hover:bg-status-danger text-primary-foreground font-semibold text-sm transition-colors shrink-0"
             >
               <LogOut className="w-4 h-4" />
               ออกจากระบบ

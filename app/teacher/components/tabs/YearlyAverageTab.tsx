@@ -17,11 +17,11 @@ export default function YearlyAverageTab({
 }: YearlyAverageTabProps) {
   if (!homeroomClass) {
     return (
-      <div className="ui-card p-12 text-center animate-fade-in-up">
-        <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+      <div className="ui-card p-12 text-center motion-panel-in">
+        <div className="mx-auto mb-3 flex justify-center text-muted-foreground">
           <Users className="w-7 h-7" />
         </div>
-        <h3 className="text-lg font-bold text-foreground mb-1">ยังไม่ได้รับมอบหมายห้องประจำชั้น</h3>
+        <h3 className="text-lg font-semibold text-foreground mb-1">ยังไม่ได้รับมอบหมายห้องประจำชั้น</h3>
         <p className="text-sm text-muted-foreground">กรุณาติดต่อแอดมินเพื่อให้ผูกข้อมูลครูประจำชั้น</p>
       </div>
     );
@@ -30,14 +30,14 @@ export default function YearlyAverageTab({
   const myClassroomId = homeroomClass.id;
 
   return (
-    <div className="space-y-5 animate-fade-in-up">
+    <div className="space-y-5 motion-panel-in">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+        <div className="shrink-0 text-muted-foreground">
           <TrendingUp className="w-5 h-5" />
         </div>
         <div>
-          <h3 className="font-bold text-foreground text-base">เฉลี่ยรวมทั้งปีการศึกษา</h3>
-          <p className="text-xs text-muted-foreground">
+          <h3 className="font-semibold text-foreground text-base">เฉลี่ยรวมทั้งปีการศึกษา</h3>
+          <p className="text-sm text-muted-foreground">
             คำนวณจากคะแนนทั้ง 2 เทอมของปีการศึกษาปัจจุบันรวมกัน · ห้อง {homeroomClass.name}
           </p>
         </div>

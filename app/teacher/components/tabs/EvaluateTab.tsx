@@ -1,8 +1,11 @@
-import { useState, useMemo } from "react";
-import { AlertTriangle, ArrowLeft, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { AlertTriangle, ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react";
 import { formatThaiDateRange } from "../../../lib/format";
-import { RWT_TOPICS } from "../../../lib/evaluation";
-import { type DBStudent, type DBClassroom, type DBSubject, type EvaluationTopic, type EvaluationRecord } from "../types";
+import { RWT_TOPICS, RATING_LEVELS } from "../../../lib/evaluation";
+import { type DBStudent, type EvaluationTopic, type EvaluationRecord } from "../types";
+
+/** Unsaved ratings: student_id -> "category:topicKey" -> rating. */
+export type EvalDrafts = Record<string, Record<string, number>>;
 
 interface EvaluateTabProps {
   isEvalActive: boolean;
@@ -11,21 +14,31 @@ interface EvaluateTabProps {
   settingsStartDate: string;
   settingsEndDate: string;
 
-  mySubjects: DBSubject[];
   evalSubjectId: string;
-  onSelectSubject: (subjectId: string) => void;
   evalClassroomId: string;
-  setEvalClassroomId: (id: string) => void;
-  evalClassroomOptions: DBClassroom[];
   evalClassroomStudents: DBStudent[];
 
   evalActiveTopics: EvaluationTopic[];
+  /** Saved records of this subject and term. */
   evalRecords: EvaluationRecord[];
   evalRecordsLoading: boolean;
 
-  onNavigateBack: () => void;
-  onOpenStudent: (student: DBStudent) => void;
+  drafts: EvalDrafts;
+  saving: boolean;
+  /** A null rating drops the unsaved change. */
+  onSetRating: (studentId: string, key: string, rating: number | null) => void;
+  onSaveStudent: (student: DBStudent) => Promise<boolean>;
+  /** Saves every draft in the room, after asking the teacher to confirm. */
+  onSaveAll: () => void;
+  onDiscardAll: () => void;
   onCancelEvaluation: (student: DBStudent) => void;
+}
+
+interface Topic {
+  key: string;
+  label: string;
+  sub?: string;
+  group: "คุณลักษณะอันพึงประสงค์" | "การอ่าน คิดวิเคราะห์ และเขียน";
 }
 
 export default function EvaluateTab({
@@ -34,288 +47,338 @@ export default function EvaluateTab({
   isEvalTermActive,
   settingsStartDate,
   settingsEndDate,
-  mySubjects,
   evalSubjectId,
-  onSelectSubject,
   evalClassroomId,
-  setEvalClassroomId,
-  evalClassroomOptions,
   evalClassroomStudents,
   evalActiveTopics,
   evalRecords,
   evalRecordsLoading,
-  onNavigateBack,
-  onOpenStudent,
+  drafts,
+  saving,
+  onSetRating,
+  onSaveStudent,
+  onSaveAll,
+  onDiscardAll,
   onCancelEvaluation,
 }: EvaluateTabProps) {
-  const [searchStudent, setSearchStudent] = useState("");
-  const totalTopics = evalActiveTopics.length + RWT_TOPICS.length;
+  const [search, setSearch] = useState("");
+  const [currentId, setCurrentId] = useState("");
+  const [bulkTopic, setBulkTopic] = useState("all");
+  const [bulkRating, setBulkRating] = useState("");
+  const [bulkOnlyEmpty, setBulkOnlyEmpty] = useState(true);
+  const [bulkNote, setBulkNote] = useState({ room: "", text: "" });
+  const studentCardRef = useRef<HTMLDivElement>(null);
 
-  const completedCount = (studentId: string) =>
-    evalRecords.filter(r => r.student_id === studentId).length;
+  const topics: Topic[] = [
+    ...evalActiveTopics.map((t): Topic => ({ key: `character:${t.id}`, label: t.name_th, group: "คุณลักษณะอันพึงประสงค์" })),
+    ...RWT_TOPICS.map((t): Topic => ({ key: `rwt:${t.key}`, label: t.th, sub: `${t.rumi} · ${t.jawi}`, group: "การอ่าน คิดวิเคราะห์ และเขียน" })),
+  ];
 
-  const currentSubject = mySubjects.find(s => s.id === evalSubjectId);
-  const currentClassroom = evalClassroomOptions.find(c => c.id === evalClassroomId);
+  const saved = new Map(evalRecords.map(r => [`${r.student_id}|${r.category}:${r.topic_key}`, r.rating]));
+  const savedRating = (studentId: string, key: string) => saved.get(`${studentId}|${key}`);
+  const rating = (studentId: string, key: string) => drafts[studentId]?.[key] ?? savedRating(studentId, key);
+  const filledCount = (studentId: string) => topics.filter(t => rating(studentId, t.key) !== undefined).length;
+  const hasSaved = (studentId: string) => evalRecords.some(r => r.student_id === studentId);
 
-  const filteredStudents = useMemo(() => {
-    if (!searchStudent.trim()) return evalClassroomStudents;
-    const q = searchStudent.toLowerCase().trim();
-    return evalClassroomStudents.filter(
-      s => s.name.toLowerCase().includes(q) || s.student_id.toLowerCase().includes(q)
-    );
-  }, [evalClassroomStudents, searchStudent]);
+  const completeCount = evalClassroomStudents.filter(
+    s => topics.every(t => savedRating(s.student_id, t.key) !== undefined)
+  ).length;
+  const draftStudents = evalClassroomStudents.filter(s => drafts[s.student_id]);
+  const locked = !isEvalActive || saving;
+  const room = `${evalSubjectId}|${evalClassroomId}`;
 
-  const classroomProgress = useMemo(() => {
-    if (evalClassroomStudents.length === 0) return { complete: 0, total: 0, percent: 0 };
-    let complete = 0;
+  const query = search.trim().toLowerCase();
+  const rows = query
+    ? evalClassroomStudents.filter(s => s.name.toLowerCase().includes(query) || s.student_id.toLowerCase().includes(query))
+    : evalClassroomStudents;
+
+  const currentIndex = Math.max(0, evalClassroomStudents.findIndex(s => s.student_id === currentId));
+  const current = evalClassroomStudents[currentIndex];
+  const isLast = currentIndex === evalClassroomStudents.length - 1;
+
+  const goTo = (index: number) => {
+    const target = evalClassroomStudents[index];
+    if (!target) return;
+    setCurrentId(target.student_id);
+    studentCardRef.current?.scrollIntoView({ block: "start" });
+  };
+
+  const saveAndNext = async () => {
+    if (!current) return;
+    if (drafts[current.student_id] && !(await onSaveStudent(current))) return;
+    if (!isLast) goTo(currentIndex + 1);
+  };
+
+  // Fills drafts only; nothing is written until the teacher saves and confirms.
+  const applyBulk = () => {
+    if (bulkRating === "") return;
+    const value = Number(bulkRating);
+    const keys = bulkTopic === "all" ? topics.map(t => t.key) : [bulkTopic];
+    let changed = 0;
     for (const s of evalClassroomStudents) {
-      if (completedCount(s.student_id) === totalTopics && totalTopics > 0) {
-        complete++;
+      for (const key of keys) {
+        const before = rating(s.student_id, key);
+        if (before === value || (bulkOnlyEmpty && before !== undefined)) continue;
+        onSetRating(s.student_id, key, value);
+        changed++;
       }
     }
-    const total = evalClassroomStudents.length;
-    const percent = Math.round((complete / total) * 100);
-    return { complete, total, percent };
-  }, [evalClassroomStudents, evalRecords, totalTopics]);
+    setBulkNote({ room, text: changed > 0 ? `ใส่ค่าแล้ว ${changed} ช่อง ยังไม่บันทึก ตรวจแล้วกด "บันทึก"` : "ไม่มีช่องที่ต้องเปลี่ยน" });
+  };
+
+  const notice = !isEvalTermActive
+    ? "ระบบเปิดให้ประเมินคุณลักษณะเฉพาะภาคเรียนที่ 2 ของปีการศึกษานั้นๆ"
+    : !isGradingActive
+      ? `ระบบปิดรับการประเมินชั่วคราว — นอกช่วงเวลา ${formatThaiDateRange(settingsStartDate, settingsEndDate)}`
+      : "";
+
+  const ready = Boolean(evalSubjectId && evalClassroomId);
 
   return (
-    <div className="space-y-5 animate-fade-in-up">
-      {/* Alert Notices */}
-      {!isEvalTermActive && (
-        <div className="flex items-start gap-3 bg-rose-500/8 border border-rose-500/25 text-rose-700 dark:text-rose-300 px-5 py-4 rounded-2xl text-sm font-semibold">
-          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
-          <span>ระบบเปิดให้ประเมินคุณลักษณะเฉพาะภาคเรียนที่ 2 ของปีการศึกษานั้นๆ</span>
-        </div>
-      )}
-      {isEvalTermActive && !isGradingActive && (
-        <div className="flex items-start gap-3 bg-rose-500/8 border border-rose-500/25 text-rose-700 dark:text-rose-300 px-5 py-4 rounded-2xl text-sm font-semibold">
-          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
-          <span>ระบบปิดรับการประเมินชั่วคราว — นอกช่วงเวลา {formatThaiDateRange(settingsStartDate, settingsEndDate)}</span>
+    <div className="space-y-5 motion-panel-in">
+      {notice && (
+        <div className="flex items-start gap-3 bg-status-danger-soft border border-border text-foreground px-5 py-4 rounded-xl text-sm font-semibold">
+          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-status-danger" />
+          <span>{notice}</span>
         </div>
       )}
 
-      {/* Navigation Breadcrumb & Back Button */}
-      {evalSubjectId && (
-        <div className="flex items-center justify-between gap-3 flex-wrap animate-fade-in-up">
-          <button
-            type="button"
-            onClick={onNavigateBack}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card text-xs sm:text-sm font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            {evalClassroomId ? "เปลี่ยนห้องเรียน" : "เปลี่ยนรายวิชา"}
-          </button>
-
-          <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground flex-wrap">
-            <span className="text-foreground font-bold">{currentSubject?.name}</span>
-            {currentClassroom && (
-              <>
-                <span>/</span>
-                <span className="text-indigo-600 dark:text-indigo-400 font-bold">{currentClassroom.name}</span>
-              </>
-            )}
-          </div>
-        </div>
+      {ready && evalRecordsLoading && (
+        <p className="ui-card p-12 text-center text-muted-foreground text-sm">กำลังโหลดข้อมูลการประเมิน...</p>
+      )}
+      {ready && !evalRecordsLoading && !current && (
+        <p className="ui-card p-12 text-center text-muted-foreground text-sm">ไม่มีนักเรียนในชั้นเรียนนี้</p>
       )}
 
-      {/* Step 1: Select Subject */}
-      {!evalSubjectId && (
-        <div className="card-modern overflow-hidden animate-fade-in-up border border-border/80 shadow-sm">
-          <div className="px-5 py-4 border-b border-border/60 flex items-center gap-3">
-            <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20">
-              1
-            </span>
-            <div>
-              <div className="font-bold text-foreground text-sm">เลือกรายวิชา</div>
-              <div className="text-xs text-muted-foreground">วิชาที่คุณรับผิดชอบสอนในเทอมนี้</div>
+      {ready && !evalRecordsLoading && current && (
+        <>
+          <p className="text-sm text-muted-foreground tabular-nums">
+            {evalClassroomStudents.length} คน · บันทึกครบทุกหัวข้อแล้ว {completeCount} คน
+          </p>
+
+          {/* Desktop: students x topics */}
+          <div className="hidden md:block ui-card overflow-hidden">
+            <div className="p-4 border-b border-border flex flex-wrap items-end gap-3">
+              <label className="min-w-0 w-64">
+                <span className="ui-label">ตั้งค่าทั้งห้อง: หัวข้อ</span>
+                <select value={bulkTopic} onChange={e => setBulkTopic(e.target.value)} disabled={locked} className="ui-input min-h-11">
+                  <option value="all">ทุกหัวข้อ</option>
+                  {topics.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
+                </select>
+              </label>
+              <label className="w-40">
+                <span className="ui-label">ผลการประเมิน</span>
+                <select value={bulkRating} onChange={e => setBulkRating(e.target.value)} disabled={locked} className="ui-input min-h-11">
+                  <option value="">— เลือก —</option>
+                  {RATING_LEVELS.map(l => <option key={l.value} value={l.value}>{l.th}</option>)}
+                </select>
+              </label>
+              <label className="flex items-center gap-2 min-h-11 text-sm text-foreground cursor-pointer">
+                <input type="checkbox" checked={bulkOnlyEmpty} onChange={e => setBulkOnlyEmpty(e.target.checked)} disabled={locked} className="w-4 h-4" />
+                เฉพาะช่องที่ยังว่าง
+              </label>
+              <button type="button" onClick={applyBulk} disabled={locked || bulkRating === ""} className="ui-btn ui-btn-outline min-h-11 disabled:opacity-50 disabled:cursor-not-allowed">
+                ใส่ให้ {evalClassroomStudents.length} คน
+              </button>
+              <input
+                type="search"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="ชื่อหรือรหัสนักเรียน"
+                aria-label="ค้นหานักเรียน"
+                className="ui-input min-h-11 !w-56 ml-auto"
+              />
+              <p role="status" className="basis-full text-sm font-semibold text-foreground empty:hidden">
+                {bulkNote.room === room && draftStudents.length > 0 ? bulkNote.text : ""}
+              </p>
+            </div>
+
+            <div className="overflow-auto max-h-[70vh]">
+              <table className="tabular-nums w-full text-sm border-separate border-spacing-0">
+                <thead>
+                  <tr>
+                    <th scope="col" className="sticky left-0 top-0 z-20 bg-muted border-b border-r border-border px-4 py-3 text-left text-xs font-semibold text-muted-foreground min-w-56">
+                      นักเรียน
+                    </th>
+                    {topics.map((t, i) => (
+                      <th
+                        key={t.key}
+                        scope="col"
+                        className={`sticky top-0 z-10 bg-muted border-b border-border px-2 py-3 align-bottom text-left text-xs font-semibold text-foreground min-w-32 ${i > 0 && topics[i - 1].group !== t.group ? "border-l" : ""}`}
+                      >
+                        {(i === 0 || topics[i - 1].group !== t.group) && (
+                          <span className="block mb-1 font-semibold text-muted-foreground whitespace-nowrap">{t.group}</span>
+                        )}
+                        {t.label}
+                        {t.sub && <span className="block font-normal text-muted-foreground">{t.sub}</span>}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(s => (
+                    <tr key={s.id}>
+                      <th scope="row" className="sticky left-0 z-10 bg-card border-b border-r border-border px-4 py-2 text-left font-normal">
+                        <div className="flex items-center gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="font-semibold text-foreground">{s.name}</div>
+                            <div className="text-xs text-muted-foreground tabular-nums">
+                              {s.student_number !== null && `เลขที่ ${s.student_number} · `}
+                              {filledCount(s.student_id)}/{topics.length} หัวข้อ
+                            </div>
+                            {drafts[s.student_id] && (
+                              <div className="flex items-center gap-1 text-xs font-semibold text-foreground">
+                                <Pencil className="w-3.5 h-3.5 shrink-0 text-status-warn" />
+                                ยังไม่บันทึก
+                              </div>
+                            )}
+                          </div>
+                          {hasSaved(s.student_id) && (
+                            <button
+                              type="button"
+                              onClick={() => onCancelEvaluation(s)}
+                              disabled={locked}
+                              aria-label={`ยกเลิกการประเมินของ ${s.name}`}
+                              title="ยกเลิกการประเมินนักเรียนคนนี้"
+                              className="shrink-0 w-9 h-9 grid place-items-center rounded-lg text-muted-foreground hover:text-destructive hover:bg-muted disabled:opacity-40 cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </th>
+                      {topics.map(t => {
+                        const value = rating(s.student_id, t.key);
+                        const edited = drafts[s.student_id]?.[t.key] !== undefined;
+                        return (
+                          <td key={t.key} className={`border-b border-border px-1.5 py-2 ${edited ? "bg-status-warn-soft" : ""}`}>
+                            <select
+                              value={value ?? ""}
+                              onChange={e => onSetRating(s.student_id, t.key, e.target.value === "" ? null : Number(e.target.value))}
+                              disabled={locked}
+                              aria-label={`${s.name} · ${t.label}${edited ? " (ยังไม่บันทึก)" : ""}`}
+                              className={`ui-input min-h-11 !px-2 ${edited ? "!border-status-warn border-dashed" : ""}`}
+                            >
+                              {/* A saved rating cannot be blanked one cell at a time. */}
+                              <option value="" disabled={savedRating(s.student_id, t.key) !== undefined}>—</option>
+                              {RATING_LEVELS.map(l => <option key={l.value} value={l.value}>{l.th}</option>)}
+                            </select>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {rows.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">ไม่พบนักเรียนตามคำค้นหา</p>}
             </div>
           </div>
-          <div className="p-4 sm:p-5">
-            {mySubjects.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground text-sm">
-                ยังไม่มีวิชาที่กำหนดให้คุณสอนในเทอมนี้
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                {mySubjects.map(s => {
-                  const isSelected = evalSubjectId === s.id;
-                  return (
-                    <button
-                      key={s.id}
-                      onClick={() => onSelectSubject(s.id)}
-                      className={`flex flex-col items-start p-4 rounded-xl border text-left transition-all duration-200 cursor-pointer ${
-                        isSelected
-                          ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-indigo-500 shadow-md shadow-indigo-500/20 scale-[1.02]"
-                          : "bg-card text-foreground border-border/70 hover:border-indigo-300 hover:bg-indigo-50/40 dark:hover:bg-indigo-500/10 hover:shadow-xs"
-                      }`}
-                    >
-                      <span className="font-bold text-sm leading-snug">{s.name}</span>
-                      <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full mt-2 ${
-                        isSelected ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
-                      }`}>
-                        {s.subject_type === "activity" ? "กิจกรรม" : `${Number(s.credit_hours) || 1} หน่วยกิต`}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
 
-      {/* Step 2: Select Classroom */}
-      {evalSubjectId && !evalClassroomId && (
-        <div className="card-modern overflow-hidden animate-fade-in-up border border-border/80 shadow-sm">
-          <div className="px-5 py-4 border-b border-border/60 flex items-center gap-3">
-            <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20">
-              2
-            </span>
-            <div>
-              <div className="font-bold text-foreground text-sm">เลือกห้องเรียน</div>
-              <div className="text-xs text-muted-foreground">เลือกห้องเรียนที่ต้องการบันทึกการประเมิน</div>
-            </div>
-          </div>
-          <div className="p-4 sm:p-5">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-              {evalClassroomOptions.map(c => {
-                const isSelected = evalClassroomId === c.id;
-                return (
-                  <button
-                    key={c.id}
-                    onClick={() => setEvalClassroomId(c.id)}
-                    className={`card-interactive relative flex flex-col items-center justify-center py-4 px-2 rounded-2xl border-2 transition-all duration-200 cursor-pointer ${
-                      isSelected
-                        ? "border-indigo-400 bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20 scale-[1.03]"
-                        : "border-border/70 bg-card text-foreground hover:border-indigo-300 hover:bg-indigo-50/40 dark:hover:bg-indigo-500/10"
-                    }`}
-                  >
-                    <span className="font-extrabold text-base leading-tight">{c.name}</span>
-                    {c.name_thai && c.name_thai !== c.name && (
-                      <span className={`text-[11px] font-medium leading-tight truncate max-w-full px-1 mt-0.5 ${
-                        isSelected ? "text-indigo-100" : "text-muted-foreground"
-                      }`}>
-                        {c.name_thai}
-                      </span>
-                    )}
+          {/* Mobile: one student at a time */}
+          <div ref={studentCardRef} className="md:hidden ui-card scroll-mt-24">
+            <div className="p-4 border-b border-border space-y-2">
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => goTo(currentIndex - 1)} disabled={currentIndex === 0 || saving} aria-label="คนก่อนหน้า" className="ui-btn ui-btn-outline shrink-0 w-11 h-11 !p-0 disabled:opacity-40">
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <select value={current.student_id} onChange={e => setCurrentId(e.target.value)} disabled={saving} aria-label="เลือกนักเรียน" className="ui-input min-h-11 min-w-0">
+                  {evalClassroomStudents.map((s, i) => (
+                    <option key={s.id} value={s.student_id}>
+                      {i + 1}. {s.name} · {filledCount(s.student_id)}/{topics.length}{drafts[s.student_id] ? " · ยังไม่บันทึก" : ""}
+                    </option>
+                  ))}
+                </select>
+                <button type="button" onClick={() => goTo(currentIndex + 1)} disabled={isLast || saving} aria-label="คนถัดไป" className="ui-btn ui-btn-outline shrink-0 w-11 h-11 !p-0 disabled:opacity-40">
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm text-muted-foreground tabular-nums">
+                  คนที่ {currentIndex + 1}/{evalClassroomStudents.length} · {current.student_id} · ประเมินแล้ว {filledCount(current.student_id)}/{topics.length} หัวข้อ
+                </p>
+                {hasSaved(current.student_id) && (
+                  <button type="button" onClick={() => onCancelEvaluation(current)} disabled={locked} className="shrink-0 min-h-11 px-2 text-sm font-semibold text-destructive disabled:opacity-40">
+                    ยกเลิกการประเมิน
                   </button>
-                );
-              })}
+                )}
+              </div>
+            </div>
+
+            <div className="px-4">
+              {topics.map((t, i) => (
+                <fieldset key={t.key} disabled={locked} className="py-3 border-b border-border last:border-b-0">
+                  <legend className="sr-only">{t.label}</legend>
+                  {(i === 0 || topics[i - 1].group !== t.group) && (
+                    <p className="text-sm font-semibold text-muted-foreground mb-2">{t.group}</p>
+                  )}
+                  <p className="text-sm font-semibold text-foreground mb-2" aria-hidden="true">
+                    {t.label}
+                    {t.sub && <span className="font-normal text-muted-foreground"> · {t.sub}</span>}
+                  </p>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {RATING_LEVELS.map(l => {
+                      const selected = rating(current.student_id, t.key) === l.value;
+                      return (
+                        <button
+                          key={l.value}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => onSetRating(current.student_id, t.key, l.value)}
+                          className={`min-h-11 px-1 rounded-lg text-sm font-semibold border disabled:opacity-50 ${
+                            selected ? "bg-primary text-primary-foreground border-primary" : "bg-card text-foreground border-border"
+                          }`}
+                        >
+                          {l.th}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              ))}
             </div>
           </div>
-        </div>
-      )}
 
-      {/* Step 3: Student list & evaluation */}
-      {evalSubjectId && evalClassroomId && (
-        <div className="card-modern overflow-hidden animate-fade-in-up border border-border/80 shadow-sm">
-          {/* Card Header with Progress Indicator */}
-          <div className="px-5 py-4 border-b border-border/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20">
-                3
-              </span>
-              <div>
-                <div className="font-bold text-foreground text-sm">ประเมินนักเรียน</div>
-                <div className="text-xs text-muted-foreground">
-                  {evalClassroomStudents.length} คน · ประเมินครบ {classroomProgress.complete} คน ({classroomProgress.percent}%)
+          {/* Save bar; right padding keeps clear of the chat button. */}
+          {isEvalActive && (
+            <div className="sticky bottom-0 z-30 bg-card border border-border rounded-xl p-3 md:pr-20">
+              <div className="md:hidden space-y-2">
+                {draftStudents.some(s => s.student_id !== current.student_id) && (
+                  <button type="button" onClick={onSaveAll} disabled={saving} className="ui-btn ui-btn-outline w-full min-h-11 !whitespace-normal">
+                    บันทึกทั้งหมดที่ค้าง {draftStudents.length} คน
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void saveAndNext()}
+                  disabled={saving || (isLast && !drafts[current.student_id])}
+                  className="w-full min-h-11 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:bg-muted disabled:text-muted-foreground"
+                >
+                  {saving ? "กำลังบันทึก..." : isLast ? "บันทึก" : drafts[current.student_id] ? "บันทึกและไปคนถัดไป" : "ไปคนถัดไป"}
+                </button>
+              </div>
+              <div className="hidden md:flex items-center justify-between gap-3">
+                <p className="text-sm font-semibold text-foreground tabular-nums">
+                  {draftStudents.length > 0 ? `ยังไม่บันทึก ${draftStudents.length} คน` : "ไม่มีรายการที่ต้องบันทึก"}
+                </p>
+                <div className="flex items-center gap-2">
+                  {draftStudents.length > 0 && (
+                    <button type="button" onClick={onDiscardAll} disabled={saving} className="ui-btn ui-btn-ghost min-h-11">
+                      ทิ้งการแก้ไข
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onSaveAll}
+                    disabled={saving || draftStudents.length === 0}
+                    className="min-h-11 px-6 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    {saving ? "กำลังบันทึก..." : "บันทึก"}
+                  </button>
                 </div>
               </div>
             </div>
-
-            {/* Quick Search */}
-            <div className="relative w-full sm:w-64">
-              <input
-                type="text"
-                value={searchStudent}
-                onChange={(e) => setSearchStudent(e.target.value)}
-                placeholder="ค้นหาชื่อ หรือรหัสนักเรียน..."
-                className="input-modern !py-1.5 !px-3 text-xs w-full"
-              />
-              {searchStudent && (
-                <button
-                  type="button"
-                  onClick={() => setSearchStudent("")}
-                  aria-label="ล้างคำค้นหา"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer p-0.5"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {evalRecordsLoading ? (
-            <div className="p-12 text-center text-muted-foreground text-sm">กำลังโหลดข้อมูลการประเมิน...</div>
-          ) : evalClassroomStudents.length === 0 ? (
-            <div className="p-12 text-center text-muted-foreground text-sm">ไม่มีนักเรียนในชั้นเรียนนี้</div>
-          ) : (
-            <div className="divide-y divide-border/70">
-              {filteredStudents.map((s, idx) => {
-                const done = completedCount(s.student_id);
-                const isComplete = done > 0 && done === totalTopics;
-                return (
-                  <div
-                    key={s.id}
-                    className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-muted/30 transition-colors"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="text-xs text-muted-foreground w-6 text-center shrink-0 font-mono font-bold">
-                        {idx + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="font-bold text-foreground text-sm truncate">{s.name}</div>
-                        <div className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold font-mono">
-                          {s.student_id}
-                          {s.student_number !== null && (
-                            <span className="text-muted-foreground font-normal ml-1.5">
-                              · เลขที่ {s.student_number}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
-                      <span
-                        className={`text-xs font-bold px-2.5 py-1 rounded-lg border ${
-                          isComplete
-                            ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
-                            : "bg-muted text-muted-foreground border-border"
-                        }`}
-                      >
-                        {done}/{totalTopics} ประเมินแล้ว
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => onOpenStudent(s)}
-                          disabled={!isEvalActive}
-                          className="text-xs bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold px-3 py-1.5 rounded-lg transition-all shadow-2xs cursor-pointer active:scale-95"
-                        >
-                          ประเมิน
-                        </button>
-                        {done > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => onCancelEvaluation(s)}
-                            disabled={!isEvalActive}
-                            className="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 dark:text-rose-400 disabled:opacity-40 disabled:cursor-not-allowed font-semibold p-1.5 rounded-lg transition-all border border-rose-200 dark:border-rose-500/30 flex items-center justify-center cursor-pointer"
-                            title="ยกเลิกการประเมินนักเรียนคนนี้"
-                          >
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           )}
-        </div>
+        </>
       )}
     </div>
   );

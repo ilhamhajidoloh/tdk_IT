@@ -111,10 +111,10 @@ export interface AttendanceYearlyRow {
 }
 
 export const ATTENDANCE_STATUSES: { value: AttendanceStatus; label: string; color: string }[] = [
-  { value: "present", label: "มา", color: "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30" },
-  { value: "late", label: "สาย", color: "bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30" },
-  { value: "leave", label: "ลา", color: "bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-500/30" },
-  { value: "absent", label: "ขาด", color: "bg-red-100 dark:bg-red-500/15 text-red-700 dark:text-red-300 border-red-200 dark:border-red-500/30" },
+  { value: "present", label: "มา", color: "bg-status-ok-soft text-status-ok border-status-ok/30" },
+  { value: "late", label: "สาย", color: "bg-status-warn-soft text-status-warn border-status-warn/30" },
+  { value: "leave", label: "ลา", color: "bg-accent-soft text-primary border-primary/30" },
+  { value: "absent", label: "ขาด", color: "bg-status-danger-soft text-status-danger border-status-danger/30" },
 ];
 
 export interface DaySetting {
@@ -215,23 +215,23 @@ export interface GradeLabelInfo {
 
 export function getGradeLabel(total: number, maxTotal: number): GradeLabelInfo {
   const percent = maxTotal > 0 ? (total / maxTotal) * 100 : 0;
-  if (percent >= 95) return { label: "A+", point: "4.0", color: "bg-emerald-200 dark:bg-emerald-500/25 text-emerald-800 dark:text-emerald-200 border-emerald-300 dark:border-emerald-400/40" };
-  if (percent >= 80) return { label: "A", point: "4.0", color: "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30" };
-  if (percent >= 75) return { label: "B+", point: "3.5", color: "bg-green-100 dark:bg-green-500/15 text-green-700 dark:text-green-300 border-green-200 dark:border-green-500/30" };
-  if (percent >= 70) return { label: "B", point: "3.0", color: "bg-teal-100 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-500/30" };
-  if (percent >= 65) return { label: "C+", point: "2.5", color: "bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-500/30" };
-  if (percent >= 60) return { label: "C", point: "2.0", color: "bg-sky-100 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-500/30" };
-  if (percent >= 55) return { label: "D+", point: "1.5", color: "bg-yellow-100 dark:bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-500/30" };
-  if (percent >= 50) return { label: "D", point: "1.0", color: "bg-orange-100 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-500/30" };
-  return { label: "F", point: "0.0", color: "bg-red-100 dark:bg-red-500/15 text-red-700 dark:text-red-300 border-red-200 dark:border-red-500/30" };
+  if (percent >= 95) return { label: "A+", point: "4.0", color: "bg-status-ok-soft text-status-ok border-status-ok/30" };
+  if (percent >= 80) return { label: "A", point: "4.0", color: "bg-status-ok-soft text-status-ok border-status-ok/30" };
+  if (percent >= 75) return { label: "B+", point: "3.5", color: "bg-status-ok-soft text-status-ok border-status-ok/30" };
+  if (percent >= 70) return { label: "B", point: "3.0", color: "bg-status-ok-soft text-status-ok border-status-ok/30" };
+  if (percent >= 65) return { label: "C+", point: "2.5", color: "bg-status-ok-soft text-status-ok border-status-ok/30" };
+  if (percent >= 60) return { label: "C", point: "2.0", color: "bg-status-ok-soft text-status-ok border-status-ok/30" };
+  if (percent >= 55) return { label: "D+", point: "1.5", color: "bg-status-warn-soft text-status-warn border-status-warn/30" };
+  if (percent >= 50) return { label: "D", point: "1.0", color: "bg-status-warn-soft text-status-warn border-status-warn/30" };
+  return { label: "F", point: "0.0", color: "bg-status-danger-soft text-status-danger border-status-danger/30" };
 }
 
 export function getResultLabel(total: number, maxTotal: number, subjectType: "main" | "activity"): GradeLabelInfo {
   if (subjectType === "activity") {
     const percent = maxTotal > 0 ? (total / maxTotal) * 100 : 0;
     return percent >= 50
-      ? { label: "ผ่าน", point: "ผ่าน", color: "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30" }
-      : { label: "ไม่ผ่าน", point: "ไม่ผ่าน", color: "bg-red-100 dark:bg-red-500/15 text-red-700 dark:text-red-300 border-red-200 dark:border-red-500/30" };
+      ? { label: "ผ่าน", point: "ผ่าน", color: "bg-status-ok-soft text-status-ok border-status-ok/30" }
+      : { label: "ไม่ผ่าน", point: "ไม่ผ่าน", color: "bg-status-danger-soft text-status-danger border-status-danger/30" };
   }
   return getGradeLabel(total, maxTotal);
 }
@@ -243,4 +243,73 @@ export interface CombinedActivityResult {
   pass: boolean;
   label: string;
   color: string;
+}
+
+// The single definition of "filled in" used by every teacher screen.
+export type ScoreState = "complete" | "empty" | "awaiting-midterm" | "awaiting-final";
+
+export const SCORE_STATE_LABEL: Record<ScoreState, string> = {
+  complete: "กรอกครบ",
+  empty: "ยังไม่มีคะแนน",
+  "awaiting-midterm": "รอคะแนนเก็บ",
+  "awaiting-final": "รอคะแนนสอบ",
+};
+
+/** Activity subject entered as one total. */
+export function isCombinedSubject(subject: DBSubject | undefined): boolean {
+  return subject?.subject_type === "activity" && subject.score_display_mode === "combined";
+}
+
+/** A part is required unless the subject's maximum for it is zero. */
+export function needsScorePart(subject: DBSubject | undefined, part: "midterm" | "final"): boolean {
+  const max = part === "midterm" ? subject?.midterm_max_score : subject?.final_max_score;
+  return max == null || Number(max) > 0;
+}
+
+interface GradeIndex {
+  byKey: Map<string, DBGrade>;
+  byStudent: Map<string, DBGrade[]>;
+}
+
+const gradeIndexes = new WeakMap<DBGrade[], GradeIndex>();
+
+const gradeKey = (studentId: string, subject: string, term: string) =>
+  JSON.stringify([studentId, subject.trim().toLowerCase(), term]);
+
+/** Built once per grades array. State updates replace the array, so it cannot go stale. */
+function indexOf(grades: DBGrade[]): GradeIndex {
+  let index = gradeIndexes.get(grades);
+  if (!index) {
+    index = { byKey: new Map(), byStudent: new Map() };
+    for (const grade of grades) {
+      const key = gradeKey(grade.student_id, grade.subject, grade.term);
+      if (!index.byKey.has(key)) index.byKey.set(key, grade);
+      const own = index.byStudent.get(grade.student_id);
+      if (own) own.push(grade);
+      else index.byStudent.set(grade.student_id, [grade]);
+    }
+    gradeIndexes.set(grades, index);
+  }
+  return index;
+}
+
+export function findGrade(grades: DBGrade[], studentId: string, subject: string, term: string) {
+  return indexOf(grades).byKey.get(gradeKey(studentId, subject, term));
+}
+
+export function gradesOfStudent(grades: DBGrade[], studentId: string): DBGrade[] {
+  return indexOf(grades).byStudent.get(studentId) ?? [];
+}
+
+export function getScoreState(
+  grade: Pick<DBGrade, "midterm_score" | "final_score"> | undefined,
+  subject: DBSubject | undefined,
+): ScoreState {
+  const hasMidterm = grade?.midterm_score != null;
+  const hasFinal = grade?.final_score != null;
+  if (!hasMidterm && !hasFinal) return "empty";
+  if (isCombinedSubject(subject)) return "complete";
+  if (!hasMidterm && needsScorePart(subject, "midterm")) return "awaiting-midterm";
+  if (!hasFinal && needsScorePart(subject, "final")) return "awaiting-final";
+  return "complete";
 }

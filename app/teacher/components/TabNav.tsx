@@ -12,6 +12,7 @@ import {
   BookOpen,
   Bell,
 } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { NAV_TABS, type Tab } from "./types";
 
 const TAB_ICON_MAP: Record<Tab, React.ComponentType<{ className?: string }>> = {
@@ -55,13 +56,23 @@ export default function TabNav({
       ]
     : NAV_TABS;
 
+  // Keeps the open tab in view when the row is wider than the screen.
+  const rowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = rowRef.current;
+    const current = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!row || !current) return;
+    const offset = current.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    row.scrollLeft += offset - (row.clientWidth - current.offsetWidth) / 2;
+  }, [activeTab, isClerical]);
+
   return (
     <nav
       aria-label="เมนูหลักครูผู้สอน"
-      className="sticky top-16 z-20 border-b border-border bg-card/75 backdrop-blur-xl"
+      className="sticky top-16 z-20 border-b border-border bg-card"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2">
+        <div ref={rowRef} className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
           {visibleTabs.map((tab) => {
             const Icon = TAB_ICON_MAP[tab.key];
             const isActive = activeTab === tab.key;
@@ -69,10 +80,11 @@ export default function TabNav({
               <button
                 key={tab.key}
                 type="button"
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => (onTabChange ?? setActiveTab)(tab.key)}
-                className={`flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border shrink-0 ${
+                className={`flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-sm sm:text-sm font-semibold whitespace-nowrap transition-colors border shrink-0 ${
                   isActive
-                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                    ? "bg-primary text-primary-foreground border-primary"
                     : "bg-transparent text-muted-foreground border-transparent hover:bg-muted hover:text-foreground"
                 }`}
               >
@@ -86,7 +98,7 @@ export default function TabNav({
                 <span>{tab.label}</span>
                 {tab.key === "enter" && enterBadge && (
                   <span
-                    className={`ml-0.5 text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
+                    className={`ml-0.5 text-xs font-semibold px-1.5 py-0.5 rounded-full ${
                       isActive
                         ? "bg-primary-foreground/20 text-primary-foreground"
                         : "bg-primary/10 text-primary"
@@ -97,7 +109,7 @@ export default function TabNav({
                 )}
                 {tab.key === "homeroom" && homeroomBadge !== undefined && (
                   <span
-                    className={`ml-0.5 text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
+                    className={`ml-0.5 text-xs font-semibold px-1.5 py-0.5 rounded-full ${
                       isActive
                         ? "bg-primary-foreground/20 text-primary-foreground"
                         : "bg-primary/10 text-primary"
@@ -110,6 +122,8 @@ export default function TabNav({
             );
           })}
         </div>
+        {/* The chat button docks here on phones, so it never covers page controls. */}
+        <div id="chat-dock" className="md:hidden shrink-0 empty:hidden" />
       </div>
     </nav>
   );

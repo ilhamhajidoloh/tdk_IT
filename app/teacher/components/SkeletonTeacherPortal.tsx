@@ -1,10 +1,9 @@
 export default function SkeletonTeacherPortal() {
   return (
     <div className="min-h-screen flex flex-col relative bg-background">
-      <div className="pointer-events-none fixed inset-0 grid-backdrop opacity-50 -z-10" />
 
       {/* Header Skeleton */}
-      <header className="border-b border-border bg-card/85 backdrop-blur-xl sticky top-0 z-30">
+      <header className="border-b border-border bg-card sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-muted animate-pulse shrink-0 border border-border" />
@@ -23,7 +22,7 @@ export default function SkeletonTeacherPortal() {
       </header>
 
       {/* Tab Nav Skeleton */}
-      <div className="sticky top-16 z-20 border-b border-border bg-card/75 backdrop-blur-xl py-2">
+      <div className="sticky top-16 z-20 border-b border-border bg-card py-2">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex gap-1.5 overflow-x-auto scrollbar-hide">
             {[1, 2, 3, 4, 5, 6].map((i) => (

@@ -1,27 +1,34 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Shield, ExternalLink } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../lib/useAuth";
 import ChatWidget from "../components/ChatWidget";
 import Swal from "sweetalert2";
-import * as XLSX from "xlsx";
 import { useRouter } from "next/navigation";
 import {
+  findGrade,
+  gradesOfStudent,
+  NAV_TABS,
   type DBStudent,
   type DBGrade,
   type DBClassroom,
   type DBSubject,
   type SchedulePeriod,
   type ScheduleEntry,
-  type RowScore,
   type Tab,
   type EvaluationTopic,
   type EvaluationRecord,
   type AttendanceYearlyRow,
   ALL_DAYS,
+  getScoreState,
 } from "./components/types";
+import { type ScoreRows, toSavedRow, applyDraftUpdate, dropSentDrafts } from "./components/scoreDrafts";
+import { request, getList } from "./components/request";
+import LoadError from "./components/LoadError";
+import SubjectClassroomPicker from "./components/SubjectClassroomPicker";
+import { checkScores, parseScore } from "../lib/gradeRules";
 import { isEvaluationTermOpen } from "../lib/evaluation";
+import { escapeHtml } from "../lib/escapeHtml";
 import LoadingScreen from "./components/LoadingScreen";
 import SkeletonTeacherPortal from "./components/SkeletonTeacherPortal";
 import Header from "./components/Header";
@@ -31,8 +38,7 @@ import StatusTab from "./components/tabs/StatusTab";
 import HomeroomTab from "./components/tabs/HomeroomTab";
 import YearlyAverageTab from "./components/tabs/YearlyAverageTab";
 import ScheduleTab from "./components/tabs/ScheduleTab";
-import EvaluateTab from "./components/tabs/EvaluateTab";
-import EvaluateStudentModal from "./components/modals/EvaluateStudentModal";
+import EvaluateTab, { type EvalDrafts } from "./components/tabs/EvaluateTab";
 import AttendanceTab from "./components/tabs/AttendanceTab";
 import DashboardTab from "./components/tabs/DashboardTab";
 import CorrespondenceTab from "../components/CorrespondenceTab";
@@ -53,6 +59,8 @@ export default function TeacherPortal() {
   const router = useRouter();
 
   const { user: teacherUser, loading, logout, token, update } = useAuth();
+  const teacherId = teacherUser?.id;
+  const teacherRole = teacherUser?.role;
   const [homeroomClass, setHomeroomClass] = useState<DBClassroom | null>(null);
   // Keep a separate data set for the Homeroom tab. The portal's main data set is
   // intentionally limited to the current term, while this tab can show past terms.
@@ -62,6 +70,7 @@ export default function TeacherPortal() {
     students: DBStudent[];
     grades: DBGrade[];
     subjects: DBSubject[];
+    failed?: boolean;
   } | null>(null);
 
   const [rankingsData, setRankingsData] = useState<{
@@ -84,13 +93,10 @@ export default function TeacherPortal() {
   const [midtermMax, setMidtermMax] = useState(50);
   const [finalMax, setFinalMax] = useState(50);
 
-  const [enterClassroom, setEnterClassroom] = useState("");
-  const [enterSubject, setEnterSubject] = useState("");
   const [enterTerm, setEnterTerm] = useState("1/2568");
-  const [rowScores, setRowScores] = useState<Record<string, RowScore>>({});
+  // Unsaved score edits only, grouped by term/subject/classroom/display mode.
+  const [scoreDrafts, setScoreDrafts] = useState<Record<string, ScoreRows>>({});
 
-  const [statusClassroom, setStatusClassroom] = useState("");
-  const [statusSubject, setStatusSubject] = useState("");
   const [statusTerm, setStatusTerm] = useState("1/2568");
 
   const [schedulePeriods, setSchedulePeriods] = useState<SchedulePeriod[]>([]);
@@ -98,22 +104,38 @@ export default function TeacherPortal() {
 
   // Evaluations State (คุณลักษณะอันพึงประสงค์ / อ่าน คิดวิเคราะห์ เขียน)
   const [evalTopics, setEvalTopics] = useState<EvaluationTopic[]>([]);
-  const [evalSubjectId, setEvalSubjectId] = useState("");
-  const [evalClassroomId, setEvalClassroomId] = useState("");
-  const [evalRecords, setEvalRecords] = useState<EvaluationRecord[]>([]);
-  const [evalRecordsLoading, setEvalRecordsLoading] = useState(false);
-  const [evalModalOpen, setEvalModalOpen] = useState(false);
-  const [evalModalStudent, setEvalModalStudent] = useState<DBStudent | null>(null);
-  const [evalRatings, setEvalRatings] = useState<Record<string, number>>({});
+  // Keyed by subject so a slow response can never land under another subject.
+  const [evalRecordsBySubject, setEvalRecordsBySubject] = useState<Record<string, EvaluationRecord[]>>({});
+  const [evalDrafts, setEvalDrafts] = useState<Record<string, EvalDrafts>>({});
   const [evalSaving, setEvalSaving] = useState(false);
 
   // Attendance State (เช็คชื่อการมาเรียนของแต่ละวิชา)
-  const [attendanceSubjectId, setAttendanceSubjectId] = useState("");
-  const [attendanceClassroomId, setAttendanceClassroomId] = useState("");
-  const [attendanceRows, setAttendanceRows] = useState<Record<string, AttendanceYearlyRow>>({});
+  // Saved rows and unsaved edits, both keyed by subject/classroom/year. A key is
+  // absent from "saved" until it has loaded, and nothing can be saved before that.
+  const [attendanceSaved, setAttendanceSaved] = useState<Record<string, Record<string, AttendanceYearlyRow>>>({});
+  const [attendanceDrafts, setAttendanceDrafts] = useState<Record<string, Record<string, AttendanceYearlyRow>>>({});
+  const [attendanceErrorKey, setAttendanceErrorKey] = useState("");
+  const [attendanceReload, setAttendanceReload] = useState(0);
   const [attendanceTotalWeeks, setAttendanceTotalWeeks] = useState(0);
-  const [attendanceLoading, setAttendanceLoading] = useState(false);
   const [attendanceSaving, setAttendanceSaving] = useState(false);
+
+  // Load failures are tracked apart from empty results.
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+  const [scheduleError, setScheduleError] = useState(false);
+  const [combinedError, setCombinedError] = useState(false);
+  const [scheduleReload, setScheduleReload] = useState(0);
+  const [rankingsError, setRankingsError] = useState(false);
+  const [combinedRankError, setCombinedRankError] = useState(false);
+  const [combinedRankReload, setCombinedRankReload] = useState(0);
+  const [termReload, setTermReload] = useState(0);
+  const [evalTopicsError, setEvalTopicsError] = useState(false);
+  const [evalTopicsReload, setEvalTopicsReload] = useState(0);
+  const [evalErrorSubject, setEvalErrorSubject] = useState("");
+
+  const [gradeSaving, setGradeSaving] = useState(false);
+  const gradeSavingRef = useRef(false);
+  const leavingRef = useRef(false);
 
   useEffect(() => {
     setIsClient(true);
@@ -143,66 +165,73 @@ export default function TeacherPortal() {
     }
   }, [update]);
 
-  const loadGrades = async (authToken: string, term?: string) => {
-    const query = term ? `?term=${encodeURIComponent(term)}` : "";
-    const res = await fetch(`/api/grades${query}`, { headers: { Authorization: `Bearer ${authToken}` } });
-    if (res.ok) setGrades(await res.json());
-  };
-
   useEffect(() => {
     if (loading) return;
-    if (!teacherUser || (teacherUser.role !== "teacher" && teacherUser.role !== "admin")) {
+    if (!teacherId || (teacherRole !== "teacher" && teacherRole !== "admin")) {
       router.push("/login");
       return;
     }
     if (!token) return;
 
     let cancelled = false;
+    const auth = { headers: { Authorization: `Bearer ${token}` } };
     const loadInitialData = async () => {
       setInitialDataLoading(true);
-      const settingsRequest = fetch("/api/public/settings")
-        .then(r => r.json())
-        .then(s => {
-        const termStr = `${s.term}/${s.academic_year}`;
+      setLoadError("");
+      try {
+        const result = await request<{
+          id: number; term: string; academic_year: string; load_failed?: boolean;
+          start_date?: string; end_date?: string; schedule_days?: number[];
+          midterm_max_score?: number; final_max_score?: number; attendance_total_weeks?: number;
+        }>("/api/public/settings");
+        if (!result.ok) throw new Error(result.error);
+        const setting = result.data;
+        if (setting.load_failed) throw new Error("ระบบอ่านข้อมูลภาคเรียนไม่ได้ในขณะนี้");
+        if (cancelled) return;
+
+        const termStr = `${setting.term}/${setting.academic_year}`;
         setEnterTerm(termStr);
         setStatusTerm(termStr);
-        setSettingsStartDate(s.start_date ?? "");
-        setSettingsEndDate(s.end_date ?? "");
-        setMidtermMax(s.midterm_max_score ?? 50);
-        setFinalMax(s.final_max_score ?? 50);
-        setAttendanceTotalWeeks(Number(s.attendance_total_weeks ?? 0));
-        setActiveSettingId(s.id);
-        if (Array.isArray(s.schedule_days)) setScheduleDaysConfig(s.schedule_days);
-        const todayStr = new Date().toISOString().split("T")[0];
-        setIsGradingActive(todayStr >= (s.start_date ?? "") && todayStr <= (s.end_date ?? ""));
-        return s;
-      });
+        setSettingsStartDate(setting.start_date ?? "");
+        setSettingsEndDate(setting.end_date ?? "");
+        setMidtermMax(setting.midterm_max_score ?? 50);
+        setFinalMax(setting.final_max_score ?? 50);
+        setAttendanceTotalWeeks(Number(setting.attendance_total_weeks ?? 0));
+        setActiveSettingId(setting.id);
+        if (Array.isArray(setting.schedule_days)) setScheduleDaysConfig(setting.schedule_days);
+        // The entry window is defined in Thai local dates, not UTC.
+        const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+        setIsGradingActive(todayStr >= (setting.start_date ?? "") && todayStr <= (setting.end_date ?? ""));
 
-      // Resolve the active term first, then request only that term's records.
-      // Fetching every historic student, subject and grade row made each teacher
-      // login increasingly expensive as a school accumulated data.
-      const setting = await settingsRequest;
-      const activeTerm = `${setting.term}/${setting.academic_year}`;
-      const settingQuery = setting?.id ? `?settingId=${setting.id}` : "";
-      await Promise.allSettled([
-        fetch(`/api/students${settingQuery}`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).then(data => { if (Array.isArray(data)) setStudents(data); }),
-        fetch(`/api/subjects${settingQuery}`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).then(data => { if (Array.isArray(data)) setSubjectsList(data); }),
-        loadGrades(token, activeTerm),
-        fetch("/api/public/classrooms").then(r => r.ok ? r.json() : []).then((data: DBClassroom[]) => {
-          if (Array.isArray(data)) {
-            setClassrooms(data);
-            setHomeroomClass(data.find(c => c.homeroom_teacher_ids?.includes(teacherUser.id)) || null);
-          }
-        }),
-      ]);
+        // Request only the active term's records. Fetching every historic row
+        // made each teacher login slower as a school accumulated data.
+        const settingQuery = setting.id ? `?settingId=${setting.id}` : "";
+        const [studentList, subjectList, gradeList, classroomList] = await Promise.all([
+          getList<DBStudent>(`/api/students${settingQuery}`, auth),
+          getList<DBSubject>(`/api/subjects${settingQuery}`, auth),
+          getList<DBGrade>(`/api/grades?term=${encodeURIComponent(termStr)}`, auth),
+          getList<DBClassroom>("/api/public/classrooms"),
+        ]);
+        if (cancelled) return;
+        setStudents(studentList);
+        setSubjectsList(subjectList);
+        setGrades(gradeList);
+        setClassrooms(classroomList);
+        setHomeroomClass(classroomList.find(c => c.homeroom_teacher_ids?.includes(teacherId)) || null);
+      } catch (error) {
+        console.error(error);
+        if (!cancelled) setLoadError(error instanceof Error ? error.message : "โหลดข้อมูลไม่สำเร็จ");
+      }
       if (!cancelled) setInitialDataLoading(false);
     };
     void loadInitialData();
 
-    setEnterClassroom("");
-    setStatusClassroom("");
+    setScoreDrafts({});
+    setAttendanceDrafts({});
+    setAttendanceSaved({});
+    setEvalRecordsBySubject({});
     return () => { cancelled = true; };
-  }, [loading, teacherUser, token, router]);
+  }, [loading, teacherId, teacherRole, token, router, reloadKey]);
 
   // The login success dialog is created on /login and can survive the client
   // navigation. Close it as soon as this portal has finished its initial load.
@@ -212,31 +241,104 @@ export default function TeacherPortal() {
 
   const ACTIVE_DAYS = ALL_DAYS.filter(d => scheduleDaysConfig.includes(d.value));
 
+  const mySubjects = (teacherUser?.role === "admin"
+    ? subjectsList.filter(s => s.setting_id === activeSettingId)
+    : subjectsList.filter(s => (s.teacher_id === teacherId || s.teacher_ids?.includes(teacherId ?? "")) && s.setting_id === activeSettingId)
+  )
+    .filter(s => (Number(s.midterm_max_score) || 0) + (Number(s.final_max_score) || 0) > 0)
+    .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999) || a.name.localeCompare(b.name, "th"));
+
+  // Keep all assigned classrooms for teaching-related features, but only send
+  // score-enabled classrooms to grade entry and grade status screens.
+  const gradeSubjects = mySubjects
+    .map(subject => ({
+      ...subject,
+      classroom_ids: (subject.classroom_ids || []).filter(
+        classroomId => !(subject.score_disabled_classroom_ids || []).includes(classroomId)
+      ),
+    }))
+    .filter(subject => (subject.classroom_ids || []).length > 0);
+
+  // One subject and classroom choice for every class-based view, remembered per
+  // teacher on this device. A view only sees it while it is valid there.
+  const pickStorageKey = `teacher-pick:${teacherId ?? ""}`;
+  const [pickState, setPickState] = useState<{ key: string; subjectId: string; classroomId: string } | null>(null);
+  const readPick = () => {
+    if (pickState?.key === pickStorageKey) return pickState;
+    const empty = { key: pickStorageKey, subjectId: "", classroomId: "" };
+    if (!teacherId || typeof window === "undefined") return empty;
+    try {
+      const stored = JSON.parse(window.localStorage.getItem(pickStorageKey) ?? "null");
+      return { ...empty, subjectId: String(stored?.subjectId ?? ""), classroomId: String(stored?.classroomId ?? "") };
+    } catch {
+      return empty;
+    }
+  };
+  const pick = readPick();
+  const rememberPick = (subjectId: string, classroomId: string) => {
+    setPickState({ key: pickStorageKey, subjectId, classroomId });
+    try {
+      window.localStorage.setItem(pickStorageKey, JSON.stringify({ subjectId, classroomId }));
+    } catch {
+      // Private browsing may refuse storage; the choice still holds for this visit.
+    }
+  };
+
+  const isGradeView = activeTab === "enter" || activeTab === "status";
+  const isPickView = isGradeView || activeTab === "attendance" || activeTab === "evaluate";
+  const pickSubjects = isGradeView ? gradeSubjects : mySubjects;
+  const pickedSubject = pickSubjects.find(s => s.id === pick.subjectId);
+  const pickRooms = classrooms.filter(c => pickedSubject?.classroom_ids?.includes(c.id));
+  // A subject taught in only one room needs no second choice.
+  const pickedClassroomId = pickRooms.some(c => c.id === pick.classroomId)
+    ? pick.classroomId
+    : pickRooms.length === 1 ? pickRooms[0].id : "";
+
+  const enterSubject = pickedSubject?.name ?? "";
+  const enterClassroom = pickedClassroomId;
+  const statusSubject = enterSubject;
+  const statusClassroom = pickedClassroomId;
+  const attendanceSubjectId = pickedSubject?.id ?? "";
+  const attendanceClassroomId = pickedClassroomId;
+  const evalSubjectId = pickedSubject?.id ?? "";
+  const evalClassroomId = pickedClassroomId;
+
   useEffect(() => {
     if (!token || !activeSettingId || !["dashboard", "schedule", "homeroom", "yearly-average"].includes(activeTab)) return;
-    fetch(`/api/schedule-periods?settingId=${activeSettingId}`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.json())
-      .then(data => { if (Array.isArray(data)) setSchedulePeriods(data); })
-      .catch(console.error);
-    fetch(`/api/schedules?settingId=${activeSettingId}`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.json())
-      .then(data => { if (Array.isArray(data)) setScheduleEntries(data); })
-      .catch(console.error);
-    fetch(`/api/grades/rankings/check-combined?settingId=${activeSettingId}`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.json())
-      .then(data => {
-        setCombinedAvailable(data.combined_available === true);
-        if (Array.isArray(data.settings)) setOtherTermSettings(data.settings);
+    const auth = { headers: { Authorization: `Bearer ${token}` } };
+    Promise.all([
+      getList<SchedulePeriod>(`/api/schedule-periods?settingId=${activeSettingId}`, auth),
+      getList<ScheduleEntry>(`/api/schedules?settingId=${activeSettingId}`, auth),
+    ])
+      .then(([periods, entries]) => {
+        setSchedulePeriods(periods);
+        setScheduleEntries(entries);
+        setScheduleError(false);
       })
-      .catch(console.error);
+      .catch(err => {
+        console.error(err);
+        setScheduleError(true);
+      });
+    request<{ combined_available?: boolean; settings?: { id: number; term: string; academic_year: string }[] }>(`/api/grades/rankings/check-combined?settingId=${activeSettingId}`, auth)
+      .then(result => {
+        if (!result.ok) {
+          setCombinedError(true);
+          return;
+        }
+        setCombinedError(false);
+        setCombinedAvailable(result.data.combined_available === true);
+        if (Array.isArray(result.data.settings)) setOtherTermSettings(result.data.settings);
+      });
     setRankingTermSettingId(null);
-  }, [token, activeSettingId, activeTab]);
+  }, [token, activeSettingId, activeTab, scheduleReload]);
 
   useEffect(() => {
     if (!token || !activeSettingId || activeTab !== "homeroom") return;
     const sid = rankingTermSettingId || activeSettingId;
     setRankingsLoaded(false);
     setRankingsData([]);
+    setRankingsError(false);
+    let cancelled = false;
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
@@ -251,33 +353,30 @@ export default function TeacherPortal() {
         return r.json();
       })
       .then(data => {
-        if (Array.isArray(data)) {
-          setRankingsData(data);
-          setRankingsLoaded(true);
-        } else {
-          setRankingsData([]);
-          setRankingsLoaded(true);
-        }
+        if (cancelled) return;
+        if (!Array.isArray(data)) throw new Error("Invalid rankings response");
+        setRankingsData(data);
+        setRankingsLoaded(true);
       })
       .catch(err => {
         clearTimeout(timeoutId);
-        if (err.name === 'AbortError') {
-          console.error('Rankings request timeout');
-        } else {
-          console.error('Rankings fetch error:', err);
-        }
+        // A request aborted by leaving the tab or switching term is not a failure.
+        if (cancelled) return;
+        console.error("Rankings fetch error:", err);
         setRankingsData([]);
+        setRankingsError(true);
         setRankingsLoaded(true);
       });
 
     return () => {
+      cancelled = true;
       controller.abort();
       clearTimeout(timeoutId);
     };
   }, [token, activeSettingId, rankingTermSettingId, activeTab, rankingsRetryTrigger]);
 
   useEffect(() => {
-    if (!token || !activeSettingId || !teacherUser || activeTab !== "homeroom") return;
+    if (!token || !activeSettingId || !teacherId || activeTab !== "homeroom") return;
 
     const settingId = rankingTermSettingId || activeSettingId;
     const setting = otherTermSettings.find(item => item.id === settingId);
@@ -309,17 +408,14 @@ export default function TeacherPortal() {
     ])
       .then(async ([classroomsRes, studentsRes, subjectsRes, gradesRes]) => {
         clearTimeout(timeoutId);
-        const [termClassrooms, termStudents, termSubjects, termGrades] = await Promise.all([
-          classroomsRes.ok ? classroomsRes.json() : [],
-          studentsRes.ok ? studentsRes.json() : [],
-          subjectsRes.ok ? subjectsRes.json() : [],
-          gradesRes.ok ? gradesRes.json() : [],
-        ]);
+        const responses = [classroomsRes, studentsRes, subjectsRes, gradesRes];
+        if (responses.some(res => !res.ok)) throw new Error("Homeroom term data request failed");
+        const [termClassrooms, termStudents, termSubjects, termGrades] = await Promise.all(responses.map(res => res.json()));
         if (cancelled) return;
         const classroomList = Array.isArray(termClassrooms) ? termClassrooms as DBClassroom[] : [];
         setHomeroomTermData({
           settingId,
-          classroom: classroomList.find(item => item.homeroom_teacher_ids?.includes(teacherUser.id)) || null,
+          classroom: classroomList.find(item => item.homeroom_teacher_ids?.includes(teacherId)) || null,
           students: Array.isArray(termStudents) ? termStudents as DBStudent[] : [],
           grades: Array.isArray(termGrades) ? termGrades as DBGrade[] : [],
           subjects: Array.isArray(termSubjects) ? termSubjects as DBSubject[] : [],
@@ -327,16 +423,15 @@ export default function TeacherPortal() {
       })
       .catch(err => {
         clearTimeout(timeoutId);
-        if (err.name !== 'AbortError') {
-          console.error('Homeroom term data fetch error:', err);
-        }
         if (!cancelled) {
+          console.error('Homeroom term data fetch error:', err);
           setHomeroomTermData({
             settingId,
             classroom: null,
             students: [],
             grades: [],
             subjects: [],
+            failed: true,
           });
         }
       });
@@ -346,7 +441,7 @@ export default function TeacherPortal() {
       controller.abort();
       clearTimeout(timeoutId);
     };
-  }, [token, activeSettingId, rankingTermSettingId, activeTab, otherTermSettings, teacherUser, enterTerm]);
+  }, [token, activeSettingId, rankingTermSettingId, activeTab, otherTermSettings, teacherId, enterTerm, termReload]);
 
   useEffect(() => {
     if (!token || !activeSettingId || !combinedAvailable || activeTab !== "yearly-average") {
@@ -355,46 +450,73 @@ export default function TeacherPortal() {
       return;
     }
     setRankingsCombinedLoaded(false);
-    fetch(`/api/grades/rankings?settingId=${activeSettingId}&mode=combined`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.json())
-      .then(data => { if (Array.isArray(data)) { setRankingsCombinedData(data); setRankingsCombinedLoaded(true); } })
-      .catch(console.error);
-  }, [token, activeSettingId, combinedAvailable, activeTab]);
+    setCombinedRankError(false);
+    getList<(typeof rankingsData)[number]>(`/api/grades/rankings?settingId=${activeSettingId}&mode=combined`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(data => {
+        setRankingsCombinedData(data);
+        setRankingsCombinedLoaded(true);
+      })
+      .catch(err => {
+        console.error(err);
+        setCombinedRankError(true);
+      });
+  }, [token, activeSettingId, combinedAvailable, activeTab, combinedRankReload]);
 
   useEffect(() => {
     if (!token || activeTab !== "evaluate") return;
-    fetch("/api/evaluations/topics", { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.ok ? r.json() : [])
-      .then(data => { if (Array.isArray(data)) setEvalTopics(data); })
-      .catch(console.error);
-  }, [token, activeTab]);
+    getList<EvaluationTopic>("/api/evaluations/topics", { headers: { Authorization: `Bearer ${token}` } })
+      .then(topics => {
+        setEvalTopics(topics);
+        setEvalTopicsError(false);
+      })
+      .catch(err => {
+        console.error(err);
+        setEvalTopicsError(true);
+      });
+  }, [token, activeTab, evalTopicsReload]);
+
+  const loadEvalRecords = useCallback(async (subjectId: string, authToken: string) => {
+    setEvalErrorSubject(prev => (prev === subjectId ? "" : prev));
+    try {
+      const records = await getList<EvaluationRecord>(`/api/evaluations?subjectId=${subjectId}`, { headers: { Authorization: `Bearer ${authToken}` } });
+      setEvalRecordsBySubject(prev => ({ ...prev, [subjectId]: records }));
+    } catch (error) {
+      console.error(error);
+      setEvalErrorSubject(subjectId);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!enterClassroom) return;
-    const classStudents = students.filter(s => s.classroom_id === enterClassroom);
-    const subjectObj = subjectsList.find(s => s.name?.trim().toLowerCase() === enterSubject?.trim().toLowerCase() && s.setting_id === activeSettingId);
-    const combined = subjectObj?.subject_type === "activity" && subjectObj?.score_display_mode === "combined";
-    const newRowScores: Record<string, RowScore> = {};
-    classStudents.forEach(s => {
-      const existing = grades.find(
-        g => g.student_id === s.student_id &&
-          g.subject.trim().toLowerCase() === enterSubject.trim().toLowerCase() &&
-          g.term === enterTerm
-      );
-      if (combined) {
-        newRowScores[s.student_id] = {
-          midterm: existing ? String((existing.midterm_score ?? 0) + (existing.final_score ?? 0)) : "",
-          final: "0",
-        };
-      } else {
-        newRowScores[s.student_id] = {
-          midterm: existing && existing.midterm_score != null ? String(existing.midterm_score) : "",
-          final: existing && existing.final_score != null ? String(existing.final_score) : "",
-        };
-      }
-    });
-    setRowScores(newRowScores);
-  }, [enterClassroom, enterSubject, enterTerm, students, grades, subjectsList, activeSettingId]);
+    if (!token || activeTab !== "evaluate" || !evalSubjectId) return;
+    void loadEvalRecords(evalSubjectId, token);
+  }, [token, activeTab, evalSubjectId, loadEvalRecords]);
+
+  const currentSubjectObj = subjectsList.find(s => s.name?.trim().toLowerCase() === enterSubject?.trim().toLowerCase() && s.setting_id === activeSettingId);
+  const currentSubjectType = currentSubjectObj?.subject_type ?? "main";
+  const currentDisplayMode = currentSubjectObj?.score_display_mode ?? "separate";
+  const isCombined = currentSubjectType === "activity" && currentDisplayMode === "combined";
+
+  const currentClassroomStudents = students.filter(s => s.classroom_id === enterClassroom);
+  const savedScores: ScoreRows = {};
+  currentClassroomStudents.forEach(s => {
+    const existing = findGrade(grades, s.student_id, enterSubject, enterTerm);
+    savedScores[s.student_id] = toSavedRow(existing, isCombined);
+  });
+
+  const draftKey = [enterTerm, enterSubject.trim().toLowerCase(), enterClassroom, isCombined ? "combined" : "separate"].join("|");
+  const currentDrafts: ScoreRows = scoreDrafts[draftKey] ?? {};
+  const rowScores: ScoreRows = { ...savedScores, ...currentDrafts };
+
+  const setRowScores = (updater: (prev: ScoreRows) => ScoreRows) => {
+    setScoreDrafts(prev => ({ ...prev, [draftKey]: applyDraftUpdate(prev[draftKey] ?? {}, savedScores, updater) }));
+  };
+
+  // Call with only the rows the server accepted; everything else stays a draft.
+  const commitScores = (savedGrades: DBGrade[], sent: ScoreRows) => {
+    const ids = new Set(savedGrades.map(g => g.id));
+    setGrades(prev => [...prev.filter(g => !ids.has(g.id)), ...savedGrades]);
+    setScoreDrafts(prev => ({ ...prev, [draftKey]: dropSentDrafts(prev[draftKey] ?? {}, sent) }));
+  };
 
   const handleRetryRankings = () => {
     setRankingsRetryTrigger(prev => prev + 1);
@@ -415,7 +537,7 @@ export default function TeacherPortal() {
       showCancelButton: true,
       confirmButtonText: "บันทึก",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#4f46e5",
+      confirmButtonColor: "var(--primary)",
       inputValidator: (value) => {
         if (!value || value.length < 6) {
           return "รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร!";
@@ -424,17 +546,16 @@ export default function TeacherPortal() {
     });
 
     if (newPassword) {
-      const res = await fetch("/api/me", {
+      const result = await request("/api/me", {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ newPassword }),
       });
 
-      if (res.ok) {
+      if (result.ok) {
         Swal.fire("สำเร็จ!", "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว", "success");
       } else {
-        const data = await res.json();
-        Swal.fire("ข้อผิดพลาด", data.error || "ไม่สามารถเปลี่ยนรหัสผ่านได้", "error");
+        Swal.fire("เปลี่ยนรหัสผ่านไม่สำเร็จ", result.error, "error");
       }
     }
   };
@@ -448,8 +569,7 @@ export default function TeacherPortal() {
         showCancelButton: true,
         confirmButtonText: "ยกเลิกการเชื่อมต่อ",
         cancelButtonText: "ปิด",
-        confirmButtonColor: "#ef4444",
-        cancelButtonColor: "#6b7280"
+        confirmButtonColor: "var(--destructive)"
       });
 
       if (result.isConfirmed) {
@@ -480,48 +600,47 @@ export default function TeacherPortal() {
       }
     } else {
       Swal.fire({
-        title: "เชื่อมต่อบัญชีโซเชิก",
+        title: "เชื่อมต่อบัญชีโซเชียล",
         text: "เลือกบริการที่คุณต้องการใช้เชื่อมต่อกับบัญชีของคุณ",
         icon: "question",
         showConfirmButton: false,
         showCancelButton: true,
         cancelButtonText: "ยกเลิก",
-        cancelButtonColor: "#6b7280",
         html: `
           <div class="flex flex-col gap-3 mt-4 text-foreground text-left">
-            <button id="link-google-btn" class="flex items-center justify-between w-full px-5 py-4 rounded-xl border border-border hover:border-indigo-500 hover:bg-indigo-50/5 dark:hover:bg-indigo-500/10 transition-all font-semibold cursor-pointer group">
+            <button id="link-google-btn" class="flex items-center justify-between w-full px-5 py-4 rounded-xl border border-border hover:border-primary hover:bg-primary/20 transition-colors font-semibold cursor-pointer group">
               <div class="flex items-center gap-3">
-                <svg class="w-5 h-5 shrink-0 transition-transform group-hover:scale-110" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                   <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
                   <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                 </svg>
-                <span class="text-sm dark:text-white">เชื่อมต่อกับ Google</span>
+                <span class="text-sm">เชื่อมต่อกับ Google</span>
               </div>
               <svg class="w-4 h-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </button>
             
-            <button id="link-line-btn" class="flex items-center justify-between w-full px-5 py-4 rounded-xl border border-border hover:border-emerald-500 hover:bg-emerald-50/5 dark:hover:bg-emerald-500/10 transition-all font-semibold cursor-pointer group">
+            <button id="link-line-btn" class="flex items-center justify-between w-full px-5 py-4 rounded-xl border border-border hover:border-status-ok hover:bg-status-ok/20 transition-colors font-semibold cursor-pointer group">
               <div class="flex items-center gap-3">
-                <svg class="w-5 h-5 shrink-0 transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="#06C755">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="#06C755">
                   <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.070 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
                 </svg>
-                <span class="text-sm dark:text-white">เชื่อมต่อกับ LINE</span>
+                <span class="text-sm">เชื่อมต่อกับ LINE</span>
               </div>
               <svg class="w-4 h-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </button>
             
-            <button id="link-facebook-btn" class="flex items-center justify-between w-full px-5 py-4 rounded-xl border border-border hover:border-blue-600 hover:bg-blue-50/5 dark:hover:bg-blue-600/10 transition-all font-semibold cursor-pointer group">
+            <button id="link-facebook-btn" class="flex items-center justify-between w-full px-5 py-4 rounded-xl border border-border hover:border-primary hover:bg-primary/20 transition-colors font-semibold cursor-pointer group">
               <div class="flex items-center gap-3">
-                <svg class="w-5 h-5 shrink-0 transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="#1877F2">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="#1877F2">
                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                 </svg>
-                <span class="text-sm dark:text-white">เชื่อมต่อกับ Facebook</span>
+                <span class="text-sm">เชื่อมต่อกับ Facebook</span>
               </div>
               <svg class="w-4 h-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -557,22 +676,32 @@ export default function TeacherPortal() {
     }
   };
 
-  const handleSaveRow = async (student: DBStudent) => {
-    const row = rowScores[student.student_id];
-    if (!enterSubject.trim()) {
-      Swal.fire({ icon: "warning", title: "กรุณากรอกชื่อวิชา", confirmButtonColor: "#4f46e5" });
-      return;
-    }
-    if (!row || (row.midterm === "" && row.final === "")) {
-      Swal.fire({ icon: "warning", title: "กรุณากรอกคะแนนอย่างน้อย 1 ช่อง", confirmButtonColor: "#4f46e5" });
-      return;
-    }
+  // In combined mode the hidden exam field is always "0", so only the total counts.
+  const isBlankRow = (row: ScoreRows[string] | undefined) =>
+    !row || (row.midterm === "" && (isCombined || row.final === ""));
 
-    const res = await fetch("/api/grades", {
+  const rowProblem = (studentId: string): string | null => {
+    const row = rowScores[studentId];
+    if (isBlankRow(row)) {
+      return currentDrafts[studentId] ? "ช่องคะแนนว่าง หากต้องการลบคะแนนที่บันทึกไว้ให้กดปุ่ม “ลบ”" : null;
+    }
+    const midterm = parseScore(row.midterm);
+    const final = isCombined ? null : parseScore(row.final);
+    if (midterm === undefined || final === undefined) return "คะแนนต้องเป็นตัวเลข";
+    const stored = findGrade(grades, studentId, enterSubject, enterTerm);
+    return checkScores(
+      { midterm, final },
+      { midtermMax: currentMidtermMax, finalMax: currentFinalMax, combined: isCombined },
+      stored ? { midterm: stored.midterm_score, final: stored.final_score } : undefined,
+    );
+  };
+
+  const postGrade = (studentId: string, row: ScoreRows[string]) =>
+    request<DBGrade>("/api/grades", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({
-        student_id: student.student_id,
+        student_id: studentId,
         subject: enterSubject.trim(),
         midterm_score: row.midterm === "" ? null : Number(row.midterm),
         final_score: isCombined || row.final === "" ? null : Number(row.final),
@@ -580,86 +709,64 @@ export default function TeacherPortal() {
       }),
     });
 
-    if (!res.ok) {
-      Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", confirmButtonColor: "#4f46e5" });
-      return;
+  /** Saves each valid row and reports, by name, every one that was not saved. */
+  const saveGradeRows = async (targets: DBStudent[]) => {
+    const failed: { name: string; reason: string }[] = [];
+    const succeeded: { studentId: string; row: ScoreRows[string]; grade: DBGrade }[] = [];
+    if (gradeSavingRef.current) return { succeeded, failed, busy: true };
+    gradeSavingRef.current = true;
+    setGradeSaving(true);
+    try {
+      await Promise.all(targets.map(async s => {
+        const problem = rowProblem(s.student_id);
+        if (problem) {
+          failed.push({ name: s.name, reason: problem });
+          return;
+        }
+        const row = rowScores[s.student_id];
+        const result = await postGrade(s.student_id, row);
+        if (result.ok) succeeded.push({ studentId: s.student_id, row, grade: result.data });
+        else failed.push({ name: s.name, reason: result.error });
+      }));
+      commitScores(
+        succeeded.map(r => r.grade),
+        Object.fromEntries(succeeded.map(r => [r.studentId, r.row])),
+      );
+    } finally {
+      gradeSavingRef.current = false;
+      setGradeSaving(false);
     }
+    return { succeeded, failed, busy: false };
+  };
 
-    if (token) await loadGrades(token);
-
-    Swal.fire({
-      title: "บันทึกสำเร็จ!",
-      text: `บันทึกคะแนน ${student.name} เรียบร้อยแล้ว`,
-      icon: "success",
-      timer: 1200,
-      showConfirmButton: false,
+  const showFailedRows = (savedTotal: number, failed: { name: string; reason: string }[]) => {
+    const lines = failed.map(f => `${f.name}: ${f.reason}`);
+    return Swal.fire({
+      icon: "warning",
+      title: savedTotal > 0 ? `บันทึกแล้ว ${savedTotal} คน ไม่สำเร็จ ${failed.length} คน` : `บันทึกไม่สำเร็จ ${failed.length} คน`,
+      // Names come from the database, so they are set as text, never as HTML.
+      didOpen: popup => {
+        const list = document.createElement("ul");
+        list.style.cssText = "max-height:40vh;overflow:auto;text-align:start;font-size:14px;line-height:1.8;padding:0 8px";
+        lines.forEach(line => {
+          const item = document.createElement("li");
+          item.textContent = line;
+          list.appendChild(item);
+        });
+        const container = popup.querySelector<HTMLElement>(".swal2-html-container");
+        if (container) {
+          container.style.display = "block";
+          container.appendChild(list);
+        }
+      },
+      confirmButtonText: "ตกลง",
+      confirmButtonColor: "var(--primary)",
     });
   };
 
-  const handleSaveAll = async () => {
-    if (!enterSubject.trim()) {
-      Swal.fire({ icon: "warning", title: "กรุณากรอกชื่อวิชาก่อน", confirmButtonColor: "#4f46e5" });
-      return;
-    }
-    const classStudents = students.filter(s => s.classroom_id === enterClassroom);
-    const toSave = classStudents.filter(s => {
-      const r = rowScores[s.student_id];
-      return r?.midterm !== "" || r?.final !== "";
-    });
-
-    if (toSave.length === 0) {
-      Swal.fire({ icon: "info", title: "ไม่มีข้อมูลให้บันทึก", text: "กรุณากรอกคะแนนนักเรียนก่อน", confirmButtonColor: "#4f46e5" });
-      return;
-    }
-
-    const result = await Swal.fire({
-      title: `บันทึกคะแนน ${toSave.length} คน?`,
-      text: `วิชา: ${enterSubject} | เทอม: ${enterTerm}`,
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonColor: "#4f46e5",
-      cancelButtonColor: "#64748b",
-      confirmButtonText: "บันทึกทั้งหมด",
-      cancelButtonText: "ยกเลิก",
-    });
-
-    if (!result.isConfirmed) return;
-
-    const responses = await Promise.all(toSave.map(s => {
-      const row = rowScores[s.student_id];
-      return fetch("/api/grades", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          student_id: s.student_id,
-          subject: enterSubject.trim(),
-          midterm_score: row.midterm === "" ? null : Number(row.midterm),
-          final_score: isCombined || row.final === "" ? null : Number(row.final),
-          term: enterTerm,
-        }),
-      });
-    }));
-
-    const failed = responses.some(res => !res.ok);
-
-    if (token) await loadGrades(token);
-
-    if (failed) {
-      Swal.fire({
-        title: "บันทึกบางรายการไม่สำเร็จ",
-        text: "กรุณาตรวจสอบและบันทึกคะแนนใหม่อีกครั้ง",
-        icon: "warning",
-        confirmButtonColor: "#4f46e5",
-      });
-    } else {
-      Swal.fire({
-        title: "บันทึกสำเร็จ!",
-        text: `บันทึกคะแนนทั้งหมด ${toSave.length} คน เรียบร้อยแล้ว`,
-        icon: "success",
-        confirmButtonColor: "#4f46e5",
-      });
-    }
-  };
+  // Success needs no acknowledgement; failures stay in a dialog.
+  const toast = (title: string) =>
+    void Swal.fire({ toast: true, position: "top", icon: "success", title, showConfirmButton: false, timer: 2000 });
 
   const handleDeleteGrade = async (id: string) => {
     const result = await Swal.fire({
@@ -667,78 +774,89 @@ export default function TeacherPortal() {
       text: "ข้อมูลคะแนนนี้จะถูกลบอย่างถาวร!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#ef4444",
-      cancelButtonColor: "#64748b",
+      confirmButtonColor: "var(--destructive)",
       confirmButtonText: "ใช่, ลบเลย!",
       cancelButtonText: "ยกเลิก",
     });
-    if (result.isConfirmed) {
-      await fetch(`/api/grades/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
-      if (token) await loadGrades(token);
-      Swal.fire("ลบสำเร็จ!", "", "success");
-    }
-  };
+    if (!result.isConfirmed || gradeSavingRef.current) return;
 
-  const loadEvalRecords = async (subjectId: string, authToken: string) => {
-    setEvalRecordsLoading(true);
-    try {
-      const res = await fetch(`/api/evaluations?subjectId=${subjectId}`, { headers: { Authorization: `Bearer ${authToken}` } });
-      setEvalRecords(res.ok ? await res.json() : []);
-    } finally {
-      setEvalRecordsLoading(false);
-    }
-  };
+    const studentId = grades.find(g => g.id === id)?.student_id;
+    gradeSavingRef.current = true;
+    setGradeSaving(true);
+    const deleted = await request(`/api/grades/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+    gradeSavingRef.current = false;
+    setGradeSaving(false);
 
-  const handleSelectEvalSubject = (subjectId: string) => {
-    setEvalSubjectId(subjectId);
-    setEvalClassroomId("");
-    setEvalRecords([]);
-    if (token) loadEvalRecords(subjectId, token);
-  };
-
-  const handleOpenEvalModal = (student: DBStudent) => {
-    const prefilled: Record<string, number> = {};
-    evalRecords
-      .filter(r => r.student_id === student.student_id)
-      .forEach(r => { prefilled[`${r.category}:${r.topic_key}`] = r.rating; });
-    setEvalRatings(prefilled);
-    setEvalModalStudent(student);
-    setEvalModalOpen(true);
-  };
-
-  const handleSetEvalRating = (key: string, value: number) => {
-    setEvalRatings(prev => ({ ...prev, [key]: value }));
-  };
-
-  const handleSaveEvalStudent = async () => {
-    if (!evalModalStudent || !evalSubjectId || !token) return;
-    const records = Object.entries(evalRatings).map(([key, rating]) => {
-      const [category, topicKey] = key.split(/:(.+)/) as ["character" | "rwt", string];
-      return { category, topicKey, rating };
-    });
-    if (records.length === 0) {
-      Swal.fire({ icon: "warning", title: "กรุณาเลือกผลการประเมินอย่างน้อย 1 หัวข้อ", confirmButtonColor: "#4f46e5" });
+    if (!deleted.ok) {
+      Swal.fire("ลบไม่สำเร็จ", deleted.error, "error");
       return;
     }
+    setGrades(prev => prev.filter(g => g.id !== id));
+    if (studentId) {
+      setScoreDrafts(prev => {
+        const rows = { ...prev[draftKey] };
+        delete rows[studentId];
+        return { ...prev, [draftKey]: rows };
+      });
+    }
+    toast("ลบคะแนนแล้ว");
+  };
+
+  const evalRecords = (evalRecordsBySubject[evalSubjectId] ?? []).filter(r => r.subject_id === evalSubjectId && r.term === enterTerm);
+  const evalRecordsFailed = Boolean(evalSubjectId) && evalErrorSubject === evalSubjectId;
+  const evalRecordsLoading = Boolean(evalSubjectId) && !evalRecordsBySubject[evalSubjectId] && !evalRecordsFailed;
+
+  const evalKey = [evalSubjectId, evalClassroomId, enterTerm].join("|");
+  const currentEvalDrafts = evalDrafts[evalKey] ?? {};
+
+  // A draft only holds ratings that differ from what is saved.
+  const handleSetEvalRating = (studentId: string, key: string, rating: number | null) => {
+    const saved = evalRecords.find(r => r.student_id === studentId && `${r.category}:${r.topic_key}` === key)?.rating;
+    setEvalDrafts(prev => {
+      const room = { ...prev[evalKey] };
+      const row = { ...room[studentId] };
+      if (rating === null || rating === saved) delete row[key];
+      else row[key] = rating;
+      if (Object.keys(row).length > 0) room[studentId] = row;
+      else delete room[studentId];
+      return { ...prev, [evalKey]: room };
+    });
+  };
+
+  const dropEvalDrafts = (studentIds: string[]) =>
+    setEvalDrafts(prev => {
+      const room = { ...prev[evalKey] };
+      studentIds.forEach(id => delete room[id]);
+      return { ...prev, [evalKey]: room };
+    });
+
+  /** Saves the drafts of these students and reports any that failed. */
+  const saveEvaluations = async (list: DBStudent[]) => {
+    if (!evalSubjectId || !token || evalSaving) return false;
     setEvalSaving(true);
     try {
-      const res = await fetch("/api/evaluations/batch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          studentId: evalModalStudent.student_id,
-          subjectId: evalSubjectId,
-          term: enterTerm,
-          records,
-        }),
-      });
-      if (!res.ok) {
-        Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", confirmButtonColor: "#4f46e5" });
-        return;
+      const succeeded: string[] = [];
+      const failed: { name: string; reason: string }[] = [];
+      for (const student of list) {
+        const records = Object.entries(currentEvalDrafts[student.student_id] ?? {}).map(([key, rating]) => {
+          const [category, topicKey] = key.split(/:(.+)/) as ["character" | "rwt", string];
+          return { category, topicKey, rating };
+        });
+        if (records.length === 0) continue;
+        const result = await request("/api/evaluations/batch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ studentId: student.student_id, subjectId: evalSubjectId, term: enterTerm, records }),
+        });
+        if (result.ok) succeeded.push(student.student_id);
+        else failed.push({ name: student.name, reason: result.error });
       }
-      await loadEvalRecords(evalSubjectId, token);
-      setEvalModalOpen(false);
-      Swal.fire({ title: "บันทึกสำเร็จ!", icon: "success", timer: 1200, showConfirmButton: false });
+      // Reload first, so saved rows never flash back to their old values.
+      if (succeeded.length > 0) await loadEvalRecords(evalSubjectId, token);
+      dropEvalDrafts(succeeded);
+      if (failed.length > 0) await showFailedRows(succeeded.length, failed);
+      else toast(`บันทึกการประเมินแล้ว ${succeeded.length} คน`);
+      return failed.length === 0;
     } finally {
       setEvalSaving(false);
     }
@@ -754,123 +872,146 @@ export default function TeacherPortal() {
       showCancelButton: true,
       confirmButtonText: "ใช่, ยกเลิกการประเมิน",
       cancelButtonText: "ปิด",
-      confirmButtonColor: "#d33",
-      cancelButtonColor: "#3085d6",
+      confirmButtonColor: "var(--destructive)",
     });
 
     if (result.isConfirmed) {
-      try {
-        const res = await fetch(
-          `/api/evaluations?studentId=${student.student_id}&subjectId=${evalSubjectId}&term=${encodeURIComponent(enterTerm)}`,
-          { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
-        );
-        if (!res.ok) {
-          Swal.fire("ข้อผิดพลาด", "ไม่สามารถยกเลิกการประเมินได้", "error");
-          return;
-        }
-        await loadEvalRecords(evalSubjectId, token);
-        Swal.fire({ title: "ยกเลิกการประเมินสำเร็จ!", icon: "success", timer: 1200, showConfirmButton: false });
-      } catch (err) {
-        console.error(err);
-        Swal.fire("ข้อผิดพลาด", "เกิดข้อผิดพลาดในการยกเลิกการประเมิน", "error");
+      const deleted = await request(
+        `/api/evaluations?studentId=${student.student_id}&subjectId=${evalSubjectId}&term=${encodeURIComponent(enterTerm)}`,
+        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!deleted.ok) {
+        Swal.fire("ยกเลิกการประเมินไม่สำเร็จ", deleted.error, "error");
+        return;
       }
+      await loadEvalRecords(evalSubjectId, token);
+      dropEvalDrafts([student.student_id]);
+      Swal.fire({ title: "ยกเลิกการประเมินสำเร็จ!", icon: "success", timer: 1200, showConfirmButton: false });
     }
   };
 
-  const loadAttendanceRecords = async (subjectId: string, classroomId: string, academicYear: string, authToken: string) => {
-    setAttendanceLoading(true);
-    try {
-      const res = await fetch(`/api/attendance/yearly?subjectId=${subjectId}&classroomId=${classroomId}&academicYear=${encodeURIComponent(academicYear)}`, { headers: { Authorization: `Bearer ${authToken}` } });
-      const data = res.ok ? await res.json() : { total_weeks: 0, records: [] };
-      const map: Record<string, AttendanceYearlyRow> = {};
-      for (const row of data.records) map[row.student_id] = row;
-      setAttendanceRows(map);
-      setAttendanceTotalWeeks(Number(data.total_weeks ?? 0));
-    } finally {
-      setAttendanceLoading(false);
-    }
-  };
-
-  const handleSelectAttendanceSubject = (subjectId: string) => {
-    setAttendanceSubjectId(subjectId);
-    setAttendanceClassroomId("");
-    setAttendanceRows({});
+  const attendanceYear = enterTerm.split("/")[1] || "";
+  const attendanceKey = [attendanceSubjectId, attendanceClassroomId, attendanceYear].join("|");
+  const attendanceSelected = Boolean(attendanceSubjectId && attendanceClassroomId);
+  const attendanceLoaded = Boolean(attendanceSaved[attendanceKey]);
+  const attendanceFailed = attendanceSelected && attendanceErrorKey === attendanceKey;
+  const attendanceRows: Record<string, AttendanceYearlyRow> = {
+    ...attendanceSaved[attendanceKey],
+    ...attendanceDrafts[attendanceKey],
   };
 
   useEffect(() => {
-    if (!token || !attendanceSubjectId || !attendanceClassroomId) return;
-    loadAttendanceRecords(attendanceSubjectId, attendanceClassroomId, enterTerm.split("/")[1] || "", token);
-  }, [attendanceSubjectId, attendanceClassroomId, token, enterTerm]);
+    if (!token || activeTab !== "attendance" || !attendanceSubjectId || !attendanceClassroomId) return;
+    const key = [attendanceSubjectId, attendanceClassroomId, attendanceYear].join("|");
+    request<{ total_weeks?: number; records?: AttendanceYearlyRow[] }>(
+      `/api/attendance/yearly?subjectId=${attendanceSubjectId}&classroomId=${attendanceClassroomId}&academicYear=${encodeURIComponent(attendanceYear)}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    ).then(result => {
+      if (!result.ok || !Array.isArray(result.data.records)) {
+        setAttendanceErrorKey(key);
+        return;
+      }
+      const map: Record<string, AttendanceYearlyRow> = {};
+      for (const row of result.data.records) map[row.student_id] = row;
+      setAttendanceSaved(prev => ({ ...prev, [key]: map }));
+      setAttendanceErrorKey("");
+      setAttendanceTotalWeeks(Number(result.data.total_weeks ?? 0));
+    });
+  }, [attendanceSubjectId, attendanceClassroomId, attendanceYear, token, activeTab, attendanceReload]);
+
+  const emptyAttendance = (studentId: string): AttendanceYearlyRow =>
+    ({ student_id: studentId, present_days: 0, sick_leave_days: 0, personal_leave_days: 0 });
+  const sameAttendance = (a: AttendanceYearlyRow, b: AttendanceYearlyRow) =>
+    a.present_days === b.present_days && a.sick_leave_days === b.sick_leave_days && a.personal_leave_days === b.personal_leave_days;
 
   const handleSetAttendanceDays = (studentId: string, field: keyof Omit<AttendanceYearlyRow, "student_id">, value: string) => {
     const parsed = Math.max(0, Number.parseInt(value || "0", 10) || 0);
-    setAttendanceRows(prev => ({
+    const current = attendanceRows[studentId] ?? emptyAttendance(studentId);
+    const otherDays = current.present_days + current.sick_leave_days + current.personal_leave_days - (current[field] || 0);
+    const next = { ...current, [field]: attendanceTotalWeeks > 0 ? Math.min(parsed, Math.max(0, attendanceTotalWeeks - otherDays)) : parsed };
+    const saved = attendanceSaved[attendanceKey]?.[studentId];
+    // Without a saved row, a typed zero is real data; clearing the field is not.
+    const untouched = saved
+      ? sameAttendance(next, saved)
+      : value === "" && sameAttendance(next, emptyAttendance(studentId));
+    setAttendanceDrafts(prev => {
+      const rows = { ...prev[attendanceKey] };
+      if (untouched) delete rows[studentId];
+      else rows[studentId] = next;
+      return { ...prev, [attendanceKey]: rows };
+    });
+  };
+
+  /** The request is all-or-nothing, so the result applies to every target. */
+  const saveAttendance = async (targets: DBStudent[]): Promise<{ ok: true } | { ok: false; error: string }> => {
+    if (!token || !attendanceSelected || !attendanceLoaded || attendanceFailed) {
+      return { ok: false, error: "ยังโหลดข้อมูลเดิมไม่สำเร็จ จึงบันทึกไม่ได้" };
+    }
+    if (attendanceTotalWeeks <= 0) return { ok: false, error: "แอดมินต้องกำหนดจำนวนสัปดาห์ก่อนบันทึก" };
+    const sent = targets.map(s => ({ ...(attendanceRows[s.student_id] ?? emptyAttendance(s.student_id)), student_id: s.student_id }));
+    const over = targets.filter((_, i) => sent[i].present_days + sent[i].sick_leave_days + sent[i].personal_leave_days > attendanceTotalWeeks);
+    if (over.length > 0) {
+      return { ok: false, error: `จำนวนสัปดาห์รวมเกิน ${attendanceTotalWeeks}: ${over.map(s => s.name).join(", ")}` };
+    }
+    setAttendanceSaving(true);
+    const result = await request("/api/attendance/yearly", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        subjectId: attendanceSubjectId,
+        classroomId: attendanceClassroomId,
+        academicYear: attendanceYear,
+        records: sent.map(row => ({ studentId: row.student_id, presentDays: row.present_days, sickLeaveDays: row.sick_leave_days, personalLeaveDays: row.personal_leave_days })),
+      }),
+    });
+    setAttendanceSaving(false);
+    if (!result.ok) return { ok: false, error: result.error };
+    setAttendanceSaved(prev => ({
       ...prev,
-      [studentId]: (() => {
-        const current = prev[studentId] ?? { student_id: studentId, present_days: 0, sick_leave_days: 0, personal_leave_days: 0 };
-        const otherDays = current.present_days + current.sick_leave_days + current.personal_leave_days - (current[field] || 0);
-        return { ...current, [field]: attendanceTotalWeeks > 0 ? Math.min(parsed, Math.max(0, attendanceTotalWeeks - otherDays)) : parsed };
-      })(),
+      [attendanceKey]: { ...prev[attendanceKey], ...Object.fromEntries(sent.map(row => [row.student_id, row])) },
     }));
+    setAttendanceDrafts(prev => {
+      const rows = { ...prev[attendanceKey] };
+      sent.forEach(row => {
+        if (rows[row.student_id] && sameAttendance(rows[row.student_id], row)) delete rows[row.student_id];
+      });
+      return { ...prev, [attendanceKey]: rows };
+    });
+    return { ok: true };
   };
 
   const handleSaveAllAttendance = async () => {
-    if (!attendanceSubjectId || !attendanceClassroomId || !token) return;
-    if (attendanceTotalWeeks <= 0) return;
-    const records = attendanceClassroomStudents.map(s => {
-      const row = attendanceRows[s.student_id] ?? { present_days: 0, sick_leave_days: 0, personal_leave_days: 0 };
-      return { studentId: s.student_id, presentDays: row.present_days, sickLeaveDays: row.sick_leave_days, personalLeaveDays: row.personal_leave_days };
-    });
-    if (records.some(r => r.presentDays + r.sickLeaveDays + r.personalLeaveDays > attendanceTotalWeeks)) {
-      Swal.fire({ icon: "warning", title: "จำนวนวันรวมของนักเรียนต้องไม่เกินจำนวนสัปดาห์ทั้งหมด", confirmButtonColor: "#4f46e5" });
+    if (attendanceSaving) return;
+    const filled = attendanceClassroomStudents.filter(s => attendanceRows[s.student_id]);
+    const skipped = attendanceClassroomStudents.length - filled.length;
+    if (filled.length === 0) {
+      Swal.fire({ icon: "info", title: "ยังไม่มีข้อมูลให้บันทึก", text: "กรอกจำนวนสัปดาห์อย่างน้อย 1 คนก่อน", confirmButtonColor: "var(--primary)" });
       return;
     }
-    setAttendanceSaving(true);
-    try {
-      const res = await fetch("/api/attendance/yearly", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          subjectId: attendanceSubjectId,
-          classroomId: attendanceClassroomId,
-          academicYear: enterTerm.split("/")[1] || "",
-          records,
-        }),
+    const result = await saveAttendance(filled);
+    if (result.ok) {
+      Swal.fire({
+        title: "บันทึกสำเร็จ!",
+        text: `บันทึก ${filled.length} คน${skipped > 0 ? ` · ยังไม่ได้กรอก ${skipped} คน จึงไม่ได้บันทึก` : ""}`,
+        icon: "success",
+        confirmButtonColor: "var(--primary)",
       });
-      if (!res.ok) {
-        Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", confirmButtonColor: "#4f46e5" });
-        return;
-      }
-      Swal.fire({ title: "บันทึกสำเร็จ!", icon: "success", timer: 1200, showConfirmButton: false });
-    } finally {
-      setAttendanceSaving(false);
+    } else {
+      Swal.fire({ icon: "error", title: "ไม่ได้บันทึกทั้งชั้น", text: result.error, confirmButtonColor: "var(--primary)" });
     }
   };
 
   const handleSaveAttendanceRow = async (student: DBStudent) => {
-    if (!attendanceSubjectId || !attendanceClassroomId || !token || attendanceTotalWeeks <= 0) return;
-    const row = attendanceRows[student.student_id] ?? { present_days: 0, sick_leave_days: 0, personal_leave_days: 0 };
-    const total = row.present_days + row.sick_leave_days + row.personal_leave_days;
-    if (total > attendanceTotalWeeks) return;
-    setAttendanceSaving(true);
-    try {
-      const res = await fetch("/api/attendance/yearly", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          subjectId: attendanceSubjectId,
-          classroomId: attendanceClassroomId,
-          academicYear: enterTerm.split("/")[1] || "",
-          records: [{ studentId: student.student_id, presentDays: row.present_days, sickLeaveDays: row.sick_leave_days, personalLeaveDays: row.personal_leave_days }],
-        }),
-      });
-      if (!res.ok) {
-        Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", confirmButtonColor: "#4f46e5" });
-        return;
-      }
+    if (attendanceSaving) return;
+    if (!attendanceRows[student.student_id]) {
+      Swal.fire({ icon: "info", title: "ยังไม่ได้กรอก", text: `กรอกจำนวนสัปดาห์ของ ${student.name} ก่อน หากขาดทั้งหมดให้ใส่ 0 ที่ช่องมาเรียน`, confirmButtonColor: "var(--primary)" });
+      return;
+    }
+    const result = await saveAttendance([student]);
+    if (result.ok) {
       Swal.fire({ title: "บันทึกสำเร็จ", text: `บันทึกข้อมูล ${student.name} เรียบร้อยแล้ว`, icon: "success", timer: 1200, showConfirmButton: false });
-    } finally {
-      setAttendanceSaving(false);
+    } else {
+      Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", text: `${student.name}: ${result.error}`, confirmButtonColor: "var(--primary)" });
     }
   };
 
@@ -884,8 +1025,7 @@ export default function TeacherPortal() {
       showCancelButton: true,
       confirmButtonText: "ใช่, ยกเลิกการเช็คชื่อ",
       cancelButtonText: "ปิด",
-      confirmButtonColor: "#d33",
-      cancelButtonColor: "#3085d6",
+      confirmButtonColor: "var(--destructive)",
     });
 
     if (result.isConfirmed) {
@@ -910,26 +1050,24 @@ export default function TeacherPortal() {
     }
   };*/
 
-  const handleChangeDisplayMode = async (mode: "separate" | "combined") => {
+  const applyDisplayMode = async (mode: "separate" | "combined") => {
     if (!currentSubjectObj) return;
-    const res = await fetch(`/api/subjects/${currentSubjectObj.id}/display-mode`, {
+    const result = await request(`/api/subjects/${currentSubjectObj.id}/display-mode`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ score_display_mode: mode }),
     });
-    if (!res.ok) {
-      Swal.fire({ icon: "error", title: "เปลี่ยนรูปแบบคะแนนไม่สำเร็จ", confirmButtonColor: "#4f46e5" });
+    if (!result.ok) {
+      Swal.fire({ icon: "error", title: "เปลี่ยนรูปแบบคะแนนไม่สำเร็จ", text: result.error, confirmButtonColor: "var(--primary)" });
       return;
     }
     setSubjectsList(prev => prev.map(s => s.id === currentSubjectObj.id ? { ...s, score_display_mode: mode } : s));
   };
 
-  const handleScoreChange = (val: string, max: number) => {
-    if (val === "") return "";
-    const num = Number(val);
-    if (isNaN(num) || num < 0) return "0";
-    if (num > max) return max.toString();
-    return num.toString();
+  // Drafts belong to one display mode, so they are resolved before switching.
+  const handleChangeDisplayMode = (mode: "separate" | "combined") => {
+    if (mode === currentDisplayMode) return;
+    guardUnsaved(() => void applyDisplayMode(mode));
   };
 
   const calculateGPAForStudent = (studentId: string, termSettingId?: number) => {
@@ -943,12 +1081,13 @@ export default function TeacherPortal() {
     const isSelectedHomeroomTerm = homeroomTermData?.settingId === targetSettingId;
     const gradeSource = isSelectedHomeroomTerm ? homeroomTermData.grades : grades;
     const subjectSource = isSelectedHomeroomTerm ? homeroomTermData.subjects : subjectsList;
-    const sg = gradeSource.filter(g => {
+    const sg = gradesOfStudent(gradeSource, studentId).filter(g => {
       const subject = subjectSource.find(s =>
         s.name?.trim().toLowerCase() === g.subject?.trim().toLowerCase() &&
         s.setting_id === targetSettingId
       );
-      return g.student_id === studentId && subject && (!targetTerm || g.term === targetTerm);
+      return subject && (!targetTerm || g.term === targetTerm) &&
+        getScoreState(g, subject) === "complete";
     });
     let totalPoints = 0;
     let totalCredits = 0;
@@ -974,18 +1113,12 @@ export default function TeacherPortal() {
       totalPoints += point * creditHours;
       totalCredits += creditHours;
     });
-    if (totalCredits === 0) return "0.00";
+    if (totalCredits === 0) return null;
     return (totalPoints / totalCredits).toFixed(2);
   };
 
-  const currentSubjectObj = subjectsList.find(s => s.name?.trim().toLowerCase() === enterSubject?.trim().toLowerCase() && s.setting_id === activeSettingId);
-  const currentMidtermMax = Number(currentSubjectObj?.midterm_max_score) || midtermMax;
-  const currentFinalMax = Number(currentSubjectObj?.final_max_score) || finalMax;
-  const currentSubjectType = currentSubjectObj?.subject_type ?? "main";
-  const currentDisplayMode = currentSubjectObj?.score_display_mode ?? "separate";
-  const isCombined = currentSubjectType === "activity" && currentDisplayMode === "combined";
-
-  const currentClassroomStudents = students.filter(s => s.classroom_id === enterClassroom);
+  const currentMidtermMax = currentSubjectObj?.midterm_max_score != null ? Number(currentSubjectObj.midterm_max_score) : midtermMax;
+  const currentFinalMax = currentSubjectObj?.final_max_score != null ? Number(currentSubjectObj.final_max_score) : finalMax;
   const statusStudents = students.filter(s => s.classroom_id === statusClassroom);
   const displayedHomeroomClass = homeroomTermData?.classroom ?? homeroomClass;
   const displayedHomeroomStudents = (homeroomTermData?.students ?? students)
@@ -994,104 +1127,184 @@ export default function TeacherPortal() {
   const displayedHomeroomSubjects = homeroomTermData?.subjects ?? subjectsList;
   const homeroomStudents = students.filter(s => s.classroom_id === homeroomClass?.id);
 
-  const savedCount = currentClassroomStudents.filter(s => {
-    return grades.some(g => g.student_id === s.student_id && g.subject.trim().toLowerCase() === enterSubject.trim().toLowerCase() && g.term === enterTerm);
-  }).length;
+  const savedCount = currentClassroomStudents.filter(s => getScoreState(
+    findGrade(grades, s.student_id, enterSubject, enterTerm),
+    currentSubjectObj,
+  ) === "complete").length;
 
-  const mySubjects = (teacherUser?.role === "admin"
-    ? subjectsList.filter(s => s.setting_id === activeSettingId)
-    : subjectsList.filter(s => s.teacher_id === teacherUser?.id && s.setting_id === activeSettingId)
-  )
-    .filter(s => (Number(s.midterm_max_score) || 0) + (Number(s.final_max_score) || 0) > 0)
-    .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999) || a.name.localeCompare(b.name, "th"));
-
-  // Keep all assigned classrooms for teaching-related features, but only send
-  // score-enabled classrooms to grade entry and grade status screens.
-  const gradeSubjects = mySubjects
-    .map(subject => ({
-      ...subject,
-      classroom_ids: (subject.classroom_ids || []).filter(
-        classroomId => !(subject.score_disabled_classroom_ids || []).includes(classroomId)
-      ),
-    }))
-    .filter(subject => (subject.classroom_ids || []).length > 0);
 
   const evalActiveTopics = evalTopics.filter(t => t.is_active).sort((a, b) => a.sort_order - b.sort_order);
-  const evalClassroomOptions = classrooms.filter(c => mySubjects.find(s => s.id === evalSubjectId)?.classroom_ids?.includes(c.id));
   const evalClassroomStudents = students.filter(s => s.classroom_id === evalClassroomId);
   const isEvalTermActive = isEvaluationTermOpen(enterTerm.split("/")[0]);
   const isEvalActive = isGradingActive && isEvalTermActive;
 
-  const attendanceClassroomOptions = classrooms.filter(c => mySubjects.find(s => s.id === attendanceSubjectId)?.classroom_ids?.includes(c.id));
+  const attendanceClassroomOptions = pickRooms;
   const attendanceClassroomStudents = students.filter(s => s.classroom_id === attendanceClassroomId);
 
-  const hasUnsavedGradeChanges = activeTab === "enter" && Boolean(enterSubject && enterClassroom) &&
-    currentClassroomStudents.some(student => {
-      const draft = rowScores[student.student_id] ?? { midterm: "", final: "" };
-      const saved = grades.find(g =>
-        g.student_id === student.student_id &&
-        g.subject.trim().toLowerCase() === enterSubject.trim().toLowerCase() &&
-        g.term === enterTerm
-      );
-      const draftMidterm = draft.midterm === "" ? null : Number(draft.midterm);
-      const savedMidterm = saved?.midterm_score ?? null;
-      if (draftMidterm !== savedMidterm) return true;
-      if (isCombined) return false;
-      const draftFinal = draft.final === "" ? null : Number(draft.final);
-      const savedFinal = saved?.final_score ?? null;
-      return draftFinal !== savedFinal;
-    });
+  const roomProgress = (classroomId: string) => {
+    const roomStudents = students.filter(s => s.classroom_id === classroomId);
+    const complete = roomStudents.filter(s => getScoreState(
+      findGrade(grades, s.student_id, enterSubject, enterTerm),
+      pickedSubject,
+    ) === "complete").length;
+    return `กรอกครบ ${complete}/${roomStudents.length}`;
+  };
 
-  const showUnsavedGradeWarning = () => {
-    void Swal.fire({
-      icon: "warning",
-      title: "ยังไม่ได้บันทึกคะแนน",
-      text: "กรุณากด “บันทึก” ให้เรียบร้อยก่อนย้อนกลับหรือไปยังเมนูอื่น",
-      confirmButtonText: "ตกลง",
-      confirmButtonColor: "#4f46e5",
+  // A draft only exists for a row that differs from what is saved. Every way out
+  // of a view goes through the guard, so drafts always belong to the open view.
+  const gradeDraftStudents = activeTab === "enter" && enterSubject && enterClassroom
+    ? currentClassroomStudents.filter(s => currentDrafts[s.student_id])
+    : [];
+  const attendanceDraftStudents = activeTab === "attendance" && attendanceSelected
+    ? attendanceClassroomStudents.filter(s => attendanceDrafts[attendanceKey]?.[s.student_id])
+    : [];
+  const evalDraftStudents = activeTab === "evaluate"
+    ? evalClassroomStudents.filter(s => currentEvalDrafts[s.student_id])
+    : [];
+  const unsavedCount = gradeDraftStudents.length + attendanceDraftStudents.length + evalDraftStudents.length;
+  const hasUnsavedChanges = unsavedCount > 0;
+
+  const saveDrafts = async () => {
+    if (evalDraftStudents.length > 0) return saveEvaluations(evalDraftStudents);
+    if (gradeDraftStudents.length > 0) {
+      const { succeeded, failed, busy } = await saveGradeRows(gradeDraftStudents);
+      if (failed.length > 0) await showFailedRows(succeeded.length, failed);
+      else if (!busy) toast(`บันทึกคะแนนแล้ว ${succeeded.length} คน`);
+      return !busy && failed.length === 0;
+    }
+    const result = await saveAttendance(attendanceDraftStudents);
+    if (!result.ok) await Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", text: result.error, confirmButtonColor: "var(--primary)" });
+    return result.ok;
+  };
+
+  const discardDrafts = () => {
+    if (evalDraftStudents.length > 0) dropEvalDrafts(evalDraftStudents.map(s => s.student_id));
+    if (gradeDraftStudents.length > 0) setScoreDrafts(prev => ({ ...prev, [draftKey]: {} }));
+    if (attendanceDraftStudents.length > 0) setAttendanceDrafts(prev => ({ ...prev, [attendanceKey]: {} }));
+  };
+
+  const handleSaveAllEvaluations = async () => {
+    const cells = evalDraftStudents.flatMap(s =>
+      Object.keys(currentEvalDrafts[s.student_id]).map(key => ({ studentId: s.student_id, key })));
+    const overwritten = cells.filter(c =>
+      evalRecords.some(r => r.student_id === c.studentId && `${r.category}:${r.topic_key}` === c.key)).length;
+    const answer = await Swal.fire({
+      icon: "question",
+      title: `บันทึกการประเมิน ${evalDraftStudents.length} คน?`,
+      text: `รวม ${cells.length} ช่อง${overwritten > 0 ? ` ในจำนวนนี้เปลี่ยนค่าที่บันทึกไว้แล้ว ${overwritten} ช่อง` : ""}`,
+      showCancelButton: true,
+      confirmButtonText: "บันทึก",
+      cancelButtonText: "กลับไปตรวจ",
+      confirmButtonColor: "var(--primary)",
     });
+    if (answer.isConfirmed) await saveEvaluations(evalDraftStudents);
+  };
+
+  /** Runs "proceed" once unsaved work has been saved or deliberately dropped. */
+  const guardUnsaved = async (proceed: () => void) => {
+    if (!hasUnsavedChanges) {
+      proceed();
+      return;
+    }
+    const canSave = evalDraftStudents.length > 0 ? isEvalActive : isGradingActive || gradeDraftStudents.length === 0;
+    const answer = await Swal.fire({
+      icon: "warning",
+      title: gradeDraftStudents.length > 0 ? "ยังไม่ได้บันทึกคะแนน"
+        : evalDraftStudents.length > 0 ? "ยังไม่ได้บันทึกการประเมิน"
+        : "ยังไม่ได้บันทึกการเช็คชื่อ",
+      text: `มีการแก้ไขของนักเรียน ${unsavedCount} คนที่ยังไม่ได้บันทึก`,
+      showConfirmButton: canSave,
+      showDenyButton: true,
+      showCancelButton: true,
+      confirmButtonText: "บันทึก",
+      denyButtonText: "ทิ้งการแก้ไข",
+      cancelButtonText: "อยู่ต่อ",
+      confirmButtonColor: "var(--primary)",
+    });
+    if (answer.isConfirmed) {
+      if (await saveDrafts()) proceed();
+    } else if (answer.isDenied) {
+      discardDrafts();
+      proceed();
+    }
   };
 
   const handleTabChange = (tab: Tab) => {
-    if (tab !== activeTab && hasUnsavedGradeChanges) {
-      showUnsavedGradeWarning();
-      return;
-    }
-    setActiveTab(tab);
+    if (tab === activeTab) return;
+    guardUnsaved(() => setActiveTab(tab));
   };
 
-  const handleEnterGradesBack = () => {
-    if (hasUnsavedGradeChanges) {
-      showUnsavedGradeWarning();
-      return;
-    }
-    if (enterClassroom) {
-      setEnterClassroom("");
-    } else {
-      setEnterSubject("");
-    }
+  const handleNavigate = (path: string) => {
+    guardUnsaved(() => router.push(path));
   };
+
+  // The popstate listener stays registered, so it reads the latest guard here.
+  const guardRef = useRef(guardUnsaved);
+  useEffect(() => {
+    guardRef.current = guardUnsaved;
+  });
 
   useEffect(() => {
-    if (!hasUnsavedGradeChanges) return;
+    if (!hasUnsavedChanges) return;
+    leavingRef.current = false;
 
+    const pushGuard = () => window.history.pushState({ gradeGuard: true }, "", window.location.href);
     const handlePopState = () => {
-      window.history.pushState({ gradeGuard: true }, "", window.location.href);
-      showUnsavedGradeWarning();
+      if (leavingRef.current) return;
+      pushGuard();
+      void guardRef.current(() => {
+        leavingRef.current = true;
+        // Skip the guard entry and the page's own entry.
+        window.history.go(-2);
+      });
     };
 
-    window.history.pushState({ gradeGuard: true }, "", window.location.href);
+    if (!window.history.state?.gradeGuard) pushGuard();
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
-  }, [hasUnsavedGradeChanges]);
+  }, [hasUnsavedChanges]);
+
+  // Closing or reloading the tab can only be met with the browser's own prompt.
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasUnsavedChanges]);
+
+  const rowErrors: Record<string, string> = {};
+  currentClassroomStudents.forEach(s => {
+    if (!currentDrafts[s.student_id]) return;
+    const problem = rowProblem(s.student_id);
+    if (problem) rowErrors[s.student_id] = problem;
+  });
 
   if (isLoggingOut) return <LoadingScreen title="กำลังออกจากระบบ..." subtitle="ขอบคุณที่ใช้งานระบบ" />;
   if (!isClient || loading || !teacherUser || initialDataLoading) return <SkeletonTeacherPortal />;
+  if (loadError) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center gap-3 px-4 bg-background text-foreground">
+        <div className="w-full max-w-md">
+          <LoadError
+            title="โหลดข้อมูลไม่สำเร็จ"
+            detail={`${loadError} ระบบจึงยังไม่เปิดให้กรอกหรือบันทึก ข้อมูลเดิมไม่ได้หายไป`}
+            onRetry={() => setReloadKey(key => key + 1)}
+          />
+        </div>
+        <button type="button" onClick={handleLogout} className="min-h-11 px-4 text-sm font-semibold text-muted-foreground hover:text-foreground cursor-pointer">
+          ออกจากระบบ
+        </button>
+      </main>
+    );
+  }
 
   const myScheduleEntries = scheduleEntries.filter(e => {
     if (e.teacher_id) return e.teacher_id === teacherUser?.id;
     const subj = subjectsList.find(s => s.id === e.subject_id && s.setting_id === activeSettingId);
-    return subj?.teacher_id === teacherUser?.id;
+    return subj?.teacher_id === teacherUser.id || Boolean(subj?.teacher_ids?.includes(teacherUser.id));
   });
 
   const scoredActivitySubjects = subjectsList.filter(s =>
@@ -1105,52 +1318,62 @@ export default function TeacherPortal() {
     if (!useCombinedActivity) return null;
     let totalScore = 0;
     let totalMax = 0;
+    let scored = false;
+    let pending = false;
+    const classroomId = students.find(s => s.student_id === studentId)?.classroom_id ?? "";
     scoredActivitySubjects.forEach(sub => {
       const mMax = Number(sub.midterm_max_score) || 0;
       const fMax = Number(sub.final_max_score) || 0;
       totalMax += mMax + fMax;
-      const g = grades.find(gr =>
-        gr.student_id === studentId &&
-        gr.subject.trim().toLowerCase() === sub.name.trim().toLowerCase() &&
-        gr.term === termStr
-      );
+      const g = findGrade(grades, studentId, sub.name, termStr);
       if (g) totalScore += (g.midterm_score ?? 0) + (g.final_score ?? 0);
+      const state = getScoreState(g, sub);
+      if (state !== "empty") scored = true;
+      const takes = sub.classroom_ids?.includes(classroomId) && !sub.score_disabled_classroom_ids?.includes(classroomId);
+      if (takes && state !== "complete") pending = true;
     });
-    if (totalMax === 0) return null;
+    if (totalMax === 0 || !scored) return null;
     const percent = (totalScore / totalMax) * 100;
+    if (pending && percent < 50) {
+      return {
+        totalScore, totalMax, percent, pass: false,
+        label: "รอคะแนน",
+        color: "bg-muted text-muted-foreground border-border",
+      };
+    }
     return {
       totalScore, totalMax, percent,
       pass: percent >= 50,
       label: percent >= 50 ? "ผ่าน" : "ไม่ผ่าน",
       color: percent >= 50
-        ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
-        : "bg-red-100 dark:bg-red-500/15 text-red-700 dark:text-red-300 border-red-200 dark:border-red-500/30",
+        ? "bg-status-ok-soft text-status-ok border-status-ok/30"
+        : "bg-status-danger-soft text-status-danger border-status-danger/30",
     };
   };
 
   const handleExportTeacherSchedule = () => {
     if (!schedulePeriods.length || !myScheduleEntries.length) return;
-    const teacherName = teacherUser?.username || "ครู";
+    const teacherName = escapeHtml(teacherUser?.username || "ครู");
     const dateStr = new Date().toLocaleDateString("th-TH", { year: "numeric", month: "long", day: "numeric" });
     const thBase = "padding:5px 8px;background:#1e293b;color:#f8fafc;font-size:10px;font-weight:700;text-align:center;border:1px solid #334155;";
     const periodHeader = `<th style="${thBase}text-align:left;min-width:80px;">คาบ</th>`;
     const dayHeaders = ACTIVE_DAYS.map(d => `<th style="${thBase}min-width:100px;">วัน${d.label}</th>`).join("");
     const rows = schedulePeriods.map(p => {
       const pCell = `<td style="padding:5px 8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:11px;font-weight:700;white-space:nowrap;vertical-align:middle;">
-        ${p.label ? `<div style="font-size:9px;color:#d97706;font-weight:700;">${p.label}</div>` : ""}
-        <div style="color:#374151;">คาบ ${p.period_no}</div>
-        <div style="font-size:9px;color:#94a3b8;font-weight:400;">${p.start_time}–${p.end_time}</div>
+        ${p.label ? `<div style="font-size:9px;color:#d97706;font-weight:700;">${escapeHtml(p.label)}</div>` : ""}
+        <div style="color:#374151;">คาบ ${escapeHtml(p.period_no)}</div>
+        <div style="font-size:9px;color:#94a3b8;font-weight:400;">${escapeHtml(p.start_time)}–${escapeHtml(p.end_time)}</div>
       </td>`;
       if (p.is_break) {
-        return `<tr>${pCell}<td colspan="${ACTIVE_DAYS.length}" style="padding:5px;text-align:center;background:#f1f5f9;border:1px solid #e2e8f0;color:#94a3b8;font-size:10px;">${p.label || "พักเบรก"}</td></tr>`;
+        return `<tr>${pCell}<td colspan="${ACTIVE_DAYS.length}" style="padding:5px;text-align:center;background:#f1f5f9;border:1px solid #e2e8f0;color:#94a3b8;font-size:10px;">${escapeHtml(p.label || "พักเบรก")}</td></tr>`;
       }
       const cells = ACTIVE_DAYS.map(d => {
         const entries = myScheduleEntries.filter(e => Number(e.day_of_week) === d.value && e.period_id === p.id);
         if (!entries.length) return `<td style="border:1px solid #f1f5f9;min-width:100px;"></td>`;
         return `<td style="padding:5px 6px;border:1px solid #bfdbfe;background:#eff6ff;text-align:center;vertical-align:middle;">
           ${entries.map(e => `<div style="margin-bottom:2px;">
-            <div style="font-size:11px;font-weight:700;color:#1e40af;">${e.subject_name}</div>
-            <div style="font-size:9px;color:#3b82f6;">ห้อง ${e.classroom_name}</div>
+            <div style="font-size:11px;font-weight:700;color:#1e40af;">${escapeHtml(e.subject_name)}</div>
+            <div style="font-size:9px;color:#3b82f6;">ห้อง ${escapeHtml(e.classroom_name)}</div>
           </div>`).join("")}
         </td>`;
       }).join("");
@@ -1170,7 +1393,7 @@ export default function TeacherPortal() {
 </head><body>
 <button class="print-btn" onclick="window.print()" style="display:inline-flex;align-items:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>พิมพ์ / บันทึก PDF</button>
 <h1>ตารางสอน · ${teacherName}</h1>
-<div class="meta">เทอม ${enterTerm} · ออกรายงาน ณ ${dateStr}</div>
+<div class="meta">เทอม ${escapeHtml(enterTerm)} · ออกรายงาน ณ ${dateStr}</div>
 <table style="width:100%;border-collapse:collapse;font-family:inherit;">
   <thead><tr>${periodHeader}${dayHeaders}</tr></thead>
   <tbody>${rows}</tbody>
@@ -1194,13 +1417,13 @@ export default function TeacherPortal() {
 
     const rows = sortedStudents.map((s, i) => `
       <tr>
-        <td style="${tdStyle}">${s.student_number || i + 1}</td>
-        <td style="${tdStyle}">${s.student_id}</td>
-        <td style="${tdLabelStyle}">${s.name}</td>
+        <td style="${tdStyle}">${escapeHtml(s.student_number || i + 1)}</td>
+        <td style="${tdStyle}">${escapeHtml(s.student_id)}</td>
+        <td style="${tdLabelStyle}">${escapeHtml(s.name)}</td>
       </tr>
     `).join("");
 
-    const html = `<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>รายชื่อนักเรียน · ${enterSubject}</title>
+    const html = `<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>รายชื่อนักเรียน · ${escapeHtml(enterSubject)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&family=Sarabun:wght@300;400;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1213,8 +1436,8 @@ export default function TeacherPortal() {
 </style>
 </head><body>
 <button class="print-btn" onclick="window.print()" style="display:inline-flex;align-items:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>พิมพ์ / บันทึก PDF</button>
-<h1>รายชื่อนักเรียน · ${enterSubject}</h1>
-<div class="meta">ห้อง ${classroomName} · เทอม ${enterTerm} · ออกรายงาน ณ ${dateStr}</div>
+<h1>รายชื่อนักเรียน · ${escapeHtml(enterSubject)}</h1>
+<div class="meta">ห้อง ${escapeHtml(classroomName)} · เทอม ${escapeHtml(enterTerm)} · ออกรายงาน ณ ${dateStr}</div>
 <table style="width:100%;border-collapse:collapse;">
   <thead><tr>
     <th style="${thStyle}min-width:60px;">เลขที่</th>
@@ -1232,7 +1455,7 @@ export default function TeacherPortal() {
     if (win) { win.document.write(html); win.document.close(); }
   };
 
-  const handleExportClassStudentListExcel = () => {
+  const handleExportClassStudentListExcel = async () => {
     if (!enterSubject || !enterClassroom) return;
     const classroomName = classrooms.find(c => c.id === enterClassroom)?.name || "";
     const sortedStudents = currentClassroomStudents
@@ -1246,6 +1469,15 @@ export default function TeacherPortal() {
       "ชั้นเรียน": classroomName,
     }));
 
+    // Loaded on demand: the spreadsheet library is large and most visits never export.
+    let XLSX: typeof import("xlsx");
+    try {
+      XLSX = await import("xlsx");
+    } catch (error) {
+      console.error(error);
+      Swal.fire("ส่งออกไม่สำเร็จ", "โหลดตัวสร้างไฟล์ Excel ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง", "error");
+      return;
+    }
     const ws = XLSX.utils.json_to_sheet(rows);
     ws["!cols"] = [{ wch: 8 }, { wch: 16 }, { wch: 32 }, { wch: 16 }];
     const wb = XLSX.utils.book_new();
@@ -1256,7 +1488,9 @@ export default function TeacherPortal() {
 
   return (
     <div className="min-h-screen flex flex-col relative bg-background text-foreground">
-      <div className="pointer-events-none fixed inset-0 grid-backdrop opacity-50 -z-10" />
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:border focus:border-primary focus:px-4 focus:py-3 focus:text-sm focus:font-semibold">
+        ข้ามไปเนื้อหาหลัก
+      </a>
 
       <Header
         teacherName={teacherUser?.username || "ครู"}
@@ -1266,7 +1500,8 @@ export default function TeacherPortal() {
         userEmail={teacherUser?.email}
         onConnectGoogle={handleConnectGoogle}
         onChangePassword={handleChangePassword}
-        onLogout={handleLogout}
+        onLogout={() => void guardUnsaved(handleLogout)}
+        onNavigate={handleNavigate}
         schoolId={teacherUser?.school_id}
         isCoAdmin={Boolean(teacherUser?.is_co_admin)}
       />
@@ -1275,67 +1510,69 @@ export default function TeacherPortal() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onTabChange={handleTabChange}
-        enterBadge={enterSubject && enterClassroom ? `${savedCount}/${currentClassroomStudents.length}` : undefined}
+        enterBadge={enterSubject && enterClassroom && gradeSubjects.some(s => s.id === pickedSubject?.id && s.classroom_ids?.includes(enterClassroom)) ? `${savedCount}/${currentClassroomStudents.length}` : undefined}
         homeroomBadge={homeroomClass ? homeroomStudents.length : undefined}
         isClerical={teacherUser?.is_clerical}
       />
 
       {/* ===== MAIN CONTENT ===== */}
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 animate-fade-in-up">
-        {Boolean(teacherUser?.is_co_admin) && (
-          <div className="mb-6 p-4 rounded-2xl bg-amber-500/8 border border-amber-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold shrink-0">
-                <Shield className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xs font-bold text-amber-800 dark:text-amber-300">
-                  คุณได้รับแต่งตั้งเป็นผู้ช่วยผู้ดูแลระบบ (Co-admin)
-                </div>
-                <div className="text-xs text-muted-foreground mt-0.5">
-                  คุณสามารถเข้าถึงและจัดการข้อมูลระบบแอดมินตามสิทธิ์ที่ได้รับมอบหมายได้
-                </div>
-              </div>
-            </div>
-            <button
-              onClick={() => router.push("/admin")}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 transition-colors cursor-pointer shrink-0"
-            >
-              <span>ไปหน้าระบบแอดมิน</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </button>
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-6 pb-6 md:pb-24 scroll-mt-32 outline-none">
+        {/* The news page brings its own visible heading. */}
+        {activeTab !== "news" && (
+          <h1 className="sr-only">{NAV_TABS.find(t => t.key === activeTab)?.label ?? "หนังสือรับ-ส่ง"}</h1>
+        )}
+        {activeTab === "schedule" && scheduleError && (
+          <div className="mb-5">
+            <LoadError title="โหลดตารางสอนไม่สำเร็จ" onRetry={() => setScheduleReload(n => n + 1)} />
+          </div>
+        )}
+
+        {(activeTab === "homeroom" || activeTab === "yearly-average") && combinedError && (
+          <div className="mb-5">
+            <LoadError title="โหลดรายการภาคเรียนไม่สำเร็จ" onRetry={() => setScheduleReload(n => n + 1)} />
           </div>
         )}
 
         {activeTab === "dashboard" && (
-          <>
-            <CalendarTimeline
-              schoolId={teacherUser?.school_id}
-              academicYear={enterTerm.split("/")[1]}
-              userRole="teacher"
-            />
+          <div className="space-y-10">
             <DashboardTab
               isGradingActive={isGradingActive}
               settingsStartDate={settingsStartDate}
               settingsEndDate={settingsEndDate}
-              teacherName={teacherUser?.username || "ครู"}
-              homeroomClass={homeroomClass}
-              homeroomStudents={homeroomStudents}
               mySubjects={mySubjects}
               students={students}
               classrooms={classrooms}
               grades={grades}
               term={enterTerm}
               myScheduleEntries={myScheduleEntries}
+              scheduleFailed={scheduleError}
+              onRetrySchedule={() => setScheduleReload(n => n + 1)}
               setActiveTab={setActiveTab}
-              setEnterSubject={setEnterSubject}
-              setEnterClassroom={setEnterClassroom}
-              setEvaluateSubjectId={setEvalSubjectId}
-              setEvaluateClassroomId={setEvalClassroomId}
-              setAttendanceSubjectId={setAttendanceSubjectId}
-              setAttendanceClassroomId={setAttendanceClassroomId}
+              onOpenClass={(tab, subjectId, classroomId) => {
+                rememberPick(subjectId, classroomId);
+                setActiveTab(tab);
+              }}
             />
-          </>
+            <CalendarTimeline
+              schoolId={teacherUser?.school_id}
+              academicYear={enterTerm.split("/")[1]}
+              userRole="teacher"
+            />
+          </div>
+        )}
+
+        {isPickView && (
+          <div className="mb-5">
+            <SubjectClassroomPicker
+              subjects={pickSubjects}
+              classrooms={pickRooms}
+              subjectId={pickedSubject?.id ?? ""}
+              classroomId={pickedClassroomId}
+              onSelectSubject={id => guardUnsaved(() => rememberPick(id, pick.classroomId))}
+              onSelectClassroom={id => guardUnsaved(() => rememberPick(pick.subjectId, id))}
+              classroomNote={isGradeView ? roomProgress : undefined}
+            />
+          </div>
         )}
 
         {activeTab === "enter" && (
@@ -1343,13 +1580,9 @@ export default function TeacherPortal() {
             isGradingActive={isGradingActive}
             settingsStartDate={settingsStartDate}
             settingsEndDate={settingsEndDate}
-            mySubjects={gradeSubjects}
             enterSubject={enterSubject}
-            setEnterSubject={setEnterSubject}
             enterClassroom={enterClassroom}
-            setEnterClassroom={setEnterClassroom}
             enterTerm={enterTerm}
-            students={students}
             grades={grades}
             classrooms={classrooms}
             currentSubjectObj={currentSubjectObj}
@@ -1360,9 +1593,11 @@ export default function TeacherPortal() {
             isCombined={isCombined}
             onChangeDisplayMode={handleChangeDisplayMode}
             currentClassroomStudents={currentClassroomStudents}
+            saving={gradeSaving}
+            rowErrors={rowErrors}
             savedCount={savedCount}
-            onNavigateBack={handleEnterGradesBack}
-            onSaveAll={handleSaveAll}
+            onSave={() => void saveDrafts()}
+            drafts={currentDrafts}
             onPrintStudentList={handlePrintClassStudentList}
             onExportStudentListExcel={handleExportClassStudentListExcel}
             useCombinedActivity={useCombinedActivity}
@@ -1370,8 +1605,6 @@ export default function TeacherPortal() {
             getCombinedActivityResult={getCombinedActivityResult}
             rowScores={rowScores}
             setRowScores={setRowScores}
-            handleScoreChange={handleScoreChange}
-            onSaveRow={handleSaveRow}
             onDeleteGrade={handleDeleteGrade}
           />
         )}
@@ -1380,9 +1613,7 @@ export default function TeacherPortal() {
           <StatusTab
             mySubjects={gradeSubjects}
             statusSubject={statusSubject}
-            setStatusSubject={setStatusSubject}
             statusClassroom={statusClassroom}
-            setStatusClassroom={setStatusClassroom}
             classrooms={classrooms}
             statusStudents={statusStudents}
             statusTerm={statusTerm}
@@ -1407,10 +1638,18 @@ export default function TeacherPortal() {
             rankingsLoaded={rankingsLoaded}
             rankingsData={rankingsData}
             onRetryRankings={handleRetryRankings}
+            rankingsError={rankingsError}
+            termDataLoading={Boolean(rankingTermSettingId && rankingTermSettingId !== activeSettingId && homeroomTermData?.settingId !== rankingTermSettingId)}
+            termDataError={Boolean(homeroomTermData?.failed && homeroomTermData.settingId === (rankingTermSettingId || activeSettingId))}
+            onRetryTermData={() => setTermReload(n => n + 1)}
           />
         )}
 
-        {activeTab === "yearly-average" && (
+        {activeTab === "yearly-average" && !combinedError && combinedRankError && (
+          <LoadError title="โหลดคะแนนเฉลี่ยรวมไม่สำเร็จ" onRetry={() => setCombinedRankReload(n => n + 1)} />
+        )}
+
+        {activeTab === "yearly-average" && !combinedError && !combinedRankError && (
           <YearlyAverageTab
             homeroomClass={homeroomClass}
             combinedAvailable={combinedAvailable}
@@ -1419,7 +1658,7 @@ export default function TeacherPortal() {
           />
         )}
 
-        {activeTab === "schedule" && (
+        {activeTab === "schedule" && !scheduleError && (
           <ScheduleTab
             schedulePeriods={schedulePeriods}
             myScheduleEntries={myScheduleEntries}
@@ -1428,49 +1667,59 @@ export default function TeacherPortal() {
           />
         )}
 
-        {activeTab === "evaluate" && (
+        {activeTab === "evaluate" && (evalTopicsError || evalRecordsFailed) && (
+          <LoadError
+            title="โหลดข้อมูลการประเมินไม่สำเร็จ"
+            detail="ยังประเมินไม่ได้จนกว่าจะโหลดผลเดิมสำเร็จ"
+            onRetry={() => {
+              setEvalTopicsReload(n => n + 1);
+              if (evalSubjectId && token) void loadEvalRecords(evalSubjectId, token);
+            }}
+          />
+        )}
+
+        {activeTab === "evaluate" && !evalTopicsError && !evalRecordsFailed && (
           <EvaluateTab
             isEvalActive={isEvalActive}
             isGradingActive={isGradingActive}
             isEvalTermActive={isEvalTermActive}
             settingsStartDate={settingsStartDate}
             settingsEndDate={settingsEndDate}
-            mySubjects={mySubjects}
             evalSubjectId={evalSubjectId}
-            onSelectSubject={handleSelectEvalSubject}
             evalClassroomId={evalClassroomId}
-            setEvalClassroomId={setEvalClassroomId}
-            evalClassroomOptions={evalClassroomOptions}
             evalClassroomStudents={evalClassroomStudents}
             evalActiveTopics={evalActiveTopics}
             evalRecords={evalRecords}
             evalRecordsLoading={evalRecordsLoading}
-            onNavigateBack={() => {
-              if (evalClassroomId) {
-                setEvalClassroomId("");
-              } else {
-                setEvalSubjectId("");
-                setEvalRecords([]);
-              }
-            }}
-            onOpenStudent={handleOpenEvalModal}
+            drafts={currentEvalDrafts}
+            saving={evalSaving}
+            onSetRating={handleSetEvalRating}
+            onSaveStudent={student => saveEvaluations([student])}
+            onSaveAll={() => void handleSaveAllEvaluations()}
+            onDiscardAll={() => dropEvalDrafts(evalDraftStudents.map(s => s.student_id))}
             onCancelEvaluation={handleCancelEvaluation}
           />
         )}
 
-        {activeTab === "attendance" && (
+        {activeTab === "attendance" && attendanceFailed && (
+          <LoadError
+            title="โหลดข้อมูลการเช็คชื่อไม่สำเร็จ"
+            detail="ระบบล็อกการบันทึกไว้ เพื่อไม่ให้ข้อมูลเดิมถูกเขียนทับ"
+            onRetry={() => setAttendanceReload(n => n + 1)}
+          />
+        )}
+
+        {activeTab === "attendance" && !attendanceFailed && (
           <AttendanceTab
             mySubjects={mySubjects}
             attendanceSubjectId={attendanceSubjectId}
-            onSelectSubject={handleSelectAttendanceSubject}
             attendanceClassroomId={attendanceClassroomId}
-            setAttendanceClassroomId={setAttendanceClassroomId}
             attendanceClassroomOptions={attendanceClassroomOptions}
             attendanceClassroomStudents={attendanceClassroomStudents}
             attendanceRows={attendanceRows}
             totalWeeks={attendanceTotalWeeks}
             onSetDays={handleSetAttendanceDays}
-            attendanceLoading={attendanceLoading}
+            attendanceLoading={attendanceSelected && !attendanceLoaded}
             attendanceSaving={attendanceSaving}
             onSaveAll={handleSaveAllAttendance}
             onSaveRow={handleSaveAttendanceRow}
@@ -1483,18 +1732,7 @@ export default function TeacherPortal() {
 
       </main>
 
-      <EvaluateStudentModal
-        isOpen={evalModalOpen}
-        student={evalModalStudent}
-        characterTopics={evalActiveTopics}
-        ratings={evalRatings}
-        onSetRating={handleSetEvalRating}
-        saving={evalSaving}
-        onClose={() => setEvalModalOpen(false)}
-        onSave={handleSaveEvalStudent}
-      />
-
-      {teacherUser && <ChatWidget userId={teacherUser.id} userRole="teacher" />}
+      {teacherUser && <ChatWidget userId={teacherUser.id} userRole="teacher" mobileDockId="chat-dock" />}
     </div>
   );
 }
