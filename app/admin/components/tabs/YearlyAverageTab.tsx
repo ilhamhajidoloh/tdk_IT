@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 import { type SystemSetting, type RankingRow, type DBSubject, type DBGrade, type Tab } from "../types";
+import { rankOrder } from "../../../lib/studentScore";
 import SectionHeader from "../SectionHeader";
 import RankingGrid from "../RankingGrid";
 import ScoresTable, { gradeInfo } from "../ScoresTable";
@@ -272,10 +273,10 @@ export default function YearlyAverageTab({
               ? yearlyAvgData
               : yearlyAvgData.filter((r) => r.classroom_name === yearlyAvgClassroomFilter);
           const classroomSorted = [...filtered].sort(
-            (a, b) => a.classroom_rank - b.classroom_rank || b.percentage - a.percentage
+            (a, b) => rankOrder(a.classroom_rank) - rankOrder(b.classroom_rank) || b.percentage - a.percentage
           );
           const schoolSorted = [...filtered].sort(
-            (a, b) => a.school_rank - b.school_rank || b.percentage - a.percentage
+            (a, b) => rankOrder(a.school_rank) - rankOrder(b.school_rank) || b.percentage - a.percentage
           );
 
           return (

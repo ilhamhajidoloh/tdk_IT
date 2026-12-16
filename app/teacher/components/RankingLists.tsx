@@ -1,8 +1,9 @@
+import { formatPercent, rankOrder } from "../../lib/studentScore";
 export interface RankingRow {
   student_id: string; student_name: string; student_number: number | null;
   classroom_id: string; classroom_name: string; total_score: number; max_possible: number;
   percentage: number; gpa: number; subject_count: number;
-  school_rank: number; classroom_rank: number; school_total: number; classroom_total: number;
+  pending_count: number; school_rank: number | null; classroom_rank: number | null; school_total: number; classroom_total: number;
 }
 
 export default function RankingLists({
@@ -16,8 +17,8 @@ export default function RankingLists({
   rankingsData: RankingRow[];
   suffix?: string;
 }) {
-  const classroomRankings = rankingsData.filter(r => r.classroom_id === myClassroomId).sort((a, b) => a.classroom_rank - b.classroom_rank || b.percentage - a.percentage);
-  const schoolRankingsForClass = rankingsData.filter(r => r.classroom_id === myClassroomId).sort((a, b) => a.school_rank - b.school_rank || b.percentage - a.percentage);
+  const classroomRankings = rankingsData.filter(r => r.classroom_id === myClassroomId).sort((a, b) => rankOrder(a.classroom_rank) - rankOrder(b.classroom_rank) || b.percentage - a.percentage);
+  const schoolRankingsForClass = rankingsData.filter(r => r.classroom_id === myClassroomId).sort((a, b) => rankOrder(a.school_rank) - rankOrder(b.school_rank) || b.percentage - a.percentage);
 
   if (classroomRankings.length === 0) {
     return (
@@ -55,23 +56,23 @@ export default function RankingLists({
             </thead>
             <tbody className="divide-y divide-border">
               {classroomRankings.map(s => (
-                <tr key={`cr-${s.student_id}`} className={`transition-colors ${s.classroom_rank <= 3 ? "bg-status-warn-soft" : "hover:bg-muted"}`}>
+                <tr key={`cr-${s.student_id}`} className={`transition-colors ${rankOrder(s.classroom_rank) <= 3 ? "bg-status-warn-soft" : "hover:bg-muted"}`}>
                   <td className="px-3 py-2.5 text-center">
-                    {s.classroom_rank <= 3 ? (
+                    {rankOrder(s.classroom_rank) <= 3 ? (
                       <span className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-semibold bg-accent-soft text-foreground border border-primary`}>
-                        {s.classroom_rank}
+                        {s.classroom_rank ?? "—"}
                       </span>
                     ) : (
-                      <span className="text-muted-foreground font-semibold text-sm">{s.classroom_rank}</span>
+                      <span className="text-muted-foreground font-semibold text-sm">{s.classroom_rank ?? "—"}</span>
                     )}
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="font-semibold text-foreground text-sm">{s.student_name}</div>
-                    <div className="text-sm text-subtle-foreground">{s.student_id}</div>
+                    <div className="text-sm text-subtle-foreground">{s.student_id}{s.pending_count > 0 && ` · ยังไม่จัดอันดับ (ขาด ${s.pending_count} วิชา)`}</div>
                   </td>
                   <td className="px-3 py-2.5 text-right">
                     <span className={`text-sm font-semibold ${s.subject_count === 0 ? "text-muted-foreground" : s.percentage >= 80 ? "text-status-ok" : s.percentage >= 60 ? "text-status-warn" : s.percentage >= 50 ? "text-status-warn" : "text-status-danger"}`}>
-                      {s.subject_count === 0 ? "—" : `${s.percentage.toFixed(1)}%`}
+                      {s.subject_count === 0 ? "—" : formatPercent(s.percentage)}
                     </span>
                   </td>
                   <td className="px-3 py-2.5 text-right">
@@ -87,28 +88,28 @@ export default function RankingLists({
         {/* Mobile: Cards */}
         <div className="md:hidden max-h-[500px] overflow-y-auto p-3 space-y-2.5">
           {classroomRankings.map(s => (
-            <div key={`cr-mob-${s.student_id}`} className={`p-3 rounded-xl border border-border flex items-center justify-between gap-3 ${s.classroom_rank <= 3 ? "bg-status-warn-soft border-status-warn/30" : "bg-card"}`}>
+            <div key={`cr-mob-${s.student_id}`} className={`p-3 rounded-xl border border-border flex items-center justify-between gap-3 ${rankOrder(s.classroom_rank) <= 3 ? "bg-status-warn-soft border-status-warn/30" : "bg-card"}`}>
               <div className="flex items-center gap-3 min-w-0">
                 <div className="shrink-0">
-                  {s.classroom_rank <= 3 ? (
+                  {rankOrder(s.classroom_rank) <= 3 ? (
                     <span className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-semibold bg-accent-soft text-foreground border border-primary`}>
-                      {s.classroom_rank}
+                      {s.classroom_rank ?? "—"}
                     </span>
                   ) : (
                     <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-muted text-muted-foreground font-semibold text-xs">
-                      {s.classroom_rank}
+                      {s.classroom_rank ?? "—"}
                     </span>
                   )}
                 </div>
                 <div className="min-w-0">
                   <div className="font-semibold text-foreground text-sm truncate">{s.student_name}</div>
-                  <div className="text-sm text-subtle-foreground">รหัส {s.student_id}</div>
+                  <div className="text-sm text-subtle-foreground">รหัส {s.student_id}{s.pending_count > 0 && ` · ยังไม่จัดอันดับ (ขาด ${s.pending_count} วิชา)`}</div>
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0 text-right">
                 <div>
                   <div className={`text-sm font-semibold ${s.subject_count === 0 ? "text-muted-foreground" : s.percentage >= 80 ? "text-status-ok" : s.percentage >= 60 ? "text-status-warn" : s.percentage >= 50 ? "text-status-warn" : "text-status-danger"}`}>
-                    {s.subject_count === 0 ? "—" : `${s.percentage.toFixed(1)}%`}
+                    {s.subject_count === 0 ? "—" : formatPercent(s.percentage)}
                   </div>
                   <span className={`inline-block px-1.5 py-0.5 rounded text-sm font-semibold ${s.subject_count === 0 ? "bg-muted text-muted-foreground" : s.gpa >= 3.0 ? "bg-status-ok-soft text-status-ok" : s.gpa >= 2.0 ? "bg-status-warn-soft text-status-warn" : s.gpa >= 1.0 ? "bg-status-warn-soft text-status-warn" : "bg-status-danger-soft text-status-danger"}`}>
                     {s.subject_count === 0 ? "ยังไม่มีคะแนน" : `GPA ${s.gpa.toFixed(2)}`}
@@ -146,21 +147,21 @@ export default function RankingLists({
               {schoolRankingsForClass.map(s => (
                 <tr key={`sr-${s.student_id}`} className="hover:bg-muted transition-colors">
                   <td className="px-3 py-2.5 text-center">
-                    {s.school_rank <= 3 ? (
+                    {rankOrder(s.school_rank) <= 3 ? (
                       <span className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-semibold bg-accent-soft text-foreground border border-primary`}>
-                        {s.school_rank}
+                        {s.school_rank ?? "—"}
                       </span>
                     ) : (
-                      <span className="text-muted-foreground font-semibold text-sm">{s.school_rank}</span>
+                      <span className="text-muted-foreground font-semibold text-sm">{s.school_rank ?? "—"}</span>
                     )}
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="font-semibold text-foreground text-sm">{s.student_name}</div>
-                    <div className="text-sm text-subtle-foreground">{s.student_id} · อันดับ {s.school_rank}/{s.school_total}</div>
+                    <div className="text-sm text-subtle-foreground">{s.student_id} · อันดับ {s.school_rank ?? "—"}/{s.school_total}</div>
                   </td>
                   <td className="px-3 py-2.5 text-right">
                     <span className={`text-sm font-semibold ${s.subject_count === 0 ? "text-muted-foreground" : s.percentage >= 80 ? "text-status-ok" : s.percentage >= 60 ? "text-status-warn" : s.percentage >= 50 ? "text-status-warn" : "text-status-danger"}`}>
-                      {s.subject_count === 0 ? "—" : `${s.percentage.toFixed(1)}%`}
+                      {s.subject_count === 0 ? "—" : formatPercent(s.percentage)}
                     </span>
                   </td>
                   <td className="px-3 py-2.5 text-right">
@@ -179,25 +180,25 @@ export default function RankingLists({
             <div key={`sr-mob-${s.student_id}`} className="p-3 rounded-xl border border-border flex items-center justify-between gap-3 bg-card">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="shrink-0">
-                  {s.school_rank <= 3 ? (
+                  {rankOrder(s.school_rank) <= 3 ? (
                     <span className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-semibold bg-accent-soft text-foreground border border-primary`}>
-                      {s.school_rank}
+                      {s.school_rank ?? "—"}
                     </span>
                   ) : (
                     <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-muted text-muted-foreground font-semibold text-xs">
-                      {s.school_rank}
+                      {s.school_rank ?? "—"}
                     </span>
                   )}
                 </div>
                 <div className="min-w-0">
                   <div className="font-semibold text-foreground text-sm truncate">{s.student_name}</div>
-                  <div className="text-sm text-subtle-foreground">รหัส {s.student_id} • อันดับโรงเรียน {s.school_rank}/{s.school_total}</div>
+                  <div className="text-sm text-subtle-foreground">รหัส {s.student_id} • อันดับโรงเรียน {s.school_rank ?? "—"}/{s.school_total}</div>
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0 text-right">
                 <div>
                   <div className={`text-sm font-semibold ${s.subject_count === 0 ? "text-muted-foreground" : s.percentage >= 80 ? "text-status-ok" : s.percentage >= 60 ? "text-status-warn" : s.percentage >= 50 ? "text-status-warn" : "text-status-danger"}`}>
-                    {s.subject_count === 0 ? "—" : `${s.percentage.toFixed(1)}%`}
+                    {s.subject_count === 0 ? "—" : formatPercent(s.percentage)}
                   </div>
                   <span className={`inline-block px-1.5 py-0.5 rounded text-sm font-semibold ${s.subject_count === 0 ? "bg-muted text-muted-foreground" : s.gpa >= 3.0 ? "bg-status-ok-soft text-status-ok" : s.gpa >= 2.0 ? "bg-status-warn-soft text-status-warn" : s.gpa >= 1.0 ? "bg-status-warn-soft text-status-warn" : "bg-status-danger-soft text-status-danger"}`}>
                     {s.subject_count === 0 ? "ยังไม่มีคะแนน" : `GPA ${s.gpa.toFixed(2)}`}

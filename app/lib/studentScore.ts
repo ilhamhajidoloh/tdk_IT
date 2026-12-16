@@ -143,3 +143,37 @@ export function summarizeScores<S extends ScoredSubject & { credit_hours?: numbe
     gpa: credits > 0 ? points / credits : null,
   };
 }
+
+/**
+ * Folds the rows of several terms into one row per subject, with the maxima added
+ * up. A part that any of those terms is still waiting for stays empty.
+ */
+export function combineTerms<S extends AssignedSubject, G extends EnteredScores>(
+  terms: { rows: SubjectScore<S, G>[]; defaults: { midterm: number; final: number } }[],
+): { subject: S; grade: EnteredScores }[] {
+  const merged = new Map<string, { subject: S; midMax: number; finMax: number; mid: number; fin: number; midMissing: boolean; finMissing: boolean }>();
+  for (const { rows, defaults } of terms) {
+    for (const { subject, grade } of rows) {
+      const key = nameKey(subject.name);
+      const entry = merged.get(key) ?? { subject, midMax: 0, finMax: 0, mid: 0, fin: 0, midMissing: false, finMissing: false };
+      const result = assessScore(grade, subject, defaults);
+      entry.subject = subject;
+      entry.midMax += result.midMax;
+      entry.finMax += result.finMax;
+      entry.mid += result.mid ?? 0;
+      entry.fin += result.fin ?? 0;
+      entry.midMissing ||= result.midMax > 0 && result.mid === null;
+      entry.finMissing ||= result.finMax > 0 && result.fin === null;
+      merged.set(key, entry);
+    }
+  }
+  return [...merged.values()].map(entry => ({
+    subject: { ...entry.subject, midterm_max_score: entry.midMax, final_max_score: entry.finMax },
+    grade: { midterm_score: entry.midMissing ? null : entry.mid, final_score: entry.finMissing ? null : entry.fin },
+  }));
+}
+
+/** Sort key that puts students without a rank last. */
+export function rankOrder(rank: number | null | undefined): number {
+  return rank ?? Number.MAX_SAFE_INTEGER;
+}

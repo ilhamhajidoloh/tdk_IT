@@ -3,6 +3,7 @@ import pool from "@/app/lib/db";
 import { verifyUser } from "@/app/lib/verifyUser";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 import { getGradeReleaseState } from "@/app/lib/gradeReleaseQuery";
+import { combineTerms, studentSubjects, summarizeScores, truncatePercent } from "@/app/lib/studentScore";
 
 export async function GET(req: NextRequest) {
   const user = await verifyUser(req);
@@ -67,7 +68,8 @@ export async function GET(req: NextRequest) {
 async function handleSingleTerm(settingId: string, termKey: string, schoolId: string | null, defaultMidMax: number, defaultFinMax: number, studentId: string | null, includeActivityScores: boolean) {
   const [subjectsRes, studentsRes] = await Promise.all([
     pool.query(
-      `SELECT s.id, s.name, s.subject_type, s.midterm_max_score, s.final_max_score, s.credit_hours, s.sort_order,
+      `SELECT s.id, s.name, s.subject_type, s.midterm_max_score, s.final_max_score, s.credit_hours, s.sort_order, s.score_display_mode,
+              COALESCE(array_agg(sc.classroom_id) FILTER (WHERE sc.classroom_id IS NOT NULL), '{}') AS classroom_ids,
               COALESCE(array_agg(sc.classroom_id) FILTER (WHERE sc.classroom_id IS NOT NULL AND NOT COALESCE(sc.score_enabled, TRUE)), '{}') AS score_disabled_classroom_ids
        FROM subjects s
        LEFT JOIN subject_classrooms sc ON sc.subject_id = s.id
@@ -116,9 +118,9 @@ async function handleSingleTerm(settingId: string, termKey: string, schoolId: st
     });
   }
 
-  const subjectMap = new Map<string, any>(subjects.map((s: any) => [s.name?.trim().toLowerCase(), s]));
-
-  const studentScores = calcStudentScores(studentsRes.rows, gradeMap, subjectMap, defaultMidMax, defaultFinMax, includeActivityScores);
+  const defaults = { midterm: Number(defaultMidMax ?? 50), final: Number(defaultFinMax ?? 50) };
+  const studentScores = studentsRes.rows.map((st: any) =>
+    scoreRow(st, studentSubjects<any, any>(subjects, gradeMap.get(st.student_id) || [], st.classroom_id), defaults, includeActivityScores));
   const result = assignRanks(studentScores);
   return NextResponse.json(studentId ? result.filter((row: any) => row.student_id === studentId) : result);
 }
@@ -143,7 +145,7 @@ async function handleCombined(settingId: string, academicYear: string, schoolId:
 
   const [allSubjectsRes, enrollmentsRes] = await Promise.all([
     pool.query(
-      `SELECT s.id, s.name, s.subject_type, s.midterm_max_score, s.final_max_score, s.credit_hours, s.setting_id, s.sort_order,
+      `SELECT s.id, s.name, s.subject_type, s.midterm_max_score, s.final_max_score, s.credit_hours, s.setting_id, s.sort_order, s.score_display_mode,
               COALESCE(array_agg(sc.classroom_id) FILTER (WHERE sc.classroom_id IS NOT NULL), '{}') AS classroom_ids,
               COALESCE(array_agg(sc.classroom_id) FILTER (WHERE sc.classroom_id IS NOT NULL AND NOT COALESCE(sc.score_enabled, TRUE)), '{}') AS score_disabled_classroom_ids
        FROM subjects s
@@ -210,31 +212,39 @@ async function handleCombined(settingId: string, academicYear: string, schoolId:
     }
   }
 
-  const gradeMap = new Map<string, { subject: string; midterm_score: number | null; final_score: number | null }[]>();
-  const combinedGrades = new Map<string, Map<string, { midterm_total: number; final_total: number; count: number }>>();
-
+  const gradesByTerm = new Map<string, any[]>();
   for (const g of gradesRes.rows) {
-    if (!combinedGrades.has(g.student_id)) combinedGrades.set(g.student_id, new Map());
-    const studentMap = combinedGrades.get(g.student_id)!;
-    const subKey = g.subject?.trim().toLowerCase();
-    if (!studentMap.has(subKey)) studentMap.set(subKey, { midterm_total: 0, final_total: 0, count: 0 });
-    const entry = studentMap.get(subKey)!;
-    entry.midterm_total += g.midterm_score !== null ? Number(g.midterm_score) : 0;
-    entry.final_total += g.final_score !== null ? Number(g.final_score) : 0;
-    entry.count++;
-  }
-
-  combinedGrades.forEach((subMap, studentId) => {
-    const arr: { subject: string; midterm_score: number | null; final_score: number | null }[] = [];
-    subMap.forEach((scores, subKey) => {
-      arr.push({
-        subject: subKey,
-        midterm_score: scores.midterm_total,
-        final_score: scores.final_total,
-      });
+    const key = `${g.term}|${g.student_id}`;
+    if (!gradesByTerm.has(key)) gradesByTerm.set(key, []);
+    gradesByTerm.get(key)!.push({
+      subject: g.subject,
+      midterm_score: g.midterm_score !== null ? Number(g.midterm_score) : null,
+      final_score: g.final_score !== null ? Number(g.final_score) : null,
     });
-    gradeMap.set(studentId, arr);
-  });
+  }
+  const classroomByTerm = new Map<string, string>(
+    enrollmentsRes.rows.map((row: any) => [`${row.setting_id}|${row.student_id}`, row.classroom_id]),
+  );
+
+  const rowsByStudent = new Map<string, any[]>(students.map((st: any) => [
+    st.student_id,
+    combineTerms<any, any>(bothSettingsRes.rows.map((setting: any) => {
+      const classroomId = classroomByTerm.get(`${setting.id}|${st.student_id}`);
+      return {
+        rows: classroomId
+          ? studentSubjects<any, any>(
+              allSubjectsRes.rows.filter((s: any) => s.setting_id === setting.id),
+              gradesByTerm.get(`${setting.term}/${academicYear}|${st.student_id}`) || [],
+              classroomId,
+            )
+          : [],
+        defaults: {
+          midterm: Number(setting.midterm_max_score ?? defaultMidMax ?? 50),
+          final: Number(setting.final_max_score ?? defaultFinMax ?? 50),
+        },
+      };
+    })),
+  ]));
 
   const combinedSubjectMap = new Map<string, any>();
   subjectMap.forEach((sub, key) => {
@@ -250,10 +260,10 @@ async function handleCombined(settingId: string, academicYear: string, schoolId:
     });
   });
 
-  const combinedDefaultMidMax = Number(defaultMidMax) * 2;
-  const combinedDefaultFinMax = Number(defaultFinMax) * 2;
-
-  const studentScores = calcStudentScores(students, gradeMap, combinedSubjectMap, combinedDefaultMidMax, combinedDefaultFinMax, includeActivityScores);
+  // Each combined row already carries its own maxima.
+  const combinedDefaults = { midterm: 0, final: 0 };
+  const studentScores = students.map((st: any) =>
+    scoreRow(st, rowsByStudent.get(st.student_id) || [], combinedDefaults, includeActivityScores));
   const result = assignRanks(studentScores);
   const filteredResult = studentId ? result.filter((row: any) => row.student_id === studentId) : result;
 
@@ -272,6 +282,7 @@ async function handleCombined(settingId: string, academicYear: string, schoolId:
       midterm_max_score: s.midterm_max_score,
       final_max_score: s.final_max_score,
       sort_order: s.sort_order,
+      score_display_mode: s.score_display_mode,
       classroom_ids: s.classroom_ids || [],
     }));
 
@@ -308,16 +319,12 @@ async function handleCombined(settingId: string, academicYear: string, schoolId:
     }
   }
 
+  // A part still missing in either term is sent as empty, never as a partial sum.
   const gradesList: { student_id: string; subject: string; midterm_score: number | null; final_score: number | null }[] = [];
-  gradeMap.forEach((arr, sId) => {
+  rowsByStudent.forEach((rows, sId) => {
     if (studentId && sId !== studentId) return;
-    for (const item of arr) {
-      gradesList.push({
-        student_id: sId,
-        subject: item.subject,
-        midterm_score: item.midterm_score,
-        final_score: item.final_score,
-      });
+    for (const { subject, grade } of rows) {
+      gradesList.push({ student_id: sId, subject: subject.name?.trim().toLowerCase(), ...grade });
     }
   });
 
@@ -328,122 +335,58 @@ async function handleCombined(settingId: string, academicYear: string, schoolId:
   });
 }
 
-function calcStudentScores(
-  students: any[],
-  gradeMap: Map<string, { subject: string; midterm_score: number | null; final_score: number | null }[]>,
-  subjectMap: Map<string, any>,
-  defaultMidMax: number,
-  defaultFinMax: number,
-  includeActivityScores: boolean
-) {
-  return students.map((st: any) => {
-    const sg = gradeMap.get(st.student_id) || [];
-    let totalScore = 0;
-    let maxPossible = 0;
-    let totalGpaPoints = 0;
-    let totalCredits = 0;
-
-    sg.forEach(g => {
-      const sub = subjectMap.get(g.subject?.trim().toLowerCase()) as any;
-      const isActivity = sub?.subject_type === "activity";
-      const activityHasScores = (Number(sub?.midterm_max_score) || 0) + (Number(sub?.final_max_score) || 0) > 0;
-      const scoreDisabledForClassroom = Array.isArray(sub?.score_disabled_classroom_ids) && sub.score_disabled_classroom_ids.includes(st.classroom_id);
-      if (isActivity && (!includeActivityScores || !activityHasScores || scoreDisabledForClassroom)) return;
-      const mMax = Number(sub?.midterm_max_score) || Number(defaultMidMax) || 50;
-      const fMax = Number(sub?.final_max_score) || Number(defaultFinMax) || 50;
-      const credits = Number(sub?.credit_hours) || 1;
-      const mid = g.midterm_score ?? 0;
-      const fin = g.final_score ?? 0;
-      const subTotal = mid + fin;
-      const subMax = mMax + fMax;
-
-      totalScore += subTotal;
-      maxPossible += subMax;
-
-      // Activities can affect the ranking percentage, but remain pass/fail and do not affect GPA.
-      if (isActivity) return;
-      const pct = subMax > 0 ? (subTotal / subMax) * 100 : 0;
-      let point = 0;
-      if (pct >= 80) point = 4;
-      else if (pct >= 75) point = 3.5;
-      else if (pct >= 70) point = 3;
-      else if (pct >= 65) point = 2.5;
-      else if (pct >= 60) point = 2;
-      else if (pct >= 55) point = 1.5;
-      else if (pct >= 50) point = 1;
-      totalGpaPoints += point * credits;
-      totalCredits += credits;
-    });
-
-    const percentage = maxPossible > 0 ? (totalScore / maxPossible) * 100 : 0;
-    const gpa = totalCredits > 0 ? totalGpaPoints / totalCredits : 0;
-
-    return {
-      student_id: st.student_id,
-      student_name: st.name,
-      student_number: st.student_number,
-      classroom_id: st.classroom_id,
-      classroom_name: st.classroom_name,
-      classroom_name_thai: st.classroom_name_thai || null,
-      classroom_name_rumi: st.classroom_name_rumi || null,
-      classroom_name_jawi: st.classroom_name_jawi || null,
-      total_score: totalScore,
-      max_possible: maxPossible,
-      percentage: Math.round(percentage * 100) / 100,
-      gpa: Math.round(gpa * 100) / 100,
-      subject_count: sg.filter(g => {
-        const sub = subjectMap.get(g.subject?.trim().toLowerCase()) as any;
-        const isActivity = sub?.subject_type === "activity";
-        const activityHasScores = (Number(sub?.midterm_max_score) || 0) + (Number(sub?.final_max_score) || 0) > 0;
-        const scoreDisabledForClassroom = Array.isArray(sub?.score_disabled_classroom_ids) && sub.score_disabled_classroom_ids.includes(st.classroom_id);
-        return !isActivity || (includeActivityScores && activityHasScores && !scoreDisabledForClassroom);
-      }).length,
-    };
-  });
+function scoreRow(st: any, rows: any[], defaults: { midterm: number; final: number }, includeActivities: boolean) {
+  const summary = summarizeScores<any>(rows, defaults, { includeActivities });
+  return {
+    student_id: st.student_id,
+    student_name: st.name,
+    student_number: st.student_number,
+    classroom_id: st.classroom_id,
+    classroom_name: st.classroom_name,
+    classroom_name_thai: st.classroom_name_thai || null,
+    classroom_name_rumi: st.classroom_name_rumi || null,
+    classroom_name_jawi: st.classroom_name_jawi || null,
+    total_score: summary.total,
+    max_possible: summary.max,
+    percentage: truncatePercent(summary.percentage ?? 0),
+    gpa: Math.round((summary.gpa ?? 0) * 100) / 100,
+    subject_count: summary.graded,
+    pending_count: summary.pending,
+  };
 }
 
+// Students still missing a score are listed but not ranked.
 function assignRanks(studentScores: any[]) {
-  studentScores.sort((a: any, b: any) => b.percentage - a.percentage || b.total_score - a.total_score);
-  let schoolRank = 0;
-  let prevPct = -1;
-  let sameCount = 0;
-  for (const s of studentScores) {
-    if (s.percentage !== prevPct) {
-      schoolRank += 1 + sameCount;
-      sameCount = 0;
-    } else {
-      sameCount++;
-    }
-    s.school_rank = schoolRank;
-    prevPct = s.percentage;
-  }
+  const byScore = (a: any, b: any) => b.percentage - a.percentage || b.total_score - a.total_score;
+  const isComplete = (s: any) => s.pending_count === 0 && s.subject_count > 0;
+  studentScores.sort((a: any, b: any) => Number(isComplete(b)) - Number(isComplete(a)) || byScore(a, b));
 
-  const classroomGroups = new Map<string, typeof studentScores>();
+  const rank = (group: any[], field: "school_rank" | "classroom_rank") => {
+    let place = 0;
+    let previous = -1;
+    group.filter(isComplete).sort(byScore).forEach((s, index) => {
+      if (s.percentage !== previous) place = index + 1;
+      s[field] = place;
+      previous = s.percentage;
+    });
+  };
+  for (const s of studentScores) {
+    s.school_rank = null;
+    s.classroom_rank = null;
+  }
+  rank(studentScores, "school_rank");
+
+  const classroomGroups = new Map<string, any[]>();
   for (const s of studentScores) {
     if (!classroomGroups.has(s.classroom_id)) classroomGroups.set(s.classroom_id, []);
     classroomGroups.get(s.classroom_id)!.push(s);
   }
-  classroomGroups.forEach(group => {
-    group.sort((a: any, b: any) => b.percentage - a.percentage || b.total_score - a.total_score);
-    let rank = 0;
-    let prev = -1;
-    let same = 0;
-    for (const s of group) {
-      if (s.percentage !== prev) {
-        rank += 1 + same;
-        same = 0;
-      } else {
-        same++;
-      }
-      s.classroom_rank = rank;
-      prev = s.percentage;
-    }
-  });
+  classroomGroups.forEach(group => rank(group, "classroom_rank"));
 
-  const totalStudents = studentScores.length;
+  const rankedTotal = studentScores.filter(isComplete).length;
   return studentScores.map((s: any) => ({
     ...s,
-    school_total: totalStudents,
-    classroom_total: classroomGroups.get(s.classroom_id)?.length || 0,
+    school_total: rankedTotal,
+    classroom_total: classroomGroups.get(s.classroom_id)?.filter(isComplete).length || 0,
   }));
 }

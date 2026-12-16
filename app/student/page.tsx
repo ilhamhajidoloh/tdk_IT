@@ -112,7 +112,7 @@ export default function StudentPortal() {
   const [scheduleError, setScheduleError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const loadedKey = useRef<string | null>(null);
-  const [myRanking, setMyRanking] = useState<{ school_rank: number; school_total: number; classroom_rank: number; classroom_total: number } | null>(null);
+  const [myRanking, setMyRanking] = useState<{ school_rank: number | null; school_total: number; classroom_rank: number | null; classroom_total: number; pending_count: number } | null>(null);
   // Classroom, roll number and homeroom teachers are per term, so the term on screen needs its own lookup.
   const [termRecord, setTermRecord] = useState<{ settingId: number; classroom: DBClassroom | null; studentNumber: number | null } | null>(null);
   const router = useRouter();

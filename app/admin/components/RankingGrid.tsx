@@ -1,6 +1,7 @@
 "use client";
 
 import { type RankingRow } from "./types";
+import { formatPercent, rankOrder } from "../../lib/studentScore";
 import PaginationBar, { usePagination } from "./PaginationBar";
 
 export default function RankingGrid({
@@ -50,11 +51,11 @@ export default function RankingGrid({
                 <tr
                   key={`cr-${s.student_id}`}
                   className={`transition-colors ${
-                    s.classroom_rank <= 3 ? "bg-amber-50/40 dark:bg-amber-500/10" : "hover:bg-muted"
+                    rankOrder(s.classroom_rank) <= 3 ? "bg-amber-50/40 dark:bg-amber-500/10" : "hover:bg-muted"
                   }`}
                 >
                   <td className="px-3 py-2.5 text-center">
-                    {s.classroom_rank <= 3 ? (
+                    {rankOrder(s.classroom_rank) <= 3 ? (
                       <span
                         className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${
                           s.classroom_rank === 1
@@ -64,15 +65,15 @@ export default function RankingGrid({
                             : "bg-orange-300 text-white"
                         }`}
                       >
-                        {s.classroom_rank}
+                        {s.classroom_rank ?? "—"}
                       </span>
                     ) : (
-                      <span className="text-muted-foreground font-bold text-xs">{s.classroom_rank}</span>
+                      <span className="text-muted-foreground font-bold text-xs">{s.classroom_rank ?? "—"}</span>
                     )}
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="font-semibold text-foreground text-xs">{s.student_name}</div>
-                    <div className="text-xs text-subtle-foreground">{s.student_id}</div>
+                    <div className="text-xs text-subtle-foreground">{s.student_id}{s.pending_count > 0 && ` · ยังไม่จัดอันดับ (ขาด ${s.pending_count} วิชา)`}</div>
                   </td>
                   <td className="px-3 py-2.5 text-center text-xs text-muted-foreground font-semibold">
                     {s.classroom_name}
@@ -89,7 +90,7 @@ export default function RankingGrid({
                           : "text-status-danger"
                       }`}
                     >
-                      {s.percentage.toFixed(1)}%
+                      {s.subject_count === 0 ? "—" : formatPercent(s.percentage)}
                     </span>
                   </td>
                   <td className="px-3 py-2.5 text-center">
@@ -118,12 +119,12 @@ export default function RankingGrid({
             <div
               key={`cr-mob-${s.student_id}`}
               className={`p-3 rounded-xl border border-border flex items-center justify-between gap-3 ${
-                s.classroom_rank <= 3 ? "bg-amber-50/40 dark:bg-amber-500/10 border-amber-200/50" : "bg-card"
+                rankOrder(s.classroom_rank) <= 3 ? "bg-amber-50/40 dark:bg-amber-500/10 border-amber-200/50" : "bg-card"
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="shrink-0">
-                  {s.classroom_rank <= 3 ? (
+                  {rankOrder(s.classroom_rank) <= 3 ? (
                     <span
                       className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${
                         s.classroom_rank === 1
@@ -133,18 +134,18 @@ export default function RankingGrid({
                           : "bg-orange-300 text-white"
                       }`}
                     >
-                      {s.classroom_rank}
+                      {s.classroom_rank ?? "—"}
                     </span>
                   ) : (
                     <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-muted text-muted-foreground font-bold text-xs">
-                      {s.classroom_rank}
+                      {s.classroom_rank ?? "—"}
                     </span>
                   )}
                 </div>
                 <div className="min-w-0">
                   <div className="font-semibold text-foreground text-xs truncate">{s.student_name}</div>
                   <div className="text-xs text-subtle-foreground">
-                    รหัส {s.student_id} • ห้อง {s.classroom_name}
+                    รหัส {s.student_id} • ห้อง {s.classroom_name}{s.pending_count > 0 && ` · ยังไม่จัดอันดับ (ขาด ${s.pending_count} วิชา)`}
                   </div>
                 </div>
               </div>
@@ -161,7 +162,7 @@ export default function RankingGrid({
                         : "text-status-danger"
                     }`}
                   >
-                    {s.percentage.toFixed(1)}%
+                    {s.subject_count === 0 ? "—" : formatPercent(s.percentage)}
                   </div>
                   <span
                     className={`inline-block px-1.5 py-0.5 rounded text-xs font-bold ${
@@ -224,11 +225,11 @@ export default function RankingGrid({
                 <tr
                   key={`sr-${s.student_id}`}
                   className={`transition-colors ${
-                    s.school_rank <= 3 ? "bg-amber-50/40 dark:bg-amber-500/10" : "hover:bg-muted"
+                    rankOrder(s.school_rank) <= 3 ? "bg-amber-50/40 dark:bg-amber-500/10" : "hover:bg-muted"
                   }`}
                 >
                   <td className="px-3 py-2.5 text-center">
-                    {s.school_rank <= 3 ? (
+                    {rankOrder(s.school_rank) <= 3 ? (
                       <span
                         className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${
                           s.school_rank === 1
@@ -238,15 +239,15 @@ export default function RankingGrid({
                             : "bg-orange-300 text-white"
                         }`}
                       >
-                        {s.school_rank}
+                        {s.school_rank ?? "—"}
                       </span>
                     ) : (
-                      <span className="text-muted-foreground font-bold text-xs">{s.school_rank}</span>
+                      <span className="text-muted-foreground font-bold text-xs">{s.school_rank ?? "—"}</span>
                     )}
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="font-semibold text-foreground text-xs">{s.student_name}</div>
-                    <div className="text-xs text-subtle-foreground">{s.student_id}</div>
+                    <div className="text-xs text-subtle-foreground">{s.student_id}{s.pending_count > 0 && ` · ยังไม่จัดอันดับ (ขาด ${s.pending_count} วิชา)`}</div>
                   </td>
                   <td className="px-3 py-2.5 text-center text-xs text-muted-foreground font-semibold">
                     {s.classroom_name}
@@ -263,7 +264,7 @@ export default function RankingGrid({
                           : "text-status-danger"
                       }`}
                     >
-                      {s.percentage.toFixed(1)}%
+                      {s.subject_count === 0 ? "—" : formatPercent(s.percentage)}
                     </span>
                   </td>
                   <td className="px-3 py-2.5 text-center">
@@ -292,12 +293,12 @@ export default function RankingGrid({
             <div
               key={`sr-mob-${s.student_id}`}
               className={`p-3 rounded-xl border border-border flex items-center justify-between gap-3 ${
-                s.school_rank <= 3 ? "bg-amber-50/40 dark:bg-amber-500/10 border-amber-200/50" : "bg-card"
+                rankOrder(s.school_rank) <= 3 ? "bg-amber-50/40 dark:bg-amber-500/10 border-amber-200/50" : "bg-card"
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="shrink-0">
-                  {s.school_rank <= 3 ? (
+                  {rankOrder(s.school_rank) <= 3 ? (
                     <span
                       className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${
                         s.school_rank === 1
@@ -307,18 +308,18 @@ export default function RankingGrid({
                           : "bg-orange-300 text-white"
                       }`}
                     >
-                      {s.school_rank}
+                      {s.school_rank ?? "—"}
                     </span>
                   ) : (
                     <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-muted text-muted-foreground font-bold text-xs">
-                      {s.school_rank}
+                      {s.school_rank ?? "—"}
                     </span>
                   )}
                 </div>
                 <div className="min-w-0">
                   <div className="font-semibold text-foreground text-xs truncate">{s.student_name}</div>
                   <div className="text-xs text-subtle-foreground">
-                    รหัส {s.student_id} • ห้อง {s.classroom_name}
+                    รหัส {s.student_id} • ห้อง {s.classroom_name}{s.pending_count > 0 && ` · ยังไม่จัดอันดับ (ขาด ${s.pending_count} วิชา)`}
                   </div>
                 </div>
               </div>
@@ -335,7 +336,7 @@ export default function RankingGrid({
                         : "text-status-danger"
                     }`}
                   >
-                    {s.percentage.toFixed(1)}%
+                    {s.subject_count === 0 ? "—" : formatPercent(s.percentage)}
                   </div>
                   <span
                     className={`inline-block px-1.5 py-0.5 rounded text-xs font-bold ${

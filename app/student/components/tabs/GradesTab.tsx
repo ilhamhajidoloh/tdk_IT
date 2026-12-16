@@ -46,7 +46,7 @@ interface GradesTabProps {
   subjectsList: DBSubject[];
   midtermMax: number;
   finalMax: number;
-  ranking: { school_rank: number; school_total: number; classroom_rank: number; classroom_total: number } | null;
+  ranking: { school_rank: number | null; school_total: number; classroom_rank: number | null; classroom_total: number; pending_count: number } | null;
   onGradesReleased: () => void;
 }
 
@@ -299,7 +299,7 @@ export default function GradesTab({
     : 0;
 
   // A rank built on missing scores is not final, so documents leave it out.
-  const finalRanking = pendingCount === 0 ? ranking : null;
+  const finalRanking = pendingCount === 0 && ranking?.school_rank != null ? ranking : null;
 
   const t = (key: string) => translate(key, pdfLanguage);
 
@@ -940,7 +940,7 @@ export default function GradesTab({
                           <div className="text-xs text-muted-foreground font-medium">ในห้องเรียน</div>
                           <div className="flex items-baseline gap-1 mt-1">
                             <span className="text-2xl sm:text-3xl font-extrabold text-foreground">
-                              {ranking.classroom_rank}
+                              {ranking.classroom_rank ?? "—"}
                             </span>
                             <span className="text-xs font-semibold text-subtle-foreground">
                               /{ranking.classroom_total}
@@ -951,7 +951,7 @@ export default function GradesTab({
                           <div className="text-xs text-muted-foreground font-medium">ในโรงเรียน</div>
                           <div className="flex items-baseline gap-1 mt-1">
                             <span className="text-2xl sm:text-3xl font-extrabold text-foreground">
-                              {ranking.school_rank}
+                              {ranking.school_rank ?? "—"}
                             </span>
                             <span className="text-xs font-semibold text-subtle-foreground">
                               /{ranking.school_total}
@@ -959,8 +959,10 @@ export default function GradesTab({
                           </div>
                         </div>
                       </div>
-                      {pendingCount > 0 && (
-                        <p className="text-xs text-muted-foreground">คะแนนยังไม่ครบ {pendingCount} วิชา อันดับอาจเปลี่ยน</p>
+                      {ranking.school_rank === null && (
+                        <p className="text-xs text-muted-foreground">
+                          {ranking.pending_count > 0 ? `ยังไม่จัดอันดับ เพราะคะแนนยังไม่ครบ ${ranking.pending_count} วิชา` : "ยังไม่จัดอันดับ"}
+                        </p>
                       )}
                     </div>
                   </div>

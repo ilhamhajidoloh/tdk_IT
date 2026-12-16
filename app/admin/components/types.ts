@@ -160,8 +160,10 @@ export interface RankingRow {
   percentage: number;
   gpa: number;
   subject_count: number;
-  school_rank: number;
-  classroom_rank: number;
+  pending_count: number;
+  /** null while the student is still missing scores. */
+  school_rank: number | null;
+  classroom_rank: number | null;
   school_total: number;
   classroom_total: number;
 }

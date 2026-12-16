@@ -1,5 +1,6 @@
 import { ArrowRight, RefreshCw } from "lucide-react";
 import { type SystemSetting, type RankingRow, type Tab } from "../types";
+import { rankOrder } from "../../../lib/studentScore";
 import SectionHeader from "../SectionHeader";
 import TermSelector from "../TermSelector";
 import RankingGrid from "../RankingGrid";
@@ -132,10 +133,10 @@ export default function RankingsTab({
               ? rankingsData
               : rankingsData.filter((r) => r.classroom_name === rankingsClassroomFilter);
           const classroomSorted = [...filtered].sort(
-            (a, b) => a.classroom_rank - b.classroom_rank || b.percentage - a.percentage
+            (a, b) => rankOrder(a.classroom_rank) - rankOrder(b.classroom_rank) || b.percentage - a.percentage
           );
           const schoolSorted = [...filtered].sort(
-            (a, b) => a.school_rank - b.school_rank || b.percentage - a.percentage
+            (a, b) => rankOrder(a.school_rank) - rankOrder(b.school_rank) || b.percentage - a.percentage
           );
 
           return (

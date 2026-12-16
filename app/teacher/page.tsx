@@ -77,7 +77,7 @@ export default function TeacherPortal() {
     student_id: string; student_name: string; student_number: number | null;
     classroom_id: string; classroom_name: string; total_score: number; max_possible: number;
     percentage: number; gpa: number; subject_count: number;
-    school_rank: number; classroom_rank: number; school_total: number; classroom_total: number;
+    pending_count: number; school_rank: number | null; classroom_rank: number | null; school_total: number; classroom_total: number;
   }[]>([]);
   const [rankingsLoaded, setRankingsLoaded] = useState(false);
   const [rankingsRetryTrigger, setRankingsRetryTrigger] = useState(0);
