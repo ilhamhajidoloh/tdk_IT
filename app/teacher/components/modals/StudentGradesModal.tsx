@@ -34,7 +34,7 @@ export default function StudentGradesModal({
   gpa,
   onClose,
 }: StudentGradesModalProps) {
-  const dialogRef = useDialogA11y(true, onClose);
+  const dialogRef = useDialogA11y(student !== null, onClose);
 
   if (!student) return null;
 
