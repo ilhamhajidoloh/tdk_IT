@@ -1,6 +1,7 @@
 "use client";
 
-import { Mail, KeyRound, LogOut, User, GraduationCap } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Mail, KeyRound, LogOut, User, CircleUserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import ThemeToggle from "../../components/ThemeToggle";
 import { SchoolLogo, useSchoolBrand } from "../../components/SchoolBrand";
@@ -16,6 +17,8 @@ interface HeaderProps {
   schoolId?: string | null;
 }
 
+const ITEM = "flex w-full min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-foreground hover:bg-muted text-left";
+
 export default function Header({
   studentName,
   studentCode,
@@ -28,9 +31,35 @@ export default function Header({
 }: HeaderProps) {
   const { school } = useSchoolBrand(schoolId);
   const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const choose = (action: () => void) => () => {
+    setOpen(false);
+    action();
+  };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-card/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-border bg-card pt-[env(safe-area-inset-top)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         {/* Brand & Student Info */}
         <div className="flex items-center gap-3 min-w-0">
@@ -38,79 +67,64 @@ export default function Header({
             <SchoolLogo school={school} schoolKey={schoolId} className="w-full h-full" />
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="font-bold text-foreground text-sm sm:text-[15px] leading-tight truncate">
-                {studentName}
-              </span>
-              <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary/10 text-primary shrink-0">
-                <GraduationCap className="w-3 h-3" />
-                นักเรียน
-              </span>
+            <div className="font-bold text-foreground text-sm sm:text-[15px] leading-snug line-clamp-2 break-words">
+              {studentName}
             </div>
             <div className="text-xs text-muted-foreground font-medium truncate mt-0.5">
-              {school?.name ? (
-                <span>
-                  {school.name}
-                  <span className="hidden sm:inline text-subtle-foreground"> · ห้อง {classroomName || "—"}</span>
-                </span>
-              ) : (
-                `รหัส ${studentCode} · ห้อง ${classroomName || "—"}`
-              )}
+              <span className="sm:hidden">ห้อง {classroomName || "—"} · {studentCode}</span>
+              <span className="hidden sm:inline">
+                {school?.name ? `${school.name} · ` : ""}ห้อง {classroomName || "—"} · รหัส {studentCode}
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <ThemeToggle className="!h-9 !w-9 !rounded-xl" />
-
+        {/* Account menu */}
+        <div
+          ref={menuRef}
+          className="relative shrink-0"
+          onBlur={(event) => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+          }}
+        >
           <button
+            ref={triggerRef}
             type="button"
-            onClick={() => router.push("/student/profile")}
-            title="โปรไฟล์ของฉัน"
-            aria-label="โปรไฟล์ของฉัน"
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors border border-border bg-card"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls="account-menu"
+            aria-label="เมนูบัญชี"
+            title="เมนูบัญชี"
+            className="w-11 h-11 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors border border-border bg-card"
           >
-            <User className="w-4 h-4" />
+            <CircleUserRound className="w-5 h-5" />
           </button>
 
-          <button
-            type="button"
-            onClick={onConnectGoogle}
-            title={userEmail ? `เชื่อมต่ออีเมลแล้ว: ${userEmail}` : "เชื่อมต่อบัญชีอีเมล"}
-            aria-label="เชื่อมต่อบัญชีอีเมล"
-            className={`relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors border ${
-              userEmail
-                ? "text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/15"
-                : "text-muted-foreground border-border bg-card hover:text-foreground hover:bg-muted"
-            }`}
-          >
-            <Mail className="w-4 h-4" />
-            {userEmail && (
-              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={onChangePassword}
-            title="เปลี่ยนรหัสผ่าน"
-            aria-label="เปลี่ยนรหัสผ่าน"
-            className="hidden xs:flex sm:flex w-9 h-9 rounded-xl items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors border border-border bg-card"
-          >
-            <KeyRound className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onLogout}
-            title="ออกจากระบบ"
-            aria-label="ออกจากระบบ"
-            className="flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/15 h-9 px-2.5 sm:px-3.5 rounded-xl transition-colors border border-rose-500/20"
-          >
-            <LogOut className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-            <span className="hidden sm:inline">ออกจากระบบ</span>
-          </button>
+          {open && (
+            <div id="account-menu" className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-border bg-card p-1.5 shadow-lg">
+              <button type="button" onClick={choose(() => router.push("/student/profile"))} className={ITEM}>
+                <User className="w-4 h-4 text-muted-foreground" />
+                โปรไฟล์ของฉัน
+              </button>
+              <button type="button" onClick={choose(onConnectGoogle)} className={ITEM}>
+                <Mail className="w-4 h-4 text-muted-foreground" />
+                <span className="min-w-0">
+                  {userEmail ? "เชื่อมต่ออีเมลแล้ว" : "เชื่อมต่อบัญชีอีเมล"}
+                  {userEmail && <span className="block truncate text-xs text-muted-foreground">{userEmail}</span>}
+                </span>
+              </button>
+              <button type="button" onClick={choose(onChangePassword)} className={ITEM}>
+                <KeyRound className="w-4 h-4 text-muted-foreground" />
+                เปลี่ยนรหัสผ่าน
+              </button>
+              <ThemeToggle showLabel className={ITEM} />
+              <div className="my-1 border-t border-border" />
+              <button type="button" onClick={choose(onLogout)} className={`${ITEM} !text-status-danger`}>
+                <LogOut className="w-4 h-4" />
+                ออกจากระบบ
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>

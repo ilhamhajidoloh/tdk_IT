@@ -328,7 +328,7 @@ export default function ChatWidget({ userId, userRole, mobileDockId }: ChatWidge
           role="dialog"
           aria-label="แชท"
           onKeyDown={e => { if (e.key === "Escape") setIsOpen(false); }}
-          className={`fixed ${dock ? "bottom-4 right-4" : "bottom-24 right-6"} z-50 w-[380px] max-w-[calc(100vw-2rem)] h-[520px] max-h-[calc(100vh-8rem)] bg-card text-foreground rounded-2xl shadow-lg border border-border flex flex-col overflow-hidden animate-fade-in-up`}>
+          className={`fixed ${dock ? "bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4" : "bottom-24 right-6"} z-50 w-[380px] max-w-[calc(100vw-2rem)] h-[520px] max-h-[calc(100dvh-8rem)] bg-card text-foreground rounded-2xl shadow-lg border border-border flex flex-col overflow-hidden animate-fade-in-up`}>
           {/* Header */}
           <div className="bg-primary text-primary-foreground px-4 py-3 flex items-center gap-3 shrink-0">
             {view === "messages" && (

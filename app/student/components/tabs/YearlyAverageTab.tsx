@@ -1,4 +1,5 @@
 import { Clock, Lock, TrendingUp, Award } from "lucide-react";
+import SubjectRow from "../SubjectRow";
 import { type CombinedActivityResult, getGradeInfo, PENDING_STYLE } from "../types";
 import { isGradeReleased } from "../../../lib/gradeRelease";
 import { formatPercent } from "../../../lib/studentScore";
@@ -44,8 +45,8 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
             ปีการศึกษา {academicYear} · รวม {yearSettings.length} เทอม
           </p>
         </div>
-        <div className="ui-card p-10 text-center space-y-3 bg-amber-500/5 border-amber-500/25">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+        <div className="ui-card p-10 text-center space-y-3 bg-status-warn-soft border-status-warn/30">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-status-warn-soft text-status-warn flex items-center justify-center">
             <Lock className="w-6 h-6" />
           </div>
           <h3 className="font-bold text-foreground text-base">
@@ -85,12 +86,12 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
     Number.isNaN(gpaNum)
       ? "text-muted-foreground"
       : gpaNum >= 3.5
-      ? "text-emerald-600 dark:text-emerald-400"
+      ? "text-status-ok"
       : gpaNum >= 2.5
-      ? "text-sky-600 dark:text-sky-400"
+      ? "text-primary"
       : gpaNum >= 1.5
-      ? "text-amber-600 dark:text-amber-400"
-      : "text-rose-600 dark:text-rose-400";
+      ? "text-status-warn"
+      : "text-status-danger";
 
   return (
     <div className="space-y-5 animate-fade-in-up">
@@ -143,44 +144,21 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
       )}
 
       {/* Per-subject breakdown */}
-      <div className="space-y-3 stagger-children">
-        {combinedGpaData.useYearlyCombinedActivity &&
-          (() => {
-            const combined = combinedGpaData.yearlyCombinedActivity;
-            if (!combined) return null;
-            return (
-              <div
-                className={`rounded-2xl border p-4 sm:p-5 flex items-center gap-4 ${
-                  combined.pending
-                    ? "bg-card border-border"
-                    : combined.pass
-                    ? "bg-emerald-500/8 border-emerald-500/25"
-                    : "bg-rose-500/8 border-rose-500/25"
-                }`}
-              >
-                <div
-                  className={`w-14 h-14 rounded-2xl border flex flex-col items-center justify-center shrink-0 ${combined.color}`}
-                >
-                  <span className="text-sm font-extrabold leading-tight">{combined.label}</span>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-bold text-foreground text-sm">ผลกิจกรรมรวมทั้งปี</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">
-                    {combined.pending ? "คะแนนยังไม่ครบ" : `คะแนน ${combined.totalScore}/${combined.totalMax} · ${formatPercent(combined.percent)}`}
-                  </div>
-                  <div className="h-2 rounded-full bg-card mt-2 overflow-hidden border border-border">
-                    <div
-                      className={`h-full rounded-full transition-all duration-500 ${combined.bar}`}
-                      style={{ width: `${Math.min(100, combined.percent)}%` }}
-                    />
-                  </div>
-                  <div className="text-[11px] text-subtle-foreground mt-1.5 truncate">
-                    รวมจาก: {combinedGpaData.subjects.filter((s) => s.isActivity).map((s) => s.name).join(", ")}
-                  </div>
-                </div>
-              </div>
-            );
-          })()}
+      <ul className="ui-card divide-y divide-border overflow-hidden">
+        {combinedGpaData.useYearlyCombinedActivity && combinedGpaData.yearlyCombinedActivity && (() => {
+          const combined = combinedGpaData.yearlyCombinedActivity;
+          return (
+            <SubjectRow
+              name="ผลกิจกรรมรวมทั้งปี"
+              meta={`รวมจาก: ${combinedGpaData.subjects.filter((s) => s.isActivity).map((s) => s.name).join(", ")}`}
+              score={combined.pending ? "—" : combined.totalScore}
+              max={combined.totalMax}
+              percent={combined.pending ? null : formatPercent(combined.percent)}
+              grade={combined.label}
+              color={combined.color}
+            />
+          );
+        })()}
 
         {combinedGpaData.subjects.map((sub) => {
           const isActivity = !!sub.isActivity;
@@ -197,65 +175,31 @@ export default function YearlyAverageTab({ combinedGpaData, settingsList = [], a
               : sub.percent >= 50
               ? {
                   letter: "ผ่าน",
-                  color: "bg-emerald-500/12 text-emerald-700 border-emerald-500/25 dark:text-emerald-300",
-                  bar: "bg-emerald-500",
+                  color: "bg-status-ok-soft text-status-ok border-status-ok/30",
+                  bar: "bg-status-ok",
                 }
               : {
                   letter: "ไม่ผ่าน",
-                  color: "bg-rose-500/12 text-rose-700 border-rose-500/25 dark:text-rose-300",
-                  bar: "bg-rose-500",
+                  color: "bg-status-danger-soft text-status-danger border-status-danger/30",
+                  bar: "bg-status-danger",
                 }
             : getGradeInfo(sub.percent);
 
           return (
-            <div key={sub.name} className="ui-card overflow-hidden relative">
-              <div
-                className={`absolute left-0 top-0 bottom-0 w-1 ${
-                  isActivity ? "bg-amber-500/80" : "bg-primary/80"
-                }`}
-              />
-              <div className="p-4 sm:p-5 pl-5 sm:pl-6 flex items-center gap-3.5 sm:gap-4">
-                <div
-                  className={`w-13 h-13 sm:w-14 sm:h-14 rounded-2xl border flex flex-col items-center justify-center shrink-0 ${info.color}`}
-                >
-                  <span className="text-base sm:text-lg font-extrabold leading-tight">{info.letter}</span>
-                  {!isActivity && !sub.pending && (
-                    <span className="text-[10px] font-semibold opacity-75">{sub.point.toFixed(1)}</span>
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-1.5">
-                    <span className="font-bold text-foreground text-sm truncate">{sub.name}</span>
-                    {isActivity ? (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/25">
-                        กิจกรรม
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                        {sub.credits} หน่วยกิต
-                      </span>
-                    )}
-                  </div>
-                  <div className="h-2 rounded-full bg-muted overflow-hidden mb-1.5">
-                    <div
-                      className={`h-full rounded-full transition-all duration-500 ${info.bar}`}
-                      style={{ width: `${Math.min(100, sub.percent)}%` }}
-                    />
-                  </div>
-                  <div className="text-[11px] text-muted-foreground font-medium">รวม 2 เทอม</div>
-                </div>
-                <div className="text-right shrink-0">
-                  <div className="text-xl sm:text-2xl font-extrabold text-foreground leading-none">
-                    {sub.pending ? "—" : sub.totalScore}
-                  </div>
-                  <div className="text-xs text-subtle-foreground font-medium mt-0.5">/{sub.totalMax}</div>
-                  {!sub.pending && <div className="text-[11px] font-bold text-primary mt-0.5">{formatPercent(sub.percent)}</div>}
-                </div>
-              </div>
-            </div>
+            <SubjectRow
+              key={sub.name}
+              name={sub.name}
+              meta={isActivity ? "กิจกรรม" : `${sub.credits} หน่วยกิต`}
+              score={sub.pending ? "—" : sub.totalScore}
+              max={sub.totalMax}
+              percent={sub.pending ? null : formatPercent(sub.percent)}
+              grade={isActivity || sub.pending ? info.letter : sub.point.toFixed(1)}
+              gradeDetail={!isActivity && !sub.pending ? info.letter : null}
+              color={info.color}
+            />
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 }

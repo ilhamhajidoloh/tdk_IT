@@ -83,8 +83,8 @@ export default function EvaluationTab({
       </div>
 
       {!isGradeReleased ? (
-        <div className="ui-card p-10 text-center space-y-3 bg-amber-500/5 border-amber-500/25">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+        <div className="ui-card p-10 text-center space-y-3 bg-status-warn-soft border-status-warn/30">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-status-warn-soft text-status-warn flex items-center justify-center">
             <Lock className="w-6 h-6" />
           </div>
           <h3 className="font-bold text-foreground text-base">ผลการประเมินยังไม่เปิดเผยสำหรับนักเรียน</h3>
@@ -134,7 +134,7 @@ export default function EvaluationTab({
           {/* Reading, Analytical Thinking, Writing */}
           <div className="ui-card overflow-hidden">
             <div className="px-5 py-4 border-b border-border flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <span className="w-8 h-8 rounded-lg bg-status-ok-soft text-status-ok flex items-center justify-center">
                 <BookOpenCheck className="w-4 h-4" />
               </span>
               <h4 className="font-bold text-foreground text-sm">การอ่าน คิดวิเคราะห์ และเขียน</h4>

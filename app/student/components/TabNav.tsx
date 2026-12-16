@@ -3,7 +3,6 @@
 import {
   LayoutDashboard,
   ClipboardList,
-  TrendingUp,
   CalendarDays,
   Award,
   Bell,
@@ -13,7 +12,6 @@ import { NAV_TABS, type Tab } from "./types";
 const TAB_ICON_MAP: Record<Tab, React.ComponentType<{ className?: string }>> = {
   overview: LayoutDashboard,
   grades: ClipboardList,
-  "yearly-average": TrendingUp,
   schedule: CalendarDays,
   evaluation: Award,
   news: Bell,
@@ -22,7 +20,6 @@ const TAB_ICON_MAP: Record<Tab, React.ComponentType<{ className?: string }>> = {
 const SHORT_LABELS: Record<Tab, string> = {
   overview: "หน้าหลัก",
   grades: "ผลการเรียน",
-  "yearly-average": "เฉลี่ยปี",
   schedule: "ตารางเรียน",
   evaluation: "ประเมิน",
   news: "ข่าวสาร",
@@ -40,7 +37,7 @@ export default function TabNav({ activeTab, setActiveTab, gradesCount }: TabNavP
       {/* ── DESKTOP & TABLET STICKY TAB BAR ── */}
       <nav
         aria-label="เมนูหลักนักเรียน"
-        className="hidden sm:block sticky top-16 z-20 border-b border-border bg-card/75 backdrop-blur-xl"
+        className="hidden md:block sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 border-b border-border bg-card"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2">
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
@@ -85,9 +82,10 @@ export default function TabNav({ activeTab, setActiveTab, gradesCount }: TabNavP
       {/* ── MOBILE BOTTOM NAVIGATION ── */}
       <nav
         aria-label="เมนูหลักมือถือ"
-        className="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-card/95 backdrop-blur-xl border-t border-border shadow-lg px-1.5 py-1.5"
+        data-bottom-nav
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 flex items-center gap-1 bg-card border-t border-border shadow-lg pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pl-[max(0.375rem,env(safe-area-inset-left))] pr-[max(0.375rem,env(safe-area-inset-right))]"
       >
-        <div className="flex items-stretch justify-around gap-0.5 overflow-x-auto scrollbar-hide">
+        <div className="flex flex-1 min-w-0 items-stretch justify-around overflow-x-auto scrollbar-hide">
           {NAV_TABS.map((tab) => {
             const Icon = TAB_ICON_MAP[tab.key];
             const isActive = activeTab === tab.key;
@@ -96,7 +94,7 @@ export default function TabNav({ activeTab, setActiveTab, gradesCount }: TabNavP
                 key={`mob-${tab.key}`}
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
-                className={`relative flex min-w-13 flex-1 flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-colors ${
+                className={`relative flex min-w-11 flex-1 flex-col items-center justify-center py-1.5 px-0 rounded-xl transition-colors ${
                   isActive
                     ? "text-primary font-semibold bg-primary/8"
                     : "text-muted-foreground hover:text-foreground font-medium"
@@ -117,13 +115,15 @@ export default function TabNav({ activeTab, setActiveTab, gradesCount }: TabNavP
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] mt-1 truncate max-w-full leading-none">
+                <span className="text-[10px] mt-1 truncate max-w-full leading-tight">
                   {SHORT_LABELS[tab.key]}
                 </span>
               </button>
             );
           })}
         </div>
+        {/* The chat button docks here on phones, so it never covers the menu. */}
+        <div id="chat-dock" className="md:hidden shrink-0 empty:hidden" />
       </nav>
     </>
   );

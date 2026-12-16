@@ -86,10 +86,9 @@ export default function InstallPrompt() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-4 sm:max-w-sm z-50 animate-fade-in-up">
-      <div className="flex items-start gap-3 rounded-2xl bg-card/95 backdrop-blur-md border border-border shadow-2xl p-4 text-foreground">
+    <div className="install-prompt fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-4 sm:max-w-sm z-50 animate-fade-in-up">
+      <div className="flex items-start gap-3 rounded-2xl bg-card border border-border shadow-2xl p-4 text-foreground">
         <div className="relative shrink-0">
-          <div className="absolute inset-0 bg-gradient-to-br from-teal-500/30 to-emerald-500/30 rounded-2xl blur-sm" />
           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden shadow-md relative border border-border/60 bg-[#073b3a] flex items-center justify-center">
             <img
               src="/tdk-it-logo.svg"

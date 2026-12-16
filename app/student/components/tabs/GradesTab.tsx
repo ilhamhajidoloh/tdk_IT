@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import SubjectRow from "../SubjectRow";
 import {
   Download,
   FileText,
@@ -161,17 +162,17 @@ function ReleaseCountdownTimer({ targetDateStr, settingName, onReleased }: { tar
     : null;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-card border border-amber-500/30 p-6 sm:p-10 shadow-sm">
-      <div className="pointer-events-none absolute inset-0 bg-amber-500/5" />
+    <div className="relative overflow-hidden rounded-2xl bg-card border border-status-warn/30 p-6 sm:p-10 shadow-sm">
+      <div className="pointer-events-none absolute inset-0 bg-status-warn-soft" />
 
       <div className="relative z-10 text-center space-y-5">
-        <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
+        <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-status-warn-soft text-status-warn border border-status-warn/30">
           <Clock className="w-7 h-7 sm:w-8 sm:h-8" />
         </div>
 
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/12 border border-amber-500/25">
-            <span className="text-xs font-bold text-amber-700 dark:text-amber-300">เทอม {settingName}</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-status-warn-soft border border-status-warn/30">
+            <span className="text-xs font-bold text-status-warn">เทอม {settingName}</span>
           </div>
 
           <h3 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-foreground px-2">
@@ -187,7 +188,7 @@ function ReleaseCountdownTimer({ targetDateStr, settingName, onReleased }: { tar
 
         {targetDateStr && !timeLeft.isExpired && (
           <div className="pt-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-status-warn mb-3">
               เหลือเวลาอีก
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 max-w-lg mx-auto">
@@ -201,7 +202,7 @@ function ReleaseCountdownTimer({ targetDateStr, settingName, onReleased }: { tar
                   key={idx}
                   className="bg-muted/60 rounded-xl p-3 sm:p-4 border border-border"
                 >
-                  <div className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-amber-600 dark:text-amber-400 font-mono">
+                  <div className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-status-warn font-mono">
                     {String(item.value).padStart(2, "0")}
                   </div>
                   <div className="text-xs font-semibold text-muted-foreground mt-1">{item.label}</div>
@@ -710,7 +711,6 @@ export default function GradesTab({
     <div className="space-y-6 animate-fade-in-up">
       {/* ── Header & Toolbar ── */}
       <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
-        <div className="pointer-events-none absolute -right-10 -top-10 w-44 h-44 bg-primary/8 rounded-full blur-2xl" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex items-center gap-3.5">
@@ -793,19 +793,19 @@ export default function GradesTab({
           ) : (
             <>
               {/* Status Notice */}
-              <div className="flex items-center justify-between gap-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/8 px-4 py-3">
+              <div className="flex items-center justify-between gap-4 rounded-2xl border border-status-ok/30 bg-status-ok-soft px-4 py-3">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-status-ok shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                    <p className="text-xs font-bold text-status-ok">
                       คะแนนรวมและอันดับ รวมรายวิชากิจกรรมที่มีการเก็บคะแนนแล้ว
                     </p>
-                    <p className="text-[11px] text-emerald-700/80 dark:text-emerald-300/80 mt-0.5">
+                    <p className="text-[11px] text-status-ok mt-0.5">
                       เกรดเฉลี่ย (GPA) คำนวณจากรายวิชาการเท่านั้น
                     </p>
                   </div>
                 </div>
-                <span className="hidden sm:inline-flex shrink-0 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white">
+                <span className="hidden sm:inline-flex shrink-0 rounded-full bg-status-ok-soft px-3 py-1 text-xs font-bold text-status-ok">
                   รวมแล้ว
                 </span>
               </div>
@@ -823,12 +823,12 @@ export default function GradesTab({
                       {!Number.isNaN(gpaNum) && <span
                         className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
                           gpaNum >= 3.5
-                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+                            ? "bg-status-ok-soft text-status-ok border-status-ok/30"
                             : gpaNum >= 2.5
-                            ? "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25"
+                            ? "bg-primary/10 text-primary border-primary/30"
                             : gpaNum >= 1.5
-                            ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25"
-                            : "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25"
+                            ? "bg-status-warn-soft text-status-warn border-status-warn/30"
+                            : "bg-status-danger-soft text-status-danger border-status-danger/30"
                         }`}
                       >
                         {gpaNum >= 3.5 ? (
@@ -873,13 +873,13 @@ export default function GradesTab({
 
                 {/* Average Score Card */}
                 <div className="ui-card p-5 sm:p-6 relative overflow-hidden">
-                  <div className="absolute top-0 left-0 right-0 h-1 bg-sky-500/70" />
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-xl bg-muted text-muted-foreground flex items-center justify-center">
                         <BarChart3 className="w-5 h-5" />
                       </div>
-                      <div className="text-3xl sm:text-4xl font-extrabold text-sky-600 dark:text-sky-400">
+                      <div className="text-3xl sm:text-4xl font-extrabold text-primary">
                         {overallPercent}
                       </div>
                     </div>
@@ -888,7 +888,7 @@ export default function GradesTab({
                       <div className="text-xs font-semibold text-muted-foreground mb-2">คะแนนเฉลี่ยรวม</div>
                       <div className="h-2.5 rounded-full bg-muted overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-sky-500 transition-all duration-700"
+                          className="h-full rounded-full bg-primary transition-all duration-700"
                           style={{ width: `${Math.min(100, scoreSummary.percentage ?? 0)}%` }}
                         />
                       </div>
@@ -902,10 +902,10 @@ export default function GradesTab({
                 {/* Ranking Card */}
                 {activeSetting?.is_ranking_released === true && ranking ? (
                   <div className="ui-card p-5 sm:p-6 relative overflow-hidden md:col-span-2 lg:col-span-1">
-                    <div className="absolute top-0 left-0 right-0 h-1 bg-amber-500/70" />
+                    <div className="absolute top-0 left-0 right-0 h-1 bg-status-warn" />
                     <div className="space-y-4">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-xl bg-status-warn-soft text-status-warn flex items-center justify-center">
                           <Award className="w-5 h-5" />
                         </div>
                         <div className="text-xs font-semibold text-muted-foreground">อันดับผลการเรียน</div>
@@ -965,8 +965,8 @@ export default function GradesTab({
                         combined.pending
                           ? "bg-card border-border"
                           : combined.pass
-                          ? "bg-emerald-500/8 border-emerald-500/25"
-                          : "bg-rose-500/8 border-rose-500/25"
+                          ? "bg-status-ok-soft border-status-ok/30"
+                          : "bg-status-danger-soft border-status-danger/30"
                       }`}
                     >
                       <div className="flex items-center gap-4">
@@ -982,8 +982,8 @@ export default function GradesTab({
                             {!combined.pending && <span
                               className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                 combined.pass
-                                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                                  : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                                  ? "bg-status-ok-soft text-status-ok"
+                                  : "bg-status-danger-soft text-status-danger"
                               }`}
                             >
                               {combined.totalScore} / {combined.totalMax} ({formatPercent(combined.percent)})
@@ -1015,7 +1015,7 @@ export default function GradesTab({
                   </span>
                 </div>
 
-                <div className="grid gap-3">
+                <ul className="ui-card divide-y divide-border overflow-hidden">
                   {orderedGrades.map((grade) => {
                     const subject = subjectsList.find(
                       (s) =>
@@ -1043,113 +1043,40 @@ export default function GradesTab({
                         ? {
                             letter: "ผ่าน",
                             point: "ผ่าน",
-                            color: "bg-emerald-500/12 text-emerald-700 border-emerald-500/25 dark:text-emerald-300",
-                            bar: "bg-emerald-500",
+                            color: "bg-status-ok-soft text-status-ok border-status-ok/30",
+                            bar: "bg-status-ok",
                           }
                         : {
                             letter: "ไม่ผ่าน",
                             point: "ไม่ผ่าน",
-                            color: "bg-rose-500/12 text-rose-700 border-rose-500/25 dark:text-rose-300",
-                            bar: "bg-rose-500",
+                            color: "bg-status-danger-soft text-status-danger border-status-danger/30",
+                            bar: "bg-status-danger",
                           }
                       : getGradeInfo(percent);
 
+                    const creditText = isActivity ? "กิจกรรม" : `${Number(subject?.credit_hours) || 1} หน่วยกิต`;
+                    const scoreText =
+                      status === "unscored"
+                        ? "ไม่เก็บคะแนน"
+                        : isCombined
+                        ? null
+                        : `เก็บ ${mid ?? "—"}/${mMax} · สอบ ${fin ?? "—"}/${fMax}`;
+
                     return (
-                      <div
+                      <SubjectRow
                         key={grade.id}
-                        className="ui-card-interactive p-4 sm:p-5"
-                      >
-                        <div className="flex items-center gap-3.5 sm:gap-5">
-                          {/* Grade Badge */}
-                          <div
-                            className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border flex flex-col items-center justify-center shrink-0 ${info.color}`}
-                          >
-                            <span className="text-[9px] font-bold uppercase tracking-wide opacity-75">
-                              {isActivity ? "ผล" : "เกรด"}
-                            </span>
-                            {!isActivity ? (
-                              <>
-                                <span className="text-xl sm:text-2xl font-extrabold leading-none mt-0.5">
-                                  {info.point}
-                                </span>
-                                <span className="text-[10px] font-semibold opacity-75">{info.letter}</span>
-                              </>
-                            ) : (
-                              <span className="text-sm sm:text-base font-extrabold">{info.letter}</span>
-                            )}
-                          </div>
-
-                          {/* Subject Info */}
-                          <div className="flex-1 min-w-0 space-y-2">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <h4 className="font-bold text-sm sm:text-base text-foreground truncate">
-                                {grade.subject}
-                              </h4>
-                              {isActivity ? (
-                                <span className="px-2 py-0.5 rounded-md bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/25 text-[11px] font-semibold">
-                                  กิจกรรม
-                                </span>
-                              ) : (
-                                <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20 text-[11px] font-semibold">
-                                  {Number(subject?.credit_hours) || 1} หน่วยกิต
-                                </span>
-                              )}
-                            </div>
-
-                            {/* Progress Bar */}
-                            <div className="h-2 rounded-full bg-muted overflow-hidden">
-                              <div
-                                className={`h-full rounded-full ${info.bar} transition-all duration-500`}
-                                style={{ width: `${Math.min(100, percent)}%` }}
-                              />
-                            </div>
-
-                            {/* Score Details */}
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-muted-foreground">
-                              {status === "unscored" ? (
-                                <span>วิชานี้ไม่เก็บคะแนน</span>
-                              ) : isCombined ? (
-                                <span className="flex items-center gap-1.5">
-                                  <span className="w-2 h-2 rounded-full bg-primary" />
-                                  รวม {isGraded ? totalScore : "—"}/{mMax + fMax}
-                                </span>
-                              ) : (
-                                <>
-                                  <span className="flex items-center gap-1.5">
-                                    <span className="w-2 h-2 rounded-full bg-sky-500" />
-                                    เก็บ {mid ?? "—"}/{mMax}
-                                  </span>
-                                  <span className="flex items-center gap-1.5">
-                                    <span className="w-2 h-2 rounded-full bg-indigo-500" />
-                                    สอบ {fin ?? "—"}/{fMax}
-                                  </span>
-                                </>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Total Score */}
-                          <div className="text-right shrink-0">
-                            <div className="text-[10px] font-semibold text-muted-foreground uppercase">
-                              รวม
-                            </div>
-                            <div className="text-2xl sm:text-3xl font-extrabold text-foreground leading-none mt-0.5">
-                              {isGraded ? totalScore : "—"}
-                            </div>
-                            <div className="text-[11px] text-subtle-foreground font-medium">
-                              /{mMax + fMax}
-                            </div>
-                            {isGraded && (
-                              <div className="mt-1 inline-block px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-bold">
-                                {formatPercent(percent)}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
+                        name={grade.subject}
+                        meta={[creditText, scoreText].filter(Boolean).join(" · ")}
+                        score={isGraded ? totalScore : "—"}
+                        max={mMax + fMax}
+                        percent={isGraded ? formatPercent(percent) : null}
+                        grade={isActivity ? info.letter : String(info.point)}
+                        gradeDetail={!isActivity && isGraded ? info.letter : !isActivity && status === "pending" ? info.letter : null}
+                        color={info.color}
+                      />
                     );
                   })}
-                </div>
+                </ul>
               </div>
             </>
           )}

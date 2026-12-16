@@ -967,3 +967,17 @@ div:where(.swal2-container) select:where(.swal2-select):focus {
   html[data-touch-ui] :is(select, textarea, input:not([type="checkbox"], [type="radio"])) { font-size: 1rem; }
   html[data-touch-ui] label:has(> input:is([type="checkbox"], [type="radio"])) { min-height: 2.75rem; }
 }
+
+/* =========================================================================
+   STUDENT PORTAL ON PHONES — safe areas and the fixed bottom menu.
+   The footer comes from the root layout, so the room is made on <body>.
+   ========================================================================= */
+body:has(.student-shell) {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+@media (max-width: 767px) {
+  body:has([data-bottom-nav]) { padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); }
+  /* แบนเนอร์ติดตั้งแอปต้องอยู่เหนือเมนูล่าง */
+  body:has([data-bottom-nav]) .install-prompt { bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+}

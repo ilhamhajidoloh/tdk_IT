@@ -21,12 +21,21 @@ type CalendarTimelineProps = {
 };
 
 const EVENT_TYPE_COLORS: Record<string, { bg: string; text: string; dot: string }> = {
-  general: { bg: "bg-blue-500/10", text: "text-blue-700 dark:text-blue-300", dot: "bg-blue-500" },
-  exam: { bg: "bg-red-500/10", text: "text-red-700 dark:text-red-300", dot: "bg-red-500" },
-  holiday: { bg: "bg-green-500/10", text: "text-green-700 dark:text-green-300", dot: "bg-green-500" },
-  activity: { bg: "bg-purple-500/10", text: "text-purple-700 dark:text-purple-300", dot: "bg-purple-500" },
-  meeting: { bg: "bg-orange-500/10", text: "text-orange-700 dark:text-orange-300", dot: "bg-orange-500" },
-  deadline: { bg: "bg-amber-500/10", text: "text-amber-700 dark:text-amber-300", dot: "bg-amber-500" },
+  general: { bg: "bg-muted", text: "text-foreground", dot: "bg-muted-foreground" },
+  exam: { bg: "bg-status-danger-soft", text: "text-status-danger", dot: "bg-status-danger" },
+  holiday: { bg: "bg-status-ok-soft", text: "text-status-ok", dot: "bg-status-ok" },
+  activity: { bg: "bg-primary/8", text: "text-primary", dot: "bg-primary" },
+  meeting: { bg: "bg-muted", text: "text-foreground", dot: "bg-primary" },
+  deadline: { bg: "bg-status-warn-soft", text: "text-status-warn", dot: "bg-status-warn" },
+};
+
+const EVENT_TYPE_LABELS: Record<string, string> = {
+  general: "ทั่วไป",
+  exam: "สอบ",
+  holiday: "วันหยุด",
+  activity: "กิจกรรม",
+  meeting: "ประชุม",
+  deadline: "กำหนดส่ง",
 };
 
 export default function CalendarTimeline({ schoolId, academicYear, userRole }: CalendarTimelineProps) {
@@ -102,6 +111,8 @@ export default function CalendarTimeline({ schoolId, academicYear, userRole }: C
     });
   };
 
+  const getEventTypeLabel = (type: string) => EVENT_TYPE_LABELS[type] || EVENT_TYPE_LABELS.general;
+
   const getEventColor = (type: string) => {
     return EVENT_TYPE_COLORS[type] || EVENT_TYPE_COLORS.general;
   };
@@ -164,8 +175,8 @@ export default function CalendarTimeline({ schoolId, academicYear, userRole }: C
         </div>
         </div>
         <div className="hidden md:inline-flex rounded-lg border border-border bg-muted/30 p-1" role="tablist" aria-label="มุมมองปฏิทิน">
-          <button type="button" role="tab" aria-selected={viewMode === "calendar"} onClick={() => setViewMode("calendar")} className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold cursor-pointer ${viewMode === "calendar" ? "bg-background text-indigo-700 dark:text-indigo-300" : "text-muted-foreground"}`}><Calendar className="h-3.5 w-3.5" />ปฏิทิน</button>
-          <button type="button" role="tab" aria-selected={viewMode === "timeline"} onClick={() => setViewMode("timeline")} className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold cursor-pointer ${viewMode === "timeline" ? "bg-background text-indigo-700 dark:text-indigo-300" : "text-muted-foreground"}`}><List className="h-3.5 w-3.5" />ไทม์ไลน์</button>
+          <button type="button" role="tab" aria-selected={viewMode === "calendar"} onClick={() => setViewMode("calendar")} className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold cursor-pointer ${viewMode === "calendar" ? "bg-background text-primary" : "text-muted-foreground"}`}><Calendar className="h-3.5 w-3.5" />ปฏิทิน</button>
+          <button type="button" role="tab" aria-selected={viewMode === "timeline"} onClick={() => setViewMode("timeline")} className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold cursor-pointer ${viewMode === "timeline" ? "bg-background text-primary" : "text-muted-foreground"}`}><List className="h-3.5 w-3.5" />ไทม์ไลน์</button>
         </div>
       </div>
 
@@ -178,7 +189,7 @@ export default function CalendarTimeline({ schoolId, academicYear, userRole }: C
         <div className="hidden overflow-hidden rounded-xl border border-border md:block">
           <div className="flex items-center justify-between border-b border-border bg-muted/30 px-3 py-2"><button type="button" aria-label="เดือนก่อนหน้า" onClick={() => setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1))} className="rounded-md p-1 text-muted-foreground hover:bg-muted cursor-pointer"><ChevronLeft className="h-4 w-4" /></button><span className="text-sm font-bold text-foreground">{calendarMonth.toLocaleDateString("th-TH", { month: "long", year: "numeric" })}</span><button type="button" aria-label="เดือนถัดไป" onClick={() => setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1))} className="rounded-md p-1 text-muted-foreground hover:bg-muted cursor-pointer"><ChevronRight className="h-4 w-4" /></button></div>
           <div className="grid grid-cols-7 border-b border-border bg-muted/20 text-center text-[10px] font-semibold text-muted-foreground">{["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"].map((day) => <div key={day} className="py-1.5">{day}</div>)}</div>
-          <div className="grid grid-cols-7">{monthCells.map((day, index) => { const key = day ? `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}` : ""; const dayEvents = key ? eventsByDay.get(key) || [] : []; const isToday = key === todayKey; return <div key={`${key}-${index}`} className={`min-h-14 border-b border-r border-border p-1 ${day ? "bg-background" : "bg-muted/10"} ${isToday ? "bg-indigo-50 ring-2 ring-inset ring-indigo-500 dark:bg-indigo-500/10" : ""}`}>{day && <><div className="flex items-center justify-between"><span className={`text-[10px] ${isToday ? "font-bold text-primary" : "text-muted-foreground"}`}>{day}</span>{isToday && <span className="text-[8px] font-bold text-primary">วันนี้</span>}</div>{dayEvents.slice(0, 1).map((event) => <div key={event.id} className={`mt-1 truncate rounded px-1 py-0.5 text-[9px] font-semibold ${getEventColor(event.event_type).bg} ${getEventColor(event.event_type).text}`}>{event.title}</div>)}</>}</div>; })}</div>
+          <div className="grid grid-cols-7">{monthCells.map((day, index) => { const key = day ? `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}` : ""; const dayEvents = key ? eventsByDay.get(key) || [] : []; const isToday = key === todayKey; return <div key={`${key}-${index}`} className={`min-h-14 border-b border-r border-border p-1 ${day ? "bg-background" : "bg-muted/10"} ${isToday ? "bg-primary/8 ring-2 ring-inset ring-primary" : ""}`}>{day && <><div className="flex items-center justify-between"><span className={`text-[10px] ${isToday ? "font-bold text-primary" : "text-muted-foreground"}`}>{day}</span>{isToday && <span className="text-[8px] font-bold text-primary">วันนี้</span>}</div>{dayEvents.slice(0, 1).map((event) => <div key={event.id} className={`mt-1 truncate rounded px-1 py-0.5 text-[9px] font-semibold ${getEventColor(event.event_type).bg} ${getEventColor(event.event_type).text}`}>{event.title}</div>)}</>}</div>; })}</div>
         </div>
       ) : (
         <div className="space-y-2">
@@ -202,7 +213,7 @@ export default function CalendarTimeline({ schoolId, academicYear, userRole }: C
                     )}
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       <Clock className="w-3 h-3" />
-                      <span>{formatThaiDate(event.event_date)}</span>
+                      <span>{formatThaiDate(event.event_date)} · {getEventTypeLabel(event.event_type)}</span>
                     </div>
                   </div>
                 </div>
@@ -213,7 +224,7 @@ export default function CalendarTimeline({ schoolId, academicYear, userRole }: C
           {upcomingEvents.length > 3 && (
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="w-full py-2 text-xs font-semibold text-primary hover:bg-indigo-500/5 rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer"
+              className="w-full py-2 text-xs font-semibold text-primary hover:bg-primary/8 rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer"
             >
               {isExpanded ? (
                 <>

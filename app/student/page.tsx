@@ -30,6 +30,7 @@ import LoadError from "./components/LoadError";
 import Header from "./components/Header";
 import TabNav from "./components/TabNav";
 import OverviewTab from "./components/tabs/OverviewTab";
+import NowNext from "./components/NowNext";
 import GradesTab from "./components/tabs/GradesTab";
 import YearlyAverageTab from "./components/tabs/YearlyAverageTab";
 import ScheduleTab from "./components/tabs/ScheduleTab";
@@ -102,6 +103,7 @@ export default function StudentPortal() {
   const [midtermMax, setMidtermMax] = useState(50);
   const [finalMax, setFinalMax] = useState(50);
   const [activeTab, setActiveTab] = useState<Tab>("overview");
+  const [gradesView, setGradesView] = useState<"term" | "year">("term");
   const [evalTopics, setEvalTopics] = useState<EvaluationTopic[]>([]);
   const [evalSummary, setEvalSummary] = useState<EvaluationSummaryRow[]>([]);
   // The evaluation tab keeps its own term so it never moves the other tabs.
@@ -230,7 +232,7 @@ export default function StudentPortal() {
   useEffect(() => {
     if (!token || !user?.student_id || !activeSettingId || initialDataLoading) return;
     let cancelled = false;
-    const needsGrades = ["overview", "grades", "yearly-average", "schedule"].includes(activeTab);
+    const needsGrades = ["overview", "grades", "schedule"].includes(activeTab);
     const needsSchedule = ["overview", "schedule"].includes(activeTab) && !!currentScheduleSettingId;
     const loadGrades = async () => {
       // Class names are cosmetic, so their failure does not block scores.
@@ -440,7 +442,7 @@ export default function StudentPortal() {
         cancelButtonColor: "#6b7280",
         html: `
           <div class="flex flex-col gap-3 mt-4 text-foreground text-left">
-            <button id="link-google-btn" class="flex items-center justify-between w-full px-5 py-4 rounded-xl border border-border hover:border-indigo-500 hover:bg-indigo-50/5 dark:hover:bg-indigo-500/10 transition-all font-semibold cursor-pointer group">
+            <button id="link-google-btn" class="flex items-center justify-between w-full px-5 py-4 rounded-xl border border-border hover:border-primary/30 hover:bg-primary/10 transition-all font-semibold cursor-pointer group">
               <div class="flex items-center gap-3">
                 <svg class="w-5 h-5 shrink-0 transition-transform group-hover:scale-110" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -448,31 +450,31 @@ export default function StudentPortal() {
                   <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                 </svg>
-                <span class="text-sm dark:text-white">เชื่อมต่อกับ Google</span>
+                <span class="text-sm text-foreground">เชื่อมต่อกับ Google</span>
               </div>
               <svg class="w-4 h-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </button>
             
-            <button id="link-line-btn" class="flex items-center justify-between w-full px-5 py-4 rounded-xl border border-border hover:border-emerald-500 hover:bg-emerald-50/5 dark:hover:bg-emerald-500/10 transition-all font-semibold cursor-pointer group">
+            <button id="link-line-btn" class="flex items-center justify-between w-full px-5 py-4 rounded-xl border border-border hover:border-status-ok/30 hover:bg-status-ok-soft transition-all font-semibold cursor-pointer group">
               <div class="flex items-center gap-3">
                 <svg class="w-5 h-5 shrink-0 transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="#06C755">
                   <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.070 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
                 </svg>
-                <span class="text-sm dark:text-white">เชื่อมต่อกับ LINE</span>
+                <span class="text-sm text-foreground">เชื่อมต่อกับ LINE</span>
               </div>
               <svg class="w-4 h-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </button>
             
-            <button id="link-facebook-btn" class="flex items-center justify-between w-full px-5 py-4 rounded-xl border border-border hover:border-blue-600 hover:bg-blue-50/5 dark:hover:bg-blue-600/10 transition-all font-semibold cursor-pointer group">
+            <button id="link-facebook-btn" class="flex items-center justify-between w-full px-5 py-4 rounded-xl border border-border hover:border-primary/30 hover:bg-primary/10 transition-all font-semibold cursor-pointer group">
               <div class="flex items-center gap-3">
                 <svg class="w-5 h-5 shrink-0 transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="#1877F2">
                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                 </svg>
-                <span class="text-sm dark:text-white">เชื่อมต่อกับ Facebook</span>
+                <span class="text-sm text-foreground">เชื่อมต่อกับ Facebook</span>
               </div>
               <svg class="w-4 h-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -570,9 +572,9 @@ export default function StudentPortal() {
         pass: actPercent >= 50,
         label: actPercent >= 50 ? "ผ่าน" : "ไม่ผ่าน",
         color: actPercent >= 50
-          ? "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
-          : "bg-red-100 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30",
-        bar: actPercent >= 50 ? "bg-emerald-500" : "bg-rose-500",
+          ? "bg-status-ok-soft text-status-ok border-status-ok/30"
+          : "bg-status-danger-soft text-status-danger border-status-danger/30",
+        bar: actPercent >= 50 ? "bg-status-ok" : "bg-status-danger",
       };
     }
 
@@ -624,9 +626,9 @@ export default function StudentPortal() {
       pass: percent >= 50,
       label: percent >= 50 ? "ผ่าน" : "ไม่ผ่าน",
       color: percent >= 50
-        ? "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30"
-        : "bg-red-100 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30",
-      bar: percent >= 50 ? "bg-emerald-500" : "bg-rose-500",
+        ? "bg-status-ok-soft text-status-ok border-status-ok/30"
+        : "bg-status-danger-soft text-status-danger border-status-danger/30",
+      bar: percent >= 50 ? "bg-status-ok" : "bg-status-danger",
     };
   };
 
@@ -651,8 +653,8 @@ export default function StudentPortal() {
     return scheduleEntries.filter(e => e.classroom_id === currentStudent.classroom_id && Number(e.day_of_week) === today);
   })();
 
-  const gpaColor = Number.isNaN(gpaNum) ? "text-muted-foreground" : gpaNum >= 3.5 ? "text-emerald-600 dark:text-emerald-400" : gpaNum >= 2.5 ? "text-blue-600 dark:text-blue-400" : gpaNum >= 1.5 ? "text-amber-600 dark:text-amber-400" : "text-rose-600 dark:text-rose-400";
-  const gpaRingColor = Number.isNaN(gpaNum) ? "border-border" : gpaNum >= 3.5 ? "border-emerald-400 dark:border-emerald-500/60" : gpaNum >= 2.5 ? "border-blue-400 dark:border-blue-500/60" : gpaNum >= 1.5 ? "border-amber-400 dark:border-amber-500/60" : "border-rose-400 dark:border-rose-500/60";
+  const gpaColor = Number.isNaN(gpaNum) ? "text-muted-foreground" : gpaNum >= 3.5 ? "text-status-ok" : gpaNum >= 2.5 ? "text-primary" : gpaNum >= 1.5 ? "text-status-warn" : "text-status-danger";
+  const gpaRingColor = Number.isNaN(gpaNum) ? "border-border" : gpaNum >= 3.5 ? "border-status-ok/30" : gpaNum >= 2.5 ? "border-primary/30" : gpaNum >= 1.5 ? "border-status-warn/30" : "border-status-danger/30";
 
   const isManualReleased = activeSetting?.is_grade_released !== false;
   const releaseDateStr = activeSetting?.grade_release_date || null;
@@ -783,8 +785,7 @@ export default function StudentPortal() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col relative bg-background text-foreground">
-      <div className="pointer-events-none fixed inset-0 grid-backdrop opacity-50 -z-10" />
+    <div className="student-shell min-h-screen flex flex-col relative bg-background text-foreground">
 
       <Header
         studentName={currentStudent.name}
@@ -800,7 +801,7 @@ export default function StudentPortal() {
       <TabNav activeTab={activeTab} setActiveTab={setActiveTab} gradesCount={gradesCount} />
 
       {/* ── MAIN ── */}
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-8 pb-24 sm:pb-10">
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-8 md:pb-10">
         {tabLoading ? (
           <div className="min-h-80 flex flex-col items-center justify-center gap-3 text-center">
             <span className="h-9 w-9 rounded-full border-[3px] border-primary/20 border-t-primary animate-spin" />
@@ -808,17 +809,11 @@ export default function StudentPortal() {
           </div>
         ) : <>
         {activeTab === "overview" && (
-          <>
-            <CalendarTimeline
-              schoolId={user?.school_id}
-              academicYear={activeSetting?.academic_year}
-              userRole="student"
-            />
-            {scheduleError && <div className="mb-5"><LoadError title="โหลดตารางเรียนไม่สำเร็จ" onRetry={retry} /></div>}
+          <div className="space-y-8">
+            {scheduleError
+              ? <LoadError title="โหลดตารางเรียนไม่สำเร็จ" onRetry={retry} />
+              : <NowNext entries={myScheduleToday} periods={schedulePeriods} onOpenSchedule={() => setActiveTab("schedule")} />}
             {gradesError ? gradesFailed : <OverviewTab
-              studentName={currentStudent.name}
-              studentCode={currentStudent.student_id}
-              classroomName={formatClassroomOption(classroom)}
               settingsList={settingsList}
               activeSettingId={activeSettingId}
               onChangeSetting={handleChangeSetting}
@@ -831,13 +826,33 @@ export default function StudentPortal() {
               subjectsList={subjectsList}
               midtermMax={midtermMax}
               finalMax={finalMax}
-              myScheduleToday={myScheduleToday}
               setActiveTab={setActiveTab}
             />}
-          </>
+            <CalendarTimeline
+              schoolId={user?.school_id}
+              academicYear={activeSetting?.academic_year}
+              userRole="student"
+            />
+          </div>
         )}
 
-        {activeTab === "grades" && (gradesError ? gradesFailed :
+        {activeTab === "grades" && !gradesError && (
+          <div role="group" aria-label="ช่วงของผลการเรียน" className="mb-5 flex w-full sm:w-72 rounded-xl border border-border bg-card p-1">
+            {([["term", "รายเทอม"], ["year", "ทั้งปี"]] as const).map(([view, label]) => (
+              <button
+                key={view}
+                type="button"
+                aria-pressed={gradesView === view}
+                onClick={() => setGradesView(view)}
+                className={`flex-1 min-h-9 rounded-lg text-sm font-semibold ${gradesView === view ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {activeTab === "grades" && (gradesError ? gradesFailed : gradesView === "term" &&
           <GradesTab
             studentName={currentStudent.name}
             studentCode={currentStudent.student_id}
@@ -870,7 +885,7 @@ export default function StudentPortal() {
           />
         )}
 
-        {activeTab === "yearly-average" && (gradesError ? gradesFailed :
+        {activeTab === "grades" && !gradesError && gradesView === "year" && (
           <YearlyAverageTab combinedGpaData={combinedGpaData} settingsList={settingsList} academicYear={activeSetting?.academic_year} />
         )}
 
@@ -901,7 +916,7 @@ export default function StudentPortal() {
         {activeTab === "news" && <NewsTab />}
         </>}
       </main>
-      {user && <ChatWidget userId={user.id} userRole="student" />}
+      {user && <ChatWidget userId={user.id} userRole="student" mobileDockId="chat-dock" />}
     </div>
   );
 }

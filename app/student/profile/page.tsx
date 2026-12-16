@@ -11,10 +11,6 @@ import {
   Mail,
   Lock,
   LogOut,
-  Hash,
-  Building2,
-  ListOrdered,
-  ShieldCheck,
   Loader2,
 } from "lucide-react";
 import ThemeToggle from "../../components/ThemeToggle";
@@ -198,11 +194,10 @@ export default function StudentProfilePage() {
       : "ใช้งานอยู่";
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="pointer-events-none fixed inset-0 grid-backdrop opacity-50 -z-10" />
+    <div className="student-shell min-h-screen bg-background text-foreground">
 
       {/* Sticky Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-card/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-border bg-card pt-[env(safe-area-inset-top)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -226,8 +221,6 @@ export default function StudentProfilePage() {
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-20 space-y-6 animate-fade-in-up">
         {/* Hero Profile Card */}
         <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
-          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-primary/8 blur-2xl" />
-          <div className="pointer-events-none absolute -left-12 -bottom-12 h-40 w-40 rounded-full bg-emerald-500/8 blur-2xl" />
 
           <div className="relative z-10 flex flex-col md:flex-row items-center md:items-start gap-6">
             <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary/12 border border-primary/20 text-primary flex items-center justify-center shrink-0">
@@ -246,16 +239,15 @@ export default function StudentProfilePage() {
                   <GraduationCap className="w-3.5 h-3.5" />
                   นักเรียน
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-xs font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-status-ok-soft text-status-ok border border-status-ok/30 text-xs font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-status-ok" />
                   {statusLabel}
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 <div className="rounded-xl bg-muted/50 border border-border p-3.5 text-left">
                   <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground mb-1">
-                    <Hash className="w-3.5 h-3.5 text-primary" />
                     รหัสนักเรียน
                   </div>
                   <div className="text-sm sm:text-base font-bold text-foreground truncate">
@@ -265,7 +257,6 @@ export default function StudentProfilePage() {
 
                 <div className="rounded-xl bg-muted/50 border border-border p-3.5 text-left">
                   <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground mb-1">
-                    <Building2 className="w-3.5 h-3.5 text-primary" />
                     ชั้นเรียน
                   </div>
                   <div className="text-sm sm:text-base font-bold text-foreground truncate">
@@ -275,20 +266,11 @@ export default function StudentProfilePage() {
 
                 <div className="rounded-xl bg-muted/50 border border-border p-3.5 text-left">
                   <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground mb-1">
-                    <ListOrdered className="w-3.5 h-3.5 text-primary" />
                     เลขที่
                   </div>
                   <div className="text-sm sm:text-base font-bold text-foreground">
                     {studentData?.student_number || "—"}
                   </div>
-                </div>
-
-                <div className="rounded-xl bg-muted/50 border border-border p-3.5 text-left">
-                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground mb-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-primary" />
-                    บทบาท
-                  </div>
-                  <div className="text-sm sm:text-base font-bold text-primary">Student</div>
                 </div>
               </div>
             </div>
@@ -300,7 +282,7 @@ export default function StudentProfilePage() {
           {/* Account Information */}
           <section className="ui-card p-5 sm:p-6">
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-muted text-muted-foreground flex items-center justify-center shrink-0">
                 <User className="w-5 h-5" />
               </div>
               <div>
@@ -314,12 +296,6 @@ export default function StudentProfilePage() {
                 <label className="ui-label">ชื่อผู้ใช้</label>
                 <div className="px-3.5 py-2.5 rounded-xl bg-muted/60 border border-border text-sm font-semibold text-foreground">
                   {user.username}
-                </div>
-              </div>
-              <div>
-                <label className="ui-label">รหัสผู้ใช้</label>
-                <div className="px-3.5 py-2.5 rounded-xl bg-muted/60 border border-border text-xs font-mono text-muted-foreground break-all">
-                  {user.id}
                 </div>
               </div>
             </div>
@@ -373,7 +349,7 @@ export default function StudentProfilePage() {
         {/* Password Section */}
         <section className="ui-card p-5 sm:p-6">
           <div className="flex items-center gap-3 mb-5">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-muted text-muted-foreground flex items-center justify-center shrink-0">
               <Lock className="w-5 h-5" />
             </div>
             <div>
@@ -429,10 +405,10 @@ export default function StudentProfilePage() {
         </section>
 
         {/* Logout Section */}
-        <section className="rounded-2xl border border-rose-500/25 bg-rose-500/5 p-5 sm:p-6">
+        <section className="rounded-2xl border border-status-danger/30 bg-status-danger-soft p-5 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-status-danger-soft text-status-danger flex items-center justify-center shrink-0">
                 <LogOut className="w-5 h-5" />
               </div>
               <div>
@@ -446,7 +422,7 @@ export default function StudentProfilePage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition-colors shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-status-danger text-background hover:opacity-90 font-semibold text-sm transition-colors shrink-0"
             >
               <LogOut className="w-4 h-4" />
               ออกจากระบบ

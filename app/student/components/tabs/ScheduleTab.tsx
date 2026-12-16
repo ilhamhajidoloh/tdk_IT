@@ -139,7 +139,6 @@ export default function ScheduleTab({
     <div className="space-y-6 animate-fade-in-up">
       {/* ── Top Live Status Card ── */}
       <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
-        <div className="pointer-events-none absolute -right-12 -top-12 w-52 h-52 bg-primary/8 rounded-full blur-2xl" />
 
         <div className="relative z-10 space-y-5">
           <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -194,7 +193,7 @@ export default function ScheduleTab({
                         <span className="px-2 py-0.5 bg-card border border-border rounded-md text-[11px] font-bold text-foreground">
                           คาบ {currentPeriod.period_no}
                         </span>
-                        <span className="px-2 py-0.5 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 rounded-md text-[11px] font-bold inline-flex items-center gap-1">
+                        <span className="px-2 py-0.5 bg-status-ok-soft text-status-ok border border-status-ok/30 rounded-md text-[11px] font-bold inline-flex items-center gap-1">
                           <Sparkles className="w-3 h-3" />
                           กำลังเรียน
                         </span>
@@ -296,14 +295,14 @@ export default function ScheduleTab({
                 {isToday && (
                   <span
                     className={`px-1.5 py-0.2 rounded text-[10px] font-bold ${
-                      isSelected ? "bg-primary-foreground/20 text-primary-foreground" : "bg-primary/10 text-primary"
+                      isSelected ? "bg-card text-primary" : "bg-primary/10 text-primary"
                     }`}
                   >
                     วันนี้
                   </span>
                 )}
                 {count > 0 && (
-                  <span className={`text-[10px] opacity-75 ${isSelected ? "" : "text-subtle-foreground"}`}>
+                  <span className={`text-[10px] ${isSelected ? "" : "text-subtle-foreground"}`}>
                     ({count})
                   </span>
                 )}
@@ -380,7 +379,7 @@ export default function ScheduleTab({
                       {period.start_time} – {period.end_time}
                     </div>
                     <div className="flex items-center gap-2 text-xs font-semibold">
-                      <Coffee className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                      <Coffee className="w-4 h-4 text-status-warn" />
                       <span>{period.label || "พักเบรก"}</span>
                     </div>
                   </div>
@@ -458,7 +457,7 @@ export default function ScheduleTab({
             <table className="w-full border-collapse">
               <thead>
                 <tr className="bg-muted/60 border-b border-border">
-                  <th className="sticky left-0 z-20 bg-muted/95 backdrop-blur-sm px-4 py-3 text-left border-r border-border min-w-[125px]">
+                  <th className="sticky left-0 z-20 bg-muted px-4 py-3 text-left border-r border-border min-w-[125px]">
                     <span className="font-bold text-xs text-muted-foreground">คาบ / เวลา</span>
                   </th>
                   {activeDays.map((day) => {
@@ -488,13 +487,13 @@ export default function ScheduleTab({
                       key={period.id}
                       className={isBreak ? "bg-muted/40" : index % 2 === 0 ? "bg-card" : "bg-muted/20"}
                     >
-                      <td className="sticky left-0 z-10 bg-card/95 backdrop-blur-sm px-4 py-3 border-r border-border">
+                      <td className="sticky left-0 z-10 bg-card px-4 py-3 border-r border-border">
                         <div className="font-bold text-sm text-foreground">คาบ {period.period_no}</div>
                         <div className="text-xs text-muted-foreground mt-0.5 font-mono">
                           {period.start_time}–{period.end_time}
                         </div>
                         {period.label && (
-                          <div className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">
+                          <div className="text-[11px] text-status-warn font-semibold mt-0.5">
                             {period.label}
                           </div>
                         )}
@@ -503,7 +502,7 @@ export default function ScheduleTab({
                       {isBreak ? (
                         <td colSpan={activeDays.length} className="px-4 py-3.5 text-center">
                           <div className="inline-flex items-center gap-2 text-muted-foreground text-xs font-semibold">
-                            <Coffee className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                            <Coffee className="w-4 h-4 text-status-warn" />
                             <span>{period.label || "พักเบรก"}</span>
                           </div>
                         </td>

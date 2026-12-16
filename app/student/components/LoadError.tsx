@@ -10,7 +10,7 @@ interface LoadErrorProps {
 export default function LoadError({ title, message = "ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง", onRetry, onLogout }: LoadErrorProps) {
   return (
     <div role="alert" className="ui-card p-8 sm:p-10 text-center space-y-3">
-      <AlertTriangle className="w-7 h-7 mx-auto text-amber-600 dark:text-amber-400" aria-hidden="true" />
+      <AlertTriangle className="w-7 h-7 mx-auto text-status-warn" aria-hidden="true" />
       <h3 className="font-bold text-foreground text-base">{title}</h3>
       <p className="text-sm text-muted-foreground max-w-sm mx-auto">{message}</p>
       <div className="flex justify-center gap-2 flex-wrap pt-1">
