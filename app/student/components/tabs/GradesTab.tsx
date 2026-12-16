@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from "react";
+import Swal from "sweetalert2";
+import { createRequestCache } from "../../../lib/requestCache";
 import SubjectRow from "../SubjectRow";
 import {
   Download,
@@ -13,7 +15,6 @@ import {
   AlertTriangle,
   CheckCircle2,
 } from "lucide-react";
-import * as XLSX from "xlsx";
 import { type DBGrade, type DBSubject, type DBClassroom, type CombinedActivityResult, getGradeInfo, PENDING_STYLE } from "../types";
 import { assessScore, formatPercent, type ScoreSummary } from "../../../lib/studentScore";
 import { getSchoolLogoUrl } from "../../../components/SchoolBrand";
@@ -216,6 +217,9 @@ function ReleaseCountdownTimer({ targetDateStr, settingName, onReleased }: { tar
   );
 }
 
+// Public school details, shared by every visit to this tab.
+const cachedSchool = createRequestCache(5 * 60_000);
+
 export default function GradesTab({
   studentName,
   studentCode,
@@ -251,8 +255,12 @@ export default function GradesTab({
 
   useEffect(() => {
     if (!schoolId) return;
-    fetch(`/api/public/schools/${encodeURIComponent(schoolId)}`)
-      .then((response) => response.ok ? response.json() : null)
+    const url = `/api/public/schools/${encodeURIComponent(schoolId)}`;
+    cachedSchool(url, async () => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`school ${response.status}`);
+      return response.json();
+    })
       .then(setSchool)
       .catch(() => setSchool(null));
   }, [schoolId]);
@@ -289,7 +297,13 @@ export default function GradesTab({
 
   const t = (key: string) => translate(key, pdfLanguage);
 
-  const handleExportGrades = () => {
+  const handleExportGrades = async () => {
+    // โหลดไลบรารีเมื่อกดปุ่มเท่านั้น
+    const XLSX = await import("xlsx").catch(() => null);
+    if (!XLSX) {
+      Swal.fire("ส่งออกไม่สำเร็จ", "ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง", "error");
+      return;
+    }
     const header = ["ลำดับ", "ชื่อวิชาเรียน", "หน่วยกิต", "คะแนนเก็บ", "คะแนนสอบ", "คะแนนรวม", "เกรด"].map(t);
     const rows = orderedGrades.map((grade, index) => {
       const subject = subjectsList.find(

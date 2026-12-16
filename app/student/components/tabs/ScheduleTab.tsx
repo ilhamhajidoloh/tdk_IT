@@ -54,6 +54,26 @@ function toMinutes(timeStr: string) {
   return (h || 0) * 60 + (m || 0);
 }
 
+function LiveClock() {
+  const [time, setTime] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div>
+      <div className="text-xs font-medium text-muted-foreground">
+        {time.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long" })}
+      </div>
+      <div className="text-xl sm:text-2xl font-extrabold text-foreground font-mono tracking-tight">
+        {time.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+      </div>
+    </div>
+  );
+}
+
 export default function ScheduleTab({
   schedulePeriods,
   scheduleEntries,
@@ -61,7 +81,7 @@ export default function ScheduleTab({
   activeDays,
   onExport,
 }: ScheduleTabProps) {
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const [currentTime, setCurrentTime] = useState(() => new Date());
   const todayDayValue = currentTime.getDay();
   const defaultDay = activeDays.some((d) => d.value === todayDayValue)
     ? todayDayValue
@@ -72,8 +92,12 @@ export default function ScheduleTab({
   const [printLang, setPrintLang] = useState<"th" | "ms-rumi" | "ms-jawi">("th");
 
   useEffect(() => {
+    // Which lesson is on only changes with the minute; LiveClock ticks the seconds.
     const timer = setInterval(() => {
-      setCurrentTime(new Date());
+      setCurrentTime((previous) => {
+        const now = new Date();
+        return Math.floor(now.getTime() / 60000) === Math.floor(previous.getTime() / 60000) ? previous : now;
+      });
     }, 1000);
     return () => clearInterval(timer);
   }, []);
@@ -110,8 +134,6 @@ export default function ScheduleTab({
     periodProgressPct = Math.min(100, Math.max(0, ((currentMinutes - startMin) / duration) * 100));
   }
 
-  const formatTime = (date: Date) =>
-    date.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
   const formatTeacher = (entry: ScheduleEntry) =>
     entry.teacher_name || (entry.teacher_names?.length ? entry.teacher_names.join(", ") : null);
@@ -146,14 +168,7 @@ export default function ScheduleTab({
               <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
                 <Clock className="w-5 h-5" />
               </div>
-              <div>
-                <div className="text-xs font-medium text-muted-foreground">
-                  {currentTime.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long" })}
-                </div>
-                <div className="text-xl sm:text-2xl font-extrabold text-foreground font-mono tracking-tight">
-                  {formatTime(currentTime)}
-                </div>
-              </div>
+              <LiveClock />
             </div>
 
             <div className="flex flex-wrap items-center gap-2">

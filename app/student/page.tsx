@@ -31,6 +31,7 @@ import Header from "./components/Header";
 import TabNav from "./components/TabNav";
 import OverviewTab from "./components/tabs/OverviewTab";
 import NowNext from "./components/NowNext";
+import { createRequestCache } from "../lib/requestCache";
 import { confirmLogout } from "./components/confirmLogout";
 import GradesTab from "./components/tabs/GradesTab";
 import YearlyAverageTab from "./components/tabs/YearlyAverageTab";
@@ -115,6 +116,18 @@ export default function StudentPortal() {
   const [scheduleError, setScheduleError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const loadedKey = useRef<string | null>(null);
+  // Lives with this page, so signing out drops everything that was fetched.
+  const [cached] = useState(() => createRequestCache(5 * 60_000));
+  // What is already on screen; only something new needs the loading spinner.
+  const shownGrades = useRef<string | null>(null);
+  const shownSchedule = useRef<string | null>(null);
+  const shownRanking = useRef<number | null>(null);
+  // News stays mounted once opened; the stamp remounts it when it gets old.
+  const [newsStamp, setNewsStamp] = useState(0);
+
+  useEffect(() => {
+    if (activeTab === "news") setNewsStamp(stamp => (Date.now() - stamp > 5 * 60_000 ? Date.now() : stamp));
+  }, [activeTab]);
   const [myRanking, setMyRanking] = useState<{ school_rank: number | null; school_total: number; classroom_rank: number | null; classroom_total: number; pending_count: number } | null>(null);
   // Classroom, roll number and homeroom teachers are per term, so the term on screen needs its own lookup.
   const [termRecord, setTermRecord] = useState<{ settingId: number; classroom: DBClassroom | null; studentNumber: number | null } | null>(null);
@@ -233,24 +246,26 @@ export default function StudentPortal() {
   useEffect(() => {
     if (!token || !user?.student_id || !activeSettingId || initialDataLoading) return;
     let cancelled = false;
+    const cachedList = <T,>(url: string, authToken?: string) =>
+      cached(`${user.student_id}:${reloadKey}:${url}`, () => getList<T>(url, authToken));
     const needsGrades = ["overview", "grades", "schedule"].includes(activeTab);
     const needsSchedule = ["overview", "schedule"].includes(activeTab) && !!currentScheduleSettingId;
     const loadGrades = async () => {
       // Class names are cosmetic, so their failure does not block scores.
-      const classroomsRequest = getList<DBClassroom>("/api/public/classrooms")
+      const classroomsRequest = cachedList<DBClassroom>("/api/public/classrooms")
         .then(data => { if (!cancelled) setClassrooms(data); })
         .catch(console.error);
       const activeYear = settingsList.find(setting => setting.id === activeSettingId)?.academic_year;
       const yearIds: number[] = settingsList.filter(setting => setting.academic_year === activeYear).map(setting => setting.id);
       const yearRequest = Promise.all(yearIds.map(async id => {
-        const rows = await getList<DBStudent>(`/api/students?settingId=${id}`, token);
+        const rows = await cachedList<DBStudent>(`/api/students?settingId=${id}`, token);
         return [id, rows.find(student => student.student_id === user.student_id)?.classroom_id ?? ""] as const;
       }));
       const [grades, subjects, students, termClassrooms, yearEntries] = await Promise.all([
-        getList<DBGrade>(`/api/grades?studentId=${user.student_id}`, token),
-        getList<DBSubject>("/api/subjects", token),
-        getList<DBStudent>(`/api/students?settingId=${activeSettingId}`, token),
-        getList<DBClassroom>(`/api/public/classrooms?settingId=${activeSettingId}`),
+        cachedList<DBGrade>(`/api/grades?studentId=${user.student_id}`, token),
+        cachedList<DBSubject>("/api/subjects", token),
+        cachedList<DBStudent>(`/api/students?settingId=${activeSettingId}`, token),
+        cachedList<DBClassroom>(`/api/public/classrooms?settingId=${activeSettingId}`),
         yearRequest,
         classroomsRequest,
       ]);
@@ -267,20 +282,25 @@ export default function StudentPortal() {
     };
     const loadSchedule = async () => {
       const [periods, entries] = await Promise.all([
-        getList<SchedulePeriod>(`/api/schedule-periods?settingId=${currentScheduleSettingId}`, token),
-        getList<ScheduleEntry>(`/api/schedules?settingId=${currentScheduleSettingId}`, token),
+        cachedList<SchedulePeriod>(`/api/schedule-periods?settingId=${currentScheduleSettingId}`, token),
+        cachedList<ScheduleEntry>(`/api/schedules?settingId=${currentScheduleSettingId}`, token),
       ]);
       if (cancelled) return;
       setSchedulePeriods(periods);
       setScheduleEntries(entries);
     };
+    const gradesKey = `${reloadKey}:${activeSettingId}`;
+    const scheduleKey = `${reloadKey}:${currentScheduleSettingId}`;
     const loadActiveTab = async () => {
-      setTabLoading(true);
+      setTabLoading(
+        (needsGrades && shownGrades.current !== gradesKey) ||
+        (needsSchedule && shownSchedule.current !== scheduleKey),
+      );
       setGradesError(false);
       setScheduleError(false);
       await Promise.all([
-        needsGrades && loadGrades().catch(error => { console.error(error); if (!cancelled) setGradesError(true); }),
-        needsSchedule && loadSchedule().catch(error => { console.error(error); if (!cancelled) setScheduleError(true); }),
+        needsGrades && loadGrades().then(() => { if (!cancelled) shownGrades.current = gradesKey; }).catch(error => { console.error(error); if (!cancelled) setGradesError(true); }),
+        needsSchedule && loadSchedule().then(() => { if (!cancelled) shownSchedule.current = scheduleKey; }).catch(error => { console.error(error); if (!cancelled) setScheduleError(true); }),
       ]);
       if (!cancelled) setTabLoading(false);
     };
@@ -300,9 +320,10 @@ export default function StudentPortal() {
   useEffect(() => {
     if (!token || !evalId || !evalOpen || activeTab !== "evaluation") return;
     let cancelled = false;
+    const cachedList = <T,>(url: string) => cached(`${reloadKey}:${url}`, () => getList<T>(url, token));
     Promise.all([
-      getList<EvaluationTopic>("/api/evaluations/topics", token),
-      getList<EvaluationSummaryRow>(`/api/evaluations/summary?settingId=${evalId}`, token),
+      cachedList<EvaluationTopic>("/api/evaluations/topics"),
+      cachedList<EvaluationSummaryRow>(`/api/evaluations/summary?settingId=${evalId}`),
     ])
       .then(([topics, summary]) => {
         if (cancelled) return;
@@ -324,12 +345,12 @@ export default function StudentPortal() {
       setMyRanking(null);
       return;
     }
-    setMyRanking(null);
-    fetch(`/api/grades/rankings?settingId=${activeSettingId}&includeActivityScores=true`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.ok ? r.json() : [])
-      .then(data => setMyRanking(Array.isArray(data) ? data[0] ?? null : null))
+    if (shownRanking.current !== activeSettingId) setMyRanking(null);
+    const url = `/api/grades/rankings?settingId=${activeSettingId}&includeActivityScores=true`;
+    cached(`${reloadKey}:${url}`, () => getList<NonNullable<typeof myRanking>>(url, token))
+      .then(rows => { shownRanking.current = activeSettingId; setMyRanking(rows[0] ?? null); })
       .catch(() => setMyRanking(null));
-  }, [token, activeSettingId, settingsList, activeTab]);
+  }, [token, activeSettingId, settingsList, activeTab, reloadKey]);
 
   const activeSetting = settingsList.find(s => s.id === activeSettingId);
   const activeTermStr = activeSetting ? `${activeSetting.term}/${activeSetting.academic_year}` : "";
@@ -836,11 +857,6 @@ export default function StudentPortal() {
               finalMax={finalMax}
               setActiveTab={setActiveTab}
             />}
-            <CalendarTimeline
-              schoolId={user?.school_id}
-              academicYear={activeSetting?.academic_year}
-              userRole="student"
-            />
           </div>
         )}
 
@@ -921,8 +937,19 @@ export default function StudentPortal() {
           />
         )}
 
-        {activeTab === "news" && <NewsTab />}
         </>}
+        <div className={activeTab === "overview" && !tabLoading ? "mt-8" : "hidden"}>
+          <CalendarTimeline
+            schoolId={user?.school_id}
+            academicYear={activeSetting?.academic_year}
+            userRole="student"
+          />
+        </div>
+        {newsStamp > 0 && (
+          <div hidden={activeTab !== "news"}>
+            <NewsTab key={newsStamp} />
+          </div>
+        )}
       </main>
       {user && <ChatWidget userId={user.id} userRole="student" mobileDockId="chat-dock" />}
     </div>
