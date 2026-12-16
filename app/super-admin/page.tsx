@@ -247,7 +247,7 @@ function SuperAdminConsoleContent() {
         showCancelButton: true,
         confirmButtonText: "สร้างบัญชี Admin ทันที",
         cancelButtonText: "ไว้สร้างภายหลัง",
-        confirmButtonColor: "#0f766e",
+        confirmButtonColor: "var(--primary)",
         cancelButtonColor: "#64748b",
       });
       if (createAdminConfirm.isConfirmed) {
@@ -276,7 +276,7 @@ function SuperAdminConsoleContent() {
       showCancelButton: true,
       confirmButtonText: "ยืนยัน",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: school.is_active ? "#dc2626" : "#059669",
+      confirmButtonColor: school.is_active ? "var(--destructive)" : "var(--success)",
     });
     if (!result.isConfirmed) return;
 
@@ -340,7 +340,7 @@ function SuperAdminConsoleContent() {
       showCancelButton: true,
       confirmButtonText: "ยืนยัน ลบถาวร",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#dc2626",
+      confirmButtonColor: "var(--destructive)",
       cancelButtonColor: "#64748b",
       input: "text",
       inputLabel: `พิมพ์ชื่อโรงเรียน "${school.name}" เพื่อยืนยัน`,
@@ -382,7 +382,7 @@ function SuperAdminConsoleContent() {
       showCancelButton: true,
       confirmButtonText: "ลบข้อมูล",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#dc2626",
+      confirmButtonColor: "var(--destructive)",
     });
     if (!result.isConfirmed) return;
 
@@ -419,7 +419,7 @@ function SuperAdminConsoleContent() {
       showCancelButton: true,
       confirmButtonText: status === "approved" ? "อนุมัติ" : "ไม่อนุมัติ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: status === "approved" ? "#059669" : "#dc2626",
+      confirmButtonColor: status === "approved" ? "var(--success)" : "var(--destructive)",
     });
     if (!result.isConfirmed) return;
 
@@ -445,7 +445,7 @@ function SuperAdminConsoleContent() {
           showCancelButton: true,
           confirmButtonText: "สร้างบัญชี Admin ทันที",
           cancelButtonText: "ไว้สร้างภายหลัง",
-          confirmButtonColor: "#0f766e",
+          confirmButtonColor: "var(--primary)",
           cancelButtonColor: "#64748b",
         });
         if (createAdminConfirm.isConfirmed) {

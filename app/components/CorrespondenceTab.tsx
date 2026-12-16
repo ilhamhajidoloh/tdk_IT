@@ -1,5 +1,7 @@
 "use client";
 
+import { useDialogA11y } from "./useDialogA11y";
+import { escapeHtml } from "../lib/escapeHtml";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Swal from "sweetalert2";
 import {
@@ -76,6 +78,8 @@ export default function CorrespondenceTab() {
 
   // Print Register Modal State
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
+  const formDialogRef = useDialogA11y(isOpen, () => setIsOpen(false));
+  const printDialogRef = useDialogA11y(isPrintModalOpen, () => setIsPrintModalOpen(false));
   const [printType, setPrintType] = useState<"current" | "inward" | "outward" | "archive" | "all">("current");
   const [printStartDate, setPrintStartDate] = useState("");
   const [printEndDate, setPrintEndDate] = useState("");
@@ -158,16 +162,16 @@ export default function CorrespondenceTab() {
           return `
             <tr>
               <td style="text-align: center;">${idx + 1}</td>
-              <td style="text-align: center; font-weight: bold;">${b.register_number || "-"}</td>
-              <td style="text-align: center;">${b.book_number || "-"}</td>
-              <td style="text-align: center; white-space: nowrap;">${formatThaiDateString(b.date_issued)}</td>
-              <td>${b.sender || "-"}</td>
-              <td>${b.receiver || "-"}</td>
+              <td style="text-align: center; font-weight: bold;">${escapeHtml(b.register_number || "-")}</td>
+              <td style="text-align: center;">${escapeHtml(b.book_number || "-")}</td>
+              <td style="text-align: center; white-space: nowrap;">${escapeHtml(formatThaiDateString(b.date_issued))}</td>
+              <td>${escapeHtml(b.sender || "-")}</td>
+              <td>${escapeHtml(b.receiver || "-")}</td>
               <td>
-                <div style="font-weight: bold;">${b.title}</div>
+                <div style="font-weight: bold;">${escapeHtml(b.title)}</div>
                 ${targetType === "all" ? `<div style="font-size: 11px; color: var(--muted-foreground);">[${typeBadge}]</div>` : ""}
               </td>
-              <td>${b.description || "-"}</td>
+              <td>${escapeHtml(b.description || "-")}</td>
             </tr>
           `;
         })
@@ -177,7 +181,7 @@ export default function CorrespondenceTab() {
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <title>${reportTitle}</title>
+  <title>${escapeHtml(reportTitle)}</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&family=Sarabun:wght@300;400;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap');
     * {
@@ -275,8 +279,8 @@ export default function CorrespondenceTab() {
 <body>
   <button class="print-btn" onclick="window.print()">🖨️ พิมพ์ / บันทึก PDF</button>
   <div class="header-container">
-    <div class="header-title">${reportTitle}</div>
-    <div class="header-subtitle">${dateSubtitle}</div>
+    <div class="header-title">${escapeHtml(reportTitle)}</div>
+    <div class="header-subtitle">${escapeHtml(dateSubtitle)}</div>
   </div>
   <div class="meta-info">
     <div><strong>จำนวนทั้งหมด:</strong> ${booksToPrint.length} รายการ</div>
@@ -286,7 +290,7 @@ export default function CorrespondenceTab() {
     <thead>
       <tr>
         <th style="width: 45px;">ลำดับ</th>
-        <th style="width: 110px;">เลขทะเบียน${registerColLabel}</th>
+        <th style="width: 110px;">เลขทะเบียน${escapeHtml(registerColLabel)}</th>
         <th style="width: 110px;">เลขที่หนังสือ</th>
         <th style="width: 95px;">ลงวันที่</th>
         <th style="width: 150px;">จาก (ผู้ส่ง)</th>
@@ -302,8 +306,8 @@ export default function CorrespondenceTab() {
   <div class="footer-signature">
     <div class="signature-box">
       <p>ลงชื่อ.........................................................................</p>
-      <p style="margin-top: 2px;">( ${officerName.trim() ? officerName.trim() : "..........................................................."} )</p>
-      <p>ตำแหน่ง ${officerPosition.trim() ? officerPosition.trim() : "เจ้าหน้าที่สารบรรณ"}</p>
+      <p style="margin-top: 2px;">( ${escapeHtml(officerName.trim() || "...........................................................")} )</p>
+      <p>ตำแหน่ง ${escapeHtml(officerPosition.trim() || "เจ้าหน้าที่สารบรรณ")}</p>
       <p style="margin-top: 4px;">วันที่ .......... เดือน .................... พ.ศ. ..........</p>
     </div>
   </div>
@@ -360,9 +364,9 @@ export default function CorrespondenceTab() {
       return <ArrowUpDown className="w-3 h-3 text-muted-foreground/40 ml-1 inline-block" />;
     }
     if (sortDirection === "asc") {
-      return <ArrowUp className="w-3 h-3 text-indigo-600 dark:text-indigo-400 ml-1 inline-block" />;
+      return <ArrowUp className="w-3 h-3 text-primary ml-1 inline-block" />;
     }
-    return <ArrowDown className="w-3 h-3 text-indigo-600 dark:text-indigo-400 ml-1 inline-block" />;
+    return <ArrowDown className="w-3 h-3 text-primary ml-1 inline-block" />;
   };
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -586,8 +590,7 @@ export default function CorrespondenceTab() {
       text: "คุณแน่ใจว่าต้องการลบหนังสือเล่มนี้และไฟล์แนบทั้งหมด? การดำเนินการนี้ไม่สามารถย้อนกลับได้",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#ef4444",
-      cancelButtonColor: "#64748b",
+      confirmButtonColor: "var(--destructive)",
       confirmButtonText: "ใช่, ลบเลย",
       cancelButtonText: "ยกเลิก",
     }).then(async (result) => {
@@ -648,11 +651,11 @@ export default function CorrespondenceTab() {
   const isArchiveTab = activeSubTab === "archive";
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-5 animate-fade-in-up">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-5 motion-panel-in">
       {/* Header & Primary Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0">
-          <div className="w-11 h-11 rounded-2xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center shrink-0">
+          <div className="shrink-0 text-muted-foreground">
             <BookMarked className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -660,7 +663,7 @@ export default function CorrespondenceTab() {
               <h1 className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight">
                 ระบบงานสารบรรณ
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent-soft text-primary border border-primary">
                 {sortedBooks.length} รายการ
               </span>
             </div>
@@ -674,15 +677,15 @@ export default function CorrespondenceTab() {
           <button
             type="button"
             onClick={handleOpenPrintModal}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-card hover:bg-muted text-foreground border border-border text-xs sm:text-sm font-bold shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-card hover:bg-muted text-foreground border border-border text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Printer className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <Printer className="w-4 h-4 text-primary shrink-0" />
             <span>พิมพ์ทะเบียนคุม</span>
           </button>
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs sm:text-sm font-bold shadow-sm transition-all border-0 cursor-pointer whitespace-nowrap"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-bold transition-all border-0 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4 shrink-0" />
             <span>ลงทะเบียนใหม่</span>
@@ -707,15 +710,16 @@ export default function CorrespondenceTab() {
                     booksPagination.resetPage();
                   }
                 }}
+                aria-pressed={isActive}
                 className={`flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all border cursor-pointer whitespace-nowrap ${
                   isActive
-                    ? "bg-card text-indigo-600 dark:text-indigo-300 border-border shadow-xs"
+                    ? "bg-card text-primary border-border"
                     : "bg-transparent text-muted-foreground border-transparent hover:text-foreground hover:bg-card/50"
                 }`}
               >
                 <Icon
                   className={`w-4 h-4 shrink-0 ${
-                    isActive ? "text-indigo-600 dark:text-indigo-400" : "text-muted-foreground"
+                    isActive ? "text-primary" : "text-muted-foreground"
                   }`}
                 />
                 <span>{tab.label}</span>
@@ -730,12 +734,13 @@ export default function CorrespondenceTab() {
           <input
             type="text"
             placeholder="ค้นหาเลขที่, ผู้ส่ง, เรื่อง..."
+            aria-label="ค้นหาหนังสือ"
             value={searchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value);
               booksPagination.resetPage();
             }}
-            className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-border bg-card text-foreground placeholder:text-subtle-foreground text-xs sm:text-sm font-medium transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none"
+            className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-border bg-card text-foreground placeholder:text-subtle-foreground text-xs sm:text-sm font-medium transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
           />
           {searchTerm && (
             <button
@@ -756,7 +761,7 @@ export default function CorrespondenceTab() {
       {/* Main List */}
       {loading ? (
         <div className="py-16 flex flex-col items-center justify-center gap-3 text-muted-foreground">
-          <span className="w-8 h-8 rounded-full border-3 border-indigo-500/20 border-t-indigo-600 animate-spin" />
+          <span className="w-8 h-8 rounded-full border-3 border-primary border-t-primary animate-spin" />
           <span className="text-xs font-semibold">กำลังโหลดรายการหนังสือ...</span>
         </div>
       ) : (
@@ -849,7 +854,7 @@ export default function CorrespondenceTab() {
                               href={`/api/correspondence/download/${file.id}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline w-fit"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline w-fit"
                             >
                               <Paperclip className="w-3 h-3 shrink-0" />
                               <span className="max-w-[115px] xl:max-w-[150px] truncate" title={file.file_name}>
@@ -866,7 +871,7 @@ export default function CorrespondenceTab() {
                           type="button"
                           onClick={() => handleOpenEditModal(book)}
                           title="แก้ไข"
-                          className="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 border-0 bg-transparent cursor-pointer transition-colors"
+                          className="p-1.5 rounded-lg text-primary hover:bg-accent-soft border-0 bg-transparent cursor-pointer transition-colors"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -921,9 +926,10 @@ export default function CorrespondenceTab() {
                         key={col}
                         type="button"
                         onClick={() => handleSort(col)}
+                        aria-pressed={isSelected}
                         className={`px-2.5 py-1 rounded-lg border font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                           isSelected
-                            ? "bg-card text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-500/35"
+                            ? "bg-card text-primary border-primary/30"
                             : "bg-transparent text-muted-foreground border-transparent"
                         }`}
                       >
@@ -944,7 +950,7 @@ export default function CorrespondenceTab() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     {!isArchiveTab && book.register_number && (
-                      <span className="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 shrink-0">
+                      <span className="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-accent-soft text-primary border border-primary shrink-0">
                         ทะเบียน {book.register_number}
                       </span>
                     )}
@@ -959,7 +965,7 @@ export default function CorrespondenceTab() {
                       type="button"
                       onClick={() => handleOpenEditModal(book)}
                       aria-label="แก้ไขหนังสือ"
-                      className="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 border-0 cursor-pointer"
+                      className="p-1.5 rounded-lg text-primary bg-accent-soft border-0 cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -1019,7 +1025,7 @@ export default function CorrespondenceTab() {
                         href={`/api/correspondence/download/${file.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-500/20"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-accent-soft text-primary border border-primary/30"
                       >
                         <Download className="w-3 h-3 shrink-0" />
                         <span className="max-w-[160px] truncate" title={file.file_name}>
@@ -1055,17 +1061,21 @@ export default function CorrespondenceTab() {
       {isOpen && (
         <ModalPortal>
           <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/55 backdrop-blur-xs overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/55 overflow-y-auto"
             onClick={() => setIsOpen(false)}
           >
             <div
-              className="bg-card rounded-t-3xl sm:rounded-3xl border border-border shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden"
+              ref={formDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="book-form-title"
+              className="bg-card rounded-t-xl sm:rounded-xl border border-border shadow-lg w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
               <div className="px-5 sm:px-6 py-4 border-b border-border flex items-center justify-between bg-card shrink-0">
                 <div>
-                  <h3 className="text-base sm:text-lg font-extrabold text-foreground">
+                  <h3 id="book-form-title" className="text-base sm:text-lg font-extrabold text-foreground">
                     {modalMode === "add" ? "ลงทะเบียนหนังสือใหม่" : "แก้ไขข้อมูลหนังสือ"}
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -1095,12 +1105,13 @@ export default function CorrespondenceTab() {
                         key={type}
                         type="button"
                         onClick={() => setBookType(type)}
+                        aria-pressed={bookType === type}
                         className={`py-2.5 rounded-xl border text-center transition-all cursor-pointer font-bold text-xs ${
                           bookType === type
                             ? type === "inward"
                               ? "border-teal-500 bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300"
                               : type === "outward"
-                              ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300"
+                              ? "border-primary bg-accent-soft text-primary"
                               : "border-blue-500 bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300"
                             : "border-border bg-surface-2 text-muted-foreground hover:text-foreground"
                         }`}
@@ -1121,10 +1132,11 @@ export default function CorrespondenceTab() {
                       <input
                         type="text"
                         required
+                        aria-label="เลขที่หนังสือ"
                         value={bookNumber}
                         onChange={(e) => setBookNumber(e.target.value)}
                         placeholder="เช่น ศธ 04001/..."
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -1134,10 +1146,11 @@ export default function CorrespondenceTab() {
                       <input
                         type="text"
                         required
+                        aria-label="เลขทะเบียน รับ-ส่ง"
                         value={registerNumber}
                         onChange={(e) => setRegisterNumber(e.target.value)}
                         placeholder="เช่น 125/2568"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
                       />
                     </div>
                   </div>
@@ -1151,9 +1164,10 @@ export default function CorrespondenceTab() {
                   <input
                     type="date"
                     required
-                    value={dateIssued}
+                    aria-label="วันที่ของหนังสือ"
+                        value={dateIssued}
                     onChange={(e) => setDateIssued(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                 </div>
 
@@ -1167,10 +1181,11 @@ export default function CorrespondenceTab() {
                       <input
                         type="text"
                         required
+                        aria-label="จาก (ผู้ส่ง)"
                         value={sender}
                         onChange={(e) => setSender(e.target.value)}
                         placeholder="หน่วยงานผู้ส่ง"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -1180,10 +1195,11 @@ export default function CorrespondenceTab() {
                       <input
                         type="text"
                         required
+                        aria-label="ถึง (ผู้รับ)"
                         value={receiver}
                         onChange={(e) => setReceiver(e.target.value)}
                         placeholder="หน่วยงานผู้รับ"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
                       />
                     </div>
                   </div>
@@ -1197,10 +1213,11 @@ export default function CorrespondenceTab() {
                   <input
                     type="text"
                     required
-                    value={title}
+                    aria-label="เรื่อง"
+                        value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="รายละเอียดเรื่องที่รับหรือส่ง"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                 </div>
 
@@ -1210,11 +1227,12 @@ export default function CorrespondenceTab() {
                     รายละเอียด / หมายเหตุ
                   </label>
                   <textarea
-                    value={description}
+                    aria-label="รายละเอียด"
+                        value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"
                     rows={2}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none resize-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none"
                   />
                 </div>
 
@@ -1276,9 +1294,9 @@ export default function CorrespondenceTab() {
                     onClick={() => fileInputRef.current?.click()}
                     className={`w-full border-2 border-dashed rounded-2xl px-4 py-5 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       isDragging
-                        ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-500/15"
-                        : "border-border hover:border-indigo-400 hover:bg-indigo-50/40 dark:hover:bg-indigo-500/10"
-                    } text-indigo-600 dark:text-indigo-400`}
+                        ? "border-primary bg-accent-soft"
+                        : "border-border hover:border-primary/30 hover:bg-accent-soft"
+                    } text-primary`}
                   >
                     <Upload className="w-6 h-6 pointer-events-none" />
                     <div className="pointer-events-none text-center">
@@ -1311,7 +1329,7 @@ export default function CorrespondenceTab() {
                       <div className="divide-y divide-border max-h-36 overflow-y-auto">
                         {selectedFiles.map((file, i) => (
                           <div key={i} className="flex items-center gap-2 px-3 py-2 bg-card">
-                            <FileText className="w-4 h-4 shrink-0 text-indigo-500" />
+                            <FileText className="w-4 h-4 shrink-0 text-primary" />
                             <div className="flex-1 min-w-0">
                               <div className="text-xs font-semibold text-foreground truncate" title={file.name}>
                                 {file.name}
@@ -1352,7 +1370,7 @@ export default function CorrespondenceTab() {
                 <button
                   type="button"
                   onClick={handleSubmit}
-                  className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm text-xs sm:text-sm border-0 cursor-pointer inline-flex items-center gap-2 disabled:opacity-60"
+                  className="bg-primary hover:bg-primary-hover text-primary-foreground font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm border-0 cursor-pointer inline-flex items-center gap-2 disabled:opacity-60"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
@@ -1376,21 +1394,25 @@ export default function CorrespondenceTab() {
       {isPrintModalOpen && (
         <ModalPortal>
           <div
-            className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4 overflow-y-auto"
+            className="fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center sm:p-4 overflow-y-auto"
             onClick={() => setIsPrintModalOpen(false)}
           >
             <div
-              className="bg-card border border-border rounded-t-3xl sm:rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+              ref={printDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="book-print-title"
+              className="bg-card border border-border rounded-t-xl sm:rounded-xl max-w-lg w-full shadow-lg overflow-hidden flex flex-col max-h-[90vh]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
               <div className="px-5 sm:px-6 py-4 border-b border-border flex justify-between items-center bg-surface-2/60 shrink-0">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <div className="shrink-0 text-muted-foreground">
                     <Printer className="w-4.5 h-4.5" />
                   </div>
                   <div>
-                    <h3 className="font-extrabold text-base text-foreground">
+                    <h3 id="book-print-title" className="font-extrabold text-base text-foreground">
                       พิมพ์ทะเบียนคุมหนังสือ
                     </h3>
                     <p className="text-xs text-muted-foreground">
@@ -1437,9 +1459,10 @@ export default function CorrespondenceTab() {
                         key={item.id}
                         type="button"
                         onClick={() => setPrintType(item.id)}
+                        aria-pressed={printType === item.id}
                         className={`px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-all ${
                           printType === item.id
-                            ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                            ? "bg-primary text-primary-foreground border-primary"
                             : "bg-background border-border text-foreground hover:bg-muted"
                         }`}
                       >
@@ -1456,9 +1479,10 @@ export default function CorrespondenceTab() {
                     </label>
                     <input
                       type="date"
-                      value={printStartDate}
+                      aria-label="พิมพ์ตั้งแต่วันที่"
+                        value={printStartDate}
                       onChange={(e) => setPrintStartDate(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                      className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
                   <div>
@@ -1467,9 +1491,10 @@ export default function CorrespondenceTab() {
                     </label>
                     <input
                       type="date"
-                      value={printEndDate}
+                      aria-label="พิมพ์ถึงวันที่"
+                        value={printEndDate}
                       onChange={(e) => setPrintEndDate(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                      className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
                 </div>
@@ -1481,14 +1506,15 @@ export default function CorrespondenceTab() {
                   <input
                     type="text"
                     placeholder="เช่น เลขที่หนังสือ, ผู้ส่ง, เรื่อง..."
+                        aria-label="คำค้นสำหรับรายงาน"
                     value={printSearch}
                     onChange={(e) => setPrintSearch(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
                 <div className="pt-3 border-t border-border space-y-2.5">
-                  <div className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                  <div className="text-xs font-bold text-primary">
                     ข้อมูลผู้ลงนามท้ายรายงาน
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1499,9 +1525,10 @@ export default function CorrespondenceTab() {
                       <input
                         type="text"
                         placeholder="เช่น นายสมชาย ใจดี"
+                        aria-label="ชื่อผู้ลงนาม"
                         value={officerName}
                         onChange={(e) => setOfficerName(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                        className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       />
                     </div>
                     <div>
@@ -1509,9 +1536,10 @@ export default function CorrespondenceTab() {
                       <input
                         type="text"
                         placeholder="เจ้าหน้าที่สารบรรณ"
+                        aria-label="ตำแหน่งผู้ลงนาม"
                         value={officerPosition}
                         onChange={(e) => setOfficerPosition(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                        className="w-full px-3 py-2 rounded-xl border border-border bg-background text-foreground text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       />
                     </div>
                   </div>
@@ -1532,7 +1560,7 @@ export default function CorrespondenceTab() {
                   type="button"
                   onClick={handlePrintRegister}
                   disabled={isGeneratingPrint}
-                  className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm text-xs sm:text-sm border-0 cursor-pointer inline-flex items-center gap-2 disabled:opacity-60"
+                  className="bg-primary hover:bg-primary-hover text-primary-foreground font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm border-0 cursor-pointer inline-flex items-center gap-2 disabled:opacity-60"
                 >
                   {isGeneratingPrint ? (
                     <>

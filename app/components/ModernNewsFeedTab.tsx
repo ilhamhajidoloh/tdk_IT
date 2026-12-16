@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialogA11y } from "./useDialogA11y";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -7,7 +8,6 @@ import {
   Calendar,
   Clock,
   Search,
-  Sparkles,
   Share2,
   Check,
   Copy,
@@ -86,6 +86,7 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterAudience, setFilterAudience] = useState<"all" | "targeted" | "general">("all");
   const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
+  const newsDialogRef = useDialogA11y(selectedNews !== null, () => setSelectedNews(null));
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -201,51 +202,31 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in-up">
-      {/* ── HERO BANNER ── */}
-      <div className="aurora-panel relative rounded-3xl p-6 sm:p-8 text-white overflow-hidden shadow-xl border border-white/10">
-        {/* Glow decorative orbs */}
-        <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-start sm:items-center gap-4 sm:gap-5">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/15 border border-white/30 backdrop-blur-md flex items-center justify-center shrink-0 shadow-inner">
-              <Megaphone className="w-7 h-7 sm:w-8 sm:h-8 text-white drop-shadow" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight drop-shadow-sm">
-                  {isTeacher ? "ประกาศข่าวสารสำหรับครู" : "ประกาศข่าวสารสำหรับนักเรียน"}
-                </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/20 backdrop-blur-sm border border-white/30 text-white shadow-sm">
-                  <Sparkles className="w-3 h-3 text-amber-300" />
-                  อัปเดตแบบเรียลไทม์
-                </span>
-              </div>
-              <p className="mt-1 text-sm sm:text-base text-white/80 font-medium max-w-xl">
-                {isTeacher
-                  ? "ศูนย์รวมข่าวสาร ประกาศนโยบาย หนังสือแจ้งเวียน และกิจกรรมสำคัญสำหรับคณะครูและบุคลากร"
-                  : "ติดตามข่าวสารกิจกรรม กำหนดการสำคัญ ประกาศจากโรงเรียน และข้อมูลการเรียนการสอน"}
-              </p>
-            </div>
-          </div>
-
-          {/* Quick Counter & Refresh */}
-          <div className="flex items-center gap-3 shrink-0 self-start md:self-center">
-            <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-2 text-center">
-              <span className="block text-2xl font-black">{allNews.length}</span>
-              <span className="text-[11px] font-semibold text-white/80 uppercase tracking-wider">ประกาศทั้งหมด</span>
-            </div>
-            <button
-              onClick={() => fetchNews(true)}
-              disabled={refreshing || loading}
-              title="รีเฟรชข่าวสาร"
-              className="p-3 rounded-2xl bg-white/15 hover:bg-white/25 active:scale-95 border border-white/25 backdrop-blur-md transition-all text-white cursor-pointer disabled:opacity-50"
-            >
-              <RotateCw className={`w-5 h-5 ${refreshing ? "animate-spin" : ""}`} />
-            </button>
-          </div>
+    <div className="space-y-6 motion-panel-in">
+      {/* ── PAGE HEADER ── */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold text-foreground flex items-center gap-2">
+            <Megaphone className="w-5 h-5 shrink-0 text-muted-foreground" />
+            {isTeacher ? "ประกาศข่าวสารสำหรับครู" : "ประกาศข่าวสารสำหรับนักเรียน"}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground max-w-xl">
+            {isTeacher
+              ? "ศูนย์รวมข่าวสาร ประกาศนโยบาย หนังสือแจ้งเวียน และกิจกรรมสำคัญสำหรับคณะครูและบุคลากร"
+              : "ติดตามข่าวสารกิจกรรม กำหนดการสำคัญ ประกาศจากโรงเรียน และข้อมูลการเรียนการสอน"}
+          </p>
+        </div>
+        <div className="flex items-center gap-3 shrink-0">
+          <span className="text-sm text-muted-foreground tabular-nums">ประกาศทั้งหมด {allNews.length}</span>
+          <button
+            onClick={() => fetchNews(true)}
+            disabled={refreshing || loading}
+            title="รีเฟรชข่าวสาร"
+            aria-label="รีเฟรชข่าวสาร"
+            className="w-11 h-11 grid place-items-center rounded-xl border border-border bg-card text-foreground hover:bg-muted cursor-pointer disabled:opacity-50"
+          >
+            <RotateCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
+          </button>
         </div>
       </div>
 
@@ -259,6 +240,7 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="ค้นหาตามหัวข้อ หรือเนื้อหาประกาศ..."
+            aria-label="ค้นหาประกาศ"
             className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-input bg-card text-foreground placeholder:text-muted-foreground text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
           />
           {searchQuery && (
@@ -275,9 +257,10 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
           <button
             onClick={() => setFilterAudience("all")}
+            aria-pressed={filterAudience === "all"}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               filterAudience === "all"
-                ? "bg-primary text-primary-foreground shadow-sm"
+                ? "bg-primary text-primary-foreground"
                 : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
@@ -285,11 +268,12 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
           </button>
           <button
             onClick={() => setFilterAudience("targeted")}
+            aria-pressed={filterAudience === "targeted"}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
               filterAudience === "targeted"
                 ? isTeacher
-                  ? "bg-emerald-600 text-white shadow-sm"
-                  : "bg-sky-600 text-white shadow-sm"
+                  ? "bg-status-ok text-primary-foreground"
+                  : "bg-primary text-primary-foreground"
                 : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
@@ -307,9 +291,10 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
           </button>
           <button
             onClick={() => setFilterAudience("general")}
+            aria-pressed={filterAudience === "general"}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
               filterAudience === "general"
-                ? "bg-indigo-600 text-white shadow-sm"
+                ? "bg-primary text-primary-foreground"
                 : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
@@ -343,7 +328,7 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
       ) : filteredNews.length === 0 ? (
         /* ── EMPTY STATE ── */
         <div className="ui-card p-12 text-center flex flex-col items-center justify-center space-y-4">
-          <div className="w-16 h-16 rounded-3xl bg-primary/10 text-primary flex items-center justify-center shadow-inner">
+          <div className="w-16 h-16 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
             <Bell className="w-8 h-8 opacity-80" />
           </div>
           <div className="max-w-md">
@@ -376,19 +361,18 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
           {/* ── FEATURED ANNOUNCEMENT (Latest Highlight) ── */}
           {featuredItem && (
             <div
-              onClick={() => setSelectedNews(featuredItem)}
-              className="group relative ui-card-interactive p-6 sm:p-7 rounded-3xl border-2 border-primary/20 hover:border-primary/50 transition-all cursor-pointer bg-gradient-to-br from-primary/5 via-card to-card shadow-md"
+              className="group relative focus-within:ring-2 focus-within:ring-primary ui-card-interactive p-6 sm:p-7 rounded-xl border border-primary/30 hover:border-primary/50 transition-all cursor-pointer"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border/60">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-primary-foreground shadow-sm animate-pulse">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-primary-foreground">
+                   
                     ประกาศล่าสุด
                   </span>
                   {renderAudienceBadge(featuredItem.target_audience)}
                   {isRecentNews(featuredItem.created_at) && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                      ใหม่ 🔥
+                      ใหม่
                     </span>
                   )}
                 </div>
@@ -405,7 +389,7 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
 
               <div className="mt-4">
                 <h2 className="text-xl sm:text-2xl font-extrabold text-foreground group-hover:text-primary transition-colors leading-snug">
-                  {featuredItem.title}
+                  <button type="button" onClick={() => setSelectedNews(featuredItem)} className="text-left cursor-pointer after:absolute after:inset-0">{featuredItem.title}</button>
                 </h2>
                 <p className="mt-3 text-sm sm:text-base text-muted-foreground line-clamp-3 leading-relaxed whitespace-pre-line">
                   {featuredItem.content}
@@ -421,7 +405,8 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={(e) => handleCopy(featuredItem, e)}
-                    className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                            aria-label="คัดลอกประกาศ"
+                    className="relative z-10 p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                     title="คัดลอกข้อความประกาศ"
                   >
                     {copiedId === featuredItem.id ? (
@@ -457,8 +442,7 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
                   return (
                     <article
                       key={item.id}
-                      onClick={() => setSelectedNews(item)}
-                      className="group ui-card-interactive p-5 sm:p-6 rounded-2xl flex flex-col justify-between cursor-pointer transition-all hover:border-primary/40 hover:shadow-md"
+                      className="group relative focus-within:ring-2 focus-within:ring-primary ui-card-interactive p-5 sm:p-6 rounded-2xl flex flex-col justify-between cursor-pointer transition-all hover:border-primary/40"
                     >
                       <div>
                         {/* Header Badges */}
@@ -478,7 +462,7 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
 
                         {/* Title */}
                         <h4 className="font-bold text-foreground text-base sm:text-lg group-hover:text-primary transition-colors leading-snug line-clamp-2">
-                          {item.title}
+                          <button type="button" onClick={() => setSelectedNews(item)} className="text-left cursor-pointer after:absolute after:inset-0">{item.title}</button>
                         </h4>
 
                         {/* Content preview */}
@@ -497,7 +481,8 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={(e) => handleCopy(item, e)}
-                            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                            aria-label="คัดลอกประกาศ"
+                            className="relative z-10 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                             title="คัดลอกข้อความ"
                           >
                             {copiedId === item.id ? (
@@ -524,11 +509,15 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
       {/* ── FULL ANNOUNCEMENT MODAL (Rendered in document.body to ensure 100% full screen coverage) ── */}
       {selectedNews && mounted && createPortal(
         <div
-          className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+          className="fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center p-4 motion-backdrop-in"
           onClick={() => setSelectedNews(null)}
         >
           <div
-            className="bg-card text-foreground rounded-3xl border border-border shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-scale-up"
+            ref={newsDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="news-dialog-title"
+            className="bg-card text-foreground rounded-xl border border-border shadow-lg max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden motion-panel-in"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -538,7 +527,7 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
                   {renderAudienceBadge(selectedNews.target_audience)}
                   {isRecentNews(selectedNews.created_at) && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                      ใหม่ 🔥
+                      ใหม่
                     </span>
                   )}
                   <span className="text-xs text-muted-foreground flex items-center gap-1">
@@ -546,13 +535,14 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
                     {formatThaiDate(selectedNews.created_at)}
                   </span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-black text-foreground leading-snug">
+                <h3 id="news-dialog-title" className="text-xl sm:text-2xl font-black text-foreground leading-snug">
                   {selectedNews.title}
                 </h3>
               </div>
 
               <button
                 onClick={() => setSelectedNews(null)}
+                aria-label="ปิด"
                 className="p-2 rounded-2xl bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
@@ -594,7 +584,7 @@ export default function ModernNewsFeedTab({ role }: ModernNewsFeedTabProps) {
 
               <button
                 onClick={() => setSelectedNews(null)}
-                className="ui-btn ui-btn-primary text-xs px-5 py-2.5 rounded-xl cursor-pointer"
+                className="ui-btn bg-primary text-primary-foreground hover:opacity-90 text-sm px-5 py-2.5 rounded-xl cursor-pointer"
               >
                 ปิดหน้าต่าง
               </button>

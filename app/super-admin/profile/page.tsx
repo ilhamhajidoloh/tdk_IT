@@ -179,7 +179,7 @@ export default function SuperAdminProfilePage() {
       showCancelButton: true,
       confirmButtonText: "ออกจากระบบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#dc2626",
+      confirmButtonColor: "var(--destructive)",
     });
     if (result.isConfirmed) {
       await logout();

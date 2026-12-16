@@ -16,8 +16,7 @@ export default function SchoolLoadingScreen({
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background gap-5 relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 grid-backdrop opacity-60" />
-      <div className="relative z-10 h-20 w-20 overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-lg">
+      <div className="relative z-10 h-20 w-20 overflow-hidden rounded-2xl border border-border bg-card p-2">
         <SchoolLogo school={school} schoolKey={currentKey} className="h-full w-full rounded-xl" />
       </div>
       <div className="text-center relative z-10">

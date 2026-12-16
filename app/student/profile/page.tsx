@@ -169,7 +169,7 @@ export default function StudentProfilePage() {
       showCancelButton: true,
       confirmButtonText: "ออกจากระบบ",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#dc2626",
+      confirmButtonColor: "var(--destructive)",
     });
 
     if (result.isConfirmed) {

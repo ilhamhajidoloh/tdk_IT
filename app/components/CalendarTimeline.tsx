@@ -136,7 +136,7 @@ export default function CalendarTimeline({ schoolId, academicYear, userRole }: C
 
   if (loading) {
     return (
-      <div className="p-6 rounded-2xl border border-border bg-card/50 backdrop-blur-sm animate-pulse">
+      <div className="p-6 rounded-2xl border border-border bg-card animate-pulse">
         <div className="h-6 w-32 bg-muted rounded mb-4" />
         <div className="space-y-3">
           <div className="h-16 bg-muted rounded-xl" />
@@ -152,20 +152,20 @@ export default function CalendarTimeline({ schoolId, academicYear, userRole }: C
   }
 
   return (
-    <div className="p-6 rounded-2xl border border-border bg-card/50 backdrop-blur-sm shadow-sm">
+    <div className="p-6 rounded-2xl border border-border bg-card">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-sm">
+        <div className="shrink-0 text-muted-foreground">
           <Calendar className="w-4 h-4" />
         </div>
         <div>
-          <h3 className="text-base font-extrabold text-foreground">ปฏิทินกำหนดการ</h3>
+          <h3 className="text-base font-semibold text-foreground">ปฏิทินกำหนดการ</h3>
           <p className="text-xs text-muted-foreground">กิจกรรมและเหตุการณ์สำคัญ</p>
         </div>
         </div>
         <div className="hidden md:inline-flex rounded-lg border border-border bg-muted/30 p-1" role="tablist" aria-label="มุมมองปฏิทิน">
-          <button type="button" role="tab" aria-selected={viewMode === "calendar"} onClick={() => setViewMode("calendar")} className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold cursor-pointer ${viewMode === "calendar" ? "bg-background text-indigo-700 shadow-sm dark:text-indigo-300" : "text-muted-foreground"}`}><Calendar className="h-3.5 w-3.5" />ปฏิทิน</button>
-          <button type="button" role="tab" aria-selected={viewMode === "timeline"} onClick={() => setViewMode("timeline")} className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold cursor-pointer ${viewMode === "timeline" ? "bg-background text-indigo-700 shadow-sm dark:text-indigo-300" : "text-muted-foreground"}`}><List className="h-3.5 w-3.5" />Timeline</button>
+          <button type="button" role="tab" aria-selected={viewMode === "calendar"} onClick={() => setViewMode("calendar")} className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold cursor-pointer ${viewMode === "calendar" ? "bg-background text-indigo-700 dark:text-indigo-300" : "text-muted-foreground"}`}><Calendar className="h-3.5 w-3.5" />ปฏิทิน</button>
+          <button type="button" role="tab" aria-selected={viewMode === "timeline"} onClick={() => setViewMode("timeline")} className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold cursor-pointer ${viewMode === "timeline" ? "bg-background text-indigo-700 dark:text-indigo-300" : "text-muted-foreground"}`}><List className="h-3.5 w-3.5" />ไทม์ไลน์</button>
         </div>
       </div>
 
@@ -178,7 +178,7 @@ export default function CalendarTimeline({ schoolId, academicYear, userRole }: C
         <div className="hidden overflow-hidden rounded-xl border border-border md:block">
           <div className="flex items-center justify-between border-b border-border bg-muted/30 px-3 py-2"><button type="button" aria-label="เดือนก่อนหน้า" onClick={() => setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1))} className="rounded-md p-1 text-muted-foreground hover:bg-muted cursor-pointer"><ChevronLeft className="h-4 w-4" /></button><span className="text-sm font-bold text-foreground">{calendarMonth.toLocaleDateString("th-TH", { month: "long", year: "numeric" })}</span><button type="button" aria-label="เดือนถัดไป" onClick={() => setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1))} className="rounded-md p-1 text-muted-foreground hover:bg-muted cursor-pointer"><ChevronRight className="h-4 w-4" /></button></div>
           <div className="grid grid-cols-7 border-b border-border bg-muted/20 text-center text-[10px] font-semibold text-muted-foreground">{["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"].map((day) => <div key={day} className="py-1.5">{day}</div>)}</div>
-          <div className="grid grid-cols-7">{monthCells.map((day, index) => { const key = day ? `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}` : ""; const dayEvents = key ? eventsByDay.get(key) || [] : []; const isToday = key === todayKey; return <div key={`${key}-${index}`} className={`min-h-14 border-b border-r border-border p-1 ${day ? "bg-background" : "bg-muted/10"} ${isToday ? "bg-indigo-50 ring-2 ring-inset ring-indigo-500 dark:bg-indigo-500/10" : ""}`}>{day && <><div className="flex items-center justify-between"><span className={`text-[10px] ${isToday ? "font-bold text-indigo-700 dark:text-indigo-300" : "text-muted-foreground"}`}>{day}</span>{isToday && <span className="text-[8px] font-bold text-indigo-700 dark:text-indigo-300">วันนี้</span>}</div>{dayEvents.slice(0, 1).map((event) => <div key={event.id} className={`mt-1 truncate rounded px-1 py-0.5 text-[9px] font-semibold ${getEventColor(event.event_type).bg} ${getEventColor(event.event_type).text}`}>{event.title}</div>)}</>}</div>; })}</div>
+          <div className="grid grid-cols-7">{monthCells.map((day, index) => { const key = day ? `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}` : ""; const dayEvents = key ? eventsByDay.get(key) || [] : []; const isToday = key === todayKey; return <div key={`${key}-${index}`} className={`min-h-14 border-b border-r border-border p-1 ${day ? "bg-background" : "bg-muted/10"} ${isToday ? "bg-indigo-50 ring-2 ring-inset ring-indigo-500 dark:bg-indigo-500/10" : ""}`}>{day && <><div className="flex items-center justify-between"><span className={`text-[10px] ${isToday ? "font-bold text-primary" : "text-muted-foreground"}`}>{day}</span>{isToday && <span className="text-[8px] font-bold text-primary">วันนี้</span>}</div>{dayEvents.slice(0, 1).map((event) => <div key={event.id} className={`mt-1 truncate rounded px-1 py-0.5 text-[9px] font-semibold ${getEventColor(event.event_type).bg} ${getEventColor(event.event_type).text}`}>{event.title}</div>)}</>}</div>; })}</div>
         </div>
       ) : (
         <div className="space-y-2">
@@ -187,7 +187,7 @@ export default function CalendarTimeline({ schoolId, academicYear, userRole }: C
             return (
               <div
                 key={event.id}
-                className={`relative p-3 rounded-xl border border-border ${colors.bg} hover:shadow-sm transition-all group`}
+                className={`relative p-3 rounded-xl border border-border ${colors.bg} transition-all group`}
               >
                 <div className="flex items-start gap-3">
                   <div className={`w-2 h-2 rounded-full ${colors.dot} mt-2 shrink-0`} />
@@ -213,7 +213,7 @@ export default function CalendarTimeline({ schoolId, academicYear, userRole }: C
           {upcomingEvents.length > 3 && (
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="w-full py-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/5 rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer"
+              className="w-full py-2 text-xs font-semibold text-primary hover:bg-indigo-500/5 rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer"
             >
               {isExpanded ? (
                 <>

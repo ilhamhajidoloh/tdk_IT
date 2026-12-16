@@ -44,7 +44,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       onClick={toggle}
       aria-label={theme === "dark" ? "สลับเป็นโหมดสว่าง" : "สลับเป็นโหมดมืด"}
       title={theme === "dark" ? "โหมดสว่าง" : "โหมดมืด"}
-      className={`relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground hover:bg-muted ${className}`}
+      className={`relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:text-foreground hover:bg-muted ${className}`}
     >
       {/* Keep markup stable pre-hydration to avoid mismatch; icon swaps after mount */}
       <span className="sr-only">Toggle theme</span>

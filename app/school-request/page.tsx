@@ -278,7 +278,7 @@ export default function SchoolRequestPage() {
         showCancelButton: true,
         confirmButtonText: "เข้าสู่หน้าโรงเรียนทันที",
         cancelButtonText: "ปิดหน้าต่าง",
-        confirmButtonColor: "#10b981",
+        confirmButtonColor: "var(--success)",
       });
 
       if (result.isConfirmed) {

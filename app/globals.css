@@ -29,8 +29,8 @@
   --border: #e7e9ee;
   --border-hairline: #e2e2dc;
   --border-strong: #d6dae1;
-  --input: #e2e5ec;
-  --ring: rgba(99, 102, 241, 0.45);
+  --input: #878e9c;
+  --ring: rgba(79, 70, 229, 0.75);
 
   /* Brand */
   --primary: #4f46e5;
@@ -42,12 +42,12 @@
   --accent-foreground: #ffffff;
 
   /* Semantic */
-  --success: #16a34a;
-  --success-soft: rgba(22, 163, 74, 0.12);
-  --warning: #d97706;
+  --success: #166534;
+  --success-soft: rgba(22, 101, 52, 0.10);
+  --warning: #92400e;
   --warning-soft: rgba(217, 119, 6, 0.12);
-  --destructive: #dc2626;
-  --destructive-soft: rgba(220, 38, 38, 0.12);
+  --destructive: #b91c1c;
+  --destructive-soft: rgba(185, 28, 28, 0.10);
   --status-ok: var(--success);
   --status-ok-soft: var(--success-soft);
   --status-warn: var(--warning);
@@ -84,8 +84,8 @@
   --border: rgba(255, 255, 255, 0.08);
   --border-hairline: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --input: rgba(255, 255, 255, 0.12);
-  --ring: rgba(129, 140, 248, 0.55);
+  --input: rgba(255, 255, 255, 0.38);
+  --ring: rgba(129, 140, 248, 0.75);
 
   --primary: #818cf8;
   --primary-hover: #a5b4fc;
@@ -258,6 +258,7 @@ input:focus, select:focus, textarea:focus {
   white-space: nowrap;
 }
 .ui-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); }
+.ui-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .ui-btn-primary {
   background: var(--brand-gradient-vivid);
@@ -464,11 +465,16 @@ div:where(.swal2-container) div:where(.swal2-popup) {
   background: var(--card) !important;
   color: var(--foreground) !important;
 }
-div:where(.swal2-container) h2:where(.swal2-title) { font-family: var(--font-sans) !important; font-weight: 800 !important; color: var(--foreground) !important; }
+div:where(.swal2-container) h2:where(.swal2-title) { font-family: var(--font-sans) !important; font-weight: 600 !important; color: var(--foreground) !important; }
 div:where(.swal2-container) div:where(.swal2-html-container) { font-family: var(--font-sans) !important; color: var(--muted-foreground) !important; }
+/* The colour passed by the caller wins, so a delete never looks like a save. */
 div:where(.swal2-container) button:where(.swal2-styled).swal2-confirm {
-  border-radius: 0.75rem !important; font-weight: 700 !important; padding: 0.7rem 1.75rem !important;
-  background: var(--brand-gradient-vivid) !important; box-shadow: 0 6px 18px -6px rgba(79,70,229,.5) !important;
+  border-radius: 0.75rem !important; font-weight: 600 !important; padding: 0.7rem 1.75rem !important;
+  background: var(--swal2-confirm-button-background-color, var(--primary)) !important; color: var(--primary-foreground) !important;
+}
+div:where(.swal2-container) button:where(.swal2-styled).swal2-deny {
+  border-radius: 0.75rem !important; font-weight: 600 !important; padding: 0.7rem 1.75rem !important;
+  background: var(--swal2-deny-button-background-color, var(--destructive)) !important; color: var(--primary-foreground) !important;
 }
 div:where(.swal2-container) button:where(.swal2-styled).swal2-cancel {
   border-radius: 0.75rem !important; font-weight: 600 !important; padding: 0.7rem 1.75rem !important;
@@ -495,23 +501,12 @@ div:where(.swal2-container) select:where(.swal2-select):focus {
 .glass-dark { background: rgba(15,23,42,0.6); backdrop-filter: blur(24px) saturate(200%); -webkit-backdrop-filter: blur(24px) saturate(200%); border: 1px solid rgba(255,255,255,0.08); }
 .gradient-text { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 40%, #a855f7 70%, #06b6d4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 [data-theme="dark"] .gradient-text { background: linear-gradient(135deg, #a5b4fc 0%, #c4b5fd 45%, #f0abfc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-.card-modern { background-color: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: 1rem; box-shadow: var(--shadow-sm); transition: all .3s cubic-bezier(.4,0,.2,1); }
-.card-modern:hover { box-shadow: var(--shadow-md); border-color: var(--border-strong); }
-.card-interactive { background-color: var(--card); color: var(--card-foreground); border: 1px solid var(--border-hairline); border-radius: 0.75rem; transition: background-color .15s, border-color .15s; }
-.card-interactive:hover { background-color: var(--surface-2); border-color: var(--border-strong); }
 .mesh-gradient { background:
   radial-gradient(ellipse at 20% 50%, color-mix(in srgb, var(--primary) 12%, transparent) 0%, transparent 50%),
   radial-gradient(ellipse at 80% 50%, color-mix(in srgb, var(--primary) 8%, transparent) 0%, transparent 50%),
   radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--primary) 7%, transparent) 0%, transparent 50%),
   var(--background); }
 .header-gradient { background: color-mix(in srgb, var(--card) 85%, transparent); border-color: var(--border); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); }
-.btn-primary { background: var(--brand-gradient-vivid); color: #fff; font-weight: 700; border-radius: 0.75rem; padding: 0.7rem 1.25rem; box-shadow: 0 6px 18px -6px rgba(79,70,229,.5); background-size: 140% 140%; background-position: 0% 50%; transition: all .25s cubic-bezier(.4,0,.2,1); }
-.btn-primary:hover { background-position: 100% 50%; box-shadow: 0 10px 26px -6px rgba(124,58,237,.55); transform: translateY(-1px); }
-.btn-primary:active { transform: translateY(0) scale(.98); }
-.input-modern { width: 100%; padding: 0.7rem 0.9rem; border-radius: 0.75rem; border: 1px solid var(--input); background: var(--card); font-weight: 500; color: var(--foreground); transition: all .2s cubic-bezier(.4,0,.2,1); }
-.input-modern::placeholder { color: var(--subtle-foreground); }
-.input-modern:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 3px var(--ring) !important; }
-.input-modern:hover:not(:focus) { border-color: var(--border-strong); }
 .gradient-border { position: relative; border-radius: 1.25rem; }
 .gradient-border::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 40%, #a855f7 70%, #06b6d4 100%); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask-composite: exclude; -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; pointer-events: none; opacity: 0; transition: opacity .3s ease; }
 .gradient-border:hover::before { opacity: 1; }
@@ -521,6 +516,23 @@ div:where(.swal2-container) select:where(.swal2-select):focus {
 .dot-pattern { background-image: radial-gradient(circle, #e2e8f0 1px, transparent 1px); background-size: 20px 20px; }
 .line-pattern { background-image: linear-gradient(90deg, rgba(226,232,240,0.3) 1px, transparent 1px), linear-gradient(0deg, rgba(226,232,240,0.3) 1px, transparent 1px); background-size: 40px 40px; }
 .animate-glow-pulse { animation: none; }
+
+/* In the components layer, so Tailwind utilities on the same element win. */
+@layer components {
+  .card-modern { background-color: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: 1rem; box-shadow: var(--shadow-sm); transition: all .3s cubic-bezier(.4,0,.2,1); }
+  .card-modern:hover { box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+  .card-interactive { background-color: var(--card); color: var(--card-foreground); border: 1px solid var(--border-hairline); border-radius: 0.75rem; transition: background-color .15s, border-color .15s; }
+  .card-interactive:hover { background-color: var(--surface-2); border-color: var(--border-strong); }
+  .btn-primary { background: var(--brand-gradient-vivid); color: #fff; font-weight: 700; border-radius: 0.75rem; padding: 0.7rem 1.25rem; box-shadow: 0 6px 18px -6px rgba(79,70,229,.5); background-size: 140% 140%; background-position: 0% 50%; transition: all .25s cubic-bezier(.4,0,.2,1); }
+  .btn-primary:hover:not(:disabled) { background-position: 100% 50%; box-shadow: 0 10px 26px -6px rgba(124,58,237,.55); transform: translateY(-1px); }
+  .btn-primary:active:not(:disabled) { transform: translateY(0) scale(.98); }
+  .input-modern { width: 100%; padding: 0.7rem 0.9rem; border-radius: 0.75rem; border: 1px solid var(--input); background: var(--card); font-weight: 500; color: var(--foreground); transition: all .2s cubic-bezier(.4,0,.2,1); }
+  .input-modern::placeholder { color: var(--subtle-foreground); }
+  .input-modern:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--ring); }
+  .input-modern:hover:not(:focus):not(:disabled) { border-color: var(--border-strong); }
+  .btn-primary:disabled { background: var(--muted); color: var(--muted-foreground); box-shadow: none; cursor: not-allowed; }
+  .input-modern:disabled { background: var(--muted); color: var(--muted-foreground); border-color: var(--border); cursor: not-allowed; }
+}
 
 /* =========================================================================
    DESIGN TOKENS — Spacing, Radius, Shadow, Z-Index, Typography Scales
@@ -942,3 +954,16 @@ div:where(.swal2-container) select:where(.swal2-select):focus {
 .profile-page button[class*="bg-purple-"]:hover, .profile-page button[class*="bg-green-"]:hover, .profile-page button[class*="bg-blue-"]:hover { background: var(--profile-accent) !important; transform: translateY(-1px); }
 .profile-page .profile-danger { border-radius: 1.35rem !important; border-color: color-mix(in srgb, var(--destructive) 28%, var(--border)) !important; background: color-mix(in srgb, var(--destructive-soft) 52%, var(--card)) !important; }
 @media (max-width: 640px) { .profile-page main { padding-top: 1rem !important; } .profile-page .profile-hero { min-height: 9.25rem; } .profile-page .profile-hero > div { gap: 1rem !important; } .profile-page .profile-hero > div > div:first-child { width: 4.5rem; height: 4.5rem; font-size: 1.6rem; } }
+
+/* =========================================================================
+   TOUCH SIZING — pages that set data-touch-ui on <html>.
+   Phones and touch screens: 44px controls, 16px fields (iOS zooms below that).
+   ========================================================================= */
+@media (max-width: 767px), (pointer: coarse) {
+  html[data-touch-ui] :is(button, [role="button"], [role="tab"], select, textarea, summary, input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"])) {
+    min-height: 2.75rem;
+  }
+  html[data-touch-ui] :is(button, [role="button"], [role="tab"]) { min-width: 2.75rem; }
+  html[data-touch-ui] :is(select, textarea, input:not([type="checkbox"], [type="radio"])) { font-size: 1rem; }
+  html[data-touch-ui] label:has(> input:is([type="checkbox"], [type="radio"])) { min-height: 2.75rem; }
+}

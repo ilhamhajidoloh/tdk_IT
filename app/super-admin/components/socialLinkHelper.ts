@@ -9,7 +9,7 @@ export async function openSocialLinkDialog(currentEmail?: string | null) {
       showCancelButton: true,
       confirmButtonText: "ยกเลิกการเชื่อมต่อ",
       cancelButtonText: "ปิด",
-      confirmButtonColor: "#dc2626",
+      confirmButtonColor: "var(--destructive)",
       cancelButtonColor: "#64748b",
     });
 

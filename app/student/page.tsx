@@ -287,7 +287,7 @@ export default function StudentPortal() {
       showCancelButton: true,
       confirmButtonText: "บันทึก",
       cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "#7c3aed",
+      confirmButtonColor: "var(--primary)",
       inputValidator: (value) => { if (!value || value.length < 6) return "รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร!"; }
     });
     if (newPassword) {
@@ -310,7 +310,7 @@ export default function StudentPortal() {
         showCancelButton: true,
         confirmButtonText: "ยกเลิกการเชื่อมต่อ",
         cancelButtonText: "ปิด",
-        confirmButtonColor: "#ef4444",
+        confirmButtonColor: "var(--destructive)",
         cancelButtonColor: "#6b7280"
       });
 
