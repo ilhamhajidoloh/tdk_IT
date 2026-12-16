@@ -1,4 +1,5 @@
 import { useDialogA11y } from "@/app/components/useDialogA11y";
+import { assessScore, formatPercent, summarizeScores } from "@/app/lib/studentScore";
 import ModalPortal from "@/app/components/ModalPortal";
 import { type DBStudent, type DBGrade, type DBSubject, getResultLabel, getScoreState, isCombinedSubject, SCORE_STATE_LABEL } from "../types";
 
@@ -45,15 +46,12 @@ export default function StudentGradesModal({
 
   const studentGrades = grades.filter(g => g.student_id === student.student_id && g.term === currentTerm);
   // เปอร์เซ็นต์คะแนนรวม คิดเฉพาะวิชาหลัก (ขอบเขตเดียวกับ GPA)
-  let scoreSum = 0;
-  let maxSum = 0;
-  studentGrades.forEach(g => {
-    const subject = findSubject(g.subject);
-    if (subject?.subject_type === "activity" || getScoreState(g, subject) !== "complete") return;
-    scoreSum += (g.midterm_score ?? 0) + (g.final_score ?? 0);
-    maxSum += (Number(subject?.midterm_max_score) || midtermMax) + (Number(subject?.final_max_score) || finalMax);
-  });
-  const percent = maxSum > 0 ? `${((scoreSum / maxSum) * 100).toFixed(2)}%` : "—";
+  const { percentage } = summarizeScores(
+    studentGrades.map(g => ({ grade: g, subject: findSubject(g.subject) })),
+    { midterm: midtermMax, final: finalMax },
+    { includeActivities: false },
+  );
+  const percent = formatPercent(percentage);
 
   const terms = Array.from(new Set(studentGrades.map(g => g.term))).sort((a, b) => {
     if (a === currentTerm) return -1;
@@ -130,8 +128,7 @@ export default function StudentGradesModal({
                       <tbody className="divide-y divide-border">
                         {termGrades.map(g => {
                           const subject = findSubject(g.subject);
-                          const mMax = Number(subject?.midterm_max_score) || midtermMax;
-                          const fMax = Number(subject?.final_max_score) || finalMax;
+                          const { midMax: mMax, finMax: fMax } = assessScore(g, subject, { midterm: midtermMax, final: finalMax });
                           const subjectType = subject?.subject_type ?? "main";
                           const state = getScoreState(g, subject);
                           const hasScore = state !== "empty";

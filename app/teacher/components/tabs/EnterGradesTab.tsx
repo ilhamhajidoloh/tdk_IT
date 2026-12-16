@@ -1,3 +1,4 @@
+import { formatPercent } from "../../../lib/studentScore";
 import { AlertTriangle, Pencil } from "lucide-react";
 import type { KeyboardEvent } from "react";
 import RowMenu from "../RowMenu";
@@ -389,7 +390,7 @@ export default function EnterGradesTab({
                                   <span className={`inline-block px-2.5 py-1 rounded-lg text-xs font-semibold border ${combined.color}`}>
                                     {combined.label}
                                   </span>
-                                  <span className="text-xs text-muted-foreground">{Math.round(combined.percent)}%</span>
+                                  {!combined.pending && <span className="text-xs text-muted-foreground">{formatPercent(combined.percent)}</span>}
                                 </div>
                               ) : <span className="text-subtle-foreground">—</span>;
                             })()

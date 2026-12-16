@@ -237,6 +237,7 @@ export function getResultLabel(total: number, maxTotal: number, subjectType: "ma
 }
 
 export interface CombinedActivityResult {
+  pending?: boolean;
   totalScore: number;
   totalMax: number;
   percent: number;

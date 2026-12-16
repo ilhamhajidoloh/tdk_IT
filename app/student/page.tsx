@@ -19,7 +19,7 @@ import {
   ALL_DAYS,
   PENDING_STYLE,
 } from "./components/types";
-import { assessScore } from "../lib/studentScore";
+import { assessScore, combineTerms, gradePoint, studentSubjects, summarizeScores, truncatePercent } from "../lib/studentScore";
 import { isEvaluationTermOpen } from "../lib/evaluation";
 import { getClassroomName, formatClassroomOption } from "../lib/classroom";
 import { resolveTeacherColor } from "../lib/teacherColor";
@@ -115,6 +115,8 @@ export default function StudentPortal() {
   const [myRanking, setMyRanking] = useState<{ school_rank: number | null; school_total: number; classroom_rank: number | null; classroom_total: number; pending_count: number } | null>(null);
   // Classroom, roll number and homeroom teachers are per term, so the term on screen needs its own lookup.
   const [termRecord, setTermRecord] = useState<{ settingId: number; classroom: DBClassroom | null; studentNumber: number | null } | null>(null);
+  // The yearly view needs the classroom the student was in during each term of the year.
+  const [yearClassroomIds, setYearClassroomIds] = useState<Record<number, string>>({});
   const router = useRouter();
   const { user, loading, logout, token, update } = useAuth();
   // Grade reports may intentionally default to the previous term, but the
@@ -235,17 +237,25 @@ export default function StudentPortal() {
       const classroomsRequest = getList<DBClassroom>("/api/public/classrooms")
         .then(data => { if (!cancelled) setClassrooms(data); })
         .catch(console.error);
-      const [grades, subjects, students, termClassrooms] = await Promise.all([
+      const activeYear = settingsList.find(setting => setting.id === activeSettingId)?.academic_year;
+      const yearIds: number[] = settingsList.filter(setting => setting.academic_year === activeYear).map(setting => setting.id);
+      const yearRequest = Promise.all(yearIds.map(async id => {
+        const rows = await getList<DBStudent>(`/api/students?settingId=${id}`, token);
+        return [id, rows.find(student => student.student_id === user.student_id)?.classroom_id ?? ""] as const;
+      }));
+      const [grades, subjects, students, termClassrooms, yearEntries] = await Promise.all([
         getList<DBGrade>(`/api/grades?studentId=${user.student_id}`, token),
         getList<DBSubject>("/api/subjects", token),
         getList<DBStudent>(`/api/students?settingId=${activeSettingId}`, token),
         getList<DBClassroom>(`/api/public/classrooms?settingId=${activeSettingId}`),
+        yearRequest,
         classroomsRequest,
       ]);
       if (cancelled) return;
       const me = students.find(student => student.student_id === user.student_id);
       setStudentGrades(grades);
       setSubjectsList(subjects);
+      setYearClassroomIds(Object.fromEntries(yearEntries));
       setTermRecord({
         settingId: activeSettingId,
         classroom: termClassrooms.find(c => c.id === me?.classroom_id) ?? null,
@@ -320,10 +330,29 @@ export default function StudentPortal() {
 
   const activeSetting = settingsList.find(s => s.id === activeSettingId);
   const activeTermStr = activeSetting ? `${activeSetting.term}/${activeSetting.academic_year}` : "";
-  const filteredGrades = studentGrades.filter(g =>
+  const termGrades = studentGrades.filter(g =>
     g.term === activeTermStr &&
     subjectsList.some(s => s.name?.trim().toLowerCase() === g.subject?.trim().toLowerCase() && s.setting_id === activeSettingId)
   );
+  const termSubjects = subjectsList.filter(s => s.setting_id === activeSettingId);
+  const myClassroomId = termRecord?.settingId === activeSettingId ? termRecord?.classroom?.id : undefined;
+  const scoreRows = studentSubjects(termSubjects, termGrades, myClassroomId);
+  const scoreDefaults = { midterm: midtermMax, final: finalMax };
+  // The same totals the ranking uses, for the screen, the printed report and Excel.
+  const scoreSummary = summarizeScores(termGrades.length > 0 ? scoreRows : [], scoreDefaults);
+  const filteredGrades: DBGrade[] = termGrades.length === 0 ? [] : [
+    ...termGrades,
+    ...scoreRows
+      .filter(row => !row.grade && assessScore(undefined, row.subject, scoreDefaults).status === "pending")
+      .map(row => ({
+        id: `missing-${row.subject.id}`,
+        student_id: currentStudent?.student_id ?? "",
+        subject: row.subject.name,
+        midterm_score: null,
+        final_score: null,
+        term: activeTermStr,
+      })),
+  ];
 
   const handleChangeSetting = (s: any) => {
     setActiveSettingId(s.id);
@@ -480,26 +509,9 @@ export default function StudentPortal() {
   };
 
   const calculateGPA = () => {
-    let totalPoints = 0, totalCredits = 0, pending = 0;
-    filteredGrades.forEach(g => {
-      const subject = subjectsList.find(s => s.name?.trim().toLowerCase() === g.subject?.trim().toLowerCase() && s.setting_id === activeSettingId);
-      if (subject?.subject_type === "activity") return;
-      const { status, percent } = assessScore(g, subject, { midterm: midtermMax, final: finalMax });
-      if (status === "pending") pending++;
-      if (status !== "graded") return;
-      const creditHours = Number(subject?.credit_hours) || 1;
-      let point = 0;
-      if (percent >= 80) point = 4;
-      else if (percent >= 75) point = 3.5;
-      else if (percent >= 70) point = 3;
-      else if (percent >= 65) point = 2.5;
-      else if (percent >= 60) point = 2;
-      else if (percent >= 55) point = 1.5;
-      else if (percent >= 50) point = 1;
-      totalPoints += point * creditHours; totalCredits += creditHours;
-    });
-    if (totalCredits === 0) return { value: "—", credits: 0, pending };
-    return { value: (totalPoints / totalCredits).toFixed(2), credits: totalCredits, pending };
+    const { gpa, credits, pending } = summarizeScores(
+      termGrades.length > 0 ? scoreRows : [], scoreDefaults, { includeActivities: false });
+    return { value: gpa === null ? "—" : gpa.toFixed(2), credits, pending };
   };
 
   const calculateCombinedYearGPA = () => {
@@ -507,68 +519,42 @@ export default function StudentPortal() {
     const yearSettings = settingsList.filter(s => s.academic_year === activeSetting.academic_year);
     if (yearSettings.length < 2) return null;
 
-    const bySubject = new Map<string, { name: string; total: number; max: number; credits: number; isActivity: boolean; pending: boolean }>();
-    const termsWithGrades = new Set<string>();
-
-    yearSettings.forEach(setting => {
-      const termKey = `${setting.term}/${setting.academic_year}`;
-      studentGrades.forEach(g => {
-        if (g.term !== termKey) return;
-        const subject = subjectsList.find(s => s.name?.trim().toLowerCase() === g.subject?.trim().toLowerCase() && s.setting_id === setting.id);
-        if (!subject) return;
-        termsWithGrades.add(termKey);
-        const isAct = subject.subject_type === "activity";
-        const result = assessScore(g, subject, {
-          midterm: Number(setting.midterm_max_score ?? 50),
-          final: Number(setting.final_max_score ?? 50),
-        });
-        if (result.status === "unscored") return;
-        const credits = isAct ? 0 : (Number(subject.credit_hours) || 1);
-        const key = subject.name.trim().toLowerCase();
-        const entry = bySubject.get(key) || { name: subject.name.trim(), total: 0, max: 0, credits, isActivity: isAct, pending: false };
-        entry.total += result.total;
-        entry.max += result.max;
-        entry.pending ||= result.status === "pending";
-        entry.credits = credits;
-        bySubject.set(key, entry);
-      });
+    const terms = yearSettings.map(setting => {
+      const termSubjectList = subjectsList.filter(s => s.setting_id === setting.id);
+      const grades = studentGrades.filter(g =>
+        g.term === `${setting.term}/${setting.academic_year}` &&
+        termSubjectList.some(s => s.name?.trim().toLowerCase() === g.subject?.trim().toLowerCase()));
+      return {
+        grades,
+        rows: studentSubjects(termSubjectList, grades, yearClassroomIds[setting.id]),
+        defaults: { midterm: Number(setting.midterm_max_score ?? 50), final: Number(setting.final_max_score ?? 50) },
+      };
     });
+    if (terms.some(yearTerm => yearTerm.grades.length === 0)) return null;
 
-    if (termsWithGrades.size < yearSettings.length) return null;
+    const yearRows = combineTerms(terms);
+    const noDefaults = { midterm: 0, final: 0 };
+    const yearSummary = summarizeScores(yearRows, noDefaults);
 
-    let totalPoints = 0, totalCredits = 0, totalScore = 0, totalMax = 0;
     const subjects: { name: string; totalScore: number; totalMax: number; percent: number; credits: number; point: number; isActivity: boolean; pending?: boolean }[] = [];
     const activitySubjects: typeof subjects = [];
     let actTotalScore = 0;
     let actTotalMax = 0;
 
-    bySubject.forEach(e => {
-      if (e.pending) {
-        (e.isActivity ? activitySubjects : subjects).push({ name: e.name, totalScore: e.total, totalMax: e.max, percent: 0, credits: e.credits, point: 0, isActivity: e.isActivity, pending: true });
-        return;
+    yearRows.forEach(({ subject, grade }) => {
+      const result = assessScore(grade, subject, noDefaults);
+      if (result.status === "unscored") return;
+      const isActivity = subject.subject_type === "activity";
+      const pending = result.status === "pending";
+      const credits = isActivity ? 0 : (Number(subject.credit_hours) || 1);
+      if (isActivity && !pending) {
+        actTotalScore += result.total;
+        actTotalMax += result.max;
       }
-      const pct = e.max > 0 ? (e.total / e.max) * 100 : 0;
-      if (e.isActivity) {
-        actTotalScore += e.total;
-        actTotalMax += e.max;
-        totalScore += e.total;
-        totalMax += e.max;
-        activitySubjects.push({ name: e.name, totalScore: e.total, totalMax: e.max, percent: pct, credits: 0, point: 0, isActivity: true });
-      } else {
-        totalScore += e.total;
-        totalMax += e.max;
-        let point = 0;
-        if (pct >= 80) point = 4;
-        else if (pct >= 75) point = 3.5;
-        else if (pct >= 70) point = 3;
-        else if (pct >= 65) point = 2.5;
-        else if (pct >= 60) point = 2;
-        else if (pct >= 55) point = 1.5;
-        else if (pct >= 50) point = 1;
-        totalPoints += point * e.credits;
-        totalCredits += e.credits;
-        subjects.push({ name: e.name, totalScore: e.total, totalMax: e.max, percent: pct, credits: e.credits, point, isActivity: false });
-      }
+      (isActivity ? activitySubjects : subjects).push({
+        name: subject.name.trim(), totalScore: result.total, totalMax: result.max, percent: result.percent,
+        credits, point: isActivity || pending ? 0 : gradePoint(result.percent), isActivity, pending,
+      });
     });
 
     const useYearlyCombinedActivity = activitySubjects.length >= 2;
@@ -594,12 +580,12 @@ export default function StudentPortal() {
     allSubjects.sort((a, b) => a.name.localeCompare(b.name, "th"));
 
     if (allSubjects.length === 0) return null;
-    const gpaValue = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : "—";
+    const gpaValue = yearSummary.gpa === null ? "—" : yearSummary.gpa.toFixed(2);
 
     return {
       value: gpaValue,
-      credits: totalCredits,
-      percentage: totalMax > 0 ? Math.round((totalScore / totalMax) * 1000) / 10 : null,
+      credits: yearSummary.credits,
+      percentage: yearSummary.percentage === null ? null : truncatePercent(yearSummary.percentage),
       academicYear: activeSetting.academic_year,
       termCount: yearSettings.length,
       subjects: allSubjects,
@@ -608,17 +594,12 @@ export default function StudentPortal() {
     };
   };
 
-  // Only activities this student takes: one with a score row, or one assigned to
-  // their classroom. Other classrooms' activities are not missing work.
+  // Only activities this student takes, and only those that collect scores.
   const term = termRecord?.settingId === activeSettingId ? termRecord : null;
-  const myClassroomId = term?.classroom?.id;
-  const scoredActivitySubjects = subjectsList.filter(s =>
-    s.subject_type === "activity" &&
-    s.setting_id === activeSettingId &&
-    (Number(s.midterm_max_score) + Number(s.final_max_score)) > 0 &&
-    (filteredGrades.some(g => g.subject.trim().toLowerCase() === s.name.trim().toLowerCase()) ||
-      (!!myClassroomId && !!s.classroom_ids?.includes(myClassroomId) && !s.score_disabled_classroom_ids?.includes(myClassroomId)))
-  );
+  const scoredActivitySubjects = scoreRows
+    .filter(row => row.subject.subject_type === "activity" &&
+      (Number(row.subject.midterm_max_score) + Number(row.subject.final_max_score)) > 0)
+    .map(row => row.subject);
   const useCombinedActivity = scoredActivitySubjects.length >= 2;
 
   const getCombinedActivityResult = (): CombinedActivityResult | null => {
@@ -872,6 +853,7 @@ export default function StudentPortal() {
             activeSettingId={activeSettingId}
             onChangeSetting={handleChangeSetting}
             filteredGrades={filteredGrades}
+            scoreSummary={scoreSummary}
             gpaValue={gpaData.value}
             gpaCredits={gpaData.credits}
             gpaPending={gpaData.pending}

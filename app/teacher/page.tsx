@@ -44,6 +44,7 @@ import DashboardTab from "./components/tabs/DashboardTab";
 import CorrespondenceTab from "../components/CorrespondenceTab";
 import NewsTab from "./components/tabs/NewsTab";
 import CalendarTimeline from "../components/CalendarTimeline";
+import { studentSubjects, summarizeScores } from "../lib/studentScore";
 
 export default function TeacherPortal() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -1089,32 +1090,18 @@ export default function TeacherPortal() {
       return subject && (!targetTerm || g.term === targetTerm) &&
         getScoreState(g, subject) === "complete";
     });
-    let totalPoints = 0;
-    let totalCredits = 0;
-    sg.forEach(g => {
-      const subject = subjectSource.find(s =>
-        s.name?.trim().toLowerCase() === g.subject?.trim().toLowerCase() &&
-        s.setting_id === targetSettingId
-      );
-      if (subject?.subject_type === "activity") return;
-      const mMax = Number(subject?.midterm_max_score) || midtermMax;
-      const fMax = Number(subject?.final_max_score) || finalMax;
-      const creditHours = Number(subject?.credit_hours) || 1;
-      const t = (g.midterm_score ?? 0) + (g.final_score ?? 0);
-      const percent = mMax + fMax > 0 ? (t / (mMax + fMax)) * 100 : 0;
-      let point = 0;
-      if (percent >= 80) point = 4;
-      else if (percent >= 75) point = 3.5;
-      else if (percent >= 70) point = 3;
-      else if (percent >= 65) point = 2.5;
-      else if (percent >= 60) point = 2;
-      else if (percent >= 55) point = 1.5;
-      else if (percent >= 50) point = 1;
-      totalPoints += point * creditHours;
-      totalCredits += creditHours;
-    });
-    if (totalCredits === 0) return null;
-    return (totalPoints / totalCredits).toFixed(2);
+    const { gpa } = summarizeScores(
+      sg.map(g => ({
+        grade: g,
+        subject: subjectSource.find(s =>
+          s.name?.trim().toLowerCase() === g.subject?.trim().toLowerCase() &&
+          s.setting_id === targetSettingId
+        ),
+      })),
+      { midterm: midtermMax, final: finalMax },
+      { includeActivities: false },
+    );
+    return gpa === null ? null : gpa.toFixed(2);
   };
 
   const currentMidtermMax = currentSubjectObj?.midterm_max_score != null ? Number(currentSubjectObj.midterm_max_score) : midtermMax;
@@ -1316,27 +1303,28 @@ export default function TeacherPortal() {
 
   const getCombinedActivityResult = (studentId: string, termStr: string) => {
     if (!useCombinedActivity) return null;
+    const classroomId = students.find(s => s.student_id === studentId)?.classroom_id ?? "";
+    const own = scoredActivitySubjects
+      .map(sub => ({ sub, grade: findGrade(grades, studentId, sub.name, termStr) }))
+      .filter(({ sub, grade }) =>
+        !sub.score_disabled_classroom_ids?.includes(classroomId) && (!!grade || !!sub.classroom_ids?.includes(classroomId)));
     let totalScore = 0;
     let totalMax = 0;
     let scored = false;
     let pending = false;
-    const classroomId = students.find(s => s.student_id === studentId)?.classroom_id ?? "";
-    scoredActivitySubjects.forEach(sub => {
-      const mMax = Number(sub.midterm_max_score) || 0;
-      const fMax = Number(sub.final_max_score) || 0;
-      totalMax += mMax + fMax;
-      const g = findGrade(grades, studentId, sub.name, termStr);
-      if (g) totalScore += (g.midterm_score ?? 0) + (g.final_score ?? 0);
-      const state = getScoreState(g, sub);
+    own.forEach(({ sub, grade }) => {
+      totalMax += (Number(sub.midterm_max_score) || 0) + (Number(sub.final_max_score) || 0);
+      if (grade) totalScore += (grade.midterm_score ?? 0) + (grade.final_score ?? 0);
+      const state = getScoreState(grade, sub);
       if (state !== "empty") scored = true;
-      const takes = sub.classroom_ids?.includes(classroomId) && !sub.score_disabled_classroom_ids?.includes(classroomId);
-      if (takes && state !== "complete") pending = true;
+      if (state !== "complete") pending = true;
     });
     if (totalMax === 0 || !scored) return null;
     const percent = (totalScore / totalMax) * 100;
-    if (pending && percent < 50) {
+    // Same rule as the student portal: no verdict until every activity is scored.
+    if (pending) {
       return {
-        totalScore, totalMax, percent, pass: false,
+        pending: true, totalScore, totalMax, percent, pass: false,
         label: "รอคะแนน",
         color: "bg-muted text-muted-foreground border-border",
       };

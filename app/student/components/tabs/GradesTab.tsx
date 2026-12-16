@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import { type DBGrade, type DBSubject, type DBClassroom, type CombinedActivityResult, getGradeInfo, PENDING_STYLE } from "../types";
-import { assessScore } from "../../../lib/studentScore";
+import { assessScore, formatPercent, type ScoreSummary } from "../../../lib/studentScore";
 import { getSchoolLogoUrl } from "../../../components/SchoolBrand";
 import { getClassroomName } from "../../../lib/classroom";
 import { escapeHtml } from "../../../lib/escapeHtml";
@@ -35,6 +35,7 @@ interface GradesTabProps {
   activeSettingId: number | null;
   onChangeSetting: (setting: any) => void;
   filteredGrades: DBGrade[];
+  scoreSummary: ScoreSummary;
   gpaValue: string;
   gpaCredits: number;
   gpaPending: number;
@@ -229,6 +230,7 @@ export default function GradesTab({
   activeSettingId,
   onChangeSetting,
   filteredGrades,
+  scoreSummary,
   gpaValue,
   gpaCredits,
   gpaPending,
@@ -275,28 +277,11 @@ export default function GradesTab({
     return aOrder - bOrder || a.subject.localeCompare(b.subject, "th");
   });
 
-  // Include scored activities in the student's total and percentage. GPA remains academic-only.
-  let totalPercent = 0;
-  let subjectCount = 0;
-  let totalEarnedScore = 0;
-  let totalPossibleScore = 0;
-  let pendingCount = 0;
+  // Totals include scored activities; GPA remains academic-only.
+  const { total: totalEarnedScore, max: totalPossibleScore, graded: subjectCount, pending: pendingCount } = scoreSummary;
+  const overallPercent = formatPercent(scoreSummary.percentage);
   const assess = (grade: DBGrade, subject: DBSubject | undefined) =>
     assessScore(grade, subject, { midterm: midtermMax, final: finalMax });
-  filteredGrades.forEach(g => {
-    const subject = subjectsList.find(s => s.name?.trim().toLowerCase() === g.subject?.trim().toLowerCase() && s.setting_id === activeSettingId);
-    const result = assess(g, subject);
-    if (result.status === "pending") pendingCount++;
-    if (result.status !== "graded") return;
-    totalPercent += result.percent;
-    totalEarnedScore += result.total;
-    totalPossibleScore += result.max;
-    subjectCount++;
-  });
-  const avgPercent = subjectCount > 0 ? Math.round(totalPercent / subjectCount) : 0;
-  const overallPercent = totalPossibleScore > 0
-    ? Number(((totalEarnedScore / totalPossibleScore) * 100).toFixed(2))
-    : 0;
 
   // A rank built on missing scores is not final, so documents leave it out.
   const finalRanking = pendingCount === 0 && ranking?.school_rank != null ? ranking : null;
@@ -346,7 +331,7 @@ export default function GradesTab({
       [t("หน่วยกิตรวม"), gpaCredits],
       [t("วิชาที่รอคะแนน (ยังไม่รวมในยอด)"), pendingCount],
       [t("คะแนนรวมทั้งหมด"), `${totalEarnedScore}/${totalPossibleScore}`],
-      [t("คิดเป็นร้อยละ"), subjectCount > 0 ? `${overallPercent}%` : "—"],
+      [t("คิดเป็นร้อยละ"), overallPercent],
       [t("อันดับในห้องเรียน"), finalRanking ? `${finalRanking.classroom_rank}` : "-"],
       [t("อันดับในโรงเรียน"), finalRanking ? `${finalRanking.school_rank}` : "-"],
       [],
@@ -389,15 +374,6 @@ export default function GradesTab({
         const total = status === "graded" ? result.total : null;
         const pct = result.percent;
 
-        let gStr = "0";
-        if (pct >= 80) gStr = "4.0";
-        else if (pct >= 75) gStr = "3.5";
-        else if (pct >= 70) gStr = "3.0";
-        else if (pct >= 65) gStr = "2.5";
-        else if (pct >= 60) gStr = "2.0";
-        else if (pct >= 55) gStr = "1.5";
-        else if (pct >= 50) gStr = "1.0";
-
         const midText = mid !== null ? mid : "—";
         const finText = fin !== null ? fin : "—";
         const totalText = total !== null ? total : "—";
@@ -411,7 +387,7 @@ export default function GradesTab({
             ? "—"
             : isActivity
             ? t(pct >= 50 ? "ผ่าน" : "ไม่ผ่าน")
-            : gStr;
+            : getGradeInfo(pct).point;
 
         return `
           <tr>
@@ -684,7 +660,7 @@ export default function GradesTab({
           <div class="closing">
           <div class="summary">
             <div><strong>${escapeHtml(t("คะแนนรวมทั้งหมด"))}:</strong> ${totalEarnedScore} / ${totalPossibleScore}</div>
-            <div><strong>${escapeHtml(t("คิดเป็นร้อยละ"))}:</strong> <span style="color:#2563eb;">${subjectCount > 0 ? `${overallPercent.toFixed(1)}%` : "—"}</span></div>
+            <div><strong>${escapeHtml(t("คิดเป็นร้อยละ"))}:</strong> <span style="color:#2563eb;">${overallPercent}</span></div>
             <div><strong>${escapeHtml(t("เกรดเฉลี่ย (GPA)"))}:</strong> <span style="color:#059669;">${escapeHtml(gpaValue)}</span></div>
             <div><strong>${escapeHtml(t("อันดับในห้องเรียน"))}:</strong> ${finalRanking ? `${escapeHtml(t("อันดับที่"))} ${finalRanking.classroom_rank}` : "-"}</div>
             <div><strong>${escapeHtml(t("อันดับในโรงเรียน"))}:</strong> ${finalRanking ? `${escapeHtml(t("อันดับที่"))} ${finalRanking.school_rank}` : "-"}
@@ -904,7 +880,7 @@ export default function GradesTab({
                         <BarChart3 className="w-5 h-5" />
                       </div>
                       <div className="text-3xl sm:text-4xl font-extrabold text-sky-600 dark:text-sky-400">
-                        {subjectCount > 0 ? `${avgPercent}%` : "—"}
+                        {overallPercent}
                       </div>
                     </div>
 
@@ -913,7 +889,7 @@ export default function GradesTab({
                       <div className="h-2.5 rounded-full bg-muted overflow-hidden">
                         <div
                           className="h-full rounded-full bg-sky-500 transition-all duration-700"
-                          style={{ width: `${Math.min(100, avgPercent)}%` }}
+                          style={{ width: `${Math.min(100, scoreSummary.percentage ?? 0)}%` }}
                         />
                       </div>
                       <p className="text-xs text-muted-foreground mt-2.5">
@@ -1010,7 +986,7 @@ export default function GradesTab({
                                   : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
                               }`}
                             >
-                              {combined.totalScore} / {combined.totalMax} ({Math.round(combined.percent)}%)
+                              {combined.totalScore} / {combined.totalMax} ({formatPercent(combined.percent)})
                             </span>}
                           </div>
 
@@ -1165,7 +1141,7 @@ export default function GradesTab({
                             </div>
                             {isGraded && (
                               <div className="mt-1 inline-block px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-bold">
-                                {Math.round(percent)}%
+                                {formatPercent(percent)}
                               </div>
                             )}
                           </div>
