@@ -122,6 +122,8 @@ function getScoreExportText(key: string, lang: "th" | "ms-rumi" | "ms-jawi") {
     "คะแนนสอบ": { th: "คะแนนสอบ", rumi: "Peperiksaan", jawi: "مركة ڤڤريقسأن" },
     "คะแนนรวม": { th: "คะแนนรวม", rumi: "Jumlah Markah", jawi: "مركة سموا" },
     "รวมคะแนน": { th: "รวมคะแนน", rumi: "Jumlah Markah", jawi: "مركة سموا" },
+    "เทอม 1": { th: "เทอม 1", rumi: "Penggal 1", jawi: "ڤڠݢل ١" },
+    "เทอม 2": { th: "เทอม 2", rumi: "Penggal 2", jawi: "ڤڠݢل ٢" },
     "เกรด": { th: "เกรด", rumi: "Gred", jawi: "ڬريد" },
     "เฉลี่ย %": { th: "เฉลี่ย %", rumi: "Peratus %", jawi: "ڤراتوس %" },
     "เกรดเฉลี่ย (GPA)": { th: "เกรดเฉลี่ย (GPA)", rumi: "Purata Gred (GPA)", jawi: "ڤوراتا ڬريد (GPA)" },
@@ -144,6 +146,7 @@ function getScoreExportText(key: string, lang: "th" | "ms-rumi" | "ms-jawi") {
       jawi: "جومله كسولوروهن"
     },
     "คิดเป็นร้อยละ": { th: "คิดเป็นร้อยละ", rumi: "Peratusan", jawi: "ڤراتوسن" },
+    "ครูผู้สอน": { th: "ครูผู้สอน", rumi: "Guru Mata Pelajaran", jawi: "ڬورو ڤڠاجر" },
     "ครูประจำชั้น": { th: "ครูประจำชั้น", rumi: "Guru Kelas", jawi: "ڬورو كلس" },
     "หัวหน้าฝ่ายวิชาการ / ผู้อำนวยการ": {
       th: "หัวหน้าฝ่ายวิชาการ / ผู้อำนวยการ",
@@ -426,7 +429,7 @@ function AdminPortalContent() {
   const [scoresSubjects, setScoresSubjects] = useState<DBSubject[]>([]);
   const [scoresGrades, setScoresGrades] = useState<DBGrade[]>([]);
   const [scoresClassrooms, setScoresClassrooms] = useState<{ id: string; name: string }[]>([]);
-  const [scoresViewMode, setScoresViewMode] = useState<"classroom" | "individual">("classroom");
+  const [scoresViewMode, setScoresViewMode] = useState<"classroom" | "individual" | "subject">("classroom");
   const [scoresClassroomId, setScoresClassroomId] = useState<string>("");
   const [scoresSelectedStudentId, setScoresSelectedStudentId] = useState<string>("");
 
@@ -486,7 +489,7 @@ function AdminPortalContent() {
   const [calendarEvents, setCalendarEvents] = useState<any[]>([]);
 
   // Export Classroom & Individual Scores State
-  const [exportMode, setExportMode] = useState<"classroom" | "individual">("classroom");
+  const [exportMode, setExportMode] = useState<"classroom" | "individual" | "subject">("classroom");
   const [exportType, setExportType] = useState<"term" | "yearly">("term");
   const [exportSettingId, setExportSettingId] = useState<number | string | null>(null);
   const [exportClassroomId, setExportClassroomId] = useState<string>("");
@@ -3734,7 +3737,7 @@ function changeFontSize(dir) {
   const handleOpenExportScoreModal = (
     classroomId?: string,
     studentId?: string,
-    mode: "classroom" | "individual" = "classroom",
+    mode: "classroom" | "individual" | "subject" = "classroom",
     type: "term" | "yearly" = "term"
   ) => {
     const settingId = selectedSettingId || selectedSubjectSettingId || gradeStatusSettingId || (settingsList[0]?.id ?? null);
@@ -4064,6 +4067,81 @@ function changeFontSize(dir) {
 
     const dateStr = new Date().toLocaleDateString("th-TH", { year: "numeric", month: "long", day: "numeric" });
     const alignLeftOrRight = exportLanguage === "ms-jawi" ? "right" : "left";
+
+    if (exportMode === "subject") {
+      // หนึ่งหน้าต่อหนึ่งวิชา: รายชื่อนักเรียนพร้อมคะแนนของวิชานั้น
+      const yearly = exportType === "yearly";
+      const cell = "padding:6px;border:1px solid #cbd5e1;font-size:calc(12px * var(--fs));";
+      const subjectPagesHTML = selectedSubjects.map(sub => {
+        const isActivity = sub.subject_type === "activity";
+        const rows = studentRows.map((st, idx) => {
+          const sc = st.subjectScores[sub.id];
+          const num = (v: number | null | undefined) => v === null || v === undefined ? "—" : String(v);
+          const gradeText = !sc ? "—" : sc.pending ? t("รอคะแนน") : isActivity && sc.total !== null ? t(sc.passed ? "ผ่าน" : "ไม่ผ่าน") : sc.gradeStr;
+          const scoreCells = yearly
+            ? `<td style="${cell}text-align:center;">${num(sc?.term1Score)}</td><td style="${cell}text-align:center;">${num(sc?.term2Score)}</td>`
+            : `<td style="${cell}text-align:center;">${num(sc?.midterm)}</td><td style="${cell}text-align:center;">${num(sc?.final)}</td>`;
+          return `<tr><td style="${cell}text-align:center;">${st.student_number || idx + 1}</td>
+            <td style="${cell}text-align:center;">${st.student_id}</td>
+            <td style="${cell}text-align:${alignLeftOrRight};">${st.name}</td>${scoreCells}
+            <td style="${cell}text-align:center;font-weight:700;">${num(sc?.total)}${sc && sc.maxScore ? `/${sc.maxScore}` : ""}</td>
+            <td style="${cell}text-align:center;font-weight:700;">${gradeText}</td></tr>`;
+        }).join("");
+        const teacherIds = sub.teacher_ids?.length ? sub.teacher_ids : sub.teacher_id ? [sub.teacher_id] : [];
+        const teacherList = sub.teacher_names?.length ? sub.teacher_names : sub.teacher_name ? [sub.teacher_name] : [];
+        const teacherNames = teacherList.length ? teacherList.join(", ") : "........................................................";
+        const teacherSigImg = teacherIds.length === 1
+          ? `<img src="/api/signatures/proxy?type=teacher&id=${teacherIds[0]}&settingId=${setting.id}" style="max-height:44px;max-width:130px;object-fit:contain;" onerror="this.style.visibility='hidden'" />`
+          : "";
+        const head = (label: string) => `<th style="${cell}background:#f1f5f9;text-align:center;">${label}</th>`;
+        return `<section class="subject-page">
+          <div class="header"><h1>${getSubjectDisplayName(sub, exportLanguage)}</h1>
+            <h2>${t("ชั้นเรียน")} ${getClassroomDisplayName(classroom, exportLanguage)} — ${t("ปีการศึกษา")} ${setting.academic_year}${yearly ? ` (${t("เฉลี่ยทั้งปี")})` : ` ${t("ภาคเรียนที่")} ${setting.term}`}</h2></div>
+          <div class="meta"><span>${t("จำนวนนักเรียนทั้งหมด:")} <b>${studentRows.length} ${t("คน")}</b></span><span>${t("วันที่ออกรายงาน:")} ${dateStr}</span></div>
+          <table><thead><tr>${head("#")}${head(t("รหัสประจำตัว"))}${head(t("ชื่อ - นามสกุล"))}${yearly ? head(t("เทอม 1")) + head(t("เทอม 2")) : head(t("คะแนนเก็บ")) + head(t("คะแนนสอบ"))}${head(t("รวมคะแนน"))}${head(t("เกรด"))}</tr></thead><tbody>${rows}</tbody></table>
+          <div class="signatures">
+            <div class="sig-box">
+              <div class="sig-slot">${teacherSigImg}</div>
+              <div class="sig-line"></div>
+              <div style="font-size:calc(12px * var(--fs));font-weight:bold;">( ${teacherNames} )</div>
+              <div style="font-size:calc(11px * var(--fs));color:#64748b;margin-top:2px;">${t("ครูผู้สอน")}</div>
+            </div>
+            <div class="sig-box">
+              <div class="sig-slot">${academicHeadSigImg}</div>
+              <div class="sig-line"></div>
+              <div style="font-size:calc(12px * var(--fs));font-weight:bold;">( ${setting.academic_head || "........................................................"} )</div>
+              <div style="font-size:calc(11px * var(--fs));color:#64748b;margin-top:2px;">${t("หัวหน้าฝ่ายวิชาการ / ผู้อำนวยการ")}</div>
+            </div>
+          </div>
+        </section>`;
+      }).join("");
+
+      win.document.write(`<!DOCTYPE html><html dir="${langDir}"><head><meta charset="utf-8" />
+        <title>${t("ชั้น")} ${getClassroomDisplayName(classroom, exportLanguage)}</title>
+        <style>
+          @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Sarabun:wght@400;600;700;800&display=swap');
+          :root { --fs: 1; }
+          body { font-family: 'Amiri','Sarabun',sans-serif; margin: 20px; color: #1e293b; background: #fff; direction: ${langDir}; text-align: ${alignLeftOrRight}; }
+          .header { text-align: center; margin-bottom: 16px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+          .header h1 { margin: 0; font-size: calc(20px * var(--fs)); font-weight: 800; }
+          .header h2 { margin: 4px 0 0; font-size: calc(15px * var(--fs)); font-weight: 600; color: #475569; }
+          .meta { display: flex; justify-content: space-between; font-size: calc(12px * var(--fs)); color: #475569; margin-bottom: 10px; }
+          table { width: 100%; border-collapse: collapse; }
+          .signatures { display: flex; justify-content: space-around; margin-top: 30px; page-break-inside: avoid; }
+          .sig-box { text-align: center; width: 220px; display: flex; flex-direction: column; align-items: center; }
+          .sig-slot { height: 46px; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+          .sig-line { width: 180px; border-bottom: 1px dotted #94a3b8; margin: 4px auto 6px; }
+          .subject-page { page-break-after: always; margin-bottom: 32px; }
+          .subject-page:last-of-type { page-break-after: auto; }
+          .toolbar { position: fixed; top: 16px; ${exportLanguage === "ms-jawi" ? "left" : "right"}: 16px; display: flex; gap: 8px; align-items: center; }
+          .toolbar button { padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-weight: 700; cursor: pointer; }
+          @media print { .toolbar { display: none; } body { margin: 0; } @page { size: A4 portrait; margin: 10mm; } }
+        </style></head><body>
+        <div class="toolbar"><button type="button" onclick="var r=document.documentElement,v=parseFloat(r.style.getPropertyValue('--fs')||1);r.style.setProperty('--fs',Math.max(0.7,v-0.1))">A−</button><button type="button" onclick="var r=document.documentElement,v=parseFloat(r.style.getPropertyValue('--fs')||1);r.style.setProperty('--fs',Math.min(1.6,v+0.1))">A+</button><button type="button" onclick="window.print()">${t("พิมพ์ / บันทึก PDF")}</button></div>
+        ${subjectPagesHTML}</body></html>`);
+      win.document.close();
+      return;
+    }
 
     if (exportMode === "classroom") {
       const subjectsHeaderHTML = selectedSubjects.map(s => `

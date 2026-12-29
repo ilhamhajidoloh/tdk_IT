@@ -43,6 +43,7 @@ import AttendanceTab from "./components/tabs/AttendanceTab";
 import DashboardTab from "./components/tabs/DashboardTab";
 import CorrespondenceTab from "../components/CorrespondenceTab";
 import NewsTab from "./components/tabs/NewsTab";
+import PastScoresTab from "./components/tabs/PastScoresTab";
 import CalendarTimeline from "../components/CalendarTimeline";
 import { studentSubjects, summarizeScores } from "../lib/studentScore";
 
@@ -1561,6 +1562,16 @@ export default function TeacherPortal() {
               classroomNote={isGradeView ? roomProgress : undefined}
             />
           </div>
+        )}
+
+        {activeTab === "history" && (
+          <PastScoresTab
+            token={token}
+            teacherId={teacherId}
+            isAdmin={teacherRole === "admin"}
+            activeSettingId={activeSettingId}
+            schoolId={teacherUser?.school_id}
+          />
         )}
 
         {activeTab === "enter" && (

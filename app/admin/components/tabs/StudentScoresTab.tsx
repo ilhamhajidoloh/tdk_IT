@@ -25,8 +25,8 @@ interface StudentScoresTabProps {
     name_rumi?: string | null;
     name_jawi?: string | null;
   }[];
-  scoresViewMode: "classroom" | "individual";
-  setScoresViewMode: (mode: "classroom" | "individual") => void;
+  scoresViewMode: "classroom" | "individual" | "subject";
+  setScoresViewMode: (mode: "classroom" | "individual" | "subject") => void;
   scoresClassroomId: string;
   setScoresClassroomId: (id: string) => void;
   scoresSelectedStudentId: string;
@@ -59,6 +59,7 @@ export default function StudentScoresTab({
   const [includeActivityInSum, setIncludeActivityInSum] = useState<boolean>(false);
 
   // States for Admin inline grading
+  const [scoresSubjectId, setScoresSubjectId] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [editScores, setEditScores] = useState<Record<string, { midterm: string; final: string }>>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -278,13 +279,14 @@ export default function StudentScoresTab({
         <div>
           {/* Mode Toggle & Activity Sum Toggle */}
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-            <div className="w-full sm:w-64">
+            <div className="w-full sm:w-80">
               <SegmentedControl
                 ariaLabel="มุมมองคะแนน"
                 value={scoresViewMode}
                 onChange={setScoresViewMode}
                 options={[
                   { value: "classroom", label: "รายห้องเรียน" },
+                  { value: "subject", label: "รายวิชา" },
                   { value: "individual", label: "รายบุคคล" },
                 ]}
               />
@@ -350,6 +352,105 @@ export default function StudentScoresTab({
           {!scoresClassroomId ? (
             <div className="text-center py-12 text-subtle-foreground bg-muted rounded-2xl border border-dashed border-border font-semibold">
               กรุณาเลือกห้องเรียนก่อน
+            </div>
+          ) : scoresViewMode === "subject" ? (
+            <div>
+              <div className="mb-6 flex flex-wrap items-center gap-2">
+                <label htmlFor="scores-subject-select" className="text-xs font-bold text-subtle-foreground">วิชา:</label>
+                <select
+                  id="scores-subject-select"
+                  value={classroomSubjects.some(su => su.id === scoresSubjectId) ? scoresSubjectId : ""}
+                  onChange={e => setScoresSubjectId(e.target.value)}
+                  className="min-h-[44px] max-w-full px-4 py-2 rounded-xl text-sm font-semibold border border-border bg-card text-foreground cursor-pointer"
+                >
+                  <option value="">-- เลือกวิชา --</option>
+                  {classroomSubjects.map(su => (
+                    <option key={su.id} value={su.id}>
+                      {su.name}{su.subject_type === "activity" ? " (กิจกรรม)" : ""}
+                    </option>
+                  ))}
+                </select>
+                <span className="text-xs text-subtle-foreground tabular-nums">{classroomSubjects.length} วิชา</span>
+              </div>
+              {(() => {
+                const subject = classroomSubjects.find(su => su.id === scoresSubjectId);
+                if (!subject) {
+                  return (
+                    <div className="text-center py-12 text-subtle-foreground bg-muted rounded-2xl border border-dashed border-border font-semibold">
+                      {classroomSubjects.length === 0 ? "ยังไม่มีวิชาที่กำหนดให้ห้องนี้" : "กรุณาเลือกวิชาก่อน"}
+                    </div>
+                  );
+                }
+                if (classroomStudents.length === 0) {
+                  return (
+                    <div className="text-center py-12 text-subtle-foreground bg-muted rounded-2xl border border-dashed border-border font-semibold">
+                      ไม่มีนักเรียนในห้องนี้
+                    </div>
+                  );
+                }
+                const rows = classroomStudents.map(st => {
+                  const result = assessScore(findGrade(st.student_id, subject.name), subject, defaults);
+                  return { st, result };
+                });
+                const graded = rows.filter(r => r.result.status === "graded");
+                const pendingCount = rows.filter(r => r.result.status === "pending").length;
+                const average = graded.length > 0
+                  ? graded.reduce((sum, r) => sum + (r.result.status === "graded" ? r.result.percent : 0), 0) / graded.length
+                  : null;
+                return (
+                  <div className="space-y-4">
+                    <div className="card-modern px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="font-bold text-foreground">{subject.name}</div>
+                        {(subject.name_rumi || subject.name_jawi) && (
+                          <div className="text-xs text-muted-foreground">{[subject.name_rumi, subject.name_jawi].filter(Boolean).join(" · ")}</div>
+                        )}
+                      </div>
+                      <div className="text-xs text-muted-foreground tabular-nums">
+                        มีคะแนน {graded.length}/{rows.length} คน
+                        {pendingCount > 0 && ` · รอคะแนน ${pendingCount} คน`}
+                        {average !== null && ` · เฉลี่ย ${formatPercent(average)}`}
+                      </div>
+                    </div>
+                    <div className="card-modern overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead className="bg-muted text-muted-foreground text-xs">
+                          <tr>
+                            <th className="px-3 py-2.5 text-center font-bold w-14">เลขที่</th>
+                            <th className="px-3 py-2.5 text-left font-bold">นักเรียน</th>
+                            <th className="px-3 py-2.5 text-right font-bold w-28">เก็บคะแนน</th>
+                            <th className="px-3 py-2.5 text-right font-bold w-28">สอบปลายภาค</th>
+                            <th className="px-3 py-2.5 text-right font-bold w-24">รวม</th>
+                            <th className="px-3 py-2.5 text-center font-bold w-20">เกรด</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-border">
+                          {rows.map(({ st, result }) => {
+                            const info = resultBadge(result);
+                            return (
+                              <tr key={st.id} className="hover:bg-muted transition-colors">
+                                <td className="px-3 py-2.5 text-center text-xs tabular-nums">{st.student_number ?? "—"}</td>
+                                <td className="px-3 py-2.5">
+                                  <div className="font-semibold text-foreground text-xs">{st.name}</div>
+                                  <div className="text-xs text-muted-foreground tabular-nums">{st.student_id}</div>
+                                </td>
+                                <td className="px-3 py-2.5 text-right text-xs tabular-nums">{result.mid ?? "—"}/{result.midMax}</td>
+                                <td className="px-3 py-2.5 text-right text-xs tabular-nums">{result.fin ?? "—"}/{result.finMax}</td>
+                                <td className="px-3 py-2.5 text-right text-xs font-bold tabular-nums">
+                                  {result.status === "graded" ? `${result.total}/${result.max}` : result.status === "pending" ? "รอคะแนน" : "—"}
+                                </td>
+                                <td className="px-3 py-2.5 text-center">
+                                  <span className={`inline-block px-2 py-0.5 rounded-lg text-xs font-bold border ${info.badge}`}>{info.letter}</span>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           ) : scoresViewMode === "classroom" ? (
             classroomStudents.length === 0 || classroomSubjects.length === 0 ? (

@@ -15,8 +15,8 @@ import { Button, SegmentedControl } from "../ui";
 import { getClassroomName } from "@/app/lib/classroom";
 
 interface ExportGradesTabProps {
-  exportMode: "classroom" | "individual";
-  setExportMode: (mode: "classroom" | "individual") => void;
+  exportMode: "classroom" | "individual" | "subject";
+  setExportMode: (mode: "classroom" | "individual" | "subject") => void;
   exportLanguage: "th" | "ms-rumi" | "ms-jawi";
   setExportLanguage: (lang: "th" | "ms-rumi" | "ms-jawi") => void;
   exportSettingId: number | string | null;
@@ -132,6 +132,7 @@ export default function ExportGradesTab({
               onChange={setExportMode}
               options={[
                 { value: "classroom", label: "สรุปคะแนนชั้นเรียน", icon: <Building2 className="w-4 h-4" /> },
+                { value: "subject", label: "รายวิชา (แยกหน้าตามวิชา)", icon: <BookOpen className="w-4 h-4" /> },
                 { value: "individual", label: "รายงานผลการเรียนรายบุคคล", icon: <User className="w-4 h-4" /> },
               ]}
             />
@@ -405,7 +406,7 @@ export default function ExportGradesTab({
             <div className="flex items-center justify-between gap-3 py-1.5 border-b border-[var(--border-hairline)]">
               <dt className="text-[var(--ink-muted)]">รูปแบบรายงาน</dt>
               <dd className="font-semibold text-[var(--ink)]">
-                {exportMode === "classroom" ? "สรุปคะแนนชั้นเรียน" : "รายงานผลการเรียนรายบุคคล"}
+                {exportMode === "classroom" ? "สรุปคะแนนชั้นเรียน" : exportMode === "subject" ? "รายวิชา (แยกหน้าตามวิชา)" : "รายงานผลการเรียนรายบุคคล"}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-3 py-1.5 border-b border-[var(--border-hairline)]">

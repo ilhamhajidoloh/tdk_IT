@@ -11,6 +11,7 @@ import {
   CircleCheck,
   BookOpen,
   Bell,
+  History,
 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { NAV_TABS, type Tab } from "./types";
@@ -26,6 +27,7 @@ const TAB_ICON_MAP: Record<Tab, React.ComponentType<{ className?: string }>> = {
   attendance: CircleCheck,
   books: BookOpen,
   news: Bell,
+  history: History,
 };
 
 interface TabNavProps {
