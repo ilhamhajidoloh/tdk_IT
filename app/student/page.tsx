@@ -223,11 +223,27 @@ export default function StudentPortal() {
           setInitialError("ไม่พบข้อมูลนักเรียนของบัญชีนี้ กรุณาติดต่อฝ่ายทะเบียน");
           return;
         }
-        setSettingsList(list);
-        setActiveSettingId(initialSetting.id);
-        setMidtermMax(initialSetting.midterm_max_score ?? 50);
-        setFinalMax(initialSetting.final_max_score ?? 50);
-        if (Array.isArray(initialSetting.schedule_days)) setScheduleDaysConfig(initialSetting.schedule_days);
+        // A student in the final classroom of the year, or already graduated, has no
+        // later academic year to pick. A failed lookup simply leaves every term visible.
+        const currentRooms = student.classroom_id
+          ? await getList<DBClassroom>(`/api/public/classrooms?settingId=${currentTermSetting.id}`).catch(() => [])
+          : [];
+        const inFinalClassroom = currentRooms.some(room => room.id === student.classroom_id && room.is_graduating === true);
+        if (cancelled) return;
+        const lastYear = student.status === "graduated"
+          ? Number(student.graduation_year)
+          : inFinalClassroom ? Number(currentTermSetting.academic_year) : NaN;
+        const termOptions = Number.isFinite(lastYear)
+          ? list.filter((setting: TermSetting) => Number(setting.academic_year) <= lastYear)
+          : list;
+        const shownSetting = termOptions.some((setting: TermSetting) => setting.id === initialSetting.id)
+          ? initialSetting
+          : termOptions[0] ?? initialSetting;
+        setSettingsList(termOptions.length > 0 ? termOptions : list);
+        setActiveSettingId(shownSetting.id);
+        setMidtermMax(shownSetting.midterm_max_score ?? 50);
+        setFinalMax(shownSetting.final_max_score ?? 50);
+        if (Array.isArray(shownSetting.schedule_days)) setScheduleDaysConfig(shownSetting.schedule_days);
         setCurrentStudent(student);
         loadedKey.current = key;
       } catch (error) {

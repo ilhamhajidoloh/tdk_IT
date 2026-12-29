@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
         UNION ALL
         SELECT id FROM fallback_setting WHERE NOT EXISTS (SELECT 1 FROM target_setting)
       )
-      SELECT c.id, c.name, c.name_thai, c.name_rumi, c.name_jawi, c.setting_id,
+      SELECT c.id, c.name, c.name_thai, c.name_rumi, c.name_jawi, c.setting_id, COALESCE(c.is_graduating, false) AS is_graduating,
         COALESCE((SELECT array_agg(cht.teacher_id::text) FROM classroom_homeroom_teachers cht WHERE cht.classroom_id = c.id), ARRAY[]::text[]) AS homeroom_teacher_ids,
         COALESCE((SELECT array_agg(u.username ORDER BY u.username) FROM classroom_homeroom_teachers cht JOIN users u ON u.id = cht.teacher_id WHERE cht.classroom_id = c.id), ARRAY[]::text[]) AS homeroom_teacher_names,
         (SELECT COUNT(*) FROM classroom_students cs WHERE cs.classroom_id = c.id AND cs.setting_id = c.setting_id) AS student_count
