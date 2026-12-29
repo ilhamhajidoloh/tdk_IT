@@ -105,6 +105,9 @@ export default function StudentPortal() {
   const [midtermMax, setMidtermMax] = useState(50);
   const [finalMax, setFinalMax] = useState(50);
   const [activeTab, setActiveTab] = useState<Tab>("overview");
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [activeTab]);
   const [gradesView, setGradesView] = useState<"term" | "year">("term");
   const [evalTopics, setEvalTopics] = useState<EvaluationTopic[]>([]);
   const [evalSummary, setEvalSummary] = useState<EvaluationSummaryRow[]>([]);

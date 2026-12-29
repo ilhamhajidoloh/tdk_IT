@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { assertRowInSchool } from "@/app/lib/schoolScope";
 import pool from "@/app/lib/db";
+import { rejectProtectedUser } from "@/app/lib/protectedUsers";
 import bcrypt from "bcrypt";
 import { requirePermission } from "@/app/lib/permissions/middleware";
 import { cascadeStudentIdReferences } from "@/app/lib/cascadeStudentId";
@@ -15,6 +16,8 @@ export async function PUT(
   const { id } = await params;
   const scopeError = await assertRowInSchool(req, "users", id, "User not found");
   if (scopeError) return scopeError;
+  const protectedError = await rejectProtectedUser(req, id, { allowSelf: true });
+  if (protectedError) return protectedError;
   const {
     username,
     password,
@@ -44,6 +47,9 @@ export async function PUT(
     return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
   const oldRole = oldUserRow.rows[0].role;
+  if ((oldRole === "admin" || oldRole === "super_admin") && role !== oldRole) {
+    return NextResponse.json({ error: "ไม่สามารถเปลี่ยนบทบาทของบัญชีแอดมินได้" }, { status: 400 });
+  }
   const oldStudentId = oldUserRow.rows[0].student_id;
   const userSchoolId = oldUserRow.rows[0].school_id || null;
   const trimmedStudentId = typeof student_id === "string" && student_id.trim() ? student_id.trim() : null;
@@ -174,6 +180,8 @@ export async function DELETE(
   const { id } = await params;
   const scopeError = await assertRowInSchool(req, "users", id, "User not found");
   if (scopeError) return scopeError;
+  const protectedError = await rejectProtectedUser(req, id);
+  if (protectedError) return protectedError;
 
   // ดึง role และ student_id ก่อนลบ
   const userRow = await pool.query("SELECT role, student_id FROM users WHERE id = $1", [id]);
@@ -252,6 +260,8 @@ export async function PATCH(
   const { id } = await params;
   const scopeError = await assertRowInSchool(req, "users", id, "User not found");
   if (scopeError) return scopeError;
+  const protectedError = await rejectProtectedUser(req, id, { allowSelf: true });
+  if (protectedError) return protectedError;
   const { color } = await req.json();
 
   const finalColor = typeof color === "string" && color.trim() ? color.trim() : null;

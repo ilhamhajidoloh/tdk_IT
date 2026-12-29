@@ -51,8 +51,17 @@ export default function TermSignaturesSection({
   onSettingsUpdated,
 }: TermSignaturesSectionProps) {
   const [selectedSettingId, setSelectedSettingId] = useState<string>(
-    settingsList[0]?.id ? String(settingsList[0].id) : ""
+    (() => {
+      const initial = settingsList.find((setting) => setting.is_active) ?? settingsList[0];
+      return initial?.id ? String(initial.id) : "";
+    })()
   );
+  // settingsList may arrive after mount; pick the active term once it does.
+  useEffect(() => {
+    if (selectedSettingId) return;
+    const initial = settingsList.find((setting) => setting.is_active) ?? settingsList[0];
+    if (initial?.id) setSelectedSettingId(String(initial.id));
+  }, [settingsList, selectedSettingId]);
   const [teachers, setTeachers] = useState<TeacherSignatureItem[]>([]);
   const [loadingTeachers, setLoadingTeachers] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");

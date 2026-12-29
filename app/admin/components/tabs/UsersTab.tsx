@@ -162,7 +162,7 @@ export default function UsersTab({
     [users]
   );
 
-  const selectableOnPage = displayUsers.filter((u) => u.id !== adminUser?.id);
+  const selectableOnPage = displayUsers.filter((u) => u.id !== adminUser?.id && !(u.role === "admin" || u.role === "super_admin"));
   const allOnPageSelected =
     selectableOnPage.length > 0 &&
     selectableOnPage.every((u) => selectedUserIds.includes(u.id));
@@ -381,7 +381,7 @@ export default function UsersTab({
                       type="checkbox"
                       className="w-4 h-4 rounded border-border accent-indigo-600 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       checked={selectedUserIds.includes(u.id)}
-                      disabled={u.id === adminUser?.id}
+                      disabled={u.id === adminUser?.id || (u.role === "admin" || u.role === "super_admin")}
                       onChange={(e) => toggleSelectOne(u.id, e.target.checked)}
                     />
                   </td>
@@ -492,6 +492,7 @@ export default function UsersTab({
                           <FileText className="w-4 h-4" />
                         </button>
                       )}
+{(u.id === adminUser?.id || !(u.role === "admin" || u.role === "super_admin")) && (
                       <PermissionGate permission="users.edit">
                         <button
                           type="button"
@@ -502,6 +503,7 @@ export default function UsersTab({
                           <Pencil className="w-4 h-4" />
                         </button>
                       </PermissionGate>
+)}
                       {u.role === "teacher" && u.status !== "resigned" && (
                         <PermissionGate permission="users.edit">
                           <button
@@ -514,6 +516,7 @@ export default function UsersTab({
                           </button>
                         </PermissionGate>
                       )}
+{!(u.role === "admin" || u.role === "super_admin") && (
                       <PermissionGate permission="users.delete">
                         <button
                           type="button"
@@ -524,6 +527,7 @@ export default function UsersTab({
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </PermissionGate>
+)}
                     </div>
                   </td>
                 </tr>
@@ -553,7 +557,7 @@ export default function UsersTab({
                   type="checkbox"
                   className="mt-1 w-4 h-4 rounded border-border accent-indigo-600 cursor-pointer disabled:opacity-40 shrink-0"
                   checked={selectedUserIds.includes(u.id)}
-                  disabled={u.id === adminUser?.id}
+                  disabled={u.id === adminUser?.id || (u.role === "admin" || u.role === "super_admin")}
                   onChange={(e) => toggleSelectOne(u.id, e.target.checked)}
                 />
 
@@ -632,6 +636,7 @@ export default function UsersTab({
                       <FileText className="w-3.5 h-3.5" />
                     </button>
                   )}
+{(u.id === adminUser?.id || !(u.role === "admin" || u.role === "super_admin")) && (
                   <PermissionGate permission="users.edit">
                     <button
                       type="button"
@@ -642,6 +647,7 @@ export default function UsersTab({
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
                   </PermissionGate>
+)}
                   {u.role === "teacher" && u.status !== "resigned" && (
                     <PermissionGate permission="users.edit">
                       <button
@@ -654,6 +660,7 @@ export default function UsersTab({
                       </button>
                     </PermissionGate>
                   )}
+{!(u.role === "admin" || u.role === "super_admin") && (
                   <PermissionGate permission="users.delete">
                     <button
                       type="button"
@@ -664,6 +671,7 @@ export default function UsersTab({
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </PermissionGate>
+)}
                 </div>
               </div>
 

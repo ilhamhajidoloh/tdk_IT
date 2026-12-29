@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { assertRowInSchool } from "@/app/lib/schoolScope";
 import pool from "@/app/lib/db";
+import { rejectProtectedUser } from "@/app/lib/protectedUsers";
 import { requirePermission } from "@/app/lib/permissions/middleware";
 import { getSchoolContext } from "@/app/lib/schoolContext";
 
@@ -34,6 +35,8 @@ export async function POST(
   const { id } = await params;
   const scopeError = await assertRowInSchool(req, "users", id, "User not found");
   if (scopeError) return scopeError;
+  const protectedError = await rejectProtectedUser(req, id);
+  if (protectedError) return protectedError;
   const { resignation_reason, replacement_teacher_id } = await req.json();
   const schoolId = (await getSchoolContext(req))?.schoolId || DEFAULT_SCHOOL_ID;
   const client = await pool.connect();

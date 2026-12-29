@@ -197,6 +197,9 @@ function AdminPortalContent() {
   const [selectedSubjectSettingId, setSelectedSubjectSettingId] = useState<number | null>(null);
   const [subjectClassrooms, setSubjectClassrooms] = useState<{ id: string; name: string }[]>([]);
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [activeTab]);
   const [userSubTab, setUserSubTab] = useState<"all" | "admin" | "teacher" | "student">("all");
   const [userCurrentPage, setUserCurrentPage] = useState(1);
   const [usersPerPage, setUsersPerPage] = useState(5);
@@ -549,7 +552,7 @@ function AdminPortalContent() {
   // never points at a classroom id that belongs to a different term.
   useEffect(() => {
     if (activeTab !== "export-grades" || exportSettingId !== null) return;
-    const settingId = selectedSettingId || selectedSubjectSettingId || gradeStatusSettingId || (settingsList[0]?.id ?? null);
+    const settingId = settingsList.find(s => s.is_active)?.id || selectedSettingId || selectedSubjectSettingId || gradeStatusSettingId || (settingsList[0]?.id ?? null);
     if (settingId) {
       setExportSettingId(settingId);
     }

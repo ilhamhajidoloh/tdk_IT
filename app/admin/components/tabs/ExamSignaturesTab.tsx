@@ -64,7 +64,8 @@ export default function ExamSignaturesTab({ settingsList, token, schoolId }: {
   const text = COPY[language];
   const direction = language === "ms-jawi" ? "rtl" : "ltr";
 
-  const activeSettingId = settingId || (settingsList[0]?.id ? String(settingsList[0].id) : "");
+  const defaultSetting = settingsList.find((setting) => setting.is_active) ?? settingsList[0];
+  const activeSettingId = settingId || (defaultSetting?.id ? String(defaultSetting.id) : "");
 
   useEffect(() => {
     if (!activeSettingId || !token) return;

@@ -56,6 +56,9 @@ export default function TeacherPortal() {
   const [isClient, setIsClient] = useState(false);
   const [initialDataLoading, setInitialDataLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [activeTab]);
   const [activeSettingId, setActiveSettingId] = useState<number | null>(null);
   const [scheduleDaysConfig, setScheduleDaysConfig] = useState<number[]>([1, 2, 3, 4, 5]);
   const router = useRouter();
