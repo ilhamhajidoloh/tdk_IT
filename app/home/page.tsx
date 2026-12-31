@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeftRight, Check, ChevronRight, Link2, Menu, RefreshCw, X } from "lucide-react";
+import { ArrowLeftRight, Check, ChevronRight, Link2, Mail, Menu, RefreshCw, X } from "lucide-react";
 import GuestChatWidget from "../components/GuestChatWidget";
 import ThemeToggle from "../components/ThemeToggle";
 import SchoolMonthCalendar from "../components/SchoolMonthCalendar";
@@ -620,6 +620,9 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
             <button type="button" onClick={changeSchool} className={`hidden md:inline-flex items-center whitespace-nowrap ${LINK_BTN}`}>
               เปลี่ยนโรงเรียน
             </button>
+            <Link href="/about" className={`hidden md:inline-flex items-center whitespace-nowrap ${LINK_BTN}`}>
+              ติดต่อผู้พัฒนา
+            </Link>
             <ThemeToggle className="h-11 w-11" />
             <Link
               href={loginHref}
@@ -670,6 +673,13 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                 <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#4A5751] dark:text-slate-400" />
                 <span>เปลี่ยนโรงเรียน</span>
               </button>
+              <Link
+                href="/about"
+                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-[15px] font-medium text-[#14201B] dark:text-slate-100 hover:bg-[#F3F5F4] dark:hover:bg-slate-900 transition-colors"
+              >
+                <Mail className="h-4 w-4 shrink-0 text-[#4A5751] dark:text-slate-400" />
+                <span>ติดต่อผู้พัฒนา</span>
+              </Link>
             </div>
           </div>
         )}
@@ -1086,7 +1096,10 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
       <footer className={`border-t ${RULE}`}>
         <div className={`mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-x-4 gap-y-2 px-4 sm:px-8 py-4 text-sm ${MUTED}`}>
           <span>{schoolInfo.name} · ระบบโดย TDK IT</span>
-          <Link href="/privacy-policy" className="inline-flex min-h-11 items-center -my-3 hover:underline">นโยบายความเป็นส่วนตัว</Link>
+          <span className="flex flex-wrap gap-x-5">
+            <Link href="/about" className="inline-flex min-h-11 items-center -my-3 font-semibold hover:underline">ติดต่อผู้พัฒนา</Link>
+            <Link href="/privacy-policy" className="inline-flex min-h-11 items-center -my-3 hover:underline">นโยบายความเป็นส่วนตัว</Link>
+          </span>
         </div>
       </footer>
 

@@ -10,7 +10,7 @@ export default function BackButton() {
     <button
       type="button"
       onClick={() => router.back()}
-      className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
+      className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
     >
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
       กลับหน้าก่อนหน้า

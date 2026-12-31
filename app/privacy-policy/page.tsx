@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
-  ArrowLeft,
   Database,
   FileText,
   LockKeyhole,
@@ -10,7 +8,7 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import BackButton from "../components/BackButton";
+import PublicPageHeader from "../components/PublicPageHeader";
 
 export const metadata: Metadata = {
   title: "นโยบายความเป็นส่วนตัว | TDK IT",
@@ -109,27 +107,17 @@ const sections = [
 export default function PrivacyPolicyPage() {
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-        <nav className="mb-8 flex items-center justify-between">
-          <BackButton />
-          <Link href="/" className="text-sm font-black tracking-tight text-foreground">TDK IT</Link>
-        </nav>
+      <PublicPageHeader
+        eyebrow="ความเป็นส่วนตัวและการคุ้มครองข้อมูล"
+        title="นโยบายความเป็นส่วนตัว"
+        description="เราออกแบบ TDK IT เพื่อช่วยให้โรงเรียนจัดการข้อมูลได้อย่างเป็นระบบ ปลอดภัย และเข้าถึงได้ตามสิทธิ์ นโยบายนี้อธิบายข้อมูลที่ระบบใช้ เหตุผลที่ใช้ และทางเลือกของคุณ"
+        meta="ปรับปรุงล่าสุด: 28 กันยายน 2569"
+      />
 
-        <header className="mb-8 border-b border-border pb-8 sm:mb-10 sm:pb-10">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            ความเป็นส่วนตัวและการคุ้มครองข้อมูล
-          </div>
-          <h1 className="text-3xl font-black tracking-tight sm:text-5xl">นโยบายความเป็นส่วนตัว</h1>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">
-            เราออกแบบ TDK IT เพื่อช่วยให้โรงเรียนจัดการข้อมูลได้อย่างเป็นระบบ ปลอดภัย และเข้าถึงได้ตามสิทธิ์ นโยบายนี้อธิบายข้อมูลที่ระบบใช้ เหตุผลที่ใช้ และทางเลือกของคุณ
-          </p>
-          <p className="mt-5 text-xs font-semibold text-muted-foreground">ปรับปรุงล่าสุด: 28 กันยายน 2569</p>
-        </header>
-
+      <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8 sm:py-10">
         <div className="grid gap-8 lg:grid-cols-[220px_1fr] lg:gap-12">
           <aside className="hidden lg:block">
-            <div className="sticky top-6 rounded-2xl border border-border bg-card p-4">
+            <div className="sticky top-20 rounded-2xl border border-border bg-card p-4">
               <p className="mb-3 text-xs font-black uppercase tracking-wider text-muted-foreground">สารบัญ</p>
               <div className="space-y-1">
                 {sections.map((section) => (
@@ -145,7 +133,7 @@ export default function PrivacyPolicyPage() {
             {sections.map((section) => {
               const Icon = section.icon;
               return (
-                <section key={section.id} id={section.id} className="scroll-mt-6 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7">
+                <section key={section.id} id={section.id} className="scroll-mt-20 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7">
                   <div className="mb-4 flex items-start gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                       <Icon className="h-5 w-5" aria-hidden="true" />
