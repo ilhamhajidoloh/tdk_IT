@@ -1,3 +1,5 @@
+import { gradeTone } from "@/app/lib/gradeColors";
+
 export interface DBUser {
   id: string;
   firebase_uid?: string;
@@ -221,15 +223,15 @@ export interface GradeLabelInfo {
 
 export function getGradeLabel(total: number, maxTotal: number): GradeLabelInfo {
   const percent = maxTotal > 0 ? (total / maxTotal) * 100 : 0;
-  if (percent >= 95) return { label: "A+", point: "4.0", color: "bg-status-ok-soft text-status-ok border-status-ok/30" };
-  if (percent >= 80) return { label: "A", point: "4.0", color: "bg-status-ok-soft text-status-ok border-status-ok/30" };
-  if (percent >= 75) return { label: "B+", point: "3.5", color: "bg-status-ok-soft text-status-ok border-status-ok/30" };
-  if (percent >= 70) return { label: "B", point: "3.0", color: "bg-status-ok-soft text-status-ok border-status-ok/30" };
-  if (percent >= 65) return { label: "C+", point: "2.5", color: "bg-status-ok-soft text-status-ok border-status-ok/30" };
-  if (percent >= 60) return { label: "C", point: "2.0", color: "bg-status-ok-soft text-status-ok border-status-ok/30" };
-  if (percent >= 55) return { label: "D+", point: "1.5", color: "bg-status-warn-soft text-status-warn border-status-warn/30" };
-  if (percent >= 50) return { label: "D", point: "1.0", color: "bg-status-warn-soft text-status-warn border-status-warn/30" };
-  return { label: "F", point: "0.0", color: "bg-status-danger-soft text-status-danger border-status-danger/30" };
+  if (percent >= 95) return { label: "A+", point: "4.0", color: gradeTone("A+").badge };
+  if (percent >= 80) return { label: "A", point: "4.0", color: gradeTone("A").badge };
+  if (percent >= 75) return { label: "B+", point: "3.5", color: gradeTone("B+").badge };
+  if (percent >= 70) return { label: "B", point: "3.0", color: gradeTone("B").badge };
+  if (percent >= 65) return { label: "C+", point: "2.5", color: gradeTone("C+").badge };
+  if (percent >= 60) return { label: "C", point: "2.0", color: gradeTone("C").badge };
+  if (percent >= 55) return { label: "D+", point: "1.5", color: gradeTone("D+").badge };
+  if (percent >= 50) return { label: "D", point: "1.0", color: gradeTone("D").badge };
+  return { label: "F", point: "0.0", color: gradeTone("F").badge };
 }
 
 export function getResultLabel(total: number, maxTotal: number, subjectType: "main" | "activity"): GradeLabelInfo {

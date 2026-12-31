@@ -1,3 +1,5 @@
+import { gradeTone } from "@/app/lib/gradeColors";
+
 export interface DBUser {
   id: string;
   firebase_uid?: string;
@@ -110,15 +112,15 @@ export interface GradeInfo {
 }
 
 export function getGradeInfo(percent: number): GradeInfo {
-  if (percent >= 95) return { letter: "A+", point: "4.0", color: "bg-status-ok-soft text-status-ok border-status-ok/30", bar: "bg-status-ok" };
-  if (percent >= 80) return { letter: "A", point: "4.0", color: "bg-status-ok-soft text-status-ok border-status-ok/30", bar: "bg-status-ok" };
-  if (percent >= 75) return { letter: "B+", point: "3.5", color: "bg-status-ok-soft text-status-ok border-status-ok/30", bar: "bg-status-ok" };
-  if (percent >= 70) return { letter: "B", point: "3.0", color: "bg-primary/10 text-primary border-primary/30", bar: "bg-primary" };
-  if (percent >= 65) return { letter: "C+", point: "2.5", color: "bg-primary/10 text-primary border-primary/30", bar: "bg-primary" };
-  if (percent >= 60) return { letter: "C", point: "2.0", color: "bg-primary/10 text-primary border-primary/30", bar: "bg-primary" };
-  if (percent >= 55) return { letter: "D+", point: "1.5", color: "bg-status-warn-soft text-status-warn border-status-warn/30", bar: "bg-status-warn" };
-  if (percent >= 50) return { letter: "D", point: "1.0", color: "bg-status-warn-soft text-status-warn border-status-warn/30", bar: "bg-status-warn" };
-  return { letter: "F", point: "0.0", color: "bg-status-danger-soft text-status-danger border-status-danger/30", bar: "bg-status-danger" };
+  if (percent >= 95) return { letter: "A+", point: "4.0", color: gradeTone("A+").badge, bar: gradeTone("A+").bar };
+  if (percent >= 80) return { letter: "A", point: "4.0", color: gradeTone("A").badge, bar: gradeTone("A").bar };
+  if (percent >= 75) return { letter: "B+", point: "3.5", color: gradeTone("B+").badge, bar: gradeTone("B+").bar };
+  if (percent >= 70) return { letter: "B", point: "3.0", color: gradeTone("B").badge, bar: gradeTone("B").bar };
+  if (percent >= 65) return { letter: "C+", point: "2.5", color: gradeTone("C+").badge, bar: gradeTone("C+").bar };
+  if (percent >= 60) return { letter: "C", point: "2.0", color: gradeTone("C").badge, bar: gradeTone("C").bar };
+  if (percent >= 55) return { letter: "D+", point: "1.5", color: gradeTone("D+").badge, bar: gradeTone("D+").bar };
+  if (percent >= 50) return { letter: "D", point: "1.0", color: gradeTone("D").badge, bar: gradeTone("D").bar };
+  return { letter: "F", point: "0.0", color: gradeTone("F").badge, bar: gradeTone("F").bar };
 }
 
 export const PENDING_STYLE = { color: "bg-muted text-muted-foreground border-border", bar: "bg-muted-foreground/40" };

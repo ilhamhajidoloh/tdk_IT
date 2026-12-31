@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { type DBSubject, type DBGrade } from "./types";
 import PaginationBar, { usePagination } from "./PaginationBar";
 import { assessScore, formatPercent, summarizeScores, type SubjectScore } from "@/app/lib/studentScore";
+import { gradeTone } from "@/app/lib/gradeColors";
 
 export interface ScoresTableStudent {
   id: string;
@@ -12,68 +13,18 @@ export interface ScoresTableStudent {
 }
 
 export function gradeInfo(percent: number) {
-  if (percent >= 95)
-    return {
-      letter: "A+",
-      color: "text-emerald-700 dark:text-emerald-300",
-      badge:
-        "bg-emerald-200 dark:bg-emerald-500/25 text-emerald-800 dark:text-emerald-200 border-emerald-300 dark:border-emerald-400/40",
-    };
-  if (percent >= 80)
-    return {
-      letter: "A",
-      color: "text-status-ok",
-      badge:
-        "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30",
-    };
-  if (percent >= 75)
-    return {
-      letter: "B+",
-      color: "text-green-600 dark:text-green-400",
-      badge:
-        "bg-green-100 dark:bg-green-500/15 text-green-700 dark:text-green-300 border-green-200 dark:border-green-500/30",
-    };
-  if (percent >= 70)
-    return {
-      letter: "B",
-      color: "text-teal-600 dark:text-teal-400",
-      badge:
-        "bg-teal-100 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-500/30",
-    };
-  if (percent >= 65)
-    return {
-      letter: "C+",
-      color: "text-sky-600 dark:text-sky-400",
-      badge:
-        "bg-sky-100 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-500/30",
-    };
-  if (percent >= 60)
-    return {
-      letter: "C",
-      color: "text-blue-600 dark:text-blue-400",
-      badge:
-        "bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-500/30",
-    };
-  if (percent >= 55)
-    return {
-      letter: "D+",
-      color: "text-yellow-600 dark:text-yellow-400",
-      badge:
-        "bg-yellow-100 dark:bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-500/30",
-    };
-  if (percent >= 50)
-    return {
-      letter: "D",
-      color: "text-orange-600 dark:text-orange-400",
-      badge:
-        "bg-orange-100 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-500/30",
-    };
-  return {
-    letter: "F",
-    color: "text-status-danger",
-    badge:
-      "bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30",
-  };
+  const letter =
+    percent >= 95 ? "A+"
+    : percent >= 80 ? "A"
+    : percent >= 75 ? "B+"
+    : percent >= 70 ? "B"
+    : percent >= 65 ? "C+"
+    : percent >= 60 ? "C"
+    : percent >= 55 ? "D+"
+    : percent >= 50 ? "D"
+    : "F";
+  const tone = gradeTone(letter);
+  return { letter, color: tone.text, badge: tone.badge };
 }
 
 /** Letter and badge for one subject; a subject without a result gets no grade. */

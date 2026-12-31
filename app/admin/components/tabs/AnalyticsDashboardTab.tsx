@@ -181,14 +181,14 @@ interface AnalyticsDashboardTabProps {
 type ActiveView = "all" | "classrooms" | "subjects" | "histogram" | "evaluation";
 
 const GRADE_COLORS: Record<string, string> = {
-  "4.0": "#1d4ed8",
-  "3.5": "#0284c7",
-  "3.0": "#0891b2",
-  "2.5": "#4f46e5",
-  "2.0": "#7c3aed",
-  "1.5": "#d97706",
+  "4.0": "#059669",
+  "3.5": "#2563eb",
+  "3.0": "#3b82f6",
+  "2.5": "#b45309",
+  "2.0": "#d97706",
+  "1.5": "#c2410c",
   "1.0": "#ea580c",
-  "0.0": "#64748b",
+  "0.0": "#e11d48",
 };
 
 const TOOLTIP_STYLE = {
