@@ -209,7 +209,7 @@ export default function PastScoresTab({ token, teacherId, isAdmin, activeSetting
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <style>:root{--s:1}*{box-sizing:border-box}body{font-family:${rtl ? "Amiri" : "Sarabun"},Sarabun,sans-serif;color:#111827;margin:0;background:#f1f5f9}
 .toolbar{position:fixed;top:16px;${rtl ? "left" : "right"}:16px;display:flex;gap:8px;align-items:center}
-.toolbar button{background:#4f46e5;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}
+.toolbar button{background:#0d4a3a;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}
 .toolbar .fs{background:#fff;color:#334155;border:1px solid #cbd5e1;padding:8px 12px}
 .page{width:210mm;min-height:297mm;margin:12px auto;background:#fff;padding:18mm 15mm}
 h1{text-align:center;font-size:calc(18px*var(--s));margin:0 0 4px;min-height:24px}h2{text-align:center;font-size:calc(22px*var(--s));margin:0 0 12px}

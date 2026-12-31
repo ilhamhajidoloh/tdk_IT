@@ -63,6 +63,7 @@ import SchoolSelector from "./components/SchoolSelector";
 import SchoolLoadingScreen from "../components/SchoolLoadingScreen";
 import { buildScoreReport, type ReportTerm } from "../lib/scoreReport";
 import { formatPercent, gradePoint, rankByScore } from "../lib/studentScore";
+import { confirmLogout } from "../lib/confirmLogout";
 
 const NAV_ITEMS: { key: Tab; label: string; sub: string; icon: string }[] = [
   { key: "dashboard", label: "แดชบอร์ด", sub: "Dashboard", icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1h3a1 1 0 001-1V10" },
@@ -1927,6 +1928,7 @@ function AdminPortalContent() {
   };
 
   const handleLogout = async () => {
+    if (!(await confirmLogout())) return;
     setIsLoggingOut(true);
     await logout();
     router.push("/login");
@@ -3408,13 +3410,13 @@ function AdminPortalContent() {
   body{font-family:'Amiri','Cairo','Noto Naskh Arabic','Noto Sans Arabic','Inter','Sarabun',ui-sans-serif,system-ui,sans-serif;background:#fff;color:#1e293b;padding:20px;font-size:14px;direction:${langDir};text-align:${alignLeftOrRight};}
   h1{font-size:22px;font-weight:800;margin-bottom:4px;}
   .meta{font-size:14px;color:#64748b;margin-bottom:16px;}
-  .print-btn{position:fixed;top:12px;${exportLanguage === "ms-jawi" ? "left:12px;" : "right:12px;"}padding:8px 18px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);z-index:100;}
+  .print-btn{position:fixed;top:12px;${exportLanguage === "ms-jawi" ? "left:12px;" : "right:12px;"}padding:8px 18px;background:#0d4a3a;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);z-index:100;}
   .font-controls{position:fixed;top:12px;${exportLanguage === "ms-jawi" ? "left:200px;" : "right:200px;"}display:flex;align-items:center;gap:8px;background:#fff;padding:6px 14px;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,0.12);border:1px solid #e2e8f0;z-index:100;font-size:13px;font-weight:600;color:#475569;}
   .font-controls label{white-space:nowrap;}
-  .font-controls input[type=range]{width:100px;accent-color:#4f46e5;cursor:pointer;}
-  .font-controls .font-size-val{min-width:28px;text-align:center;font-weight:700;color:#4f46e5;}
+  .font-controls input[type=range]{width:100px;accent-color:#0d4a3a;cursor:pointer;}
+  .font-controls .font-size-val{min-width:28px;text-align:center;font-weight:700;color:#0d4a3a;}
   .font-controls button{padding:4px 10px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:6px;font-size:15px;font-weight:700;cursor:pointer;color:#475569;line-height:1;}
-  .font-controls button:hover{background:#eef2ff;border-color:#a5b4fc;color:#4f46e5;}
+  .font-controls button:hover{background:#e3efe9;border-color:#8fd1b8;color:#0d4a3a;}
   /* Keep the table in normal document flow.  This is important when the font
      is enlarged: the browser can then create additional print pages instead
      of clipping the transformed content on one page. */
@@ -3643,13 +3645,13 @@ window.addEventListener('afterprint', function () {
   body{font-family:'Amiri','Cairo','Noto Naskh Arabic','Noto Sans Arabic','Inter','Sarabun',ui-sans-serif,system-ui,sans-serif;background:#fff;color:#1e293b;padding:20px;font-size:14px;}
   h1{font-size:22px;font-weight:800;margin-bottom:4px;}
   .meta{font-size:14px;color:#64748b;margin-bottom:16px;}
-  .print-btn{position:fixed;top:12px;right:12px;padding:8px 18px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);z-index:100;}
+  .print-btn{position:fixed;top:12px;right:12px;padding:8px 18px;background:#0d4a3a;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);z-index:100;}
   .font-controls{position:fixed;top:12px;right:200px;display:flex;align-items:center;gap:8px;background:#fff;padding:6px 14px;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,0.12);border:1px solid #e2e8f0;z-index:100;font-size:13px;font-weight:600;color:#475569;}
   .font-controls label{white-space:nowrap;}
-  .font-controls input[type=range]{width:100px;accent-color:#4f46e5;cursor:pointer;}
-  .font-controls .font-size-val{min-width:28px;text-align:center;font-weight:700;color:#4f46e5;}
+  .font-controls input[type=range]{width:100px;accent-color:#0d4a3a;cursor:pointer;}
+  .font-controls .font-size-val{min-width:28px;text-align:center;font-weight:700;color:#0d4a3a;}
   .font-controls button{padding:4px 10px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:6px;font-size:15px;font-weight:700;cursor:pointer;color:#475569;line-height:1;}
-  .font-controls button:hover{background:#eef2ff;border-color:#a5b4fc;color:#4f46e5;}
+  .font-controls button:hover{background:#e3efe9;border-color:#8fd1b8;color:#0d4a3a;}
   @media print{.print-btn,.font-controls{display:none;} @page{margin:1cm;size:A4 portrait;}}
 </style>
 </head><body>
@@ -4239,7 +4241,7 @@ function changeFontSize(dir) {
             .fs-btn:hover { background: #e2e8f0; }
             .fs-btn:disabled { opacity: 0.4; cursor: not-allowed; }
             .fs-val { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; }
-            .print-btn { padding: 10px 20px; background: #4f46e5; color: #fff; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(79,70,229,0.3); font-size: 13px; }
+            .print-btn { padding: 10px 20px; background: #0d4a3a; color: #fff; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(13,74,58,0.3); font-size: 13px; }
             @media print {
               .toolbar { display: none; }
               body { margin: 0; }
@@ -5094,7 +5096,7 @@ function changeFontSize(dir) {
               }
               .toolbar button.print-btn {
                 padding: 9px 18px;
-                background: #1d4ed8;
+                background: #0d4a3a;
                 color: white;
                 border: 0;
                 border-radius: 8px;
@@ -5428,7 +5430,7 @@ function changeFontSize(dir) {
             }
             .toolbar button {
               padding: 9px 14px;
-              background: #1d4ed8;
+              background: #0d4a3a;
               color: white;
               border: 0;
               border-radius: 7px;
@@ -5456,7 +5458,7 @@ function changeFontSize(dir) {
               cursor: pointer;
             }
             .fs-btn:hover { background: #e2e8f0; }
-            .fs-val { min-width: 42px; text-align: center; color: #4f46e5; }
+            .fs-val { min-width: 42px; text-align: center; color: #0d4a3a; }
             .report-card {
               width: 210mm;
               height: 297mm;

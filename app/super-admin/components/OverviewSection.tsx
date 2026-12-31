@@ -264,7 +264,7 @@ export default function OverviewSection({
                   className="flex flex-col justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center"
                 >
                   <div className="flex min-w-0 items-start gap-3">
-                    <span className="mt-1.5 flex h-2 w-2 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400" />
+                    <span className="mt-1.5 flex h-2 w-2 shrink-0 rounded-full bg-primary" />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-foreground">
                         ยังไม่มีแอดมินประจำโรงเรียน:{" "}
@@ -318,7 +318,7 @@ export default function OverviewSection({
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                     <div
-                      className="h-full rounded-full bg-teal-600 transition-all dark:bg-teal-400"
+                      className="h-full rounded-full bg-primary transition-all"
                       style={{ width: `${mod.pct}%` }}
                     />
                   </div>
@@ -336,7 +336,7 @@ export default function OverviewSection({
               <button
                 type="button"
                 onClick={() => onNavigate("schools", "all")}
-                className="text-xs font-medium text-teal-700 hover:underline dark:text-teal-400"
+                className="text-xs font-medium text-primary hover:underline"
               >
                 ดูทั้งหมด →
               </button>

@@ -22,8 +22,8 @@ interface SuperAdminLoginModalProps {
 }
 
 const FIELD =
-  "h-12 w-full rounded-lg border border-[#A9B5AF] dark:border-slate-600 bg-white dark:bg-slate-900 px-3.5 text-base font-medium text-[#14201B] dark:text-slate-100 placeholder:text-[#7a8780] dark:placeholder:text-slate-500 outline-none transition-colors focus:border-[#14201B] dark:focus:border-slate-300 focus:ring-2 focus:ring-[#14201B]/15 dark:focus:ring-slate-300/25";
-const MUTED = "text-[#4A5751] dark:text-slate-400";
+  "h-12 w-full rounded-lg border border-input bg-card px-3.5 text-base font-medium text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15";
+const MUTED = "text-muted-foreground";
 
 export default function SuperAdminLoginModal({
   open,
@@ -125,12 +125,12 @@ export default function SuperAdminLoginModal({
   };
 
   const socialBtn =
-    "group flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-[#A9B5AF] dark:border-slate-600 bg-transparent text-sm font-semibold text-[#14201B] dark:text-slate-100 hover:bg-[#F2F5F3] dark:hover:bg-slate-800 transition-colors disabled:opacity-50";
+    "group flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-input bg-transparent text-sm font-semibold text-foreground hover:bg-muted transition-colors disabled:opacity-50";
 
   return (
     <ModalPortal>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         role="dialog"
         aria-modal="true"
         aria-labelledby="super-admin-login-title"
@@ -140,10 +140,10 @@ export default function SuperAdminLoginModal({
           }
         }}
       >
-        <div className="w-full max-w-md rounded-2xl border border-[#DCE3DF] dark:border-slate-800 bg-white dark:bg-slate-950 p-6 sm:p-7 text-[#14201B] dark:text-slate-100 shadow-2xl">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 sm:p-7 text-foreground shadow-2xl">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#14201B] dark:bg-slate-100 text-white dark:text-slate-950">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
@@ -162,7 +162,7 @@ export default function SuperAdminLoginModal({
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="grid h-9 w-9 place-items-center rounded-full text-[#4A5751] hover:bg-[#F2F5F3] dark:text-slate-400 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
+              className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted transition-colors disabled:opacity-50"
               aria-label="ปิดหน้าต่าง"
             >
               <X className="h-4 w-4" />
@@ -171,7 +171,7 @@ export default function SuperAdminLoginModal({
 
           <div className="mt-5 space-y-5">
             {initialLinkState && (
-              <div className="space-y-2 rounded-[10px] border border-amber-300 bg-amber-50 p-3.5 dark:border-amber-700/50 dark:bg-amber-950/35">
+              <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3.5 dark:border-amber-700/50 dark:bg-amber-950/35">
                 <div className="flex items-center gap-2 text-sm font-bold text-amber-900 dark:text-amber-300">
                   <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>โหมดเชื่อมโยงบัญชีโซเชียล</span>
@@ -195,7 +195,7 @@ export default function SuperAdminLoginModal({
             {errorMessage && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-[10px] border border-red-200 bg-red-50 p-3.5 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
+                className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{errorMessage}</span>
@@ -251,7 +251,7 @@ export default function SuperAdminLoginModal({
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className={`absolute inset-y-0 right-0 flex w-12 items-center justify-center border-0 bg-transparent ${MUTED} hover:text-[#14201B] dark:hover:text-slate-100`}
+                    className={`absolute inset-y-0 right-0 flex w-12 items-center justify-center border-0 bg-transparent ${MUTED} hover:text-foreground`}
                     aria-label={showPassword ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -262,11 +262,11 @@ export default function SuperAdminLoginModal({
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] border-0 bg-[#14201B] dark:bg-slate-100 text-base font-bold text-white dark:text-slate-950 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border-0 bg-primary text-base font-bold text-primary-foreground hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
               >
                 {submitting ? (
                   <>
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white dark:border-slate-950/30 dark:border-t-slate-950" />
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" />
                     <span>กำลังเข้าสู่ระบบ...</span>
                   </>
                 ) : (
@@ -278,9 +278,9 @@ export default function SuperAdminLoginModal({
             {!initialLinkState && (
               <div className="space-y-3">
                 <div className={`flex items-center gap-3 text-[13px] ${MUTED}`}>
-                  <span className="h-px flex-1 bg-[#DCE3DF] dark:bg-slate-800" />
+                  <span className="h-px flex-1 bg-border" />
                   หรือเข้าด้วยบัญชีที่ผูกไว้
-                  <span className="h-px flex-1 bg-[#DCE3DF] dark:bg-slate-800" />
+                  <span className="h-px flex-1 bg-border" />
                 </div>
                 <div className="flex gap-2">
                   <button

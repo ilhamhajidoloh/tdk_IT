@@ -196,7 +196,7 @@ export default function SchoolFormModal({
   };
 
   const inputClass =
-    "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-subtle-foreground focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400";
+    "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-subtle-foreground focus:border-primary focus:ring-2 focus:ring-primary/20";
   const labelClass = "mb-1.5 block text-xs font-semibold text-foreground";
 
   const tabs: { key: ModalTab; label: string }[] = [
@@ -245,7 +245,7 @@ export default function SchoolFormModal({
                 onClick={() => setActiveTab(tab.key)}
                 className={`border-b-2 px-3 py-2.5 text-xs font-semibold transition-colors ${
                   isActive
-                    ? "border-teal-600 text-foreground dark:border-teal-400"
+                    ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -300,7 +300,7 @@ export default function SchoolFormModal({
                   <label className={labelClass}>
                     Subdomain (ถ้าปล่อยว่างจะสร้างจากชื่อภาษาอังกฤษอัตโนมัติ)
                   </label>
-                  <div className="flex items-center rounded-lg border border-border bg-background focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/20">
+                  <div className="flex items-center rounded-lg border border-border bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
                     <span className="border-r border-border bg-muted/50 px-3 py-2 font-mono text-xs text-muted-foreground">
                       ?school=
                     </span>
@@ -480,7 +480,7 @@ export default function SchoolFormModal({
                             [mod.key]: e.target.checked,
                           }))
                         }
-                        className="h-4 w-4 rounded border-border accent-teal-600"
+                        className="h-4 w-4 rounded border-border accent-primary"
                       />
                     </label>
                   );

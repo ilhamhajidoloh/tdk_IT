@@ -141,7 +141,7 @@ export default function SchoolsSection({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="ค้นหาชื่อไทย, รูมี, subdomain..."
-            className="h-9 w-full rounded-lg border border-border bg-card pl-9 pr-8 text-sm text-foreground placeholder:text-subtle-foreground focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400"
+            className="h-9 w-full rounded-lg border border-border bg-card pl-9 pr-8 text-sm text-foreground placeholder:text-subtle-foreground focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
           {searchQuery && (
             <button
@@ -208,7 +208,7 @@ export default function SchoolsSection({
                       onClick={() => onSelectSchool(school)}
                       className={`cursor-pointer transition-colors ${
                         isSelected
-                          ? "bg-teal-600/[0.06] dark:bg-teal-400/[0.08]"
+                          ? "bg-primary/[0.06]"
                           : "hover:bg-muted/40"
                       }`}
                     >
@@ -311,7 +311,7 @@ export default function SchoolsSection({
                                   title={`${m.label}: ${on ? "เปิดใช้งาน" : "ปิดใช้งาน"}`}
                                   className={`h-2 w-2 rounded-full ${
                                     on
-                                      ? "bg-teal-600 dark:bg-teal-400"
+                                      ? "bg-primary"
                                       : "bg-border-strong opacity-60"
                                   }`}
                                 />

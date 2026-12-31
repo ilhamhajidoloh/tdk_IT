@@ -93,7 +93,7 @@ export default function AdminsSection({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="ค้นหา username, อีเมล, โรงเรียน..."
-            className="h-9 w-full rounded-lg border border-border bg-card pl-9 pr-8 text-sm text-foreground placeholder:text-subtle-foreground focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400"
+            className="h-9 w-full rounded-lg border border-border bg-card pl-9 pr-8 text-sm text-foreground placeholder:text-subtle-foreground focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
           {searchQuery && (
             <button
@@ -165,7 +165,7 @@ export default function AdminsSection({
                           className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
                             isSuper
                               ? "bg-amber-500/15 text-amber-800 dark:text-amber-300"
-                              : "bg-teal-600/10 text-teal-800 dark:bg-teal-400/15 dark:text-teal-300"
+                              : "bg-primary/10 text-primary"
                           }`}
                         >
                           {isSuper ? "Super Admin" : "School Admin"}
@@ -263,7 +263,7 @@ export default function AdminsSection({
                       className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium ${
                         isSuper
                           ? "bg-amber-500/15 text-amber-800 dark:text-amber-300"
-                          : "bg-teal-600/10 text-teal-800 dark:bg-teal-400/15 dark:text-teal-300"
+                          : "bg-primary/10 text-primary"
                       }`}
                     >
                       {isSuper ? "Super Admin" : "School Admin"}

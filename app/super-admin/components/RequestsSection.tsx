@@ -138,7 +138,7 @@ export default function RequestsSection({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="ค้นหาชื่อโรงเรียน, ผู้ส่ง..."
-            className="h-9 w-full rounded-lg border border-border bg-card pl-9 pr-8 text-sm text-foreground placeholder:text-subtle-foreground focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400"
+            className="h-9 w-full rounded-lg border border-border bg-card pl-9 pr-8 text-sm text-foreground placeholder:text-subtle-foreground focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
           {searchQuery && (
             <button
@@ -181,7 +181,7 @@ export default function RequestsSection({
                     onClick={() => onSelectRequest(req.id)}
                     className={`flex w-full items-start justify-between gap-3 px-4 py-3.5 text-left transition-colors ${
                       isSelected
-                        ? "bg-teal-600/[0.06] dark:bg-teal-400/[0.08]"
+                        ? "bg-primary/[0.06]"
                         : "hover:bg-muted/40"
                     }`}
                   >
@@ -304,7 +304,7 @@ export default function RequestsSection({
                         >
                           <span
                             className={`h-2 w-2 shrink-0 rounded-full ${
-                              enabled ? "bg-teal-600 dark:bg-teal-400" : "bg-border-strong"
+                              enabled ? "bg-primary" : "bg-border-strong"
                             }`}
                           />
                           <span className="truncate font-medium">{mod.label}</span>

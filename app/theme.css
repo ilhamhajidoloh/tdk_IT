@@ -1,9 +1,9 @@
 /* =========================================================================
-   ธีมแอดมิน: สมุดทะเบียน
+   ธีมของระบบ: สมุดทะเบียน
    เขียวปกสมุด + เส้นทอง, พื้นกระดาษ, เส้นตีช่อง, หัวข้อ Noto Serif Thai
-   มีผลเฉพาะตอนอยู่ใต้ /admin (ดู layout.tsx)
+   ใช้ทุกหน้า (ดู app/layout.tsx) data-role เปลี่ยนเฉพาะสีเส้นใต้แถบหัว
    ========================================================================= */
-html[data-role="admin"] {
+html[data-role] {
   --cover: #0d3b2f;
   --cover-2: #17503f;
   --cover-line: #3c7564;
@@ -11,6 +11,7 @@ html[data-role="admin"] {
   --gold-ink: #1c1600;
   --ledger: #d8483e;
   --rail: #eaf1ed;
+  --role-line: var(--gold);
 
   --background: #ffffff;
   --background-subtle: #f4f8f6;
@@ -96,6 +97,7 @@ html[data-role="admin"] {
 
   /* มุมเหลี่ยมแบบช่องตาราง */
   --radius: 3px;
+  --radius-sm: 3px;
   --radius-md: 3px;
   --radius-lg: 3px;
   --radius-xl: 4px;
@@ -103,7 +105,7 @@ html[data-role="admin"] {
   --radius-3xl: 8px;
 }
 
-html[data-theme="dark"][data-role="admin"] {
+html[data-theme="dark"][data-role] {
   --cover-2: #17503f;
   --ledger: #b8544c;
   --rail: #17211d;
@@ -143,28 +145,33 @@ html[data-theme="dark"][data-role="admin"] {
   --destructive-soft: #43201d;
 }
 
+/* เส้นใต้แถบหัวบอกว่าอยู่ส่วนของ role ไหน (แถบหัวมีชื่อ role กำกับด้วยเสมอ) */
+html[data-role="teacher"] { --role-line: #7fb8e6; }
+html[data-role="student"] { --role-line: #f2a27a; }
+html[data-role="super_admin"] { --role-line: #d5deda; }
+
 /* หัวข้อแบบหัวหน้าสมุด */
-html[data-role="admin"] :is(h1, h2, h3) {
+html[data-role] :is(h1, h2, h3) {
   font-family: var(--font-noto-serif-thai), "Noto Serif Thai", var(--font-arabic), serif;
   letter-spacing: 0;
 }
 
 /* เลิกใช้กระจก เงา และตัวอักษรไล่สี */
-html[data-role="admin"] :is(.glass, .glass-strong, .header-gradient) {
+html[data-role] :is(.glass, .glass-strong, .header-gradient) {
   background: var(--card);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow: none;
   border-color: var(--border-hairline);
 }
-html[data-role="admin"] .gradient-text {
+html[data-role] .gradient-text {
   background: none;
   -webkit-text-fill-color: currentColor;
 }
-html[data-role="admin"] :is(.shadow-2xs, .shadow-xs, .shadow-sm, .shadow, .shadow-md) {
+html[data-role] :is(.shadow-2xs, .shadow-xs, .shadow-sm, .shadow, .shadow-md) {
   box-shadow: none;
 }
-html[data-role="admin"] :is(.btn-primary, .btn-primary:hover, .ui-btn-primary, .ui-btn-primary:hover) {
+html[data-role] :is(.btn-primary, .btn-primary:hover, .ui-btn-primary, .ui-btn-primary:hover) {
   background: var(--primary);
   color: var(--primary-foreground);
   box-shadow: none;
@@ -172,25 +179,49 @@ html[data-role="admin"] :is(.btn-primary, .btn-primary:hover, .ui-btn-primary, .
 }
 
 /* ตาราง: เส้นหัวตารางหนา */
-html[data-role="admin"] table thead th {
+html[data-role] table thead th {
   border-bottom: 2px solid var(--border-strong);
 }
 /* หัวตารางพื้นเข้ม (ตัวอักษรสว่าง) ต้องคงสีของตัวเอง ไม่เช่นนั้นจะจมพื้นในโหมดสว่าง */
-html[data-role="admin"] table thead:not(.text-white) > tr:not(.text-white, .text-slate-200) > th:not(.text-white) {
+html[data-role] table thead:not(.text-white) > tr:not(.text-white, .text-slate-200) > th:not(.text-white) {
   color: var(--ink);
 }
 /* ตารางทะเบียน: เส้นแดงคั่นหลังช่องเลขที่ */
-html[data-role="admin"] table.led tr > :nth-child(2) {
+html[data-role] table.led tr > :nth-child(2) {
   border-inline-start: 2px solid var(--ledger);
 }
 
 /* หัวกระดาษ: ปกเขียว เส้นทอง */
-html[data-role="admin"] .admin-cover {
+html[data-role] .app-cover {
+  /* token ในแถบหัวกลับเป็นชุดบนพื้นเขียว คอมโพเนนต์ที่ใช้ text-foreground ฯลฯ จึงอ่านออกเอง */
+  --foreground: #ffffff;
+  --muted-foreground: #d3e4dd;
+  --subtle-foreground: #b5cdc4;
+  --card: var(--cover-2);
+  --muted: #1f624f;
+  --border: var(--cover-line);
+  --primary: #ffffff;
+  --primary-hover: #e3efe9;
+  --primary-foreground: #0d3b2f;
+  --accent: #ffffff;
+  --accent-foreground: #0d3b2f;
+  --primary-soft: rgba(255, 255, 255, 0.14);
+  --background: var(--cover);
+  --ink: #ffffff;
+  --ink-muted: #d3e4dd;
+  --surface-card: var(--cover-2);
+  --border-hairline: var(--cover-line);
+  --status-ok: #b4f0c8;
+  --status-ok-soft: rgba(255, 255, 255, 0.1);
+  --status-warn: #ffd998;
+  --status-warn-soft: rgba(255, 255, 255, 0.1);
+  --status-danger: #ffc2bb;
+  --status-danger-soft: rgba(255, 255, 255, 0.1);
   background: var(--cover);
   color: #ffffff;
-  border-bottom: 4px solid var(--gold);
+  border-bottom: 4px solid var(--role-line);
 }
-html[data-role="admin"] .admin-cover .cover-btn {
+html[data-role] .app-cover .cover-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -206,23 +237,28 @@ html[data-role="admin"] .admin-cover .cover-btn {
   font-size: 0.75rem;
   font-weight: 700;
 }
-html[data-role="admin"] .admin-cover .cover-btn:hover {
-  border-color: var(--gold);
+html[data-role] .app-cover .cover-btn:hover {
+  border-color: var(--role-line);
 }
 
 /* แถบเมนูซ้าย */
 @media (min-width: 1024px) {
-  html[data-role="admin"] .admin-rail {
+  html[data-role] .app-rail {
     background: var(--rail);
     padding: 0.75rem 0.625rem;
   }
 }
-html[data-role="admin"] .admin-rail .nav-item[aria-current="page"] {
+html[data-role] :is(.app-rail, .app-nav) .nav-item[aria-current="page"] {
   background: var(--cover);
   color: #ffffff;
 }
-html[data-role="admin"] .admin-rail .nav-item[aria-current="page"] svg {
+html[data-role] :is(.app-rail, .app-nav) .nav-item[aria-current="page"] svg {
   color: var(--gold);
+}
+
+html[data-role] .app-cover :focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 /* =========================================================================
@@ -230,21 +266,21 @@ html[data-role="admin"] .admin-rail .nav-item[aria-current="page"] svg {
    ========================================================================= */
 
 /* สีหลักในโหมดมืดเป็นเขียวอ่อน ปุ่มที่เขียน text-white ไว้จึงต้องใช้ตัวอักษรเข้มแทน */
-html[data-theme="dark"][data-role="admin"]
+html[data-theme="dark"][data-role]
   :is(.bg-primary, .bg-accent, .bg-success, .bg-destructive, .bg-\[var\(--accent\)\], .bg-\[var\(--primary\)\], .bg-\[var\(--status-ok\)\], .bg-\[var\(--status-danger\)\]):is(.text-white, :hover),
-html[data-theme="dark"][data-role="admin"]
+html[data-theme="dark"][data-role]
   :is(.bg-primary, .bg-accent, .bg-success, .bg-destructive, .bg-\[var\(--accent\)\], .bg-\[var\(--primary\)\], .bg-\[var\(--status-ok\)\], .bg-\[var\(--status-danger\)\])
   :is([class*="text-white"], [class*="text-indigo-1"], [class*="text-indigo-2"], [class*="text-violet-1"], [class*="text-violet-2"], [class*="text-purple-1"], [class*="text-purple-2"]) {
   color: var(--primary-foreground);
 }
 
 /* ปุ่มยืนยันของ SweetAlert ใช้พื้นสีหลัก (ดู globals.css) จึงต้องใช้สีตัวอักษรคู่กัน */
-html[data-role="admin"] div.swal2-container button.swal2-styled.swal2-confirm {
+html[data-role] div.swal2-container button.swal2-styled.swal2-confirm {
   color: var(--primary-foreground) !important;
 }
 
 /* เฉดกลางต้องอ่านออกทั้งเมื่อเป็นตัวอักษรบนพื้นมืด และเป็นพื้นปุ่มใต้ตัวอักษรขาว */
-html[data-theme="dark"][data-role="admin"] {
+html[data-theme="dark"][data-role] {
   --color-indigo-500: #2f9a7a;
   --color-indigo-600: #23856a;
   --color-indigo-700: #1f7a60;
@@ -264,13 +300,13 @@ html[data-theme="dark"][data-role="admin"] {
    แทนที่จะบังคับเป็นสีหลักทุกปุ่ม เพื่อให้ปุ่มลบ/เตือนต่างจากปุ่มปกติ
    ไม่ส่งสี = ใช้ --primary
    ========================================================================= */
-html[data-role="admin"] div:where(.swal2-container) button:where(.swal2-styled).swal2-confirm {
+html[data-role] div:where(.swal2-container) button:where(.swal2-styled).swal2-confirm {
   background: var(--swal2-confirm-button-background-color, var(--primary)) !important;
   color: var(--primary-foreground) !important;
   box-shadow: var(--shadow-md) !important;
 }
 
-html[data-role="admin"] .btn-primary:disabled {
+html[data-role] .btn-primary:disabled {
   background: var(--muted);
   color: var(--muted-foreground);
 }

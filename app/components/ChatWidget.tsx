@@ -263,7 +263,7 @@ export default function ChatWidget({ userId, userRole, mobileDockId }: ChatWidge
 
   const getContactTypeBadge = (type: string) => {
     if (type === "homeroom" || type === "homeroom_teacher") return { text: "ประจำชั้น", color: "bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/50" };
-    if (type === "subject" || type === "subject_teacher") return { text: "ประจำวิชา", color: "bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/50" };
+    if (type === "subject" || type === "subject_teacher") return { text: "ประจำวิชา", color: "bg-cyan-100 dark:bg-cyan-950/80 text-cyan-800 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-800/50" };
     if (type === "admin") return { text: "แอดมิน", color: "bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/50" };
     return null;
   };

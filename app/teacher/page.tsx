@@ -46,6 +46,7 @@ import NewsTab from "./components/tabs/NewsTab";
 import PastScoresTab from "./components/tabs/PastScoresTab";
 import CalendarTimeline from "../components/CalendarTimeline";
 import { studentSubjects, summarizeScores } from "../lib/studentScore";
+import { confirmLogout } from "../lib/confirmLogout";
 
 export default function TeacherPortal() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -527,10 +528,14 @@ export default function TeacherPortal() {
     setRankingsRetryTrigger(prev => prev + 1);
   };
 
-  const handleLogout = async () => {
+  const signOutNow = async () => {
     setIsLoggingOut(true);
     await logout();
     router.push("/login");
+  };
+
+  const handleLogout = async () => {
+    if (await confirmLogout()) await signOutNow();
   };
 
   const handleChangePassword = async () => {
@@ -1379,7 +1384,7 @@ export default function TeacherPortal() {
   body{font-family:'Amiri','Cairo','Noto Naskh Arabic','Inter','Sarabun',ui-sans-serif,system-ui,sans-serif;background:#fff;color:#1e293b;padding:20px;}
   h1{font-size:18px;font-weight:800;margin-bottom:4px;}
   .meta{font-size:12px;color:#64748b;margin-bottom:16px;}
-  .print-btn{position:fixed;top:12px;right:12px;padding:8px 18px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);}
+  .print-btn{position:fixed;top:12px;right:12px;padding:8px 18px;background:#0d4a3a;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);}
   @media print{.print-btn{display:none;} @page{margin:1cm;size:A4 landscape;}}
 </style>
 </head><body>
@@ -1423,7 +1428,7 @@ export default function TeacherPortal() {
   body{font-family:'Amiri','Cairo','Noto Naskh Arabic','Noto Sans Arabic','Inter','Sarabun',ui-sans-serif,system-ui,sans-serif;background:#fff;color:#1e293b;padding:20px;font-size:14px;}
   h1{font-size:22px;font-weight:800;margin-bottom:4px;}
   .meta{font-size:14px;color:#64748b;margin-bottom:16px;}
-  .print-btn{position:fixed;top:12px;right:12px;padding:8px 18px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);z-index:100;}
+  .print-btn{position:fixed;top:12px;right:12px;padding:8px 18px;background:#0d4a3a;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);z-index:100;}
   @media print{.print-btn{display:none;} @page{margin:1cm;size:A4 portrait;}}
 </style>
 </head><body>
@@ -1492,7 +1497,8 @@ export default function TeacherPortal() {
         userEmail={teacherUser?.email}
         onConnectGoogle={handleConnectGoogle}
         onChangePassword={handleChangePassword}
-        onLogout={() => void guardUnsaved(handleLogout)}
+        // The unsaved-work dialog already asks, so it replaces the logout question.
+        onLogout={() => void (hasUnsavedChanges ? guardUnsaved(signOutNow) : handleLogout())}
         onNavigate={handleNavigate}
         schoolId={teacherUser?.school_id}
         isCoAdmin={Boolean(teacherUser?.is_co_admin)}

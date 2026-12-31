@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import RoleTheme from "../components/RoleTheme";
 
 /**
  * Marks the teacher portal for the touch sizing rules in globals.css.
@@ -13,5 +14,10 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
     return () => root.removeAttribute("data-touch-ui");
   }, []);
 
-  return <>{children}</>;
+  return (
+    <>
+      <RoleTheme role="teacher" />
+      {children}
+    </>
+  );
 }

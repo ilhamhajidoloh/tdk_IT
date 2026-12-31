@@ -35,8 +35,8 @@ export default function Header({
   const { school } = useSchoolBrand(schoolId);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-card">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <header className="app-cover sticky top-0 z-30">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[3.75rem] flex items-center justify-between gap-3">
         {/* Left: Logo + Teacher Info */}
         <div className="flex items-center gap-3 min-w-0">
           <div className="hidden min-[420px]:block w-10 h-10 rounded-xl overflow-hidden shrink-0 ring-1 ring-border bg-muted">
@@ -47,12 +47,12 @@ export default function Header({
               <span className="font-semibold text-foreground text-sm sm:text-[15px] leading-tight truncate">
                 {teacherName || "ครู"}
               </span>
-              <span className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-primary/10 text-primary shrink-0">
+              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-primary/10 text-primary shrink-0">
                 <GraduationCap className="w-3 h-3" />
                 ครูผู้สอน
               </span>
             </div>
-            <div className="text-xs text-muted-foreground font-medium truncate mt-0.5">
+            <div className="text-xs text-muted-foreground font-medium truncate mt-0.5"><span className="sm:hidden">ครูผู้สอน · </span>
               {school?.name ? (
                 <span>
                   {school.name}

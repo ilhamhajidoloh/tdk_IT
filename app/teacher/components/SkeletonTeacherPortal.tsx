@@ -3,8 +3,8 @@ export default function SkeletonTeacherPortal() {
     <div className="min-h-screen flex flex-col relative bg-background">
 
       {/* Header Skeleton */}
-      <header className="border-b border-border bg-card sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <header className="app-cover sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[3.75rem] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-muted animate-pulse shrink-0 border border-border" />
             <div className="min-w-0 flex flex-col gap-1.5">

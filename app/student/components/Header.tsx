@@ -59,8 +59,8 @@ export default function Header({
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-card pt-[env(safe-area-inset-top)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <header className="app-cover sticky top-0 z-30 pt-[env(safe-area-inset-top)]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-[3.75rem] flex items-center justify-between gap-3">
         {/* Brand & Student Info */}
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0 ring-1 ring-border bg-muted shadow-xs">
@@ -71,9 +71,9 @@ export default function Header({
               {studentName}
             </div>
             <div className="text-xs text-muted-foreground font-medium truncate mt-0.5">
-              <span className="sm:hidden">ห้อง {classroomName || "—"} · {studentCode}</span>
+              <span className="sm:hidden">นักเรียน · ห้อง {classroomName || "—"} · {studentCode}</span>
               <span className="hidden sm:inline">
-                {school?.name ? `${school.name} · ` : ""}ห้อง {classroomName || "—"} · รหัส {studentCode}
+                นักเรียน · {school?.name ? `${school.name} · ` : ""}ห้อง {classroomName || "—"} · รหัส {studentCode}
               </span>
             </div>
           </div>

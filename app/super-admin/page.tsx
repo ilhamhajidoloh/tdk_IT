@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
 import { Plus, UserPlus } from "lucide-react";
 import { useAuth } from "../lib/useAuth";
+import { confirmLogout } from "../lib/confirmLogout";
 import ConsoleShell from "./components/ConsoleShell";
 import OverviewSection from "./components/OverviewSection";
 import SchoolsSection, { type SchoolFilter } from "./components/SchoolsSection";
@@ -84,14 +85,6 @@ function SuperAdminConsoleContent() {
     username?: string;
     email?: string;
   }>({});
-
-  // Apply super_admin role token
-  useEffect(() => {
-    document.documentElement.setAttribute("data-role", "super_admin");
-    return () => {
-      document.documentElement.setAttribute("data-role", "teacher");
-    };
-  }, []);
 
   // Auth guard
   useEffect(() => {
@@ -473,7 +466,7 @@ function SuperAdminConsoleContent() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-600 border-t-transparent dark:border-teal-400" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           <span className="font-mono text-xs text-muted-foreground">
             กำลังโหลด Control Plane...
           </span>
@@ -519,7 +512,9 @@ function SuperAdminConsoleContent() {
         }}
         onRefresh={() => void handleManualRefresh()}
         isRefreshing={isRefreshing}
-        onLogout={logout}
+        onLogout={async () => {
+          if (await confirmLogout()) await logout();
+        }}
         primaryAction={primaryAction}
       >
         {activeSection === "overview" && (
@@ -631,7 +626,7 @@ export default function SuperAdminPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-600 border-t-transparent dark:border-teal-400" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </div>
       }
     >

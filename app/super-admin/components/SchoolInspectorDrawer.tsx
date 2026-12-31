@@ -262,7 +262,7 @@ export default function SchoolInspectorDrawer({
                       disabled={isSaving}
                       onClick={() => onToggleModule(school, mod.key, !isOn)}
                       className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${
-                        isOn ? "bg-teal-600 dark:bg-teal-500" : "bg-border-strong"
+                        isOn ? "bg-primary" : "bg-border-strong"
                       }`}
                     >
                       <span

@@ -1,5 +1,6 @@
 import Swal from "sweetalert2";
 
+/** ถามยืนยันก่อนออกจากระบบ ใช้ร่วมกันทุก role */
 export async function confirmLogout() {
   const result = await Swal.fire({
     title: "ออกจากระบบ?",

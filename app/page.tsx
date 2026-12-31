@@ -178,13 +178,14 @@ function LandingPageContent() {
   }, [schools, searchQuery]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#14201B] dark:bg-slate-950 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex flex-col bg-card text-foreground transition-colors">
 
       {/* Header */}
-      <header className="mx-auto w-full max-w-6xl px-4 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-3">
+      <header className="app-cover">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
-          className="text-lg font-bold tracking-tight rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14201B] dark:focus-visible:ring-slate-200"
+          className="text-lg font-bold tracking-tight rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label="TDK IT หน้าแรก"
         >
           TDK IT
@@ -193,18 +194,19 @@ function LandingPageContent() {
           <button
             type="button"
             onClick={handleOpenSuperAdmin}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE3DF] dark:border-slate-700 px-3.5 py-2 text-sm font-semibold text-[#4A5751] dark:text-slate-300 hover:border-[#14201B] hover:text-[#14201B] dark:hover:border-slate-300 dark:hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 sm:px-3.5 py-2 min-h-11 text-[13px] sm:text-sm whitespace-nowrap font-semibold text-muted-foreground hover:border-primary hover:text-foreground transition-colors"
           >
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            <ShieldCheck className="hidden sm:block h-4 w-4" aria-hidden="true" />
             <span>{user?.role === "super_admin" ? "Control Plane" : "ผู้ดูแลระบบ"}</span>
           </button>
           <Link
             href="/school-request"
-            className="inline-flex items-center rounded-full border-[1.5px] border-[#14201B] dark:border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-[#14201B] hover:text-white dark:hover:bg-slate-100 dark:hover:text-slate-950 transition-colors"
+            className="inline-flex items-center rounded-lg border-[1.5px] border-primary px-2.5 sm:px-4 py-2 min-h-11 text-[13px] sm:text-sm whitespace-nowrap font-semibold hover:bg-primary hover:text-primary-foreground transition-colors"
           >
             ขอเพิ่มโรงเรียน
           </Link>
           <ThemeToggle />
+        </div>
         </div>
       </header>
 
@@ -213,14 +215,14 @@ function LandingPageContent() {
         {/* Intro + search */}
         <section className="flex flex-wrap items-end justify-between gap-6 pt-8 sm:pt-10 pb-8">
           <div className="min-w-0 flex-[999_1_32rem]">
-            <p className="text-sm font-semibold text-[#4A5751] dark:text-slate-400">
+            <p className="text-sm font-semibold text-muted-foreground">
               {loading ? "กำลังโหลดรายชื่อโรงเรียน…" : `${schools.length} โรงเรียนในเครือข่าย`}
             </p>
             <h1 className="mt-2 font-serif-thai text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.25]">
               จุดเริ่มต้นของทุก <br className="hidden sm:inline" />
               โรงเรียนที่ดี
             </h1>
-            <p className="mt-3 text-base sm:text-lg text-[#4A5751] dark:text-slate-400">
+            <p className="mt-3 text-base sm:text-lg text-muted-foreground">
               แตะตราโรงเรียนของคุณเพื่อดูข่าวสาร ตารางเวร และปฏิทิน
             </p>
           </div>
@@ -237,13 +239,13 @@ function LandingPageContent() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="พิมพ์ชื่อโรงเรียน"
-                  className="h-12 w-full rounded-full border-[1.5px] border-[#14201B] dark:border-slate-600 bg-white dark:bg-slate-900 pl-5 pr-11 text-base placeholder:text-[#6B7A73] dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#14201B]/25 dark:focus:ring-slate-300/30"
+                  className="h-12 w-full rounded-lg border-[1.5px] border-primary bg-card pl-5 pr-11 text-base placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/25"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center rounded-full text-[#4A5751] hover:bg-[#F2F5F3] dark:text-slate-400 dark:hover:bg-slate-800"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted"
                     aria-label="ล้างคำค้นหา"
                   >
                     <X className="h-4 w-4" />
@@ -260,31 +262,31 @@ function LandingPageContent() {
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <li
                 key={i}
-                className="flex flex-col items-center gap-4 rounded-2xl border border-[#DCE3DF] dark:border-slate-800 px-4 pt-7 pb-6 animate-pulse"
+                className="flex flex-col items-center gap-4 rounded-2xl border border-border px-4 pt-7 pb-6 animate-pulse"
               >
-                <div className="h-[6.5rem] w-[6.5rem] rounded-full bg-[#F2F5F3] dark:bg-slate-800" />
-                <div className="h-4 w-3/4 rounded bg-[#F2F5F3] dark:bg-slate-800" />
-                <div className="h-3 w-1/2 rounded bg-[#F2F5F3] dark:bg-slate-800" />
+                <div className="h-[6.5rem] w-[6.5rem] rounded-full bg-muted" />
+                <div className="h-4 w-3/4 rounded bg-muted" />
+                <div className="h-3 w-1/2 rounded bg-muted" />
               </li>
             ))}
           </ul>
         ) : schools.length === 0 ? (
-          <div className="rounded-2xl border-[1.5px] border-dashed border-[#8FA39A] dark:border-slate-700 p-10 sm:p-12 text-center">
+          <div className="rounded-2xl border-[1.5px] border-dashed border-border-strong p-10 sm:p-12 text-center">
             <h2 className="font-serif-thai text-2xl font-bold">ยังไม่มีโรงเรียนในระบบ</h2>
-            <p className="mt-2 text-[#4A5751] dark:text-slate-400">
+            <p className="mt-2 text-muted-foreground">
               ส่งคำขอเพื่อเพิ่มโรงเรียนของคุณเป็นโรงเรียนแรกในเครือข่าย
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/school-request"
-                className="inline-flex items-center rounded-full bg-[#14201B] dark:bg-slate-100 px-6 py-3 text-sm font-bold text-white dark:text-slate-950 hover:opacity-90 transition-opacity"
+                className="inline-flex items-center rounded-lg bg-primary px-6 py-3 text-sm font-bold text-primary-foreground hover:opacity-90 transition-opacity"
               >
                 ส่งคำขอเพิ่มโรงเรียน
               </Link>
               <button
                 type="button"
                 onClick={handleOpenSuperAdmin}
-                className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#14201B] dark:border-slate-300 px-6 py-3 text-sm font-bold text-[#14201B] dark:text-slate-100 hover:bg-[#14201B] hover:text-white dark:hover:bg-slate-100 dark:hover:text-slate-950 transition-colors"
+                className="inline-flex items-center gap-2 rounded-lg border-[1.5px] border-primary px-6 py-3 text-sm font-bold text-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
               >
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 <span>{user?.role === "super_admin" ? "ไปที่ Control Plane" : "เข้าสู่ระบบ Super Admin"}</span>
@@ -292,9 +294,9 @@ function LandingPageContent() {
             </div>
           </div>
         ) : filteredSchools.length === 0 ? (
-          <div className="rounded-2xl border border-[#DCE3DF] dark:border-slate-800 p-8 sm:p-10">
+          <div className="rounded-2xl border border-border p-8 sm:p-10">
             <h2 className="text-lg font-semibold">ไม่พบโรงเรียนที่ตรงกับ &quot;{searchQuery}&quot;</h2>
-            <p className="mt-1 text-[#4A5751] dark:text-slate-400">
+            <p className="mt-1 text-muted-foreground">
               ลองตรวจสอบตัวสะกด หรือ{" "}
               <Link href="/school-request" className="font-semibold underline underline-offset-4">
                 ส่งคำขอเพิ่มโรงเรียน
@@ -303,7 +305,7 @@ function LandingPageContent() {
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="mt-5 rounded-full border border-[#DCE3DF] dark:border-slate-700 px-5 py-2.5 text-sm font-semibold hover:bg-[#F2F5F3] dark:hover:bg-slate-800 transition-colors"
+              className="mt-5 rounded-lg border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted transition-colors"
             >
               ล้างคำค้นหา
             </button>
@@ -315,9 +317,9 @@ function LandingPageContent() {
                 <button
                   type="button"
                   onClick={() => selectSchool(school.subdomain)}
-                  className="group flex h-full w-full flex-col items-center gap-4 rounded-2xl border border-[#DCE3DF] dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-7 pb-6 text-center transition-colors hover:border-[#14201B] dark:hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14201B] dark:focus-visible:ring-slate-200"
+                  className="group flex h-full w-full flex-col items-center gap-4 rounded-2xl border border-border bg-card px-4 pt-7 pb-6 text-center transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <span className="grid h-[6.5rem] w-[6.5rem] place-items-center rounded-full bg-white dark:bg-slate-800 ring-1 ring-[#DCE3DF] dark:ring-slate-700 transition group-hover:ring-2 group-hover:ring-[#14201B] dark:group-hover:ring-slate-300">
+                  <span className="grid h-[6.5rem] w-[6.5rem] place-items-center rounded-full bg-card ring-1 ring-border transition group-hover:ring-2 group-hover:ring-primary">
                     <SchoolLogo
                       school={school}
                       schoolKey={school.id}
@@ -330,7 +332,7 @@ function LandingPageContent() {
                       {school.name}
                     </span>
                     {(school.address || school.name_en) && (
-                      <span className="mt-1 block text-[13px] text-[#4A5751] dark:text-slate-400 line-clamp-1">
+                      <span className="mt-1 block text-[13px] text-muted-foreground line-clamp-1">
                         {school.address || school.name_en}
                       </span>
                     )}
@@ -344,14 +346,14 @@ function LandingPageContent() {
               <li>
                 <Link
                   href="/school-request"
-                  className="flex h-full flex-col items-center justify-center gap-4 rounded-2xl border-[1.5px] border-dashed border-[#8FA39A] dark:border-slate-700 px-4 pt-7 pb-6 text-center transition-colors hover:border-[#14201B] dark:hover:border-slate-400"
+                  className="flex h-full flex-col items-center justify-center gap-4 rounded-2xl border-[1.5px] border-dashed border-border-strong px-4 pt-7 pb-6 text-center transition-colors hover:border-primary"
                 >
-                  <span className="grid h-[6.5rem] w-[6.5rem] place-items-center rounded-full border-[1.5px] border-dashed border-[#8FA39A] dark:border-slate-600">
+                  <span className="grid h-[6.5rem] w-[6.5rem] place-items-center rounded-full border-[1.5px] border-dashed border-border-strong">
                     <Plus className="h-8 w-8" aria-hidden="true" />
                   </span>
                   <span>
                     <span className="block text-base sm:text-[17px] font-semibold">โรงเรียนของคุณ</span>
-                    <span className="mt-1 block text-[13px] text-[#4A5751] dark:text-slate-400">ส่งคำขอเข้าร่วม</span>
+                    <span className="mt-1 block text-[13px] text-muted-foreground">ส่งคำขอเข้าร่วม</span>
                   </span>
                 </Link>
               </li>
@@ -360,22 +362,22 @@ function LandingPageContent() {
         )}
 
         {/* What each school gets */}
-        <section className="mt-16 sm:mt-20 flex flex-wrap gap-x-12 gap-y-6 border-t border-[#DCE3DF] dark:border-slate-800 pt-8">
+        <section className="mt-16 sm:mt-20 flex flex-wrap gap-x-12 gap-y-6 border-t border-border pt-8">
           <h2 className="flex-[1_1_16rem] font-serif-thai text-2xl sm:text-[28px] font-bold leading-snug">
             สิ่งที่แต่ละโรงเรียนได้
           </h2>
           <dl className="min-w-0 flex-[999_1_36rem] grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-x-8 gap-y-6">
             <div>
               <dt className="text-[17px] font-bold">หน้าข่าวสาร</dt>
-              <dd className="mt-1 text-[#4A5751] dark:text-slate-400">ประกาศถึงผู้ปกครองและนักเรียนในที่เดียว</dd>
+              <dd className="mt-1 text-muted-foreground">ประกาศถึงผู้ปกครองและนักเรียนในที่เดียว</dd>
             </div>
             <div>
               <dt className="text-[17px] font-bold">ตารางเวร</dt>
-              <dd className="mt-1 text-[#4A5751] dark:text-slate-400">เวรครูรายสัปดาห์และเวรแม่ครัวรายวัน</dd>
+              <dd className="mt-1 text-muted-foreground">เวรครูรายสัปดาห์และเวรแม่ครัวรายวัน</dd>
             </div>
             <div>
               <dt className="text-[17px] font-bold">ปฏิทินโรงเรียน</dt>
-              <dd className="mt-1 text-[#4A5751] dark:text-slate-400">กิจกรรมประจำภาคเรียนและวันหยุด</dd>
+              <dd className="mt-1 text-muted-foreground">กิจกรรมประจำภาคเรียนและวันหยุด</dd>
             </div>
           </dl>
         </section>
@@ -401,8 +403,8 @@ export default function LandingPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-white dark:bg-slate-950">
-          <p className="text-sm font-semibold text-[#4A5751] dark:text-slate-400">กำลังเตรียมพื้นที่โรงเรียน…</p>
+        <div className="min-h-screen flex items-center justify-center bg-card">
+          <p className="text-sm font-semibold text-muted-foreground">กำลังเตรียมพื้นที่โรงเรียน…</p>
         </div>
       }
     >

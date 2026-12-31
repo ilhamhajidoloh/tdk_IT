@@ -472,7 +472,7 @@ export default function AdminSidebar({
           DESKTOP LAYOUT (>= lg: >= 1024px)
           Flat rail on canvas with hairline dividers (no glass cards)
           ===================================================================== */}
-      <aside className="admin-rail hidden lg:flex lg:flex-col lg:sticky lg:top-[5.25rem] lg:max-h-[calc(100vh-6.25rem)] space-y-3">
+      <aside className="app-rail hidden lg:flex lg:flex-col lg:sticky lg:top-[5.25rem] lg:max-h-[calc(100vh-6.25rem)] space-y-3">
         {/* Top Compact System Status + Quick Search */}
         <div className="pb-3 border-b border-[var(--border-hairline)] space-y-2.5 shrink-0">
           {/* Compact Academic Year / Term & Grading Status */}

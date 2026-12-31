@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "../../lib/useAuth";
+import { confirmLogout } from "../../lib/confirmLogout";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import { ArrowLeft, User, Mail, Lock, LogOut, ShieldCheck } from "lucide-react";
@@ -118,20 +119,9 @@ export default function AdminProfilePage() {
   };
 
   const handleLogout = async () => {
-    const result = await Swal.fire({
-      title: "ออกจากระบบ?",
-      text: "คุณแน่ใจหรือไม่ว่าต้องการออกจากระบบ?",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "ออกจากระบบ",
-      cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "var(--destructive)"
-    });
-
-    if (result.isConfirmed) {
-      await logout();
-      router.push("/login");
-    }
+    if (!(await confirmLogout())) return;
+    await logout();
+    router.push("/login");
   };
 
   if (loading || !user) {
@@ -151,7 +141,7 @@ export default function AdminProfilePage() {
   return (
     <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink)]">
       {/* Header */}
-      <header className="bg-[var(--surface-card)] border-b border-[var(--border-hairline)] sticky top-0 z-40">
+      <header className="app-cover sticky top-0 z-40">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center gap-3">
           <Button
             variant="secondary"

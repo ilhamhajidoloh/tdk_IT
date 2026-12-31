@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../lib/useAuth";
+import { confirmLogout } from "../lib/confirmLogout";
 
 interface PaletteCommand {
   label: string;
@@ -96,7 +97,9 @@ export function CommandPalette() {
         description: "Sign out",
         shortcut: "⌘⇧L",
         icon: <LogOut className="w-4 h-4" />,
-        action: () => logout(),
+        action: async () => {
+          if (await confirmLogout()) await logout();
+        },
         section: "account",
       },
     ];

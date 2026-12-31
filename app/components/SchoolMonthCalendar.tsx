@@ -24,7 +24,7 @@ const WEEKDAYS = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
 // Pairs keep at least 4.5:1 contrast in light and dark mode.
 const KIND_STYLE: Record<DayItem["kind"], string> = {
   holiday: "bg-[#F6E3DD] text-[#8A2B1F] dark:bg-[#4A2019] dark:text-[#F3C9BE]",
-  exam: "bg-[#E9ECEB] text-[#14201B] dark:bg-slate-700 dark:text-slate-100",
+  exam: "bg-border text-foreground",
   other: "bg-[#E4ECE8] text-[#1F5C46] dark:bg-[#1B3A2E] dark:text-[#BFE3D2]",
 };
 
@@ -103,11 +103,11 @@ export default function SchoolMonthCalendar({
   };
 
   const navBtn =
-    "grid h-9 w-9 place-items-center rounded-lg text-[#4A5751] hover:bg-[#E4E9E6] dark:text-slate-400 dark:hover:bg-slate-800";
+    "grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-border";
 
   return (
-    <section aria-label="ปฏิทิน" className="overflow-hidden rounded-[10px] border border-[#DCE3DF] dark:border-slate-800">
-      <div className="flex items-center justify-between gap-3 border-b border-[#DCE3DF] bg-[#F3F5F4] px-3 py-2 dark:border-slate-800 dark:bg-slate-900">
+    <section aria-label="ปฏิทิน" className="overflow-hidden rounded-xl border border-border">
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-muted px-3 py-2">
         <button type="button" onClick={() => shift(-1)} className={navBtn} aria-label="เดือนก่อนหน้า">
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -121,7 +121,7 @@ export default function SchoolMonthCalendar({
 
       {/* Month grid (tablet and up) */}
       <div className="hidden md:block">
-        <div className="grid grid-cols-7 border-b border-[#DCE3DF] text-center text-sm font-semibold text-[#4A5751] dark:border-slate-800 dark:text-slate-400">
+        <div className="grid grid-cols-7 border-b border-border text-center text-sm font-semibold text-muted-foreground">
           {WEEKDAYS.map((w) => (
             <div key={w} className="py-1.5">{w}</div>
           ))}
@@ -136,9 +136,9 @@ export default function SchoolMonthCalendar({
             return (
               <div
                 key={i}
-                className={`min-h-16 border-b border-r border-[#E8EDEA] p-1.5 dark:border-slate-800 ${
-                  valid ? "bg-white dark:bg-slate-950" : "bg-[#F8FAF9] dark:bg-slate-900/60"
-                } ${isToday ? "outline outline-2 -outline-offset-2 outline-[#14201B] dark:outline-slate-200" : ""}`}
+                className={`min-h-16 border-b border-r border-border p-1.5 ${
+                  valid ? "bg-card" : "bg-muted"
+                } ${isToday ? "outline outline-2 -outline-offset-2 outline-primary" : ""}`}
               >
                 {valid && (
                   <>
@@ -153,7 +153,7 @@ export default function SchoolMonthCalendar({
                       </span>
                     ))}
                     {items.length > 2 && (
-                      <span className="mt-0.5 block text-xs text-[#4A5751] dark:text-slate-400">
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
                         +{items.length - 2} รายการ
                       </span>
                     )}
@@ -168,11 +168,11 @@ export default function SchoolMonthCalendar({
       {/* List (phones) */}
       <ul className="md:hidden">
         {monthList.length === 0 ? (
-          <li className="px-4 py-5 text-[#4A5751] dark:text-slate-400">ไม่มีกิจกรรมในเดือนนี้</li>
+          <li className="px-4 py-5 text-muted-foreground">ไม่มีกิจกรรมในเดือนนี้</li>
         ) : (
           monthList.map(({ d, item }) => (
-            <li key={item.id} className="flex items-start gap-3 border-t border-[#E8EDEA] px-4 py-3 first:border-t-0 dark:border-slate-800">
-              <span className="w-14 shrink-0 text-sm font-semibold text-[#4A5751] dark:text-slate-400">
+            <li key={item.id} className="flex items-start gap-3 border-t border-border px-4 py-3 first:border-t-0">
+              <span className="w-14 shrink-0 text-sm font-semibold text-muted-foreground">
                 {d} {THAI_MONTHS_SHORT[m - 1]}
               </span>
               <span className={`rounded px-1.5 py-0.5 text-sm font-semibold ${KIND_STYLE[item.kind]}`}>{item.title}</span>

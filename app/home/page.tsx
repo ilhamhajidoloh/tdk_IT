@@ -192,15 +192,15 @@ function isWithinWeek(today: string, start?: string | null, end?: string | null)
 // SHARED STYLE TOKENS
 // ==========================================
 
-const MUTED = "text-[#4A5751] dark:text-slate-400";
-const RULE = "border-[#DCE3DF] dark:border-slate-800";
-const LINK_BTN = `min-h-11 ${MUTED} font-medium hover:text-[#14201B] dark:hover:text-white`;
+const MUTED = "text-muted-foreground";
+const RULE = "border-border";
+const LINK_BTN = `min-h-11 ${MUTED} font-medium hover:text-foreground`;
 const OUTLINE_BTN =
-  "min-h-11 rounded-lg border border-[#7A8A82] dark:border-slate-500 px-4 py-2 text-sm font-semibold hover:bg-[#F3F5F4] dark:hover:bg-slate-800 transition-colors";
+  "min-h-11 rounded-lg border border-input px-4 py-2 text-sm font-semibold hover:bg-muted transition-colors";
 
 function PanelTitle({ title, sub }: { title: string; sub?: string }) {
   return (
-    <div className="border-b-2 border-[#14201B] dark:border-slate-200 pb-3">
+    <div className="border-b-2 border-foreground pb-3">
       <h2 className="font-serif-thai text-2xl font-bold">{title}</h2>
       {sub && <p className={`mt-0.5 text-sm ${MUTED}`}>{sub}</p>}
     </div>
@@ -217,7 +217,7 @@ function NewsDetailModal({ item, onClose }: { item: NewsItem | null; onClose: ()
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-sm motion-backdrop-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 motion-backdrop-in"
       onClick={onClose}
     >
       <div
@@ -226,14 +226,14 @@ function NewsDetailModal({ item, onClose }: { item: NewsItem | null; onClose: ()
         aria-modal="true"
         aria-label={item.title}
         tabIndex={-1}
-        className="focus:outline-none bg-white dark:bg-slate-900 text-[#14201B] dark:text-slate-100 rounded-t-2xl sm:rounded-[10px] shadow-2xl border border-[#DCE3DF] dark:border-slate-800 w-full max-w-2xl overflow-hidden max-h-[85vh] flex flex-col motion-sheet-in"
+        className="focus:outline-none bg-card text-foreground rounded-t-2xl sm:rounded-[10px] shadow-2xl border border-border w-full max-w-2xl overflow-hidden max-h-[85vh] flex flex-col motion-sheet-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div className={`relative border-b ${RULE} p-5 sm:p-6`}>
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-3 right-3 grid h-11 w-11 place-items-center rounded-lg text-[#4A5751] hover:bg-[#F3F5F4] dark:text-slate-400 dark:hover:bg-slate-800"
+            className="absolute top-3 right-3 grid h-11 w-11 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
             aria-label="ปิดหน้าต่าง"
           >
             <X className="h-5 w-5" />
@@ -243,7 +243,7 @@ function NewsDetailModal({ item, onClose }: { item: NewsItem | null; onClose: ()
         </div>
 
         <div className="overflow-y-auto p-5 sm:p-8">
-          <p className="whitespace-pre-line text-base leading-relaxed text-[#2E3A35] dark:text-slate-300">
+          <p className="whitespace-pre-line text-base leading-relaxed text-foreground">
             {item.content}
           </p>
         </div>
@@ -286,7 +286,7 @@ function ForecastDetailModal({ state, onClose }: { state: ForecastModalState; on
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-sm motion-backdrop-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 motion-backdrop-in"
       onClick={onClose}
     >
       <div
@@ -295,14 +295,14 @@ function ForecastDetailModal({ state, onClose }: { state: ForecastModalState; on
         aria-modal="true"
         aria-label={`${kicker}: ${title}`}
         tabIndex={-1}
-        className="focus:outline-none bg-white dark:bg-slate-900 text-[#14201B] dark:text-slate-100 rounded-t-2xl sm:rounded-[10px] shadow-2xl border border-[#DCE3DF] dark:border-slate-800 w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col motion-sheet-in"
+        className="focus:outline-none bg-card text-foreground rounded-t-2xl sm:rounded-[10px] shadow-2xl border border-border w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col motion-sheet-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div className={`relative border-b ${RULE} p-5 sm:p-6`}>
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-3 right-3 grid h-11 w-11 place-items-center rounded-lg text-[#4A5751] hover:bg-[#F3F5F4] dark:text-slate-400 dark:hover:bg-slate-800"
+            className="absolute top-3 right-3 grid h-11 w-11 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
             aria-label="ปิดหน้าต่าง"
           >
             <X className="h-5 w-5" />
@@ -492,8 +492,8 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
 
   if (!schoolReady || !schoolInfo) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-white dark:bg-slate-950">
-        <RefreshCw className="h-6 w-6 animate-spin text-[#4A5751] dark:text-slate-400" aria-hidden="true" />
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-card">
+        <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
         <p className={`text-sm font-semibold ${MUTED}`}>กำลังตรวจสอบข้อมูลโรงเรียน…</p>
       </div>
     );
@@ -548,8 +548,8 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
   const tabClass = (tab: HomeSubTab) =>
     `flex-none whitespace-nowrap border-b-[3px] px-5 py-3.5 text-base transition-colors ${
       activeTab === tab
-        ? "border-[#14201B] dark:border-slate-100 font-bold text-[#14201B] dark:text-white"
-        : `border-transparent font-medium ${MUTED} hover:text-[#14201B] dark:hover:text-white`
+        ? "border-primary font-bold text-foreground"
+        : `border-transparent font-medium ${MUTED} hover:text-foreground`
     }`;
 
   const tabOrder: HomeSubTab[] = [
@@ -585,7 +585,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
   const skeleton = (
     <div className="animate-pulse space-y-3" aria-hidden="true">
       {[1, 2, 3, 4].map((i) => (
-        <div key={i} className="h-14 rounded-lg bg-[#F3F5F4] dark:bg-slate-800" />
+        <div key={i} className="h-14 rounded-lg bg-muted" />
       ))}
     </div>
   );
@@ -593,22 +593,22 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
   const statCell = "flex flex-col-reverse px-3 sm:px-5 py-2.5 sm:py-3.5 min-w-0 sm:min-w-[5.5rem]";
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#14201B] dark:bg-slate-950 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex flex-col bg-card text-foreground transition-colors">
       <a
         href="#school-home-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-[#14201B] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white dark:focus:bg-slate-100 dark:focus:text-slate-950 dark:focus:ring-slate-950"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white"
       >
         ข้ามไปยังเนื้อหาหลัก
       </a>
       {/* Header */}
-      <header className={`sticky top-0 z-30 border-b ${RULE} bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm`}>
+      <header className="app-cover sticky top-0 z-30">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-8 py-2.5 sm:py-3">
           <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
             <SchoolLogo
               school={schoolInfo}
               schoolKey={schoolParam}
               alt=""
-              className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-lg border border-[#DCE3DF] dark:border-slate-700 bg-white"
+              className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-lg border border-border bg-white"
             />
             <span className="truncate text-[15px] sm:text-[17px] font-semibold">{schoolInfo.name}</span>
           </div>
@@ -626,7 +626,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
             <ThemeToggle className="h-11 w-11" />
             <Link
               href={loginHref}
-              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-[#14201B] dark:bg-slate-100 px-3.5 py-1.5 sm:px-5 sm:py-2 font-semibold text-white dark:text-slate-950 hover:opacity-90 transition-opacity"
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-primary px-3.5 py-1.5 sm:px-5 sm:py-2 font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
             >
               เข้าสู่ระบบ
             </Link>
@@ -636,7 +636,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
               aria-expanded={mobileMenuOpen}
               aria-controls="school-home-mobile-menu"
               aria-label={mobileMenuOpen ? "ปิดเมนู" : "เปิดเมนูเพิ่มเติม"}
-              className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#DCE3DF] dark:border-slate-700 text-[#4A5751] dark:text-slate-300 hover:bg-[#F3F5F4] dark:hover:bg-slate-800 transition-colors"
+              className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border text-muted-foreground hover:bg-muted transition-colors"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -647,18 +647,18 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
         {mobileMenuOpen && (
           <div
             id="school-home-mobile-menu"
-            className={`motion-panel-in md:hidden border-t ${RULE} bg-white dark:bg-slate-950 px-4 py-2.5`}
+            className={`motion-panel-in md:hidden border-t ${RULE} bg-card px-4 py-2.5`}
           >
             <div className="mx-auto flex max-w-6xl flex-col gap-1">
               <button
                 type="button"
                 onClick={copySchoolUrl}
-                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px] font-medium text-[#14201B] dark:text-slate-100 hover:bg-[#F3F5F4] dark:hover:bg-slate-900 transition-colors"
+                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px] font-medium text-foreground hover:bg-muted transition-colors"
               >
                 {copiedLink ? (
                   <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                 ) : (
-                  <Link2 className="h-4 w-4 shrink-0 text-[#4A5751] dark:text-slate-400" />
+                  <Link2 className="h-4 w-4 shrink-0 text-muted-foreground" />
                 )}
                 <span>{copiedLink ? "คัดลอกลิงก์แล้ว" : "คัดลอกลิงก์หน้าโรงเรียน"}</span>
               </button>
@@ -668,16 +668,16 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                   setMobileMenuOpen(false);
                   changeSchool();
                 }}
-                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px] font-medium text-[#14201B] dark:text-slate-100 hover:bg-[#F3F5F4] dark:hover:bg-slate-900 transition-colors"
+                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px] font-medium text-foreground hover:bg-muted transition-colors"
               >
-                <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#4A5751] dark:text-slate-400" />
+                <ArrowLeftRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <span>เปลี่ยนโรงเรียน</span>
               </button>
               <Link
                 href="/about"
-                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-[15px] font-medium text-[#14201B] dark:text-slate-100 hover:bg-[#F3F5F4] dark:hover:bg-slate-900 transition-colors"
+                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-[15px] font-medium text-foreground hover:bg-muted transition-colors"
               >
-                <Mail className="h-4 w-4 shrink-0 text-[#4A5751] dark:text-slate-400" />
+                <Mail className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <span>ติดต่อผู้พัฒนา</span>
               </Link>
             </div>
@@ -686,10 +686,10 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
       </header>
 
       {/* School profile + stats */}
-      <section className={`border-b ${RULE} bg-[#F3F5F4] dark:bg-slate-900/50`}>
+      <section className={`border-b ${RULE} bg-muted`}>
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-10 gap-y-5 sm:gap-y-7 px-4 sm:px-8 py-5 sm:py-8">
           <div className="flex min-w-0 w-full lg:w-auto lg:flex-[1_1_28rem] items-center gap-4 sm:gap-6">
-            <span className="grid h-16 w-16 sm:h-24 sm:w-24 shrink-0 place-items-center rounded-[14px] border border-[#C9D2CE] dark:border-slate-700 bg-white dark:bg-slate-800">
+            <span className="grid h-16 w-16 sm:h-24 sm:w-24 shrink-0 place-items-center rounded-xl border border-border-strong bg-card">
               <SchoolLogo
                 school={schoolInfo}
                 schoolKey={schoolParam}
@@ -710,7 +710,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
             </div>
           </div>
 
-          <dl className={`grid w-full sm:w-auto ${newsEnabled ? "grid-cols-3" : "grid-cols-1"} overflow-hidden rounded-[10px] border border-[#C9D2CE] dark:border-slate-700 bg-white dark:bg-slate-900`}>
+          <dl className={`grid w-full sm:w-auto ${newsEnabled ? "grid-cols-3" : "grid-cols-1"} overflow-hidden rounded-xl border border-border-strong bg-card`}>
             {newsEnabled && (
               <div className={statCell}>
                 <dd className="font-serif-thai text-xl sm:text-[28px] font-bold leading-tight">{summary ? summary.news : "—"}</dd>
@@ -751,7 +751,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
       </div>
 
       <main id="school-home-main" tabIndex={-1} className="focus:outline-none mx-auto w-full max-w-6xl flex-1 px-4 sm:px-8 pt-8 pb-14">
-        <div key={activeTab} role="tabpanel" id="school-home-panel" aria-labelledby={`school-home-tab-${activeTab}`} tabIndex={0} className="motion-panel-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14201B]/40 dark:focus-visible:ring-slate-300/50 rounded-lg">
+        <div key={activeTab} role="tabpanel" id="school-home-panel" aria-labelledby={`school-home-tab-${activeTab}`} tabIndex={0} className="motion-panel-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-lg">
         {/* ---------- NEWS ---------- */}
         {activeTab === "news" && (
           loading ? (
@@ -762,7 +762,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
 
               <div className="mt-9 flex flex-wrap items-start gap-x-12 gap-y-9">
                 <section aria-label="ข่าวประชาสัมพันธ์" className="min-w-0 flex-[999_1_35rem]">
-                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-b-2 border-[#14201B] dark:border-slate-200 pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-b-2 border-foreground pb-3">
                     <h2 className="font-serif-thai text-2xl font-bold">ข่าวประชาสัมพันธ์</h2>
                     <label className="min-w-48 flex-[0_1_16rem]">
                       <span className="sr-only">ค้นหาข่าว</span>
@@ -771,7 +771,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                         value={newsSearch}
                         onChange={(e) => setNewsSearch(e.target.value)}
                         placeholder="ค้นหาข่าว"
-                        className="h-11 w-full rounded-lg border border-[#7A8A82] dark:border-slate-500 bg-white dark:bg-slate-900 px-3 text-[15px] placeholder:text-[#6B7A73] dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#14201B]/25 dark:focus:ring-slate-300/30"
+                        className="h-11 w-full rounded-lg border border-input bg-card px-3 text-[15px] placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/25"
                       />
                     </label>
                   </div>
@@ -887,7 +887,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                               key={f.id + f.weekStart}
                               type="button"
                               onClick={() => setForecastModal({ type: "teacher", entry: f })}
-                              className={`group flex w-full items-center gap-4 border-t ${RULE} min-h-11 py-2.5 text-left hover:bg-[#F3F5F4] dark:hover:bg-slate-900`}
+                              className={`group flex w-full items-center gap-4 border-t ${RULE} min-h-11 py-2.5 text-left hover:bg-muted`}
                             >
                               <span className="flex-1 group-hover:underline underline-offset-4">{f.name}</span>
                               <span className={MUTED}>{formatShortRange(f.weekStart, f.weekEnd)}</span>
@@ -933,7 +933,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                           return (
                             <div
                               key={entry.date}
-                              className={`border-b ${RULE} py-3 ${isToday ? "bg-[#F3F5F4] dark:bg-slate-900" : ""}`}
+                              className={`border-b ${RULE} py-3 ${isToday ? "bg-muted" : ""}`}
                             >
                               <p className={`flex items-center gap-3 ${isToday ? "font-bold" : ""}`}>
                                 <span
@@ -988,7 +988,7 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
                                 key={entry.date}
                                 type="button"
                                 onClick={() => setForecastModal({ type: "cook", entry })}
-                                className={`group flex w-full items-center gap-3 border-t ${RULE} min-h-11 py-2.5 text-left hover:bg-[#F3F5F4] dark:hover:bg-slate-900`}
+                                className={`group flex w-full items-center gap-3 border-t ${RULE} min-h-11 py-2.5 text-left hover:bg-muted`}
                               >
                                 {rowInner}
                                 <ChevronRight className={`h-4 w-4 shrink-0 ${MUTED}`} aria-hidden="true" />
@@ -1071,12 +1071,12 @@ function SchoolHomeForSchool({ schoolParam }: { schoolParam: string }) {
             </section>
 
             <aside className="min-w-0 flex-[1_1_18rem]">
-              <div className="rounded-[10px] bg-[#14201B] p-6 text-white dark:bg-slate-800">
+              <div className="rounded-xl bg-[var(--cover)] p-6 text-white">
                 <h2 className="font-serif-thai text-[22px] font-bold">เข้าสู่ระบบ</h2>
-                <p className="mb-[18px] mt-1.5 text-[15px] text-[#D5DEDA]">
+                <p className="mb-[18px] mt-1.5 text-[15px] text-[#d3e4dd]">
                   สำหรับผู้บริหาร ครู นักเรียน และบุคลากรของโรงเรียน
                 </p>
-                <Link href={loginHref} className="block rounded-lg bg-white py-3 text-center font-bold text-[#14201B]">
+                <Link href={loginHref} className="block rounded-lg bg-white py-3 text-center font-bold text-[var(--cover)]">
                   เข้าสู่ระบบ
                 </Link>
                 <button type="button" onClick={changeSchool} className="mt-3 block min-h-11 w-full text-center text-[15px] font-medium text-white hover:underline">
@@ -1115,9 +1115,9 @@ export default function SchoolHomePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-white dark:bg-slate-950">
-          <RefreshCw className="h-6 w-6 animate-spin text-[#4A5751] dark:text-slate-400" aria-hidden="true" />
-          <p className="text-sm font-semibold text-[#4A5751] dark:text-slate-400">กำลังเตรียมพื้นที่โรงเรียน…</p>
+        <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-card">
+          <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
+          <p className="text-sm font-semibold text-muted-foreground">กำลังเตรียมพื้นที่โรงเรียน…</p>
         </div>
       }
     >

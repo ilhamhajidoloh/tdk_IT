@@ -37,7 +37,7 @@ export default function TabNav({ activeTab, setActiveTab, gradesCount }: TabNavP
       {/* ── DESKTOP & TABLET STICKY TAB BAR ── */}
       <nav
         aria-label="เมนูหลักนักเรียน"
-        className="hidden md:block sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 border-b border-border bg-card"
+        className="app-nav hidden md:block sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 border-b border-border bg-card"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2">
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
@@ -50,9 +50,9 @@ export default function TabNav({ activeTab, setActiveTab, gradesCount }: TabNavP
                   type="button"
                   onClick={() => setActiveTab(tab.key)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold whitespace-nowrap transition-all border shrink-0 ${
+                  className={`nav-item flex items-center gap-2 px-3.5 py-2 rounded-[3px] text-xs md:text-sm font-semibold whitespace-nowrap transition-all border shrink-0 ${
                     isActive
-                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      ? "bg-primary text-primary-foreground border-primary"
                       : "bg-transparent text-muted-foreground border-transparent hover:bg-muted hover:text-foreground"
                   }`}
                 >

@@ -470,7 +470,7 @@ export default function GradesTab({
           }
           .toolbar button {
             padding: 9px 14px;
-            background: #1d4ed8;
+            background: #0d4a3a;
             color: white;
             border: 0;
             border-radius: 7px;
@@ -498,7 +498,7 @@ export default function GradesTab({
             cursor: pointer;
           }
           .fs-btn:hover { background: #e2e8f0; }
-          .fs-val { min-width: 42px; text-align: center; color: #4f46e5; }
+          .fs-val { min-width: 42px; text-align: center; color: #0d4a3a; }
           .report-card {
             width: 210mm;
             min-height: 297mm;

@@ -204,7 +204,7 @@ export default function CorrespondenceTab() {
       top: 16px;
       right: 16px;
       padding: 10px 20px;
-      background: #4f46e5;
+      background: #0d4a3a;
       color: #ffffff;
       border: none;
       border-radius: 8px;

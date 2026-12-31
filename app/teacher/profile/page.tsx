@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../lib/useAuth";
+import { confirmLogout } from "../../lib/confirmLogout";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import {
@@ -164,20 +165,9 @@ export default function TeacherProfilePage() {
   };
 
   const handleLogout = async () => {
-    const result = await Swal.fire({
-      title: "ออกจากระบบ?",
-      text: "คุณแน่ใจหรือไม่ว่าต้องการออกจากระบบ?",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "ออกจากระบบ",
-      cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "var(--destructive)",
-    });
-
-    if (result.isConfirmed) {
-      await logout();
-      router.push("/login");
-    }
+    if (!(await confirmLogout())) return;
+    await logout();
+    router.push("/login");
   };
 
   if (loading || !user) {
@@ -198,8 +188,8 @@ export default function TeacherProfilePage() {
 
       {/* Sticky Header */}
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:border focus:border-primary focus:px-4 focus:py-3 focus:text-sm focus:font-semibold">ข้ามไปเนื้อหาหลัก</a>
-      <header className="sticky top-0 z-30 border-b border-border bg-card">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <header className="app-cover sticky top-0 z-30">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-[3.75rem] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"

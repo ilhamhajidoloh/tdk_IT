@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Inter, Sarabun, Noto_Naskh_Arabic, Noto_Sans_Arabic, Noto_Serif_Thai, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import "./theme.css";
 import { Providers } from "./providers";
 import InstallPrompt from "./components/InstallPrompt";
 import { ToastProvider } from "./components/ToastProvider";
@@ -60,8 +61,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f7f9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0b10" },
+    { media: "(prefers-color-scheme: light)", color: "#0d3b2f" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d3b2f" },
   ],
 };
 
@@ -77,7 +78,7 @@ export default function RootLayout({
     <html
       lang="th"
       data-theme="light"
-      data-role="teacher"
+      data-role="public"
       data-scroll-behavior="smooth"
       className={`${inter.variable} ${sarabun.variable} ${arabic.variable} ${arabicSans.variable} ${serifThai.variable} ${plusJakarta.variable} h-full antialiased`}
       suppressHydrationWarning

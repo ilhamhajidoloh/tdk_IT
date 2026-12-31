@@ -67,7 +67,7 @@ function statusMeta(status: RequestStatus, hasAdmin?: boolean) {
     if (hasAdmin) {
       return { label: "เปิดใช้งานแล้ว", icon: CheckCircle2, className: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20" };
     }
-    return { label: "อนุมัติแล้ว (รอสร้าง Admin)", icon: UserPlus, className: "text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20" };
+    return { label: "อนุมัติแล้ว (รอสร้าง Admin)", icon: UserPlus, className: "text-primary bg-primary/10 border-primary/20" };
   }
   if (status === "denied") {
     return { label: "ไม่อนุมัติ (แก้ไขได้)", icon: XCircle, className: "text-red-600 dark:text-red-400 bg-red-500/10 border-red-500/20" };
@@ -273,7 +273,7 @@ export default function SchoolRequestPage() {
 
       const result = await Swal.fire({
         icon: "success",
-        title: "🎉 เปิดใช้งานโรงเรียนสำเร็จ!",
+        title: "เปิดใช้งานโรงเรียนสำเร็จ!",
         html: `สร้างบัญชี Admin (<strong>${setupUsername}</strong>) เรียบร้อยแล้ว<br/>โรงเรียน <strong>${setupTargetRequest.school_name}</strong> อยู่ในรายการเลือกโรงเรียนบนหน้าหลักเรียบร้อยแล้ว`,
         showCancelButton: true,
         confirmButtonText: "เข้าสู่หน้าโรงเรียนทันที",
@@ -366,7 +366,7 @@ export default function SchoolRequestPage() {
 
       await Swal.fire({
         icon: "success",
-        title: isEdit ? "🎉 ส่งคำขอพิจารณาใหม่สำเร็จ!" : "ส่งคำขอสำเร็จ",
+        title: isEdit ? "ส่งคำขอพิจารณาใหม่สำเร็จ!" : "ส่งคำขอสำเร็จ",
         text: isEdit
           ? "สถานะคำขอถูกปรับเป็น 'รอพิจารณา' และส่งไปยัง Super Admin เรียบร้อยแล้ว"
           : "คำขอของคุณถูกส่งไปยัง Super Admin แล้ว",
@@ -386,11 +386,11 @@ export default function SchoolRequestPage() {
     const isApproved = request.status === "approved";
 
     return (
-      <article key={request.id} className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-950/5 dark:border-slate-800 dark:bg-slate-900">
-        <div className="absolute -right-8 -top-8 h-20 w-20 rounded-full bg-indigo-50 dark:bg-indigo-400/10" />
+      <article key={request.id} className="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-5 shadow-sm transition-all">
+        <div className="absolute -right-8 -top-8 h-20 w-20 rounded-full bg-primary/10" />
         <div className="relative flex items-start justify-between gap-3">
           <div>
-            <h3 className="font-black text-base text-foreground">{request.school_name}</h3>
+            <h3 className="font-bold text-base text-foreground">{request.school_name}</h3>
             {request.school_name_en && (
               <p className="text-xs text-muted-foreground font-medium">{request.school_name_en}</p>
             )}
@@ -413,7 +413,7 @@ export default function SchoolRequestPage() {
               <span className="text-xs font-extrabold">โรงเรียนอนุมัติและเปิดใช้งานแล้ว!</span>
               <Link
                 href={`/home?school=${encodeURIComponent(request.subdomain)}`}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition-all shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-sm"
               >
                 <span>เข้าสู่ระบบโรงเรียน</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -424,10 +424,10 @@ export default function SchoolRequestPage() {
         )}
 
         {isApproved && !request.has_admin && (
-          <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-900 dark:text-indigo-200 space-y-3">
+          <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 text-primary space-y-3">
             <div className="space-y-1">
               <p className="text-xs font-extrabold flex items-center gap-1.5">
-                <UserPlus className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <UserPlus className="w-4 h-4 text-primary" />
                 <span>คำขอได้รับอนุมัติแล้ว! ขั้นตอนสุดท้าย: สร้างบัญชี Admin</span>
               </p>
               <p className="text-[11px] text-muted-foreground font-medium">
@@ -436,7 +436,7 @@ export default function SchoolRequestPage() {
             </div>
             <button
               onClick={() => openSetupAdminModal(request)}
-              className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black transition-all shadow-md flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"
             >
               <UserPlus className="w-4 h-4" />
               <span>สร้างบัญชี Admin และเปิดใช้งานโรงเรียน</span>
@@ -459,7 +459,7 @@ export default function SchoolRequestPage() {
             </div>
             <button
               onClick={() => handleStartEdit(request)}
-              className="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black transition-all shadow-md flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"
             >
               <Pencil className="w-4 h-4" />
               <span>แก้ไขข้อมูล และส่งคำขอพิจารณาใหม่</span>
@@ -492,25 +492,36 @@ export default function SchoolRequestPage() {
   };
 
   if (loading) {
-    return <div className="grid min-h-screen place-items-center bg-[#f5f7fb] dark:bg-slate-950"><div className="h-9 w-9 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" /></div>;
+    return <div className="grid min-h-screen place-items-center bg-background"><div className="h-9 w-9 animate-spin rounded-full border-2 border-primary border-t-transparent" /></div>;
   }
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#f5f7fb] text-slate-950 dark:bg-slate-950 dark:text-white">
-      <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden" aria-hidden="true"><div className="absolute -left-32 top-16 h-80 w-80 rounded-full bg-cyan-300/25 blur-3xl dark:bg-cyan-500/10" /><div className="absolute -right-32 top-0 h-[28rem] w-[28rem] rounded-full bg-indigo-400/20 blur-3xl dark:bg-indigo-500/15" /></div>
-      <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-10">
-        <Link href="/" className="group flex items-center gap-3" aria-label="กลับหน้าแรก TDK IT"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-slate-950 text-white shadow-lg shadow-slate-950/15 transition-transform group-hover:-rotate-6 dark:bg-white dark:text-slate-950"><Building2 className="h-5 w-5" /></div><div className="leading-none"><p className="text-sm font-black tracking-tight">TDK IT</p><p className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">School Network</p></div></Link>
-        <div className="flex items-center gap-2 sm:gap-3"><ThemeToggle /><Link href="/" className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-800 sm:px-4"><ArrowLeft className="h-3.5 w-3.5" /><span className="hidden sm:inline">กลับหน้าหลัก</span><span className="sm:hidden">กลับ</span></Link></div>
+    <div className="min-h-screen overflow-hidden bg-background text-foreground">
+      <header className="app-cover sticky top-0 z-30">
+        <div className="mx-auto flex h-[3.75rem] w-full max-w-7xl items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
+          <Link href="/" className="flex min-h-11 items-center gap-2.5" aria-label="กลับหน้าแรก TDK IT">
+            <Building2 className="h-5 w-5" aria-hidden="true" />
+            <span className="font-bold">TDK IT</span>
+          </Link>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
+            <Link href="/" className="cover-btn">
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">กลับหน้าหลัก</span>
+              <span className="sm:hidden">กลับ</span>
+            </Link>
+          </div>
+        </div>
       </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-12 pt-3 sm:px-8 sm:pb-16 lg:px-10">
-        <section className="mb-8 border-b border-slate-200/80 pb-8 dark:border-slate-800 sm:mb-10 sm:pb-10"><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-600 dark:text-indigo-400">Start a school workspace</p><div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div><h1 className="text-balance text-3xl font-black tracking-[-0.045em] sm:text-4xl">สร้างพื้นที่ใหม่<br className="sm:hidden" /> <span className="text-indigo-600 dark:text-indigo-400">ให้โรงเรียนของคุณ</span></h1><p className="mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-600 dark:text-slate-300">ส่งรายละเอียดเบื้องต้นเพื่อให้ทีมงานตรวจสอบและเปิดใช้งานระบบสำหรับโรงเรียนของคุณ</p></div><div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white/70 px-4 py-3 text-xs shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70"><div className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600"><CheckCircle2 className="h-4 w-4" /></div><div><p className="font-extrabold">ส่งคำขอออนไลน์</p><p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">ติดตามสถานะได้ทันที</p></div></div></div></section>
+      <main className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-12 pt-8 sm:px-8 sm:pb-16 lg:px-10">
+        <section className="mb-8 border-b border-border/80 pb-8 sm:mb-10 sm:pb-10"><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">Start a school workspace</p><div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div><h1 className="text-balance text-3xl font-bold tracking-[-0.045em] sm:text-4xl">สร้างพื้นที่ใหม่<br className="sm:hidden" /> <span className="text-primary">ให้โรงเรียนของคุณ</span></h1><p className="mt-3 max-w-2xl text-sm font-medium leading-6 text-muted-foreground">ส่งรายละเอียดเบื้องต้นเพื่อให้ทีมงานตรวจสอบและเปิดใช้งานระบบสำหรับโรงเรียนของคุณ</p></div><div className="flex items-center gap-3 rounded-2xl border border-border bg-card/70 px-4 py-3 text-xs shadow-sm"><div className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600"><CheckCircle2 className="h-4 w-4" /></div><div><p className="font-extrabold">ส่งคำขอออนไลน์</p><p className="mt-0.5 text-[11px] text-muted-foreground">ติดตามสถานะได้ทันที</p></div></div></div></section>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(340px,0.8fr)] lg:gap-8">
         {/* Left Column: School Request Form */}
-        <form onSubmit={submitRequest} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-950/5 dark:border-slate-800 dark:bg-slate-900 sm:p-8 space-y-6">
+        <form onSubmit={submitRequest} className="rounded-3xl border border-border bg-card p-5 shadow-xl sm:p-8 space-y-6">
           <div>
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-black tracking-tight">
+              <h2 className="text-xl font-bold tracking-tight">
                 {editingRequestId ? "✏️ แก้ไขคำขอสร้างโรงเรียน" : "รายละเอียดโรงเรียน"}
               </h2>
               {editingRequestId && (
@@ -653,9 +664,9 @@ export default function SchoolRequestPage() {
         {/* Right Column: Status Search & My Requests */}
         <section className="space-y-5 lg:pt-1">
           {/* Status Search Card */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-4">
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6 space-y-4">
             <div>
-              <h2 className="text-lg font-black flex items-center gap-2">
+              <h2 className="text-lg font-bold flex items-center gap-2">
                 <Search className="w-5 h-5 text-primary" />
                 <span>ตรวจสอบสถานะคำขอ</span>
               </h2>
@@ -701,16 +712,16 @@ export default function SchoolRequestPage() {
             <div className="space-y-4">
               <div className="flex items-end justify-between">
                 <div>
-                  <h2 className="text-lg font-black">คำขอของฉัน</h2>
+                  <h2 className="text-lg font-bold">คำขอของฉัน</h2>
                   <p className="text-xs text-muted-foreground mt-1">คำขอที่คุณส่งจากบัญชีนี้</p>
                 </div>
               </div>
               {loadingRequests ? (
-                <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-3xl border border-border bg-card p-8 text-center">
                   <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
                 </div>
               ) : requests.length === 0 ? (
-                <div className="rounded-3xl border border-dashed border-slate-300 bg-white/70 p-8 text-center text-sm text-muted-foreground font-medium dark:border-slate-700 dark:bg-slate-900/70">
+                <div className="rounded-3xl border border-dashed border-border bg-card/70 p-8 text-center text-sm text-muted-foreground font-medium">
                   <FileText className="w-8 h-8 mx-auto mb-2 opacity-40" />
                   ยังไม่มีคำขอในบัญชีนี้
                 </div>
@@ -726,16 +737,16 @@ export default function SchoolRequestPage() {
       {/* Setup Admin Modal */}
       {isSetupAdminModalOpen && setupTargetRequest && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fade-in-up overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 animate-fade-in-up overflow-y-auto"
           onClick={() => setIsSetupAdminModalOpen(false)}
         >
           <div
             className="bg-card border border-border rounded-3xl shadow-2xl w-full max-w-md overflow-hidden my-auto space-y-0"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-6 bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex items-center justify-between">
+            <div className="app-cover p-6 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white font-bold">
+                <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center text-white font-bold">
                   <UserPlus className="w-5 h-5" />
                 </div>
                 <div>
@@ -753,7 +764,7 @@ export default function SchoolRequestPage() {
 
             <form onSubmit={handleSetupAdmin} className="p-6 space-y-4 text-xs">
               <div className="p-3 rounded-2xl bg-primary/10 border border-primary/20 text-foreground space-y-1">
-                <p className="font-bold text-xs">🎉 คำขอได้รับอนุมัติเรียบร้อยแล้ว!</p>
+                <p className="font-bold text-xs">คำขอได้รับอนุมัติเรียบร้อยแล้ว</p>
                 <p className="text-[11px] text-muted-foreground">
                   ตั้งค่าบัญชี Admin สำหรับเข้าล็อกอินเพื่อจัดการโรงเรียน เมื่อสร้างเสร็จแล้ว โรงเรียนของคุณจะปรากฏในรายการเลือกโรงเรียนบนหน้าหลักทันที
                 </p>

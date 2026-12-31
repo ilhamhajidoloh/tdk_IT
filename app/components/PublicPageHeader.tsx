@@ -17,7 +17,7 @@ export default function PublicPageHeader({
 }) {
   return (
     <>
-      <div className="sticky top-0 z-30 border-b border-border bg-card">
+      <div className="app-cover sticky top-0 z-30">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8">
           <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2.5">
             <Image src="/tdk-it-logo.svg" alt="" width={36} height={36} className="h-9 w-9 shrink-0" />

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import { Check, Copy, Globe, Key, Mail, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../lib/useAuth";
+import { confirmLogout } from "../../lib/confirmLogout";
 import ConsoleShell from "../components/ConsoleShell";
 import { openSocialLinkDialog } from "../components/socialLinkHelper";
 import type { ConsoleNavKey } from "../components/types";
@@ -31,13 +32,6 @@ export default function SuperAdminProfilePage() {
   const [isUpdatingEmail, setIsUpdatingEmail] = useState(false);
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-role", "super_admin");
-    return () => {
-      document.documentElement.setAttribute("data-role", "teacher");
-    };
-  }, []);
 
   const loadProfile = useCallback(async () => {
     if (!token) return;
@@ -172,31 +166,21 @@ export default function SuperAdminProfilePage() {
   };
 
   const handleLogout = async () => {
-    const result = await Swal.fire({
-      title: "ออกจากระบบ?",
-      text: "คุณแน่ใจหรือไม่ว่าต้องการออกจากระบบ Super Admin?",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "ออกจากระบบ",
-      cancelButtonText: "ยกเลิก",
-      confirmButtonColor: "var(--destructive)",
-    });
-    if (result.isConfirmed) {
-      await logout();
-      router.push("/login");
-    }
+    if (!(await confirmLogout())) return;
+    await logout();
+    router.push("/login");
   };
 
   if (loading || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-600 border-t-transparent dark:border-teal-400" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
       </div>
     );
   }
 
   const inputClass =
-    "w-full rounded-lg border border-border bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-subtle-foreground focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400";
+    "w-full rounded-lg border border-border bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-subtle-foreground focus:border-primary focus:ring-2 focus:ring-primary/20";
 
   return (
     <ConsoleShell
@@ -211,7 +195,7 @@ export default function SuperAdminProfilePage() {
         {/* Compact Identity Header */}
         <section className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-700/10 text-lg font-bold text-teal-700 dark:bg-teal-400/15 dark:text-teal-300">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-lg font-bold text-primary">
               {user.username?.charAt(0).toUpperCase() || "S"}
             </div>
             <div className="min-w-0">

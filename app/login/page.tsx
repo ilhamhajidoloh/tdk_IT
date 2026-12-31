@@ -77,7 +77,7 @@ const LAST_ROLE_KEY = "loginRole";
 const THAI_MONTHS_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 
 // Same quiet palette as the public school home page.
-const RULE = "border-[#DCE3DF] dark:border-slate-800";
+const RULE = "border-border";
 const HELP_HINT = "หากยังเข้าไม่ได้ ให้ติดต่อคุณครูประจำชั้นหรือฝ่ายธุรการ";
 const PROVIDER_NAMES: Record<string, string> = { google: "Google", line: "LINE" };
 
@@ -96,9 +96,9 @@ function toFriendlyError(raw: unknown, linking: boolean): string {
   return message === "รหัสผ่านไม่ถูกต้อง" ? `รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง ${HELP_HINT}` : message;
 }
 
-const MUTED = "text-[#4A5751] dark:text-slate-400";
+const MUTED = "text-muted-foreground";
 const FIELD =
-  "h-12 w-full rounded-lg border border-[#A9B5AF] dark:border-slate-600 bg-white dark:bg-slate-900 px-3.5 text-base font-medium text-[#14201B] dark:text-slate-100 placeholder:text-[#7a8780] dark:placeholder:text-slate-500 outline-none transition-colors focus:border-[#14201B] dark:focus:border-slate-300 focus:ring-2 focus:ring-[#14201B]/15 dark:focus:ring-slate-300/25";
+  "h-12 w-full rounded-lg border border-input bg-card px-3.5 text-base font-medium text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15";
 
 function formatNewsDate(iso: string) {
   const date = new Date(iso);
@@ -199,7 +199,7 @@ function PasswordInput({
         <button
           type="button"
           onClick={onToggle}
-          className={`absolute inset-y-0 right-0 flex w-12 items-center justify-center border-0 bg-transparent ${MUTED} hover:text-[#14201B] dark:hover:text-slate-100`}
+          className={`absolute inset-y-0 right-0 flex w-12 items-center justify-center border-0 bg-transparent ${MUTED} hover:text-foreground`}
           aria-label={show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
         >
           {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -219,14 +219,14 @@ function SocialLogin({
   onFacebook: () => void;
 }) {
   const btn =
-    "group flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-[#A9B5AF] dark:border-slate-600 bg-transparent text-sm font-semibold hover:bg-white dark:hover:bg-slate-900";
+    "group flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-input bg-transparent text-sm font-semibold hover:bg-card";
 
   return (
     <div className="space-y-3">
       <div className={`flex items-center gap-3 text-[13px] ${MUTED}`}>
-        <span className="h-px flex-1 bg-[#DCE3DF] dark:bg-slate-800" />
+        <span className="h-px flex-1 bg-border" />
         หรือเข้าด้วยบัญชีที่ผูกไว้
-        <span className="h-px flex-1 bg-[#DCE3DF] dark:bg-slate-800" />
+        <span className="h-px flex-1 bg-border" />
       </div>
       <div className="flex gap-2">
         <button type="button" onClick={onGoogle} className={btn}>
@@ -646,14 +646,14 @@ function LoginContent() {
         title: linkEmail ? "เชื่อมบัญชีและเข้าสู่ระบบสำเร็จ" : "เข้าสู่ระบบสำเร็จ",
         html: `
           <div class="flex flex-col items-center gap-3 mt-3">
-            <div class="w-14 h-14 rounded-2xl bg-[#14201B] flex items-center justify-center text-white shadow-lg ring-4 ring-white/10">
+            <div class="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg ring-4 ring-white/10">
               <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </div>
             <div class="text-center">
-              <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">ยินดีต้อนรับเข้าสู่ระบบ</p>
-              <p class="text-base font-bold text-slate-800 dark:text-slate-100 mt-0.5">${roleLabel}</p>
+              <p class="text-sm font-semibold text-muted-foreground">ยินดีต้อนรับเข้าสู่ระบบ</p>
+              <p class="text-base font-bold text-foreground mt-0.5">${roleLabel}</p>
             </div>
           </div>
         `,
@@ -683,7 +683,7 @@ function LoginContent() {
   const websiteHref = `/home?school=${encodeURIComponent(currentSchoolKey)}`;
   const lastRoleLabel = lastRole ? TAB_CONFIG[lastRole].shortLabel : null;
   const primaryBtn =
-    "flex h-[52px] w-full items-center justify-center gap-2 rounded-[10px] border-0 bg-[#14201B] dark:bg-slate-100 text-base font-bold text-white dark:text-slate-950 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed";
+    "flex h-[52px] w-full items-center justify-center gap-2 rounded-xl border-0 bg-primary text-base font-bold text-primary-foreground hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed";
 
   const socialLogin = (
     <SocialLogin
@@ -694,8 +694,8 @@ function LoginContent() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F5F4] text-[#14201B] dark:bg-slate-950 dark:text-slate-100 transition-colors">
-      <header className={`h-14 shrink-0 border-b ${RULE}`}>
+    <div className="min-h-screen flex flex-col bg-muted text-foreground transition-colors">
+      <header className="app-cover h-[3.75rem] shrink-0">
         <div className="mx-auto flex h-full w-full max-w-6xl items-center justify-between px-4 sm:px-8">
           <span className="text-[15px] font-bold tracking-wide">TDK IT</span>
           <div className="flex items-center gap-4 text-sm font-semibold">
@@ -725,7 +725,7 @@ function LoginContent() {
               school={schoolInfo}
               schoolKey={resolvedSchoolKey}
               alt=""
-              className="h-14 w-14 shrink-0 rounded-[10px] border border-[#A9B5AF] dark:border-slate-600 bg-white object-contain p-1 lg:h-[72px] lg:w-[72px]"
+              className="h-14 w-14 shrink-0 rounded-xl border border-input bg-white object-contain p-1 lg:h-[72px] lg:w-[72px]"
             />
             <div className="min-w-0">
               <h1 className="font-serif-thai text-[22px] font-bold leading-snug lg:text-[32px]">
@@ -781,7 +781,7 @@ function LoginContent() {
         <section className="flex flex-1 flex-col justify-center px-4 py-8 sm:px-8 lg:py-12 lg:pl-16 lg:pr-8">
           <div className="mx-auto w-full max-w-[460px] space-y-6 lg:mx-0">
             {linkEmail && (
-              <div className="space-y-2.5 rounded-[10px] border border-[#A9B5AF] bg-white p-4 dark:border-slate-600 dark:bg-slate-900">
+              <div className="space-y-2.5 rounded-xl border border-input bg-card p-4">
                 <div className="flex items-center gap-2 text-sm font-bold">
                   <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
@@ -815,7 +815,7 @@ function LoginContent() {
                   key={tab}
                   type="button"
                   onClick={() => chooseRole(tab)}
-                  className="flex min-h-[80px] w-full items-center justify-between gap-3 rounded-[10px] border border-[#A9B5AF] bg-white px-5 text-left active:scale-[0.99] dark:border-slate-600 dark:bg-slate-900"
+                  className="flex min-h-[80px] w-full items-center justify-between gap-3 rounded-xl border border-input bg-card px-5 text-left active:scale-[0.99]"
                 >
                   <span>
                     <span className="block font-serif-thai text-xl font-bold">
@@ -829,7 +829,7 @@ function LoginContent() {
               {lastRoleLabel && (
                 <p className={`text-sm ${MUTED}`}>
                   ครั้งก่อนคุณเข้าในฐานะ{" "}
-                  <b className="text-[#14201B] dark:text-slate-100">{lastRoleLabel}</b>
+                  <b className="text-foreground">{lastRoleLabel}</b>
                 </p>
               )}
               {!linkEmail && socialLogin}
@@ -857,7 +857,7 @@ function LoginContent() {
               <div
                 role="tablist"
                 aria-label="เลือกบทบาทผู้ใช้งาน"
-                className="hidden border-b border-[#A9B5AF] dark:border-slate-700 lg:flex"
+                className="hidden border-b border-input lg:flex"
               >
                 {LOGIN_TABS.map((tab) => {
                   const isActive = activeTab === tab;
@@ -870,8 +870,8 @@ function LoginContent() {
                       onClick={() => handleTabChange(tab)}
                       className={`-mb-px h-12 flex-1 border-0 border-b-[3px] bg-transparent text-base ${
                         isActive
-                          ? "border-[#14201B] font-bold text-[#14201B] dark:border-slate-100 dark:text-slate-100"
-                          : `border-transparent font-medium ${MUTED} hover:text-[#14201B] dark:hover:text-slate-100`
+                          ? "border-primary font-bold text-foreground"
+                          : `border-transparent font-medium ${MUTED} hover:text-foreground`
                       }`}
                     >
                       {TAB_CONFIG[tab].shortLabel}
@@ -990,7 +990,7 @@ function LoginContent() {
                 {loginError && (
                   <p
                     role="alert"
-                    className="flex items-start gap-2 rounded-[10px] border border-red-300 bg-red-50 p-3 text-sm leading-relaxed text-red-900 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-200"
+                    className="flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 p-3 text-sm leading-relaxed text-red-900 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-200"
                   >
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{loginError}</span>
@@ -1000,7 +1000,7 @@ function LoginContent() {
                 <button type="submit" disabled={isRedirecting || isSubmitting} aria-busy={isRedirecting || isSubmitting} className={primaryBtn}>
                   {isRedirecting || isSubmitting ? (
                     <>
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white dark:border-slate-950/30 dark:border-t-slate-950" />
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" />
                       <span>กำลังเข้าสู่ระบบ...</span>
                     </>
                   ) : (
@@ -1035,10 +1035,10 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#eef2f7] dark:bg-[#161c28]">
+        <div className="min-h-screen flex items-center justify-center bg-background">
           <div className="flex flex-col items-center gap-3">
-            <div className="w-9 h-9 border-3 border-indigo-500/20 border-t-indigo-600 dark:border-t-indigo-400 rounded-full animate-spin" />
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <div className="w-9 h-9 border-3 border-primary/20 border-t-primary rounded-full animate-spin" />
+            <p className="text-xs font-semibold text-muted-foreground">
               กำลังโหลดหน้าเข้าสู่ระบบ...
             </p>
           </div>

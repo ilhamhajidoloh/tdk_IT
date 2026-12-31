@@ -71,7 +71,7 @@ export default function TabNav({
   return (
     <nav
       aria-label="เมนูหลักครูผู้สอน"
-      className="sticky top-16 z-20 border-b border-border bg-card"
+      className="app-nav sticky top-16 z-20 border-b border-border bg-card"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2">
         <div ref={rowRef} className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
@@ -84,7 +84,7 @@ export default function TabNav({
                 type="button"
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => (onTabChange ?? setActiveTab)(tab.key)}
-                className={`flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-sm sm:text-sm font-semibold whitespace-nowrap transition-colors border shrink-0 ${
+                className={`nav-item flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-[3px] text-sm sm:text-sm font-semibold whitespace-nowrap transition-colors border shrink-0 ${
                   isActive
                     ? "bg-primary text-primary-foreground border-primary"
                     : "bg-transparent text-muted-foreground border-transparent hover:bg-muted hover:text-foreground"

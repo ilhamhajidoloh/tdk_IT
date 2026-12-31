@@ -24,12 +24,12 @@ interface ScheduleTabProps {
 }
 
 const SUBJECT_PALETTES = [
-  "bg-indigo-500/10 border-indigo-500/25 text-indigo-700 dark:text-indigo-300",
+  "bg-blue-500/10 border-blue-500/25 text-blue-700 dark:text-blue-300",
   "bg-sky-500/10 border-sky-500/25 text-sky-700 dark:text-sky-300",
   "bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300",
   "bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-300",
-  "bg-violet-500/10 border-violet-500/25 text-violet-700 dark:text-violet-300",
-  "bg-teal-500/10 border-teal-500/25 text-teal-700 dark:text-teal-300",
+  "bg-pink-500/10 border-pink-500/25 text-pink-700 dark:text-pink-300",
+  "bg-orange-500/10 border-orange-500/25 text-orange-700 dark:text-orange-300",
   "bg-cyan-500/10 border-cyan-500/25 text-cyan-700 dark:text-cyan-300",
   "bg-rose-500/10 border-rose-500/25 text-rose-700 dark:text-rose-300",
 ];

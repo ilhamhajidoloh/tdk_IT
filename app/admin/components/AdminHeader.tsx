@@ -34,7 +34,7 @@ export default function AdminHeader({
   const { school } = useSchoolBrand(schoolKey);
 
   return (
-    <header className="admin-cover sticky top-0 z-20">
+    <header className="app-cover sticky top-0 z-20">
       <div className="max-w-[1440px] mx-auto px-6 py-3.5 flex items-center justify-between gap-4">
         <div className="flex min-w-0 flex-1 items-center gap-3.5">
           <div className="relative">

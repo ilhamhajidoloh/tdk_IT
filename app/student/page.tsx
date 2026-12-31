@@ -32,7 +32,7 @@ import TabNav from "./components/TabNav";
 import OverviewTab from "./components/tabs/OverviewTab";
 import NowNext from "./components/NowNext";
 import { createRequestCache } from "../lib/requestCache";
-import { confirmLogout } from "./components/confirmLogout";
+import { confirmLogout } from "../lib/confirmLogout";
 import GradesTab from "./components/tabs/GradesTab";
 import YearlyAverageTab from "./components/tabs/YearlyAverageTab";
 import ScheduleTab from "./components/tabs/ScheduleTab";
@@ -815,7 +815,7 @@ export default function StudentPortal() {
   body{font-family:${isJawi ? "'Noto Naskh Arabic','Amiri',serif" : "'Sarabun','Inter',ui-sans-serif,system-ui,sans-serif"};background:#fff;color:#1e293b;padding:20px;direction:${dir};text-align:${isJawi ? "right" : "left"};}
   h1{font-size:18px;font-weight:800;margin-bottom:4px;}
   .meta{font-size:12px;color:#64748b;margin-bottom:16px;}
-  .print-btn{position:fixed;top:12px;${isJawi ? "left:12px;" : "right:12px;"}padding:8px 18px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);}
+  .print-btn{position:fixed;top:12px;${isJawi ? "left:12px;" : "right:12px;"}padding:8px 18px;background:#0d4a3a;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);}
   @media print{.print-btn{display:none;} @page{margin:1cm;size:A4 landscape;}}
 </style>
 </head><body>
