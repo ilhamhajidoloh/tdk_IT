@@ -497,6 +497,8 @@ function AdminPortalContent() {
   const [exportType, setExportType] = useState<"term" | "yearly">("term");
   const [exportSettingId, setExportSettingId] = useState<number | string | null>(null);
   const [exportClassroomId, setExportClassroomId] = useState<string>("");
+  const [exportSubjectId, setExportSubjectId] = useState<string>("");
+  const [exportSelectedSubjectClassroomIds, setExportSelectedSubjectClassroomIds] = useState<string[]>([]);
   const [exportStudentId, setExportStudentId] = useState<string>("all");
   const [includeActivitySubjects, setIncludeActivitySubjects] = useState<boolean>(false);
   const [exportSumActivityScores, setExportSumActivityScores] = useState<boolean>(false);
@@ -797,6 +799,55 @@ function AdminPortalContent() {
     setExportSubjectList(subjs);
     setExportSelectedSubjectIds(subjs.map(s => s.id));
   }, [exportSettingId, exportClassroomId, includeActivitySubjects, exportSubjects, exportStudents, exportGrades]);
+
+  const eligibleExportSubjects = useMemo(() => {
+    if (!exportSettingId) return [];
+    const classroomIds = new Set(exportClassrooms.map(c => c.id));
+    return exportSubjects
+      .filter(s => {
+        if (!includeActivitySubjects && s.subject_type === "activity") return false;
+        const subName = s.name?.trim().toLowerCase();
+        return exportClassrooms.some(c => {
+          if (!classroomIds.has(c.id)) return false;
+          if (!s.classroom_ids?.includes(c.id)) return false;
+          if (s.subject_type === "activity" && s.score_disabled_classroom_ids?.includes(c.id)) return false;
+          const classStudentIds = new Set(exportStudents.filter(st => st.classroom_id === c.id).map(st => st.student_id));
+          if (classStudentIds.size === 0) return false;
+          return exportGrades.some(g =>
+            classStudentIds.has(g.student_id) &&
+            g.subject?.trim().toLowerCase() === subName &&
+            (g.midterm_score !== null || g.final_score !== null)
+          );
+        });
+      })
+      .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999) || a.name.localeCompare(b.name, "th"));
+  }, [exportSettingId, exportClassrooms, exportSubjects, exportStudents, exportGrades, includeActivitySubjects]);
+
+  useEffect(() => {
+    setExportSubjectId(prev => (eligibleExportSubjects.some(s => s.id === prev) ? prev : (eligibleExportSubjects[0]?.id || "")));
+  }, [eligibleExportSubjects]);
+
+  const exportSubjectClassrooms = useMemo(() => {
+    if (!exportSettingId || !exportSubjectId) return [];
+    const sub = eligibleExportSubjects.find(s => s.id === exportSubjectId);
+    if (!sub) return [];
+    const subName = sub.name?.trim().toLowerCase();
+    return exportClassrooms.filter(c => {
+      if (!sub.classroom_ids?.includes(c.id)) return false;
+      if (sub.subject_type === "activity" && sub.score_disabled_classroom_ids?.includes(c.id)) return false;
+      const classStudentIds = new Set(exportStudents.filter(st => st.classroom_id === c.id).map(st => st.student_id));
+      if (classStudentIds.size === 0) return false;
+      return exportGrades.some(g =>
+        classStudentIds.has(g.student_id) &&
+        g.subject?.trim().toLowerCase() === subName &&
+        (g.midterm_score !== null || g.final_score !== null)
+      );
+    });
+  }, [exportSettingId, exportSubjectId, eligibleExportSubjects, exportClassrooms, exportStudents, exportGrades]);
+
+  useEffect(() => {
+    setExportSelectedSubjectClassroomIds(exportSubjectClassrooms.map(c => c.id));
+  }, [exportSubjectClassrooms]);
 
   useEffect(() => {
     setIsClient(true);
@@ -3778,43 +3829,77 @@ function changeFontSize(dir) {
   };
 
   const handleExecuteClassroomScoreExport = async () => {
-    if (!exportSettingId || !exportClassroomId || !token) {
-      Swal.fire("ข้อผิดพลาด", "กรุณาเลือกปีการศึกษาและชั้นเรียน", "warning");
+    if (!exportSettingId || !token) {
+      Swal.fire("ข้อผิดพลาด", "กรุณาเลือกปีการศึกษา", "warning");
       return;
     }
 
     const setting = settingsList.find(s => String(s.id) === String(exportSettingId));
-    const classroom = exportClassrooms.find(c => c.id === exportClassroomId);
-    if (!setting || !classroom) {
-      Swal.fire("ข้อผิดพลาด", "ไม่พบข้อมูลชั้นเรียนหรือปีการศึกษา", "error");
+    if (!setting) {
+      Swal.fire("ข้อผิดพลาด", "ไม่พบข้อมูลปีการศึกษา", "error");
       return;
     }
-
-    // ครูประจำชั้น (1 ชั้นมีได้หลายคน) มากับข้อมูลชั้นเรียนจาก /api/classrooms แล้ว
-    const homeroomTeacherNames = classroom.homeroom_teacher_names?.length
-      ? classroom.homeroom_teacher_names.join(", ")
-      : "........................................................";
 
     const academicHeadSigImg = setting.academic_head_signature_key
       ? `<img src="/api/signatures/proxy?type=academic_head&id=${setting.id}" style="max-height:44px;max-width:130px;object-fit:contain;" onerror="this.style.visibility='hidden'" />`
       : "";
 
-    const homeroomTeacherSigImg = (classroom.homeroom_teacher_ids && classroom.homeroom_teacher_ids.length === 1)
-      ? `<img src="/api/signatures/proxy?type=teacher&id=${classroom.homeroom_teacher_ids[0]}&settingId=${setting.id}" style="max-height:44px;max-width:130px;object-fit:contain;" onerror="this.style.visibility='hidden'" />`
-      : "";
+    let classroom: typeof exportClassrooms[number] | undefined;
+    let classStudents: DBStudent[] = [];
+    let homeroomTeacherNames = "........................................................";
+    let homeroomTeacherSigImg = "";
+    let selectedSubjects: DBSubject[] = [];
+    let selectedClassroomsForSubject: typeof exportClassrooms = [];
 
-    const selectedSubjects = exportSubjectList.filter(s => exportSelectedSubjectIds.includes(s.id));
-    if (selectedSubjects.length === 0) {
-      Swal.fire("ข้อผิดพลาด", "กรุณาเลือกวิชาเรียนอย่างน้อย 1 วิชาที่ต้องการส่งออก", "warning");
-      return;
-    }
+    if (exportMode === "subject") {
+      if (!exportSubjectId) {
+        Swal.fire("ข้อผิดพลาด", "กรุณาเลือกรายวิชา", "warning");
+        return;
+      }
+      const subject = eligibleExportSubjects.find(s => s.id === exportSubjectId);
+      if (!subject) {
+        Swal.fire("ข้อผิดพลาด", "ไม่พบข้อมูลรายวิชา", "error");
+        return;
+      }
+      selectedClassroomsForSubject = exportSubjectClassrooms.filter(c => exportSelectedSubjectClassroomIds.includes(c.id));
+      if (selectedClassroomsForSubject.length === 0) {
+        Swal.fire("ข้อผิดพลาด", "กรุณาเลือกชั้นเรียนอย่างน้อย 1 ชั้นเรียนที่ต้องการส่งออก", "warning");
+        return;
+      }
+      selectedSubjects = [subject];
+    } else {
+      if (!exportClassroomId) {
+        Swal.fire("ข้อผิดพลาด", "กรุณาเลือกปีการศึกษาและชั้นเรียน", "warning");
+        return;
+      }
+      classroom = exportClassrooms.find(c => c.id === exportClassroomId);
+      if (!classroom) {
+        Swal.fire("ข้อผิดพลาด", "ไม่พบข้อมูลชั้นเรียนหรือปีการศึกษา", "error");
+        return;
+      }
 
-    const classStudents = exportStudents.filter(s => s.classroom_id === exportClassroomId)
-      .sort((a, b) => (a.student_number || 999) - (b.student_number || 999));
+      // ครูประจำชั้น (1 ชั้นมีได้หลายคน) มากับข้อมูลชั้นเรียนจาก /api/classrooms แล้ว
+      homeroomTeacherNames = classroom.homeroom_teacher_names?.length
+        ? classroom.homeroom_teacher_names.join(", ")
+        : "........................................................";
 
-    if (classStudents.length === 0) {
-      Swal.fire("ข้อผิดพลาด", "ไม่มีนักเรียนในชั้นเรียนนี้", "warning");
-      return;
+      homeroomTeacherSigImg = (classroom.homeroom_teacher_ids && classroom.homeroom_teacher_ids.length === 1)
+        ? `<img src="/api/signatures/proxy?type=teacher&id=${classroom.homeroom_teacher_ids[0]}&settingId=${setting.id}" style="max-height:44px;max-width:130px;object-fit:contain;" onerror="this.style.visibility='hidden'" />`
+        : "";
+
+      selectedSubjects = exportSubjectList.filter(s => exportSelectedSubjectIds.includes(s.id));
+      if (selectedSubjects.length === 0) {
+        Swal.fire("ข้อผิดพลาด", "กรุณาเลือกวิชาเรียนอย่างน้อย 1 วิชาที่ต้องการส่งออก", "warning");
+        return;
+      }
+
+      classStudents = exportStudents.filter(s => s.classroom_id === exportClassroomId)
+        .sort((a, b) => (a.student_number || 999) - (b.student_number || 999));
+
+      if (classStudents.length === 0) {
+        Swal.fire("ข้อผิดพลาด", "ไม่มีนักเรียนในชั้นเรียนนี้", "warning");
+        return;
+      }
     }
 
     let allGrades: { student_id: string; subject: string; midterm_score: number | null; final_score: number | null; term?: string }[] = [];
@@ -4074,12 +4159,24 @@ function changeFontSize(dir) {
     const alignLeftOrRight = exportLanguage === "ms-jawi" ? "right" : "left";
 
     if (exportMode === "subject") {
-      // หนึ่งหน้าต่อหนึ่งวิชา: รายชื่อนักเรียนพร้อมคะแนนของวิชานั้น
+      // หนึ่งหน้าต่อหนึ่งชั้นเรียนของวิชานั้น: รายชื่อนักเรียนพร้อมคะแนนของวิชานั้น
+      const sub = selectedSubjects[0];
       const yearly = exportType === "yearly";
       const cell = "padding:6px;border:1px solid #cbd5e1;font-size:calc(12px * var(--fs));";
-      const subjectPagesHTML = selectedSubjects.map(sub => {
-        const isActivity = sub.subject_type === "activity";
-        const rows = studentRows.map((st, idx) => {
+      const isActivity = sub.subject_type === "activity";
+      const teacherIds = sub.teacher_ids?.length ? sub.teacher_ids : sub.teacher_id ? [sub.teacher_id] : [];
+      const teacherList = sub.teacher_names?.length ? sub.teacher_names : sub.teacher_name ? [sub.teacher_name] : [];
+      const teacherNames = teacherList.length ? teacherList.join(", ") : "........................................................";
+      const teacherSigImg = teacherIds.length === 1
+        ? `<img src="/api/signatures/proxy?type=teacher&id=${teacherIds[0]}&settingId=${setting.id}" style="max-height:44px;max-width:130px;object-fit:contain;" onerror="this.style.visibility='hidden'" />`
+        : "";
+      const head = (label: string) => `<th style="${cell}background:#f1f5f9;text-align:center;">${label}</th>`;
+
+      const subjectPagesHTML = selectedClassroomsForSubject.map(cls => {
+        const clsRows = allStudentRows
+          .filter(st => st.classroom_id === cls.id)
+          .sort((a, b) => (a.student_number || 999) - (b.student_number || 999));
+        const rows = clsRows.map((st, idx) => {
           const sc = st.subjectScores[sub.id];
           const num = (v: number | null | undefined) => v === null || v === undefined ? "—" : String(v);
           const gradeText = !sc ? "—" : sc.pending ? t("รอคะแนน") : isActivity && sc.total !== null ? t(sc.passed ? "ผ่าน" : "ไม่ผ่าน") : sc.gradeStr;
@@ -4092,17 +4189,10 @@ function changeFontSize(dir) {
             <td style="${cell}text-align:center;font-weight:700;">${num(sc?.total)}${sc && sc.maxScore ? `/${sc.maxScore}` : ""}</td>
             <td style="${cell}text-align:center;font-weight:700;">${gradeText}</td></tr>`;
         }).join("");
-        const teacherIds = sub.teacher_ids?.length ? sub.teacher_ids : sub.teacher_id ? [sub.teacher_id] : [];
-        const teacherList = sub.teacher_names?.length ? sub.teacher_names : sub.teacher_name ? [sub.teacher_name] : [];
-        const teacherNames = teacherList.length ? teacherList.join(", ") : "........................................................";
-        const teacherSigImg = teacherIds.length === 1
-          ? `<img src="/api/signatures/proxy?type=teacher&id=${teacherIds[0]}&settingId=${setting.id}" style="max-height:44px;max-width:130px;object-fit:contain;" onerror="this.style.visibility='hidden'" />`
-          : "";
-        const head = (label: string) => `<th style="${cell}background:#f1f5f9;text-align:center;">${label}</th>`;
         return `<section class="subject-page">
           <div class="header"><h1>${getSubjectDisplayName(sub, exportLanguage)}</h1>
-            <h2>${t("ชั้นเรียน")} ${getClassroomDisplayName(classroom, exportLanguage)} — ${t("ปีการศึกษา")} ${setting.academic_year}${yearly ? ` (${t("เฉลี่ยทั้งปี")})` : ` ${t("ภาคเรียนที่")} ${setting.term}`}</h2></div>
-          <div class="meta"><span>${t("จำนวนนักเรียนทั้งหมด:")} <b>${studentRows.length} ${t("คน")}</b></span><span>${t("วันที่ออกรายงาน:")} ${dateStr}</span></div>
+            <h2>${t("ชั้นเรียน")} ${getClassroomDisplayName(cls, exportLanguage)} — ${t("ปีการศึกษา")} ${setting.academic_year}${yearly ? ` (${t("เฉลี่ยทั้งปี")})` : ` ${t("ภาคเรียนที่")} ${setting.term}`}</h2></div>
+          <div class="meta"><span>${t("จำนวนนักเรียนทั้งหมด:")} <b>${clsRows.length} ${t("คน")}</b></span><span>${t("วันที่ออกรายงาน:")} ${dateStr}</span></div>
           <table><thead><tr>${head("#")}${head(t("รหัสประจำตัว"))}${head(t("ชื่อ - นามสกุล"))}${yearly ? head(t("เทอม 1")) + head(t("เทอม 2")) : head(t("คะแนนเก็บ")) + head(t("คะแนนสอบ"))}${head(t("รวมคะแนน"))}${head(t("เกรด"))}</tr></thead><tbody>${rows}</tbody></table>
           <div class="signatures">
             <div class="sig-box">
@@ -4122,7 +4212,7 @@ function changeFontSize(dir) {
       }).join("");
 
       win.document.write(`<!DOCTYPE html><html dir="${langDir}"><head><meta charset="utf-8" />
-        <title>${t("ชั้น")} ${getClassroomDisplayName(classroom, exportLanguage)}</title>
+        <title>${getSubjectDisplayName(sub, exportLanguage)}</title>
         <style>
           @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Sarabun:wght@400;600;700;800&display=swap');
           :root { --fs: 1; }
@@ -4147,6 +4237,8 @@ function changeFontSize(dir) {
       win.document.close();
       return;
     }
+
+    if (!classroom) return;
 
     if (exportMode === "classroom") {
       const subjectsHeaderHTML = selectedSubjects.map(s => `
@@ -6053,6 +6145,12 @@ function changeFontSize(dir) {
                 setExportSettingId={setExportSettingId}
                 exportClassroomId={exportClassroomId}
                 setExportClassroomId={setExportClassroomId}
+                exportSubjectId={exportSubjectId}
+                setExportSubjectId={setExportSubjectId}
+                eligibleExportSubjects={eligibleExportSubjects}
+                exportSubjectClassrooms={exportSubjectClassrooms}
+                exportSelectedSubjectClassroomIds={exportSelectedSubjectClassroomIds}
+                setExportSelectedSubjectClassroomIds={setExportSelectedSubjectClassroomIds}
                 exportStudentId={exportStudentId}
                 setExportStudentId={setExportStudentId}
                 includeActivitySubjects={includeActivitySubjects}
